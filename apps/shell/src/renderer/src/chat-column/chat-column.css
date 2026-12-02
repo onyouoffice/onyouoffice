@@ -1,0 +1,110 @@
+/* Chat column: Home's conversation at the window's left edge beside the
+ * documents. It lives inside `.app-frame`, which is zoomed by the interface
+ * scale, so its width is the CSS px the main process scales and leaves free
+ * (src/shared/chat-column-layout.ts). Colors are theme tokens only. */
+
+.chat-column {
+  position: fixed;
+  top: 40px;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-content);
+  color: var(--text);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  z-index: 5;
+}
+
+.chat-column-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 6px 4px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chat-column-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-column-close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-6);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.chat-column-close:hover {
+  background: var(--bg-hover-strong);
+  color: var(--text);
+}
+
+.chat-column-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* the edge the column is resized by: inside the column, since an editor view
+ * paints over anything past its right edge */
+.chat-column-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.chat-column-resizer:hover,
+.chat-column-resizer:active {
+  background: var(--border-strong);
+}
+
+/* the conversation's host element: moved between Home's chat view and the column */
+.chat-host,
+.chat-host-slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* in the column the panel fills the narrow width instead of Home's centered measure */
+.kb-ask.kb-ask-in-column {
+  max-width: none;
+  padding: 0 12px 12px;
+}
+
+.chat-column-rename {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-6);
+  background: var(--bg-content);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}

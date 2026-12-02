@@ -1,0 +1,62 @@
+[
+  {
+    "op": "define_style",
+    "styleId": "Normal",
+    "run": { "fontFamily": "Aptos", "fontSize": 10.5, "color": "#1A1A1A" },
+    "paragraph": { "spaceBefore": 0, "spaceAfter": "6pt", "lineSpacing": 1.15 }
+  },
+  {
+    "op": "define_style",
+    "styleId": "Heading1",
+    "run": { "fontFamily": "Aptos Display", "fontSize": 24, "bold": true, "color": "#1A1A1A" },
+    "paragraph": { "spaceBefore": 0, "spaceAfter": "6pt", "lineSpacing": 1, "keepNext": true }
+  },
+  {
+    "op": "define_style",
+    "styleId": "Heading2",
+    "run": {
+      "fontFamily": "Aptos",
+      "fontSize": 10,
+      "bold": true,
+      "caps": true,
+      "color": "#1F57C3"
+    },
+    "paragraph": { "spaceBefore": "16pt", "spaceAfter": "6pt", "lineSpacing": 1, "keepNext": true }
+  },
+  {
+    "op": "define_style",
+    "styleId": "Heading3",
+    "run": { "fontFamily": "Aptos", "fontSize": 11, "bold": true, "color": "#1A1A1A" },
+    "paragraph": { "spaceBefore": "10pt", "spaceAfter": "2pt", "lineSpacing": 1, "keepNext": true }
+  },
+  {
+    "op": "define_style",
+    "styleId": "ListParagraph",
+    "paragraph": { "spaceBefore": 0, "spaceAfter": "2pt" }
+  },
+  {
+    "op": "define_style",
+    "styleId": "OnyouLabel",
+    "name": "Onyou Label",
+    "type": "paragraph",
+    "basedOn": "Normal",
+    "quickFormat": true,
+    "run": { "fontSize": 8, "bold": true, "caps": true, "color": "#6B6B6B" },
+    "paragraph": { "spaceBefore": 0, "spaceAfter": "2pt", "lineSpacing": 1 }
+  },
+  {
+    "op": "define_style",
+    "styleId": "OnyouMeta",
+    "name": "Onyou Meta",
+    "type": "paragraph",
+    "basedOn": "Normal",
+    "quickFormat": true,
+    "run": { "fontSize": 9, "color": "#6B6B6B" },
+    "paragraph": { "spaceBefore": 0, "spaceAfter": "2pt" }
+  },
+  {
+    "op": "set_page_setup",
+    "paper": "A4",
+    "margins": { "top": "2cm", "right": "2cm", "bottom": "2cm", "left": "2cm" }
+  }
+]

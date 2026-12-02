@@ -1,0 +1,144 @@
+/* Dev preview frame only (tools/onyou-ai-preview): a stand-in chat column and
+ * composer around the real Onyou AI components. Tokens only. */
+
+body {
+  margin: 0;
+  background: var(--bg-content);
+  color: var(--text);
+  font: 13px/1.45 var(--gs-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pv-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 24px;
+}
+
+.pv-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.pv-section h2 span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-8);
+  background: var(--text);
+  color: var(--surface);
+  font-size: 13px;
+}
+
+.pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.pv-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 380px;
+  min-height: 420px;
+  padding: 0 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-content);
+}
+
+.pv-col-head {
+  margin: 0 -12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 600;
+}
+
+.pv-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pv-user {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--bg-hover-subtle);
+  font-size: 13.5px;
+}
+
+.pv-bot {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.pv-spoken {
+  display: inline-grid;
+  margin-right: 6px;
+  color: var(--text-secondary);
+  vertical-align: -2px;
+}
+
+.pv-composer {
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-16);
+  background: var(--surface);
+}
+
+.pv-composer-text {
+  min-height: 34px;
+  padding: 0 4px;
+}
+
+.pv-composer-text.ph {
+  color: var(--text-tertiary);
+}
+
+.pv-composer-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pv-composer-foot .ai-model-chip {
+  border-color: var(--border);
+}
+
+.pv-menu {
+  width: 300px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+
+.pv-settings {
+  width: 520px;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+/* the real picker opens upward from its chip: leave room above it */
+.pv-picker-stage {
+  display: flex;
+  align-items: flex-end;
+  width: 380px;
+  height: 640px;
+  padding: 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+}

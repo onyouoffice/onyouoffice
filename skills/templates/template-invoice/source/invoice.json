@@ -1,0 +1,46 @@
+{
+  "sheets": [
+    {
+      "name": "Invoice",
+      "rows": [
+        ["Harbor & Finch Studio", null, null, null, "INVOICE"],
+        ["1450 Market Street, Portland, OR 97201", null, null, null, "Invoice #", "INV-2027-014"],
+        ["billing@example.com \u00b7 (555) 013-7720", null, null, null, "Date", "=DATE(2027,3,31)"],
+        ["Tax ID 12-3456789", null, null, null, "Due date", "=F3+30"],
+        [],
+        ["BILL TO", null, null, null, "TOTAL DUE"],
+        ["Lumen Health", null, null, null, "=F25"],
+        ["Attn: Daniel Reyes \u00b7 200 Pine Street, San Francisco, CA 94111"],
+        [],
+        ["#", "Description", "Qty", "Unit price", "Tax %", "Amount"],
+        [1, "Discovery workshop (two days on site)", 2, 1800, 0.1, "=C11*D11"],
+        [2, "Product design sprint, per week", 3, 7500, 0.1, "=C12*D12"],
+        [3, "Usability testing round with 8 patients", 1, 6000, 0.1, "=C13*D13"],
+        [4, "Design system documentation, per hour", 12, 150, 0.1, "=C14*D14"],
+        [5, null, null, null, null, "=C15*D15"],
+        [6, null, null, null, null, "=C16*D16"],
+        [7, null, null, null, null, "=C17*D17"],
+        [8, null, null, null, null, "=C18*D18"],
+        [9, null, null, null, null, "=C19*D19"],
+        [10, null, null, null, null, "=C20*D20"],
+        [],
+        [null, null, null, null, "Subtotal", "=SUM(F11:F20)"],
+        [null, null, null, null, "Discount", 500],
+        [null, null, null, null, "Tax", "=SUMPRODUCT(F11:F20,E11:E20)"],
+        [null, null, null, null, "Total", "=F22-F23+F24"],
+        [],
+        ["PAYMENT TERMS", null, null, "BANK DETAILS"],
+        ["Payment is due within 30 days of the invoice date.", null, null, "Example Bank"],
+        [
+          "Please quote the invoice number with your payment.",
+          null,
+          null,
+          "Account name: Harbor & Finch Studio"
+        ],
+        ["Thank you for your business.", null, null, "Account no. 0000 0000 0000"],
+        [null, null, null, "Routing no. 000000000"],
+        []
+      ]
+    }
+  ]
+}

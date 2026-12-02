@@ -1,0 +1,62 @@
+{
+  "template-resume": {
+    "title": "이력서",
+    "description": "채용 시스템(ATS)이 읽기 쉬운 한 단짜리 이력서, Word 문서",
+    "prompt": "이 템플릿으로 이력서를 써 줘. 내 경력, 학력, 지원하는 직무는 다음과 같아:"
+  },
+  "template-cover-letter": {
+    "title": "커버레터",
+    "description": "이력서 템플릿과 짝을 이루는, 지원 직무와 회사에 맞춘 한 쪽 분량의 커버레터, Word 문서",
+    "prompt": "이 직무에 맞춰 커버레터를 써 줘. 채용 공고와 내 경력은 다음과 같아:"
+  },
+  "template-business-report": {
+    "title": "사업 보고서",
+    "description": "표지, 목차, 핵심 지표 카드, 번호 매긴 장, 표와 차트, 부록이 있는 보고서, Word 문서",
+    "prompt": "이 템플릿으로 보고서를 써 줘. 주제, 기간, 독자, 자료는 다음과 같아:"
+  },
+  "template-meeting-minutes": {
+    "title": "회의록",
+    "description": "일시·장소, 참석자, 안건별 논의, 결정 사항, 실행 항목 표, 다음 회의가 있는 회의록, Word 문서",
+    "prompt": "이 회의의 회의록을 템플릿으로 정리해 줘. 메모(또는 녹취록)는 다음과 같아:"
+  },
+  "template-project-proposal": {
+    "title": "프로젝트 제안서",
+    "description": "표지, 목표, 범위, 일정, 예산, 팀, 위험, 서명란이 있는 제안서, Word 문서",
+    "prompt": "이 템플릿으로 프로젝트 제안서를 써 줘. 고객, 프로젝트, 예산, 일정은 다음과 같아:"
+  },
+  "template-invoice": {
+    "title": "청구서",
+    "description": "품목 10줄, 품목별 세율, 할인, 합계 수식이 들어 있는 한 쪽 청구서, Excel 통합 문서",
+    "prompt": "이 청구서를 채워 줘. 고객, 품목, 가격, 세율은 다음과 같아:"
+  },
+  "template-monthly-budget": {
+    "title": "월 예산",
+    "description": "요약 대시보드, 항목별 계획 대비 실제, 12개월 표가 있는 가계부, Excel 통합 문서",
+    "prompt": "이 템플릿으로 월 예산을 짜 줘. 내 수입과 지출은 다음과 같아:"
+  },
+  "template-weekly-plan": {
+    "title": "주간 계획표",
+    "description": "이번 주 목표, 요일별 계획, 체크박스 할 일, 습관 기록, 메모가 한 쪽에 있는 플래너, Excel 통합 문서",
+    "prompt": "이 템플릿으로 이번 주 계획을 세워 줘. 목표, 일정, 할 일은 다음과 같아:"
+  },
+  "template-pitch-deck": {
+    "title": "피치 덱",
+    "description": "문제, 해결책, 시장 규모, 수익 모델, 성장 지표, 팀, 투자 요청까지 12장짜리 투자 발표 자료, PowerPoint 프레젠테이션",
+    "prompt": "이 템플릿으로 투자자용 피치 덱을 만들어 줘. 회사, 지표, 투자 라운드는 다음과 같아:"
+  },
+  "template-lesson-plan": {
+    "title": "수업 지도안",
+    "description": "과목·학년·시간, 성취기준, 9단계 수업 흐름과 단계별 시간이 있는 지도안, Word 문서",
+    "prompt": "이 템플릿으로 수업 지도안을 써 줘. 과목, 학년, 주제, 수업 시간, 목표는 다음과 같아:"
+  },
+  "template-mutual-nda": {
+    "title": "상호 비밀유지계약서(NDA)",
+    "description": "General Legal의 CC0 양식을 바탕으로 당사자, 날짜, 기간, 준거법을 표시해 둔 영문 상호 NDA, Word 문서",
+    "prompt": "이 상호 NDA를 준비해 줘. 두 당사자, 효력 발생일, 준거법은 다음과 같아:"
+  },
+  "template-newsletter": {
+    "title": "뉴스레터",
+    "description": "제호, 주요 기사와 이미지 자리, 짧은 소식, 인용구, 행사 일정이 있는 뉴스레터, Word 문서",
+    "prompt": "이 템플릿으로 이번 호 뉴스레터를 써 줘. 소식, 행사, 독자는 다음과 같아:"
+  }
+}

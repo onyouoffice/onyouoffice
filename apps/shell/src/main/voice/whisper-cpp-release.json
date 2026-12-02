@@ -1,0 +1,30 @@
+{
+  "$comment": "Pinned whisper-server builds from OpenWhispr's whisper.cpp fork (MIT, ggml authors). tools/fetch-whisper-server.mjs downloads these into apps/shell/resources/whisper/ and checks each zip against its sha256 before extracting.",
+  "repo": "OpenWhispr/whisper.cpp",
+  "tag": "0.0.11",
+  "assets": {
+    "darwin-arm64": {
+      "zip": "whisper-server-darwin-arm64.zip",
+      "sha256": "d248c01c8824271487fb3dea5aab1aa20ba4a47e04d99b5e0fa13e9efb25d313",
+      "binary": "whisper-server-darwin-arm64"
+    },
+    "darwin-x64": {
+      "zip": "whisper-server-darwin-x64.zip",
+      "sha256": "3a952899bf01d959f7459e1240bd900f7e2855a4fa0ce875e05885f2952a7b61",
+      "binary": "whisper-server-darwin-x64"
+    },
+    "win32-x64": {
+      "zip": "whisper-server-win32-x64-cpu.zip",
+      "sha256": "7fca73533d5ac5d30f8f6aa0967672321861887c8ea1000cb13196a7d5135fd3",
+      "binary": "whisper-server-win32-x64-cpu.exe",
+      "output": "whisper-server-win32-x64.exe",
+      "libraries": ["msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "vcomp140.dll"]
+    },
+    "linux-x64": {
+      "zip": "whisper-server-linux-x64-cpu.zip",
+      "sha256": "d184b6037f33d15f639cf3363c583148a6b2cb8d0ae7b73aafb8e71950f9fbe7",
+      "binary": "whisper-server-linux-x64-cpu",
+      "output": "whisper-server-linux-x64"
+    }
+  }
+}

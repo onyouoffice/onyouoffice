@@ -1,0 +1,759 @@
+/* Voice dictation in the AI composer footer (VoiceDictationButton, LiveWaveform,
+ * LocalWhisperPicker, MicPermissionWarning). Chrome tokens only; each app imports this
+ * next to its other @genoffice/ui sheets. The waveform and picker look follow OpenWhispr's
+ * (MIT), restyled onto the suite's tokens. */
+
+/* sits in .ai-input-actions (ai-composer.css) right before send; the group
+ * keeps both whole, and while recording the footer stays on one line (the
+ * waveform gets fewer bars in a narrow footer) */
+.ai-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-voice-btn,
+.ai-voice-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ai-voice-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  touch-action: none;
+}
+
+.ai-voice-caret {
+  width: 14px;
+  height: 24px;
+  border-radius: var(--radius-6);
+  color: var(--text-dim);
+}
+
+.ai-voice-btn:hover:not(:disabled),
+.ai-voice-caret:hover:not(:disabled),
+.ai-voice-caret.open {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ai-voice-btn:focus-visible,
+.ai-voice-caret:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ai-voice-btn:disabled,
+.ai-voice-caret:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.ai-voice-btn.active {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.ai-voice-btn.active:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.ai-voice-wave {
+  margin-right: 4px;
+}
+
+/* screen-reader-only live region ("Listening…") */
+.ai-voice-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ai-voice-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ai-voice-spinner {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: ai-voice-spin 0.9s linear infinite;
+}
+
+@keyframes ai-voice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- LiveWaveform (OpenWhispr's bars: 2px wide, 2px gap, 20px tall) ---- */
+
+.voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.voice-wave-bar {
+  position: relative;
+  width: 2px;
+  flex-shrink: 0;
+  transition: transform 150ms ease-out;
+}
+
+.voice-wave-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transition: opacity 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-wave-bar,
+  .voice-wave-layer {
+    transition: none;
+  }
+
+  .ai-voice-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ---- popover ---- */
+
+.ai-voice-pop {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 300px;
+  max-height: min(460px, 70vh);
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-8);
+  box-shadow: var(--shadow-menu);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ai-voice-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-voice-pop-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.ai-voice-pop-body {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.ai-voice-notice {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-6);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.voice-primary-btn {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius-6);
+  background: var(--color-btn-primary);
+  color: var(--color-btn-primary-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.voice-primary-btn:hover {
+  background: var(--color-btn-primary-hover);
+}
+
+.voice-text-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.voice-text-btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.voice-text-btn.primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.voice-text-btn.danger {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.voice-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-6);
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.voice-icon-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.voice-icon-btn.danger:hover {
+  color: var(--danger);
+}
+
+.voice-link-btn {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.voice-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* ---- LocalWhisperPicker ---- */
+
+.voice-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voice-picker-heading {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.voice-model-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voice-model {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+}
+
+.voice-model.selectable {
+  cursor: pointer;
+}
+
+.voice-model.selectable:hover,
+.voice-model.selectable:focus-visible {
+  border-color: var(--border-hover);
+  background: var(--hover);
+  outline: none;
+}
+
+.voice-model.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.voice-model-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.voice-model-dot.selected {
+  background: var(--accent);
+}
+
+.voice-model-dot.downloaded {
+  background: var(--success);
+}
+
+.voice-model-dot.downloading {
+  background: var(--warning);
+}
+
+.voice-model-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.voice-model-name {
+  font-weight: 600;
+}
+
+.voice-model-tech {
+  margin-inline-start: 6px;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.voice-model-desc {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.voice-model-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.voice-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: var(--radius-6);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.voice-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-6);
+  background: var(--danger-bg);
+}
+
+.voice-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* recommended model card and the closed list of the others */
+
+.voice-recommended {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+}
+
+.voice-recommended.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.voice-recommended-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.voice-recommended-reason {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.voice-recommended-action {
+  display: flex;
+  margin-top: 3px;
+}
+
+.voice-recommended .voice-progress {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.voice-other-models {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voice-other-models > summary {
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.voice-other-models[open] > summary {
+  margin-bottom: 4px;
+}
+
+.voice-delete-link {
+  align-self: flex-start;
+  color: var(--text-tertiary);
+}
+
+.voice-key-saved {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+/* ---- DownloadProgressBar ---- */
+
+.voice-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.voice-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.voice-progress-pct {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 2px 4px;
+  border-radius: var(--radius-6);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.voice-progress-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.voice-progress-bytes {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+}
+
+.voice-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--accent);
+  transition: width 300ms ease-out;
+}
+
+.voice-progress-fill.indeterminate {
+  width: 33%;
+  animation: voice-indeterminate 1.5s ease-in-out infinite;
+}
+
+@keyframes voice-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* ---- MicPermissionWarning ---- */
+
+.voice-mic-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-6);
+  background: var(--warning-bg);
+}
+
+.voice-mic-warning-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--warning);
+}
+
+.voice-mic-warning-text {
+  flex: 1;
+  margin: 0;
+  color: var(--warning);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ---- engine switch and online service (VoiceEngineSettings) ---- */
+
+.voice-engine {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voice-engine-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.voice-engine-option:hover {
+  border-color: var(--border-hover);
+  background: var(--hover);
+}
+
+.voice-engine-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.voice-engine-radio {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.voice-engine-option.selected .voice-engine-radio {
+  border: 4px solid var(--accent);
+}
+
+.voice-engine-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.voice-engine-label {
+  font-weight: 500;
+}
+
+.voice-engine-hint {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.voice-engine-option:focus-visible,
+.voice-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.voice-api {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.voice-field-label {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.voice-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice-input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.voice-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.voice-field-row .voice-text-btn {
+  height: 26px;
+}
+
+.voice-key-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+/* ---- dictation shortcut recorder (Settings, VoiceShortcutRecorder) ---- */
+
+.voice-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.voice-shortcut-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-shortcut-key,
+.voice-shortcut-reset {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.voice-shortcut-key {
+  min-width: 96px;
+}
+
+.voice-shortcut-key kbd {
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.voice-shortcut-key:hover,
+.voice-shortcut-reset:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.voice-shortcut-key.listening {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+}
+
+.voice-shortcut-key:focus-visible,
+.voice-shortcut-reset:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.voice-shortcut-reset {
+  border-color: transparent;
+  background: none;
+  color: var(--text-secondary);
+}
+
+.voice-shortcut-reset:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.voice-shortcut-problem {
+  margin: 0;
+  color: var(--warning);
+  font-size: 11.5px;
+}

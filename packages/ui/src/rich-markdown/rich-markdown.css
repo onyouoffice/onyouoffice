@@ -1,0 +1,71 @@
+/* Rich chat answers: code blocks with a copy button, KaTeX math, Mermaid diagrams. */
+
+.ai-md-code {
+  margin: 0 0 16px;
+  border-radius: 6px;
+  background: var(--color-bg-subtle);
+  overflow: hidden;
+}
+
+.ai-md-code .ai-md-pre {
+  margin: 0;
+  border-radius: 0;
+  padding-top: 4px;
+}
+
+.ai-md-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 0 12px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.ai-md-code-copy {
+  appearance: none;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+
+.ai-md-code-copy:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ai-md-code-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ai-md-math {
+  margin: 0 0 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.ai-md-math .katex-display {
+  margin: 0;
+}
+
+.ai-md-diagram {
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+
+.ai-md-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.ai-md-diagram-status {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}

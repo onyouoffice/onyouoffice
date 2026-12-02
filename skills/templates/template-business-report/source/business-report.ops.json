@@ -1,0 +1,687 @@
+{
+  "batches": [
+    [
+      {
+        "op": "set_page_setup",
+        "margins": {
+          "top": "2.5cm",
+          "right": "2.5cm",
+          "bottom": "2.5cm",
+          "left": "2.5cm"
+        },
+        "titlePg": true
+      },
+      {
+        "op": "define_style",
+        "styleId": "Normal",
+        "run": {
+          "fontSize": 11
+        },
+        "paragraph": {
+          "spaceAfter": "8pt",
+          "lineSpacing": 1.25
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Heading1",
+        "run": {
+          "fontSize": 18
+        },
+        "paragraph": {
+          "spaceBefore": "24pt",
+          "spaceAfter": "10pt",
+          "pageBreakBefore": false
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Heading2",
+        "run": {
+          "fontSize": 13,
+          "caps": false,
+          "color": "#1A1A1A"
+        },
+        "paragraph": {
+          "spaceBefore": "14pt",
+          "spaceAfter": "6pt"
+        }
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 1
+        },
+        "text": "Appendix A",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 1
+        },
+        "text": "1 ",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 1
+        },
+        "text": "2 ",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 1
+        },
+        "text": "3 ",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 1
+        },
+        "text": "4 ",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 1
+        },
+        "text": "5 ",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "applyStyle",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Quillwick Labs · Quarterly"
+          }
+        },
+        "styleId": "OnyouLabel"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Quillwick Labs · Quarterly"
+          }
+        },
+        "spaceBefore": 2400,
+        "spaceAfter": 240
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Quillwick Labs · Quarterly"
+          }
+        },
+        "fontSize": 10,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Growing revenue while keeping customers$"
+          }
+        },
+        "fontFamily": "Aptos Display",
+        "fontSize": 32,
+        "bold": true
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Growing revenue while keeping customers$"
+          }
+        },
+        "lineSpacing": 1.0,
+        "spaceAfter": 200
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Results for the first quarter"
+          }
+        },
+        "fontSize": 14,
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Results for the first quarter"
+          }
+        },
+        "spaceAfter": 1600
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Prepared by Emma Collins"
+          }
+        },
+        "lineSpacing": 1.4,
+        "spaceAfter": 480,
+        "borders": "t"
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Summary: Revenue grew"
+          }
+        },
+        "fontSize": 10,
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Summary: Revenue grew"
+          }
+        },
+        "text": "Summary:",
+        "bold": true,
+        "color": "#1A1A1A"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Contents$"
+          }
+        },
+        "pageBreakBefore": true,
+        "spaceAfter": 200
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Contents$"
+          }
+        },
+        "fontFamily": "Aptos Display",
+        "fontSize": 18,
+        "bold": true
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^1 Executive summary$"
+          }
+        },
+        "pageBreakBefore": true
+      },
+      {
+        "op": "applyStyle",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Key figures$"
+          }
+        },
+        "styleId": "OnyouLabel"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Key figures$"
+          }
+        },
+        "spaceBefore": 160,
+        "spaceAfter": 80
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "fill": "#F3F4F6",
+        "vAlign": "top",
+        "borders": {
+          "all": {
+            "style": "single",
+            "width": 3,
+            "color": "#FFFFFF"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 1
+        },
+        "width": "4cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 1
+        },
+        "width": "4cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 2,
+          "rowEnd": 1
+        },
+        "width": "4cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 3,
+          "rowEnd": 1
+        },
+        "width": "4cm"
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "fontSize": 9,
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "text": "$2.48M",
+        "fontSize": 20,
+        "bold": true,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "text": "58%",
+        "fontSize": 20,
+        "bold": true,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "text": "2.1%",
+        "fontSize": 20,
+        "bold": true,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^\\$2\\.48M58%"
+            }
+          ]
+        },
+        "text": "4.6 / 5",
+        "fontSize": 20,
+        "bold": true,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^SegmentAccounts"
+            }
+          ]
+        },
+        "fill": null,
+        "vAlign": "top",
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 0.5,
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^SegmentAccounts"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "colEnd": 3
+        },
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 1,
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^SegmentAccounts"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 3
+        },
+        "width": "6.5cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^SegmentAccounts"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 3
+        },
+        "width": "3cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^SegmentAccounts"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 2,
+          "rowEnd": 3
+        },
+        "width": "3.5cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^SegmentAccounts"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 3,
+          "rowEnd": 3
+        },
+        "width": "3cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "fill": null,
+        "vAlign": "top",
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 0.5,
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "colEnd": 3
+        },
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 1,
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 4
+        },
+        "width": "6.5cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 4
+        },
+        "width": "3cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 2,
+          "rowEnd": 4
+        },
+        "width": "3.5cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 3,
+          "rowEnd": 4
+        },
+        "width": "3cm"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^GoalTargetResult"
+            }
+          ]
+        },
+        "text": "Late",
+        "bold": true,
+        "color": "#B42318"
+      },
+      {
+        "op": "set_header_footer",
+        "kind": "footer",
+        "text": "Quillwick Labs · Q1 2027 business review · Page {PAGE} of {NUMPAGES}"
+      },
+      {
+        "op": "define_style",
+        "styleId": "Footer",
+        "name": "footer",
+        "type": "paragraph",
+        "basedOn": "Normal",
+        "run": {
+          "fontSize": 8,
+          "color": "#6B6B6B"
+        },
+        "paragraph": {
+          "align": "right",
+          "spaceAfter": "0pt"
+        }
+      },
+      {
+        "op": "set_properties",
+        "core": {
+          "title": "Quarterly business review",
+          "creator": "Onyou Office",
+          "lastModifiedBy": "Onyou Office"
+        }
+      }
+    ],
+    [
+      {
+        "op": "insert_chart",
+        "kind": "bar",
+        "title": "Revenue by month, $ thousands",
+        "categories": ["January", "February", "March"],
+        "series": [
+          {
+            "name": "Revenue",
+            "values": [780, 815, 885]
+          }
+        ],
+        "afterBlockIndex": {
+          "$block": "^Revenue by month$"
+        }
+      }
+    ],
+    [
+      {
+        "op": "insertToc",
+        "afterBlockIndex": {
+          "$block": "^Contents$"
+        }
+      }
+    ]
+  ]
+}

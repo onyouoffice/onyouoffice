@@ -1,0 +1,915 @@
+/* AI companion (Paige, Blink, Plume). The rig rules below come from the
+ * approved artwork unchanged, except for the class prefix; the behaviour
+ * overrides after them make idle mostly still and done play once. Artwork
+ * fills live in companion-art.ts; nothing here sets a color. */
+
+/* ---- rig (from the artwork) ---- */
+.oc {
+  overflow: visible;
+}
+.oc [class] {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.oc [class*='oc-on-'] {
+  display: none;
+}
+.oc.s-hero .oc-on-hero,
+.oc.s-idle .on-idle,
+.oc.s-thinking .oc-on-thinking,
+.oc.s-working .oc-on-working,
+.oc.s-done .oc-on-done,
+.oc.s-approval .oc-on-approval {
+  display: inline;
+}
+.oc.s-hero .oc-off-hero,
+.oc.s-idle .off-idle,
+.oc.s-thinking .oc-off-thinking,
+.oc.s-working .oc-off-working,
+.oc.s-done .oc-off-done,
+.oc.s-approval .oc-off-approval {
+  display: none;
+}
+.oc .oc-eyes-open {
+  animation: oc-blink 3.8s infinite;
+}
+@keyframes oc-blink {
+  0%,
+  45%,
+  51%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.08);
+  }
+}
+.oc .oc-dot {
+  animation: oc-dot 1.5s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.oc .oc-d2 {
+  animation-delay: 0.18s;
+}
+.oc .oc-d3 {
+  animation-delay: 0.36s;
+}
+@keyframes oc-dot {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(0.72);
+    opacity: 0.45;
+  }
+  22% {
+    transform: translateY(-5px) scale(1.12);
+    opacity: 1;
+  }
+}
+.oc .oc-badge {
+  animation: oc-pop 2.8s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+@keyframes oc-pop {
+  0%,
+  10% {
+    transform: scale(0);
+  }
+  22% {
+    transform: scale(1.18);
+  }
+  28%,
+  100% {
+    transform: scale(1);
+  }
+}
+.oc .oc-spark {
+  animation: oc-twinkle 1.4s ease-in-out infinite;
+}
+.oc .oc-sp2 {
+  animation-delay: 0.35s;
+}
+.oc .oc-sp3 {
+  animation-delay: 0.7s;
+}
+@keyframes oc-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(0.35) rotate(40deg);
+  }
+}
+.oc .oc-qb {
+  transform-origin: 50% 100%;
+  animation: oc-ask 2.4s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+@keyframes oc-ask {
+  0%,
+  46%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  8% {
+    transform: scale(1.16) rotate(-7deg);
+  }
+  20% {
+    transform: scale(1.06) rotate(6deg);
+  }
+  32% {
+    transform: scale(1.1) rotate(-4deg);
+  }
+}
+@keyframes oc-wave {
+  0%,
+  48%,
+  100% {
+    transform: rotate(0);
+  }
+  8% {
+    transform: rotate(var(--w1));
+  }
+  18% {
+    transform: rotate(var(--w2));
+  }
+  28% {
+    transform: rotate(var(--w1));
+  }
+  38% {
+    transform: rotate(var(--w2));
+  }
+}
+@keyframes oc-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(0.985, 1.02);
+  }
+}
+@keyframes oc-jump {
+  0% {
+    transform: translateY(0) scale(1.1, 0.86);
+  }
+  9% {
+    transform: translateY(-20px) scale(0.93, 1.08);
+  }
+  17% {
+    transform: translateY(0) scale(1.07, 0.92);
+  }
+  23%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes oc-gshrink {
+  0%,
+  17%,
+  23%,
+  100% {
+    transform: scale(1);
+    opacity: 0.2;
+  }
+  9% {
+    transform: scale(0.7);
+    opacity: 0.1;
+  }
+}
+.oc.s-done .oc-ground {
+  animation: oc-gshrink 2.8s infinite;
+}
+
+.oc-paige .oc-all,
+.oc-paige .oc-tilt {
+  transform-origin: 50% 100%;
+}
+.oc-paige .oc-flap {
+  transform-box: view-box;
+  transform-origin: 135px 55px;
+}
+.oc-paige .oc-armLup {
+  transform-origin: 100% 100%;
+  --w1: -16deg;
+  --w2: 8deg;
+}
+.oc-paige .oc-armRup {
+  transform-origin: 0% 100%;
+  --w1: 16deg;
+  --w2: -8deg;
+}
+.oc-paige.s-idle .oc-all,
+.oc-paige.s-hero .oc-all,
+.oc-paige.s-approval .oc-all {
+  animation: oc-breathe 3.2s ease-in-out infinite;
+}
+.oc-paige.s-idle .oc-flap,
+.oc-paige.s-hero .oc-flap {
+  animation: pg-flick 4.6s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+@keyframes pg-flick {
+  0%,
+  60%,
+  76%,
+  100% {
+    transform: rotate(45deg) scaleY(1) rotate(-45deg);
+  }
+  66% {
+    transform: rotate(45deg) scaleY(0.4) rotate(-45deg);
+  }
+  71% {
+    transform: rotate(45deg) scaleY(1.08) rotate(-45deg);
+  }
+}
+.oc-paige.s-hero .oc-armLup,
+.oc-paige.s-approval .oc-armLup {
+  animation: oc-wave 2.4s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+.oc-paige.s-thinking .oc-tilt {
+  transform: rotate(-5deg);
+  animation: pg-ponder 3.2s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes pg-ponder {
+  0%,
+  40% {
+    transform: rotate(-5deg);
+  }
+  50%,
+  90% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(-5deg);
+  }
+}
+.oc-paige.s-thinking .oc-eyes {
+  transform: translate(4px, -5px);
+  animation: pg-look 3.2s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes pg-look {
+  0%,
+  40% {
+    transform: translate(4px, -5px);
+  }
+  50%,
+  90% {
+    transform: translate(-4px, -5px);
+  }
+  100% {
+    transform: translate(4px, -5px);
+  }
+}
+.oc-paige.s-thinking .oc-flap {
+  animation: pg-flick 1.6s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+.oc-paige.s-working .oc-eyes {
+  transform: translate(1px, 5px);
+  animation: pg-scan 2.6s linear infinite;
+}
+@keyframes pg-scan {
+  0% {
+    transform: translate(-3px, 5px);
+  }
+  35% {
+    transform: translate(3px, 5px);
+  }
+  42% {
+    transform: translate(-3px, 6px);
+  }
+  72%,
+  100% {
+    transform: translate(1px, 6px);
+  }
+}
+.oc-paige .oc-ink {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.oc-paige.s-working .oc-i1 {
+  animation: pg-ink1 2.6s linear infinite;
+}
+.oc-paige.s-working .oc-i2 {
+  animation: pg-ink2 2.6s linear infinite;
+}
+@keyframes pg-ink1 {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  35%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes pg-ink2 {
+  0%,
+  42% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+  }
+  72%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.oc-paige.s-working .oc-pencil {
+  animation: pg-pencil 2.6s linear infinite;
+}
+@keyframes pg-pencil {
+  0% {
+    transform: translate(-40px, -14px);
+  }
+  35% {
+    transform: translate(20px, -14px);
+  }
+  42% {
+    transform: translate(-40px, 0);
+  }
+  72%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.oc-paige.s-working .oc-tilt {
+  animation: pg-nod 0.65s ease-in-out infinite;
+}
+@keyframes pg-nod {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+.oc-paige.s-done .oc-all {
+  animation: oc-jump 2.8s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.oc-paige.s-done .oc-armLup,
+.oc-paige.s-done .oc-armRup {
+  animation: oc-wave 2.8s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+
+.oc-blink .oc-all,
+.oc-blink .oc-tilt {
+  transform-origin: 50% 100%;
+}
+.oc-blink .oc-hornL {
+  transform-origin: 100% 100%;
+}
+.oc-blink .oc-hornR {
+  transform-origin: 0% 100%;
+}
+.oc-blink .oc-armRup {
+  transform-origin: 0% 100%;
+  --w1: 16deg;
+  --w2: -8deg;
+}
+.oc-blink .oc-armLup {
+  transform-origin: 100% 100%;
+  --w1: -16deg;
+  --w2: 8deg;
+}
+.oc-blink.s-idle .oc-all,
+.oc-blink.s-hero .oc-all,
+.oc-blink.s-approval .oc-all {
+  animation: oc-breathe 3s ease-in-out infinite;
+}
+.oc-blink.s-idle .oc-hornL,
+.oc-blink.s-hero .oc-hornL {
+  animation: bl-twL 4.2s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+.oc-blink.s-idle .oc-hornR,
+.oc-blink.s-hero .oc-hornR {
+  animation: bl-twR 4.2s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+@keyframes bl-twL {
+  0%,
+  62%,
+  78%,
+  100% {
+    transform: rotate(0);
+  }
+  68% {
+    transform: rotate(-9deg);
+  }
+  73% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes bl-twR {
+  0%,
+  66%,
+  82%,
+  100% {
+    transform: rotate(0);
+  }
+  72% {
+    transform: rotate(9deg);
+  }
+  77% {
+    transform: rotate(-3deg);
+  }
+}
+.oc-blink.s-hero .oc-armRup,
+.oc-blink.s-approval .oc-armRup {
+  animation: oc-wave 2.4s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+.oc-blink.s-thinking .oc-hop {
+  transform: translateX(30px);
+}
+.oc-blink.s-thinking .oc-tilt {
+  transform: rotate(5deg);
+  animation: bl-ponder 3s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes bl-ponder {
+  0%,
+  40% {
+    transform: rotate(5deg);
+  }
+  50%,
+  90% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(5deg);
+  }
+}
+.oc-blink.s-thinking .oc-eyes {
+  transform: translate(-3px, -4px);
+  animation: bl-look 3s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes bl-look {
+  0%,
+  40% {
+    transform: translate(-3px, -4px);
+  }
+  50%,
+  90% {
+    transform: translate(3px, -4px);
+  }
+  100% {
+    transform: translate(-3px, -4px);
+  }
+}
+.oc-blink.s-thinking .oc-hornL {
+  animation: bl-twL 1.5s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+.oc-blink.s-thinking .oc-hornR {
+  animation: bl-twR 1.5s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+.oc-blink.s-working .oc-hop {
+  transform: translateX(42px);
+  animation: bl-hop 3s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+@keyframes bl-hop {
+  0%,
+  7% {
+    transform: translate(-70px, 0);
+  }
+  10% {
+    transform: translate(-48px, -9px);
+  }
+  14%,
+  29% {
+    transform: translate(-24px, 0);
+  }
+  32% {
+    transform: translate(-9px, -9px);
+  }
+  36%,
+  51% {
+    transform: translate(6px, 0);
+  }
+  54% {
+    transform: translate(24px, -9px);
+  }
+  58%,
+  90% {
+    transform: translate(42px, 0);
+  }
+  95% {
+    transform: translate(-14px, -14px);
+  }
+  100% {
+    transform: translate(-70px, 0);
+  }
+}
+.oc-blink.s-working .oc-all {
+  animation: bl-land 3s ease-out infinite;
+}
+@keyframes bl-land {
+  0%,
+  12%,
+  20%,
+  34%,
+  42%,
+  56%,
+  64%,
+  100% {
+    transform: scale(1, 1);
+  }
+  15%,
+  37%,
+  59% {
+    transform: scale(1.08, 0.9);
+  }
+}
+.oc-blink .oc-word {
+  transform-origin: 0% 50%;
+}
+.oc-blink.s-working .oc-w1 {
+  animation: bl-w1 3s cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+}
+.oc-blink.s-working .oc-w2 {
+  animation: bl-w2 3s cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+}
+.oc-blink.s-working .oc-w3 {
+  animation: bl-w3 3s cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+}
+@keyframes bl-w1 {
+  0%,
+  8% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  15%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  93%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes bl-w2 {
+  0%,
+  30% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  37%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  93%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes bl-w3 {
+  0%,
+  52% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  59%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  93%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.oc-blink.s-working .oc-eyes {
+  transform: translate(-3px, 2px);
+}
+.oc-blink.s-done .oc-all {
+  animation: oc-jump 2.8s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.oc-blink.s-done .oc-armLup,
+.oc-blink.s-done .oc-armRup {
+  animation: oc-wave 2.8s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+.oc-blink .oc-caretline {
+  animation: bl-caret 1.06s steps(1) infinite;
+}
+@keyframes bl-caret {
+  0% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+.oc-plume .oc-rot {
+  transform-box: view-box;
+  transform-origin: 100px 181px;
+  transform: rotate(9deg);
+}
+.oc-plume .oc-feather {
+  transform-origin: 50% 100%;
+}
+.oc-plume .oc-wing {
+  transform-origin: 0% 100%;
+  --w1: 22deg;
+  --w2: -10deg;
+}
+.oc-plume .oc-wingL {
+  transform-origin: 100% 100%;
+  --w1: -22deg;
+  --w2: 10deg;
+}
+.oc-plume.s-idle .oc-pos,
+.oc-plume.s-hero .oc-pos,
+.oc-plume.s-approval .oc-pos,
+.oc-plume.s-thinking .oc-pos {
+  animation: pl-float 3s ease-in-out infinite;
+}
+@keyframes pl-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.oc-plume.s-idle .oc-rot,
+.oc-plume.s-hero .oc-rot {
+  animation: pl-sway 3s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes pl-sway {
+  0%,
+  100% {
+    transform: rotate(9deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.oc-plume.s-idle .oc-feather,
+.oc-plume.s-hero .oc-feather {
+  animation: pl-squish 4.4s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+}
+@keyframes pl-squish {
+  0%,
+  64%,
+  78%,
+  100% {
+    transform: scale(1, 1);
+  }
+  69% {
+    transform: scale(1.07, 0.93);
+  }
+  73% {
+    transform: scale(0.97, 1.04);
+  }
+}
+.oc-plume.s-hero .oc-wing,
+.oc-plume.s-approval .oc-wing {
+  animation: oc-wave 2.4s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+.oc-plume.s-thinking .oc-rot {
+  transform: rotate(-8deg);
+  animation: pl-ponder 3.2s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes pl-ponder {
+  0%,
+  40% {
+    transform: rotate(-8deg);
+  }
+  50%,
+  90% {
+    transform: rotate(12deg);
+  }
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+.oc-plume.s-thinking .oc-eyes {
+  transform: translate(2.5px, -3px);
+  animation: pl-look 3.2s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes pl-look {
+  0%,
+  40% {
+    transform: translate(2.5px, -3px);
+  }
+  50%,
+  90% {
+    transform: translate(-2.5px, -3px);
+  }
+  100% {
+    transform: translate(2.5px, -3px);
+  }
+}
+.oc-plume.s-working .oc-ground {
+  display: none;
+}
+.oc-plume.s-working .oc-rot {
+  transform: rotate(24deg);
+}
+.oc-plume.s-working .oc-pos {
+  animation: pl-write 2.6s linear infinite;
+}
+@keyframes pl-write {
+  0% {
+    transform: translateX(-70px);
+  }
+  70%,
+  92% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+.oc-plume .oc-scribble {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.oc-plume.s-working .oc-scribble {
+  animation: pl-ink 2.6s linear infinite;
+}
+@keyframes pl-ink {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  70%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.oc-plume.s-working .oc-feather {
+  animation: pl-wiggle 0.37s ease-in-out infinite;
+}
+@keyframes pl-wiggle {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+.oc-plume.s-working .oc-eyes {
+  transform: translate(-2px, 3px);
+}
+.oc-plume.s-done .oc-pos {
+  transform-origin: 50% 100%;
+  animation: oc-jump 2.8s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.oc-plume.s-done .oc-rot {
+  animation: pl-twirl 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes pl-twirl {
+  0% {
+    transform: rotate(9deg);
+  }
+  9% {
+    transform: rotate(-12deg);
+  }
+  17% {
+    transform: rotate(16deg);
+  }
+  23%,
+  100% {
+    transform: rotate(9deg);
+  }
+}
+.oc-plume.s-done .oc-wing,
+.oc-plume.s-done .oc-wingL {
+  animation: oc-wave 2.8s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+.oc-plume.s-approval .oc-rot {
+  animation: pl-lean 2.4s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+@keyframes pl-lean {
+  0%,
+  46%,
+  100% {
+    transform: rotate(9deg);
+  }
+  10% {
+    transform: rotate(15deg);
+  }
+}
+
+/* ---- behaviour ---- */
+
+/* idle is mostly still: only the occasional eye blink (and Blink's caret) */
+.oc.s-idle .oc-all,
+.oc.s-idle .oc-tilt,
+.oc.s-idle .oc-flap,
+.oc.s-idle .oc-hornL,
+.oc.s-idle .oc-hornR,
+.oc.s-idle .oc-pos,
+.oc.s-idle .oc-rot,
+.oc.s-idle .oc-feather {
+  animation: none;
+}
+.oc.s-idle .oc-eyes-open {
+  animation-duration: 6.4s;
+}
+.oc-blink.s-idle .oc-caretline {
+  animation-duration: 2.4s;
+}
+
+/* done plays once, then the panel switches the pose back to idle */
+.oc.s-done [class] {
+  animation-iteration-count: 1;
+}
+
+/* still mode, reduced motion and hidden documents: poses change, nothing moves */
+.oc.oc-still,
+.oc.oc-still [class] {
+  animation: none !important;
+}
+.oc.oc-paused [class] {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc [class] {
+    animation: none !important;
+  }
+}
+
+/* ---- AI panel pieces ---- */
+
+.companion-art {
+  display: block;
+  flex: none;
+}
+
+/* panel title: still companion + name + small AI tag */
+.companion-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.companion-title-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14em;
+}
+.companion-ai-tag {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+/* empty panel: large companion + greeting above the app's own copy */
+.companion-greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.companion-greeting-line {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* small fixed slot right above the composer while a chat is open */
+.companion-perch {
+  display: flex;
+  justify-content: flex-start;
+  padding-inline-start: 6px;
+  margin-bottom: -4px;
+  pointer-events: none;
+}
+
+/* outside the composer: line up with the composer card's 12px inset */
+.companion-perch-standalone {
+  padding-inline-start: 18px;
+  padding-top: 4px;
+}

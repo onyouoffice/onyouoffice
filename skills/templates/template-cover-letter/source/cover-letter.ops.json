@@ -1,0 +1,64 @@
+{
+  "batches": [
+    [
+      {
+        "op": "set_page_setup",
+        "margins": { "top": "2.1cm", "right": "2.1cm", "bottom": "2.1cm", "left": "2.1cm" }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Normal",
+        "run": { "fontSize": 11 },
+        "paragraph": { "spaceAfter": "11pt", "lineSpacing": 1.4 }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Heading1",
+        "run": { "fontSize": 40, "color": "#1F57C3" },
+        "paragraph": { "spaceAfter": "0pt", "lineSpacing": 0.9 }
+      },
+      {
+        "op": "applyStyle",
+        "target": { "blockIndexes": { "$blocks": "^Seattle, WA 98101" } },
+        "styleId": "OnyouMeta"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": { "blockIndexes": { "$blocks": "^Seattle, WA 98101" } },
+        "align": "right",
+        "lineSpacing": 1.3,
+        "spaceAfter": 720
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": { "blockIndexes": { "$blocks": "^March 3, 2027$" } },
+        "spaceAfter": 440
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": { "blockIndexes": { "$blocks": "^Daniel Reyes" } },
+        "lineSpacing": 1.25,
+        "spaceAfter": 440
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": { "blockIndexes": { "$blocks": "^Sincerely,$" } },
+        "spaceBefore": 220,
+        "spaceAfter": 640
+      },
+      {
+        "op": "setFont",
+        "target": { "blockIndexes": { "$blocks": "^Emma Collins$" } },
+        "bold": true
+      },
+      {
+        "op": "set_properties",
+        "core": {
+          "title": "Cover letter",
+          "creator": "Onyou Office",
+          "lastModifiedBy": "Onyou Office"
+        }
+      }
+    ]
+  ]
+}

@@ -1,0 +1,401 @@
+[
+  {
+    "op": "merge_cells",
+    "range": "A1:C1"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A2:C2"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A3:C3"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A4:C4"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A6:B6"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A7:C7"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A8:D8"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A27:C27"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A28:C28"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A29:C29"
+  },
+  {
+    "op": "merge_cells",
+    "range": "A30:C30"
+  },
+  {
+    "op": "merge_cells",
+    "range": "D27:F27"
+  },
+  {
+    "op": "merge_cells",
+    "range": "D28:F28"
+  },
+  {
+    "op": "merge_cells",
+    "range": "D29:F29"
+  },
+  {
+    "op": "merge_cells",
+    "range": "D30:F30"
+  },
+  {
+    "op": "merge_cells",
+    "range": "D31:F31"
+  },
+  {
+    "op": "format_range",
+    "range": "A1:F32",
+    "format": {
+      "fontFamily": "Aptos",
+      "fontSize": 10,
+      "fontColor": "#1A1A1A",
+      "verticalAlign": "center"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A1",
+    "format": {
+      "bold": true,
+      "fontSize": 14
+    }
+  },
+  {
+    "op": "merge_cells",
+    "range": "E1:F1"
+  },
+  {
+    "op": "format_range",
+    "range": "E1",
+    "format": {
+      "bold": true,
+      "fontSize": 24,
+      "fontColor": "#1F57C3",
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A2:A4",
+    "format": {
+      "fontColor": "#6B6B6B",
+      "fontSize": 9
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "E2:E4",
+    "format": {
+      "fontColor": "#6B6B6B",
+      "fontSize": 9,
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F2:F4",
+    "format": {
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F3:F4",
+    "format": {
+      "numberFormat": "mmm d, yyyy"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F4",
+    "format": {
+      "fillColor": "#F3F4F6"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A6",
+    "format": {
+      "bold": true,
+      "fontSize": 8,
+      "fontColor": "#6B6B6B"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "E6:F6",
+    "format": {
+      "bold": true,
+      "fontSize": 8,
+      "fontColor": "#6B6B6B",
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "merge_cells",
+    "range": "E6:F6"
+  },
+  {
+    "op": "format_range",
+    "range": "A7",
+    "format": {
+      "bold": true,
+      "fontSize": 12
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A8",
+    "format": {
+      "fontColor": "#6B6B6B"
+    }
+  },
+  {
+    "op": "merge_cells",
+    "range": "E7:F8"
+  },
+  {
+    "op": "format_range",
+    "range": "E7",
+    "format": {
+      "bold": true,
+      "fontSize": 22,
+      "fontColor": "#1F57C3",
+      "horizontalAlign": "right",
+      "numberFormat": "$#,##0.00;-$#,##0.00;\"–\""
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A10:F10",
+    "format": {
+      "bold": true,
+      "fontSize": 9,
+      "fontColor": "#FFFFFF",
+      "fillColor": "#1A1A1A"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "C10:F10",
+    "format": {
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A11:A20",
+    "format": {
+      "fontColor": "#6B6B6B",
+      "horizontalAlign": "left"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A11:F20",
+    "format": {
+      "border": {
+        "type": "bottom",
+        "color": "#D6D6D6"
+      }
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "D11:D20",
+    "format": {
+      "numberFormat": "$#,##0.00;-$#,##0.00;\"–\""
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "E11:E20",
+    "format": {
+      "numberFormat": "0%"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F11:F20",
+    "format": {
+      "numberFormat": "$#,##0.00;-$#,##0.00;\"–\"",
+      "fillColor": "#F3F4F6"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "E22:E25",
+    "format": {
+      "horizontalAlign": "right",
+      "fontColor": "#6B6B6B"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F22:F25",
+    "format": {
+      "numberFormat": "$#,##0.00;-$#,##0.00;\"–\""
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F22",
+    "format": {
+      "fillColor": "#F3F4F6"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F24",
+    "format": {
+      "fillColor": "#F3F4F6"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "E25:F25",
+    "format": {
+      "bold": true,
+      "fontSize": 12,
+      "fontColor": "#FFFFFF",
+      "fillColor": "#1F57C3"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A27:D27",
+    "format": {
+      "bold": true,
+      "fontSize": 8,
+      "fontColor": "#6B6B6B"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A28:D31",
+    "format": {
+      "fontSize": 9
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "A27:F27",
+    "format": {
+      "border": {
+        "type": "top",
+        "color": "#1A1A1A"
+      }
+    }
+  },
+  {
+    "op": "set_col_width",
+    "column": "A",
+    "widthPx": 36
+  },
+  {
+    "op": "set_col_width",
+    "column": "B",
+    "widthPx": 300
+  },
+  {
+    "op": "set_col_width",
+    "column": "C",
+    "widthPx": 56
+  },
+  {
+    "op": "set_col_width",
+    "column": "D",
+    "widthPx": 100
+  },
+  {
+    "op": "set_col_width",
+    "column": "E",
+    "widthPx": 84
+  },
+  {
+    "op": "set_col_width",
+    "column": "F",
+    "widthPx": 120
+  },
+  {
+    "op": "set_row_height",
+    "row": 1,
+    "heightPoints": 34
+  },
+  {
+    "op": "set_row_height",
+    "row": 10,
+    "heightPoints": 22
+  },
+  {
+    "op": "set_row_height",
+    "row": 11,
+    "count": 10,
+    "heightPoints": 20
+  },
+  {
+    "op": "set_row_height",
+    "row": 25,
+    "heightPoints": 22
+  },
+  {
+    "op": "set_data_validation",
+    "range": "E11:E20",
+    "validation": {
+      "kind": "numberBetween",
+      "min": 0,
+      "max": 1
+    }
+  },
+  {
+    "op": "set_page_setup",
+    "orientation": "portrait",
+    "paperSize": 9,
+    "fitToWidth": 1,
+    "fitToHeight": 1,
+    "margins": "narrow",
+    "printArea": "A1:F31"
+  },
+  {
+    "op": "format_range",
+    "range": "C11:F20",
+    "format": {
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "F22:F25",
+    "format": {
+      "horizontalAlign": "right"
+    }
+  },
+  {
+    "op": "format_range",
+    "range": "E7",
+    "format": {
+      "horizontalAlign": "right"
+    }
+  }
+]

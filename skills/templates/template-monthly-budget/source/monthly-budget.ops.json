@@ -1,0 +1,567 @@
+{
+  "batches": [
+    [
+      {
+        "op": "merge_cells",
+        "sheet": "Summary",
+        "range": "A1:E1"
+      },
+      {
+        "op": "merge_cells",
+        "sheet": "Summary",
+        "range": "A2:E2"
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "A1:F14",
+        "format": {
+          "fontFamily": "Aptos",
+          "fontSize": 10,
+          "fontColor": "#1A1A1A",
+          "verticalAlign": "center"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A1:E28",
+        "format": {
+          "fontFamily": "Aptos",
+          "fontSize": 10,
+          "fontColor": "#1A1A1A",
+          "verticalAlign": "center"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "A1:N6",
+        "format": {
+          "fontFamily": "Aptos",
+          "fontSize": 10,
+          "fontColor": "#1A1A1A",
+          "verticalAlign": "center"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "A1",
+        "format": {
+          "bold": true,
+          "fontSize": 22
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "A2",
+        "format": {
+          "fontColor": "#6B6B6B"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "B4:E4",
+        "format": {
+          "bold": true,
+          "fontSize": 8,
+          "fontColor": "#6B6B6B",
+          "fillColor": "#F3F4F6"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "B5:E5",
+        "format": {
+          "bold": true,
+          "fontSize": 18,
+          "numberFormat": "$#,##0;-$#,##0;\"–\"",
+          "fillColor": "#F3F4F6",
+          "horizontalAlign": "left"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "D5",
+        "format": {
+          "fontColor": "#1F57C3"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "E5",
+        "format": {
+          "numberFormat": "0%"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "E6",
+        "format": {
+          "fontColor": "#1F57C3",
+          "fontSize": 8
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "B8:D8",
+        "format": {
+          "bold": true,
+          "fontSize": 9,
+          "fontColor": "#6B6B6B",
+          "border": {
+            "type": "bottom",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "C8:D8",
+        "format": {
+          "horizontalAlign": "right"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "C9:D12",
+        "format": {
+          "numberFormat": "$#,##0;-$#,##0;\"–\"",
+          "horizontalAlign": "right"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Summary",
+        "range": "B9:D12",
+        "format": {
+          "border": {
+            "type": "bottom",
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "set_col_width",
+        "sheet": "Summary",
+        "column": "A",
+        "widthPx": 24
+      },
+      {
+        "op": "set_col_width",
+        "sheet": "Summary",
+        "column": "B",
+        "count": 4,
+        "widthPx": 150
+      },
+      {
+        "op": "set_row_height",
+        "sheet": "Summary",
+        "row": 1,
+        "heightPoints": 34
+      },
+      {
+        "op": "set_row_height",
+        "sheet": "Summary",
+        "row": 4,
+        "heightPoints": 20
+      },
+      {
+        "op": "set_row_height",
+        "sheet": "Summary",
+        "row": 5,
+        "heightPoints": 34
+      },
+      {
+        "op": "add_chart",
+        "sheet": "Summary",
+        "chartType": "column",
+        "dataRange": "B8:D11",
+        "title": "Planned and actual by category",
+        "anchorCell": "B14"
+      },
+      {
+        "op": "set_page_setup",
+        "sheet": "Summary",
+        "orientation": "portrait",
+        "paperSize": 9,
+        "fitToWidth": 1,
+        "fitToHeight": 1
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A1:E1",
+        "format": {
+          "bold": true,
+          "fontSize": 9,
+          "fontColor": "#FFFFFF",
+          "fillColor": "#1A1A1A"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "B1:E1",
+        "format": {
+          "horizontalAlign": "right"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "B2:D28",
+        "format": {
+          "numberFormat": "$#,##0;-$#,##0;\"–\""
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "E2:E28",
+        "format": {
+          "numberFormat": "0%"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "D2:E28",
+        "format": {
+          "fillColor": "#F3F4F6"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A2:E28",
+        "format": {
+          "border": {
+            "type": "bottom",
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "set_freeze",
+        "sheet": "Budget",
+        "rows": 1,
+        "columns": 0
+      },
+      {
+        "op": "set_col_width",
+        "sheet": "Budget",
+        "column": "A",
+        "widthPx": 200
+      },
+      {
+        "op": "set_col_width",
+        "sheet": "Budget",
+        "column": "B",
+        "count": 4,
+        "widthPx": 110
+      },
+      {
+        "op": "add_conditional_format",
+        "sheet": "Budget",
+        "range": "D2:D28",
+        "rule": {
+          "kind": "number",
+          "operator": "lessThan",
+          "value": 0,
+          "format": {
+            "fontColor": "#B42318"
+          }
+        }
+      },
+      {
+        "op": "set_page_setup",
+        "sheet": "Budget",
+        "orientation": "portrait",
+        "paperSize": 9,
+        "fitToWidth": 1,
+        "fitToHeight": 1,
+        "printTitles": "$1:$1"
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A2:E2",
+        "format": {
+          "bold": true,
+          "fontSize": 8,
+          "fontColor": "#1F57C3",
+          "fillColor": null
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A7:E7",
+        "format": {
+          "bold": true,
+          "fontSize": 8,
+          "fontColor": "#1F57C3",
+          "fillColor": null
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A14:E14",
+        "format": {
+          "bold": true,
+          "fontSize": 8,
+          "fontColor": "#1F57C3",
+          "fillColor": null
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A21:E21",
+        "format": {
+          "bold": true,
+          "fontSize": 8,
+          "fontColor": "#1F57C3",
+          "fillColor": null
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A6:E6",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A13:E13",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A20:E20",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A25:E25",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A27:E27",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A28:E28",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Budget",
+        "range": "A28:C28",
+        "format": {
+          "fillColor": "#1F57C3",
+          "fontColor": "#FFFFFF"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "A1:N1",
+        "format": {
+          "bold": true,
+          "fontSize": 9,
+          "fontColor": "#FFFFFF",
+          "fillColor": "#1A1A1A",
+          "horizontalAlign": "right"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "A1",
+        "format": {
+          "horizontalAlign": "left"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "B2:N6",
+        "format": {
+          "numberFormat": "$#,##0;-$#,##0;\"–\""
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "N2:N6",
+        "format": {
+          "bold": true,
+          "fillColor": "#F3F4F6"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "B6:M6",
+        "format": {
+          "fillColor": "#F3F4F6"
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "A6:N6",
+        "format": {
+          "bold": true,
+          "border": {
+            "type": "top",
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "format_range",
+        "sheet": "Monthly",
+        "range": "A2:N5",
+        "format": {
+          "border": {
+            "type": "bottom",
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "set_freeze",
+        "sheet": "Monthly",
+        "rows": 1,
+        "columns": 1
+      },
+      {
+        "op": "set_col_width",
+        "sheet": "Monthly",
+        "column": "A",
+        "widthPx": 140
+      },
+      {
+        "op": "set_col_width",
+        "sheet": "Monthly",
+        "column": "B",
+        "count": 13,
+        "widthPx": 76
+      },
+      {
+        "op": "add_conditional_format",
+        "sheet": "Monthly",
+        "range": "B6:N6",
+        "rule": {
+          "kind": "number",
+          "operator": "lessThan",
+          "value": 0,
+          "format": {
+            "fontColor": "#B42318"
+          }
+        }
+      },
+      {
+        "op": "set_page_setup",
+        "sheet": "Monthly",
+        "orientation": "landscape",
+        "paperSize": 9,
+        "fitToWidth": 1,
+        "fitToHeight": 1
+      },
+      {
+        "op": "format_range",
+        "range": "B2:E28",
+        "format": {
+          "horizontalAlign": "right"
+        },
+        "sheet": "Budget"
+      },
+      {
+        "op": "format_range",
+        "range": "B2:N6",
+        "format": {
+          "horizontalAlign": "right"
+        },
+        "sheet": "Monthly"
+      },
+      {
+        "op": "format_range",
+        "range": "C9:D12",
+        "format": {
+          "horizontalAlign": "right"
+        },
+        "sheet": "Summary"
+      }
+    ],
+    [
+      {
+        "op": "edit_chart",
+        "sheet": "Summary",
+        "chartPath": "xl/charts/chart1.xml",
+        "seriesColors": {
+          "0": "#9CA3AF",
+          "1": "#1F57C3"
+        },
+        "legend": "bottom"
+      }
+    ]
+  ]
+}

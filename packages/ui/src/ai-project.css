@@ -1,0 +1,65 @@
+/* Composer project chip (Projects). Chrome tokens only; the menu reuses the
+ * .ai-plus-pop / .ai-plus-item family from ai-skills.css. */
+
+.ai-project {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 32px;
+  max-width: 130px;
+}
+
+.ai-project-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-30);
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ai-project-chip:hover,
+.ai-project-chip.open {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ai-project-chip.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ai-project-chip:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ai-project-chip svg {
+  flex-shrink: 0;
+}
+
+.ai-project-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-project-pop .ai-plus-item:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+  background: none;
+}
+
+.ai-project-pop .ai-project-current {
+  color: var(--accent);
+  font-weight: 600;
+}

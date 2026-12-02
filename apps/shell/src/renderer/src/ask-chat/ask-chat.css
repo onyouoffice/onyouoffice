@@ -1,0 +1,196 @@
+/* Ask chat additions: edit a sent question, switch its versions, rename a conversation. */
+
+.kb-ask-user {
+  position: relative;
+}
+
+/* the edit pencil and version switcher sit under the bubble, quiet until wanted */
+.kb-ask-user-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin: 4px -6px -4px 0;
+}
+
+.kb-ask-edit-btn,
+.kb-ask-versions button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  border-radius: var(--radius-6);
+  padding: 2px 5px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.kb-ask-edit-btn {
+  opacity: 0;
+}
+
+.kb-ask-user:hover .kb-ask-edit-btn,
+.kb-ask-edit-btn:focus-visible {
+  opacity: 1;
+}
+
+.kb-ask-edit-btn:hover:not(:disabled),
+.kb-ask-versions button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.kb-ask-edit-btn:disabled,
+.kb-ask-versions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kb-ask-edit-btn:focus-visible,
+.kb-ask-versions button:focus-visible,
+.kb-ask-thread-ren:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kb-ask-versions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.kb-ask-versions-count {
+  min-width: 2.6em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-ask-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: min(420px, 70vw);
+}
+
+.kb-ask-edit-input {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+
+.kb-ask-edit-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.kb-ask-edit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.kb-ask-edit-hint {
+  margin-right: auto;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.kb-ask-edit-send:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* conversation chips: the pencil shows on the open chip, and on hover or focus of the others */
+.kb-ask-thread-ren {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  line-height: 1;
+  padding: 2px 3px;
+  border-radius: var(--radius-6);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+}
+
+.kb-ask-thread-chip.active .kb-ask-thread-ren,
+.kb-ask-thread-chip:hover .kb-ask-thread-ren,
+.kb-ask-thread-chip:focus-within .kb-ask-thread-ren {
+  display: inline-flex;
+}
+
+.kb-ask-thread-ren:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.kb-ask-thread-rename {
+  min-width: 0;
+  width: 160px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 4px 3px 10px;
+  outline: none;
+}
+
+/* Quiet divider on an answer whose earlier turns were folded into a summary.
+   The answer stretches to the column so the rule spans it; answers carry no
+   bubble, so the wider box looks the same. */
+.kb-ask-assistant:has(> .kb-ask-compacted) {
+  align-self: stretch;
+}
+
+.kb-ask-compacted {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.kb-ask-compacted::before,
+.kb-ask-compacted::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* after a past conversation is reopened: its other documents (each opens on click) and missing ones */
+.kb-ask-chat-docs {
+  margin: 4px 2px 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.kb-ask-chat-docs p {
+  margin: 0 0 2px;
+}
+.kb-ask-chat-doc {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+.kb-ask-chat-doc:hover {
+  text-decoration: underline;
+}
+.kb-ask-chat-doc:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 2px;
+}

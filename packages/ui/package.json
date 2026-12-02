@@ -1,0 +1,66 @@
+{
+  "name": "@genoffice/ui",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared renderer UI components for the office apps (AI panel composer, icons); styling stays per-app via the shared class names",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
+    "./live-edit": "./src/live-edit.ts",
+    "./measurement": "./src/measurement.ts",
+    "./use-measurement-unit": "./src/use-measurement-unit.ts",
+    "./features": "./src/features.ts",
+    "./onyou-ai-ui": "./src/onyou-ai/index.ts",
+    "./onyou-ai.css": "./src/onyou-ai/onyou-ai.css",
+    "./tokens.css": "./src/tokens.css",
+    "./screentip.css": "./src/screentip.css",
+    "./color-picker.css": "./src/color-picker.css",
+    "./dropdown.css": "./src/dropdown.css",
+    "./find-panel.css": "./src/find-panel.css",
+    "./ribbon-collapse.css": "./src/ribbon-collapse.css",
+    "./markdown.css": "./src/markdown.css",
+    "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",
+    "./ai-scope-quote.css": "./src/ai-scope-quote.css",
+    "./ai-queue-strip.css": "./src/ai-queue-strip.css",
+    "./ai-usage.css": "./src/ai-usage.css",
+    "./ai-previous-chat.css": "./src/ai-previous-chat.css",
+    "./image-dialogs.css": "./src/image-dialogs.css",
+    "./image-viewer.css": "./src/image-viewer.css",
+    "./fonts/*": "./src/fonts/*",
+    "./ai-model-picker.css": "./src/ai-model-picker.css",
+    "./ai-skills.css": "./src/ai-skills.css",
+    "./ai-project.css": "./src/ai-project.css",
+    "./ai-composer.css": "./src/ai-composer.css",
+    "./strings-projects": "./src/strings-projects.ts",
+    "./ai-project": "./src/ai-project.tsx",
+    "./voice-bridge": "./src/voice/voice-bridge.ts",
+    "./dictation-shortcut": "./src/voice/dictation-shortcut.ts",
+    "./hosted-run-bridge": "./src/hosted-run-bridge.ts",
+    "./chat-column-bridge": "./src/chat-column-bridge.ts",
+    "./onyou-ai": "./src/onyou-ai.ts",
+    "./voice-dictation.css": "./src/voice/voice-dictation.css",
+    "./rich-markdown": "./src/rich-markdown/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@genoffice/i18n": "*",
+    "@genoffice/pptx-render": "*",
+    "@genoffice/agent-core": "*",
+    "@genoffice/ai-provider": "*",
+    "katex": "^0.18.2",
+    "mermaid": "^11.17.2"
+  }
+}

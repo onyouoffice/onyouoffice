@@ -1,0 +1,602 @@
+{
+  "batches": [
+    [
+      {
+        "op": "define_style",
+        "styleId": "Heading2",
+        "run": {
+          "color": "#1A1A1A"
+        },
+        "paragraph": {
+          "spaceBefore": "18pt",
+          "spaceAfter": "8pt"
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Heading3",
+        "run": {
+          "fontSize": 11
+        },
+        "paragraph": {
+          "spaceBefore": "8pt",
+          "spaceAfter": "2pt"
+        }
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 2
+        },
+        "borders": "b"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading"
+        },
+        "text": "01",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading"
+        },
+        "text": "02",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading"
+        },
+        "text": "03",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading"
+        },
+        "text": "04",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "nodeType": "docHeading"
+        },
+        "text": "05",
+        "color": "#1F57C3"
+      },
+      {
+        "op": "applyStyle",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Quillwick Labs · Product team$"
+          }
+        },
+        "styleId": "OnyouLabel"
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Quillwick Labs · Product team$"
+          }
+        },
+        "fontSize": 9,
+        "color": "#1A1A1A"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Quillwick Labs · Product team$"
+          }
+        },
+        "spaceAfter": 120
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Meeting minutes$"
+          }
+        },
+        "spaceAfter": 240
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^TaskOwner"
+            }
+          ]
+        },
+        "vAlign": "top",
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 0.5,
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "borders": {
+          "all": null
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "colEnd": 3
+        },
+        "borders": {
+          "all": null,
+          "top": {
+            "style": "single",
+            "width": 1,
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "range": {
+          "row": 1,
+          "col": 0,
+          "colEnd": 3
+        },
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 0.5,
+            "color": "#D6D6D6"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "borders": {
+          "all": null
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^TaskOwner"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "colEnd": 3
+        },
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 1,
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^TaskOwner"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 4
+        },
+        "width": "9cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^TaskOwner"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 4,
+          "colEnd": 3
+        },
+        "width": "2.66cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "fill": null
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 1
+        },
+        "width": "3.6cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 1
+        },
+        "width": "3.4cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 2,
+          "rowEnd": 1
+        },
+        "width": "5.6cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 3,
+          "rowEnd": 1
+        },
+        "width": "4.4cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "fill": null
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 3
+        },
+        "width": "3.6cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 3
+        },
+        "width": "4.9cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 2,
+          "rowEnd": 3
+        },
+        "width": "3.6cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 3,
+          "rowEnd": 3
+        },
+        "width": "4.9cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^TaskOwner"
+            }
+          ]
+        },
+        "fill": null
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "fontSize": 10.5,
+        "bold": true
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "text": "DATE",
+        "fontSize": 8,
+        "bold": true,
+        "color": "#6B6B6B",
+        "matchCase": true
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "text": "TIME",
+        "fontSize": 8,
+        "bold": true,
+        "color": "#6B6B6B",
+        "matchCase": true
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "text": "LOCATION",
+        "fontSize": 8,
+        "bold": true,
+        "color": "#6B6B6B",
+        "matchCase": true
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^DATETIME"
+            }
+          ]
+        },
+        "text": "MINUTE-TAKER",
+        "fontSize": 8,
+        "bold": true,
+        "color": "#6B6B6B",
+        "matchCase": true
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "text": "NAME",
+        "fontSize": 8,
+        "bold": true,
+        "color": "#6B6B6B",
+        "matchCase": true
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^NAMEROLE"
+            }
+          ]
+        },
+        "text": "ROLE",
+        "fontSize": 8,
+        "bold": true,
+        "color": "#6B6B6B",
+        "matchCase": true
+      },
+      {
+        "op": "applyStyle",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Absent:"
+          }
+        },
+        "styleId": "OnyouMeta"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Absent:"
+          }
+        },
+        "spaceBefore": 80
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Notes: "
+          }
+        },
+        "shadingFill": "#F3F4F6",
+        "spaceBefore": 480,
+        "indentLeft": 120,
+        "indentRight": 120
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Notes: "
+          }
+        },
+        "fontSize": 9,
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Notes: "
+          }
+        },
+        "text": "Notes:",
+        "bold": true,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "set_header_footer",
+        "kind": "footer",
+        "text": "Meeting minutes · Page {PAGE} of {NUMPAGES}"
+      },
+      {
+        "op": "define_style",
+        "styleId": "Footer",
+        "name": "footer",
+        "type": "paragraph",
+        "basedOn": "Normal",
+        "run": {
+          "fontSize": 8,
+          "color": "#6B6B6B"
+        },
+        "paragraph": {
+          "align": "right",
+          "spaceAfter": "0pt"
+        }
+      },
+      {
+        "op": "set_properties",
+        "core": {
+          "title": "Meeting minutes",
+          "creator": "Onyou Office",
+          "lastModifiedBy": "Onyou Office"
+        }
+      }
+    ]
+  ]
+}

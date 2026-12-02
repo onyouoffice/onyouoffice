@@ -1,0 +1,173 @@
+{
+  "sheets": [
+    {
+      "name": "Summary",
+      "rows": [
+        ["Monthly budget"],
+        ["March 2027 \u00b7 planned against actual"],
+        [],
+        [null, "INCOME", "EXPENSES", "BALANCE", "% SPENT"],
+        [null, "=Budget!C6", "=Budget!C13+Budget!C20", "=B5-C5", "=IF(B5=0,0,C5/B5)"],
+        [
+          null,
+          null,
+          null,
+          null,
+          "=REPT(\"\u2588\",ROUND(MIN(E5,1)*20,0))&REPT(\"\u2591\",20-ROUND(MIN(E5,1)*20,0))"
+        ],
+        [],
+        [null, "Category", "Planned", "Actual"],
+        [null, "Fixed costs", "=Budget!B13", "=Budget!C13"],
+        [null, "Variable costs", "=Budget!B20", "=Budget!C20"],
+        [null, "Savings", "=Budget!B25", "=Budget!C25"],
+        [null, "Left over", "=Budget!B28", "=Budget!C28"]
+      ]
+    },
+    {
+      "name": "Budget",
+      "rows": [
+        ["Category", "Planned", "Actual", "Difference", "% of income"],
+        ["INCOME"],
+        ["Salary", 4200, 4200, "=C3-B3", "=IF($C$6=0,0,C3/$C$6)"],
+        ["Freelance work", 600, 750, "=C4-B4", "=IF($C$6=0,0,C4/$C$6)"],
+        ["Other income", 100, 60, "=C5-B5", "=IF($C$6=0,0,C5/$C$6)"],
+        ["Total income", "=SUM(B3:B5)", "=SUM(C3:C5)", "=C6-B6", "=IF($C$6=0,0,C6/$C$6)"],
+        ["FIXED COSTS"],
+        ["Rent", 1450, 1450, "=B8-C8", "=IF($C$6=0,0,C8/$C$6)"],
+        ["Utilities", 180, 196, "=B9-C9", "=IF($C$6=0,0,C9/$C$6)"],
+        ["Phone and internet", 85, 85, "=B10-C10", "=IF($C$6=0,0,C10/$C$6)"],
+        ["Insurance", 120, 120, "=B11-C11", "=IF($C$6=0,0,C11/$C$6)"],
+        ["Transport pass", 99, 99, "=B12-C12", "=IF($C$6=0,0,C12/$C$6)"],
+        ["Total fixed costs", "=SUM(B8:B12)", "=SUM(C8:C12)", "=B13-C13", "=IF($C$6=0,0,C13/$C$6)"],
+        ["VARIABLE COSTS"],
+        ["Groceries", 520, 586, "=B15-C15", "=IF($C$6=0,0,C15/$C$6)"],
+        ["Eating out", 180, 232, "=B16-C16", "=IF($C$6=0,0,C16/$C$6)"],
+        ["Health and fitness", 60, 45, "=B17-C17", "=IF($C$6=0,0,C17/$C$6)"],
+        ["Shopping", 150, 118, "=B18-C18", "=IF($C$6=0,0,C18/$C$6)"],
+        ["Entertainment", 90, 104, "=B19-C19", "=IF($C$6=0,0,C19/$C$6)"],
+        [
+          "Total variable costs",
+          "=SUM(B15:B19)",
+          "=SUM(C15:C19)",
+          "=B20-C20",
+          "=IF($C$6=0,0,C20/$C$6)"
+        ],
+        ["SAVINGS"],
+        ["Emergency fund", 400, 400, "=B22-C22", "=IF($C$6=0,0,C22/$C$6)"],
+        ["Retirement", 300, 300, "=B23-C23", "=IF($C$6=0,0,C23/$C$6)"],
+        ["Holiday fund", 150, 100, "=B24-C24", "=IF($C$6=0,0,C24/$C$6)"],
+        ["Total savings", "=SUM(B22:B24)", "=SUM(C22:C24)", "=B25-C25", "=IF($C$6=0,0,C25/$C$6)"],
+        [],
+        [
+          "Total spent and saved",
+          "=B13+B20+B25",
+          "=C13+C20+C25",
+          "=B27-C27",
+          "=IF($C$6=0,0,C27/$C$6)"
+        ],
+        ["Left over", "=B6-B27", "=C6-C27", "=C28-B28"]
+      ]
+    },
+    {
+      "name": "Monthly",
+      "rows": [
+        [
+          "Category",
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+          "Total"
+        ],
+        [
+          "Income",
+          4850,
+          4780,
+          "=Budget!C6",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "=SUM(B2:M2)"
+        ],
+        [
+          "Fixed costs",
+          1930,
+          1955,
+          "=Budget!C13",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "=SUM(B3:M3)"
+        ],
+        [
+          "Variable costs",
+          1010,
+          1120,
+          "=Budget!C20",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "=SUM(B4:M4)"
+        ],
+        [
+          "Savings",
+          850,
+          850,
+          "=Budget!C25",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "=SUM(B5:M5)"
+        ],
+        [
+          "Left over",
+          "=B2-B3-B4-B5",
+          "=C2-C3-C4-C5",
+          "=D2-D3-D4-D5",
+          "=E2-E3-E4-E5",
+          "=F2-F3-F4-F5",
+          "=G2-G3-G4-G5",
+          "=H2-H3-H4-H5",
+          "=I2-I3-I4-I5",
+          "=J2-J3-J4-J5",
+          "=K2-K3-K4-K5",
+          "=L2-L3-L4-L5",
+          "=M2-M3-M4-M5",
+          "=N2-N3-N4-N5"
+        ]
+      ]
+    }
+  ]
+}

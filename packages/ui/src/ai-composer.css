@@ -1,0 +1,99 @@
+/* Composer footer fit (AiComposer and the Slides composer). Each app keeps its
+ * own .ai-input-footer look; these rules only decide what gives way when the
+ * AI panel is narrow. Order: the session token total hides first, then the
+ * Docs track-changes label (its own styles.css) and the empty project label,
+ * then the model name truncates at a readable width. Mic and send stay one
+ * group at the end; anything still too wide wraps to a second row, except
+ * while dictation runs (below): then the footer stays on one line. */
+
+.ai-input-footer {
+  container: ai-footer / inline-size;
+  flex-wrap: wrap;
+}
+
+/* mic + send: never split, never shrunk under each other */
+.ai-input-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.ai-input-actions .ai-send-btn {
+  margin-left: 0;
+}
+
+/* Send and Stop are solid icon tiles as tall as the model chip (24px), not
+ * the 36px each app's panel styles give them; the selector outranks those
+ * app rules. The art fills the tile, so the hit target is the whole 24px. */
+.ai-input-footer .ai-input-actions .ai-send-btn {
+  width: 24px;
+  height: 24px;
+}
+
+.ai-input-footer .ai-input-actions .ai-send-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* the model name keeps its width (capped below) and wraps before it truncates;
+ * it truncates only when it alone is wider than the footer */
+.ai-input-footer .ai-model-picker {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+@container ai-footer (max-width: 400px) {
+  /* the per-reply chips under each answer still carry the numbers */
+  .ai-input-footer .ai-usage-chip {
+    display: none;
+  }
+
+  .ai-input-footer .ai-project-chip:not(.on) .ai-project-chip-label {
+    display: none;
+  }
+
+  .ai-input-footer .ai-project {
+    max-width: 96px;
+  }
+
+  .ai-input-footer .ai-model-chip {
+    max-width: 140px;
+  }
+}
+
+/* dictation running: the waveform (fewer bars in a narrow footer, see
+ * VoiceDictationButton) or the "Transcribing…" status sits next to the mic.
+ * The footer stays on one line: the project label and the model name
+ * truncate first instead of the left controls wrapping under the mic. */
+.ai-input-footer:has(.ai-voice.recording, .ai-voice-status) {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.ai-input-footer:has(.ai-voice.recording, .ai-voice-status) .ai-model-picker {
+  flex-shrink: 1;
+  min-width: 40px;
+}
+
+.ai-input-footer:has(.ai-voice.recording, .ai-voice-status) .ai-project {
+  flex-shrink: 2;
+  min-width: 28px;
+}
+
+.ai-input-footer:has(.ai-voice.recording, .ai-voice-status) .ai-input-actions {
+  max-width: none;
+}
+
+.ai-input-footer:has(.ai-voice.recording, .ai-voice-status) .ai-voice-status {
+  max-width: 120px;
+}
+
+@container ai-footer (max-width: 400px) {
+  /* the caret's menu is closed while recording; its slot goes to the wave */
+  .ai-input-footer .ai-voice.recording .ai-voice-caret {
+    display: none;
+  }
+}
