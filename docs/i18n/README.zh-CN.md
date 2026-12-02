@@ -1,696 +1,204 @@
+<div align="center">
+
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <b>简体中文</b> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
+<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+
+<sub>本文为译文。如与英文 README 不一致，以英文版为准。</sub>
+
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office 图标" width="96" height="96">
+
 # Onyou Office
 
-Onyou Office is an open-source desktop office suite for macOS, Windows and Linux.
+**Your office. Agents on it.**
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.ar.md">العربية</a> · <a href="README.ru.md">Русский</a> · <a href="README.it.md">Italiano</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.cs.md">Čeština</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.th.md">ไทย</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.he.md">עברית</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.hu.md">Magyar</a></p>
+只需设想，智能体替你完成。
 
-> This translation is not ready yet. The text below is the English README.
+![版本 0.9.0 测试版](https://img.shields.io/badge/version-0.9.0%20beta-2A7F62)
+![许可证 AGPL-3.0 或商业许可](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
+![平台 macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
+
+[下载](#下载) · [CLI](#命令行与-mcp) · [MCP](#命令行与-mcp) · [官网](https://onyouoffice.com) · [隐私](../../PRIVACY.md)
+
+</div>
 
 <p align="center">
-  <a href="#download"><b>Download</b></a> ·
-  <a href="#skills"><b>Skills</b></a> ·
-  <a href="#command-line-and-agent-skill"><b>CLI</b></a> ·
-  <a href="#mcp-server"><b>MCP</b></a> ·
-  <a href="https://onyouoffice.com"><b>Website</b></a> ·
-  <a href="../../PRIVACY.md"><b>Privacy</b></a>
+  <img src="../assets/readme/hero-chat.webp" alt="一段对话：要求在 Q3 Vendor Review.docx 和 FY27 Operations Budget.xlsx 中把 Summit Freight 的续约目标都改为降价 5%，回答报告预计每年节省 $90,750；旁边是 Docs 中修订后的供应商评审文档" width="900">
 </p>
 
-Onyou Office is a free, open-source alternative to Microsoft Office for macOS,
-Windows and Linux. It opens and saves native `.docx`, `.xlsx` and `.pptx`
-files, edits PDF, Markdown and HTML, and puts an AI agent next to every
-document — not a chat box bolted on the side, but an editor that reads the
-file, makes the change, and shows you exactly what it touched. ODF files
-(`.odt`, `.ods`, `.odp` and the `.ott`/`.ots`/`.otp` templates) open as
-editable OOXML copies, and so do legacy Word `.doc`/`.dot`, Excel 97 `.xls`
-and PowerPoint 97–2003 `.ppt` files and Hancom documents (`.hwp`, `.hwpx`);
-the imports are open-only — saving writes OOXML, never the source format.
+Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Windows 和 Linux。它可以打开和保存真正的 `.docx`、`.xlsx` 和 `.pptx` 文件，编辑 PDF、Markdown 和 HTML，并提供一个可在所有已打开文档之间使用的聊天。
 
-- **Real formats, byte-preserving.** Only what you edit is rewritten. Everything
-  else in the file survives byte-for-byte, so documents keep working in Word,
-  Excel and PowerPoint.
-- **AI you can review.** Edits land as tracked changes and diffs with one-click
-  rollback. Spreadsheets get live formulas, not pasted numbers. Decks and pages
-  are generated onto the canvas and stay fully editable. Hide a Docs selection
-  or a Sheets cell range from the model and the AI sees only a named
-  placeholder; the original words stay in the file and come back. Hiding
-  masks the text when the Docs editor's own AI reads the document; the chat,
-  files read from disk, the CLI, MCP tools and headless export can still see
-  these words, so do not rely on it to keep secrets from the AI.
-- **Local by design.** Files open, edit, save and convert on your machine.
-  PDF → Word / Excel / PowerPoint, Markdown → Word and HTML → Word all run
-  on-device. AI calls go only to the provider you choose; [PRIVACY.md](../../PRIVACY.md)
-  lists everything else that leaves the machine, such as update checks.
-- **Find files by what they say.** The home screen searches the names,
-  folders and full text of your `.docx`, `.xlsx`, `.pptx`, PDF, Markdown and
-  HTML files from a local SQLite index, CJK included. Optionally, the top hits
-  are reranked by **[TypeSafe Jev](https://typesafe.ai/)**, the System One
-  judgment model, so the file that answers your question comes first.
-- **Ask your files, with sources.** Star a set of documents and **Ask AI** on
-  the home screen answers questions across them, citing the file behind every
-  claim so you can open it and check.
-- **Your choice of provider.** Use Codex with ChatGPT or bring your own key for Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax,
-  Grok, Mistral, OpenRouter, Requesty, Opper, Cheaper Inference, Atlas Cloud, or any OpenAI-compatible endpoint, local
-  servers included.
-- **Scriptable and agent-ready.** The app ships an `onyouoffice` command line and
-  a skill for Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode
-  and Windsurf, so a coding agent can create, convert, read and edit real
-  Office files on your machine without opening a window.
+## 为什么选择 Onyou Office
 
-**Get it:** [macOS](https://github.com/onyouoffice/onyouoffice/releases/latest) (Apple Silicon and Intel) ·
-[Windows](https://github.com/onyouoffice/onyouoffice/releases/latest) (x64 and Arm) ·
-[Linux](https://github.com/onyouoffice/onyouoffice/releases/latest) (deb, rpm, AppImage) —
-details and requirements in [Download](#download).
+**一个聊天，贯通所有文档。** 聊天位于主页，也能在你正在处理的内容旁边打开（标签栏中的 **Show the chat**）。它可以读取你已打开的文档，直接在原处编辑，也能新建文档。开启 **Track changes** 后，Docs 中的编辑会以 Word 式修订呈现；Sheets 得到的是实时公式，而不是粘贴进去的数字；幻灯片始终完全可编辑。
 
-## Features
+**沿用你已经在用的智能体。** 连接电脑上已有的 Claude Code 或 Codex，即可使用你的 Claude 或 ChatGPT 套餐；也可以使用自己的密钥接入 Claude、OpenAI、Gemini 等众多服务，本地模型服务器同样支持。反过来，借助 `onyouoffice` 命令行和 MCP 服务器，Claude Code、Codex、Cursor 等智能体也能在你的电脑上创建和编辑真正的 Office 文件。
 
-Six apps, one AI panel, a file search reranked by TypeSafe Jev, an Ask AI
-that answers from your starred files with sources, and a command line for
-your coding agent.
+**真正的 Office 文件，本地优先。** 文件的打开、编辑、保存和转换都在你的电脑上完成，无需账户。保存时按字节保留原文件：只重写你改动的部分，因此文档在 Word、Excel 和 PowerPoint 中照常可用。
 
-### 1 · Docs — open and edit `.docx` with an AI you can review
+## 细看
 
-- **Opens the file as Word lays it out** — two-column sections, full-bleed images, shaded tables, headers and footers, pagination on Word's line metrics. Styles, comments, tracked changes, equations, ink and content controls round-trip untouched. A **Mailings** tab turns the document into a merge template: pick a `.xlsx` or `.csv` recipient list, insert real `MERGEFIELD`s, preview record by record, and merge to one document or one `.docx` per record.
-- **Ask for the edit** — the AI reads the blocks it needs, rewrites the Overview and inserts a new bulleted section. Every AI turn is a snapshot you can roll back; with **Track changes** on, edits arrive as Word-style revisions. Ask for a mind map instead and the answer is an interactive diagram of the whole document: collapsible branches, zoom and pan, a node click asks a follow-up, and citations jump back to the block they came from.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/docs.webp" alt="在 Docs 中打开的第三季度供应商评审，包含页眉和供应商评分表，修订跟踪处于关闭状态">
+      <p><b>Docs.</b> Word 版式、批注和修订完整往返保留。让聊天帮你修改，再以修订的形式审阅。</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/sheets.webp" alt="在 Sheets 中打开的含公式和图表的预算工作簿">
+      <p><b>Sheets.</b> 真正的 <code>.xlsx</code> 中的实时公式、数据透视表和图表，由原生 Rust 引擎驱动。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/slides.webp" alt="正在 Slides 中编辑的规划演示文稿">
+      <p><b>Slides.</b> 在画布上绘制的真正 <code>.pptx</code> 演示文稿，支持母版、版式和智能参考线。</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/home.webp" alt="主页，显示提示输入框、快速开始建议，以及侧栏中的 Q4-Planning 文件夹">
+      <p><b>主页.</b> 描述你需要什么，或打开一个工作文件夹。文件搜索会按文档内容查找文档。</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="深色模式下 Markdown 编辑器中的会议纪要">
+      <p><b>浅色、深色或跟随系统.</b> 主题只改变应用，绝不改变你的文档：导出和打印保留文件本身的颜色。</p>
+    </td>
+  </tr>
+</table>
 
-### 2 · Sheets — `.xlsx` with live formulas and charts, not pasted numbers
+此外还包括：**PDF**（在页面中直接编辑文本，在设备上将 PDF 转换为 Word、Excel 或 PowerPoint）、**Markdown**（基于普通 `.md` 文件的块编辑器，支持 Wiki 链接和关系图视图）以及 **HTML**（根据描述生成页面，可导出为 PDF 或 Word）。
 
-- **Build it** — from one sentence the agent adds a Summary sheet with real `SUMIF`s by region and category, inserts a column chart, and applies the 43 changes as a single undoable batch.
-- **Ask it** — questions about the workbook come back with the reasoning and the exact cells used as clickable citations. Under the hood: an in-house Rust `.xlsx` engine, pivot tables, slicers, conditional formatting, formula tracing, and pictures embedded in cells as Excel's native rich values — Excel reopens them still in the cell. Cell notes can carry a picture, shown under the note's popup.
+<details>
+<summary><b>支持的格式</b></summary>
 
-### 3 · Slides — from a prompt to a `.pptx` deck
+| 格式                                           | 支持情况                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | 原生打开、编辑和保存，按字节保留原文件                        |
+| PDF                                            | 在页面中编辑文本和图片；转换为 Word、Excel、PowerPoint        |
+| Markdown (`.md`), HTML                         | 编辑；导出为 Word 和 PDF                                      |
+| `.csv`                                         | 在 Sheets 中打开；保存时将值写回 `.csv`                       |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开                   |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开                   |
+| `.hwp`, `.hwpx`                                | 以转换后的 `.docx` 副本打开                                   |
 
-- **One line in** — "Create a 10-slide investor pitch deck for Aurora Home…". Onyou Office plans the storyline, researches the numbers, and drafts every slide onto the canvas as a real `.pptx`.
-- **A finished deck out** — eleven designed slides with consistent typography, imagery and a closing call to action; keep editing with masters, layouts, smart guides and non-destructive cropping, or ask the panel to restyle, rewrite and reorder. Insert a `.glb` and it is a real 3D model: turn it by dragging in the editor, stored the way PowerPoint stores 3D, still 3D in PowerPoint.
+转换后的副本在你的电脑上生成，原文件绝不会被修改。转换是单向的，源格式中有而 OOXML 中没有的功能可能会丢失；大多数格式会先显示确认提示。
 
-**Slide Show → Record** narrates the deck slide by slide, with pause and
-resume. The narration and the auto-advance timings it measures are saved into
-the `.pptx`, and PowerPoint plays them back the same way.
+</details>
 
-### 4 · PDF — edit PDF text in place, convert PDF to Word on-device
+## 下载
 
-- **Edit inside the page** — Edit text mode outlines every text block for in-place retyping; the content stream is rewritten through PDFium with the original fonts, not a cover-up annotation. Ask the AI about a long report and get answers with page citations.
-- **Convert on-device** — **PDF Converter → PDF to Word** produces an editable `.docx` that opens in Docs next to the source, headings, stat rows and paragraphs intact. Excel and PowerPoint targets work the same way; scanned pages go through the system OCR.
+| 平台                           | 系统要求                                              | 下载                                                                             |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
+| **Windows** (x64)              | Windows 10 及以上                                     | [最新 `.exe` 安装程序](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新软件包](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
-### 5 · HTML — an AI page and UI builder, design brief first
+最初的几个版本尚未进行代码签名。在 macOS 上，先打开一次应用，然后前往 **系统设置 → 隐私与安全性**（System Settings → Privacy & Security），选择 **仍要打开**（Open Anyway）（在 macOS 14 及更早版本上，也可以右键点按应用并选择 **打开**（Open））。在 Windows 上，出现 SmartScreen 时选择 **More info → Run anyway**。每个版本都附带一个 `SHA256SUMS` 文件，用于校验你下载的文件。
 
-Say what the page is for and who it is for. The AI proposes a **design brief**
-first — hook, palette, typography and style directions — then builds a single
-self-contained `.html` file against those tokens.
-
-- **Generated from one prompt** — a bold hero, feature cards, pricing and a waitlist form for Lumen, built in the Midnight Studio direction. Click any element to restyle it, double-click to edit text, or switch to the CodeMirror source view.
-- **Same design, new direction** — one **Restyle** request swaps the brief's tokens and the page follows: warm paper, editorial serif, sun-orange accent, nothing rewritten. Present fullscreen, or export as PDF or a native editable Word document.
-- **UI mockups** — the "personal dashboard" starter turns a persona into a working layout: left rail, greeting, billable-hours sparkline, invoice and utilization cards, all real HTML you can hand to a developer.
-- **Data stories** — the "data report" starter builds an editorial broadsheet: serif masthead, one headline number, a rule-separated stat row, inline SVG charts and a methodology note.
-
-### 6 · Markdown — a block editor over plain `.md`, with Ask AI
-
-- **Ask AI about a selection** — select any passage and an **Ask AI** chip appears: type an instruction or pick a suggestion, send it now, or queue several anchored edits and run them in one pass. The same entry exists in every app.
-- **Rendered, saved as plain Markdown** — headings, lists, tables, images, code blocks and Mermaid diagrams in a Tiptap block editor, written back as plain `.md`, with a fully local **Markdown → Word** export.
-
-**Linked notes, the way Obsidian does it.** `[[wiki links]]` click through to
-the note they name, typing `[[` offers note-name completion, and `![[…]]`
-embeds a note or a picture inline. A **Backlinks** panel lists every note that
-points at the open one, and the **Graph** view maps the links of the whole
-vault.
-
-### 7 · Search — find the file that answers the question, with TypeSafe Jev
-
-Every file in your work folder is indexed on-device: names, folders and the
-extracted text of Word, Excel, PowerPoint, PDF, Markdown and HTML files, in a
-SQLite full-text index with CJK-aware tokenizing. Switch on **Search
-reranking** and the top 20 local hits are judged by the endpoint you pick, by
-default [TypeSafe Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev),
-the System One model that returns one calibrated relevance score per document
-in a single call instead of generating text. The list is reordered by
-that score; if the call fails or times out, the local order stays.
-
-- **Same words, different answers** — "laptop refresh policy" matches a browser-cache refresh policy, a brand-refresh plan and a dashboard-refresh schedule word for word, so full-text ranking puts them first. Jev reads the excerpts and moves the equipment standards document, the one that states the three-year replacement cycle, to the top. The **Reranked** badge next to the result count shows when the order came from the model.
-- **Off by default, one switch to turn on** — Settings → AI Media & Search → Local file search. Pick an endpoint (Jev through OpenRouter or TypeSafe, another hosted model, a local engine or a custom URL), paste a key, hit Test connection. Only when the switch is on does anything leave the device: the search text, the file and folder names and short excerpts of the top 20 hits go to that endpoint. The index itself never does.
-
-### 8 · Ask AI — your starred files, answered with sources
-
-Star the files you work with and the home screen's **Ask AI** treats them as
-a knowledge base. Ask a question in plain language; the agent searches the
-starred files, reads the ones it needs and answers with a citation after
-every claim. Click a citation and the file opens in the right app. Attach
-files to the question by dragging, pasting or from the **+** menu — images go
-to the model as visual input — and every question is kept as its own
-conversation: switch between them, start a new one, delete one, the list
-survives a restart.
-
-Ask AI searches the same on-device full-text index as
-[Search](#7--search--find-the-file-that-answers-the-question-with-typesafe-jev)
-and reads files in pages, so the model only sees the hits and the passages it
-asked for, through the provider you chose. It can also call the built-in
-`onyouoffice` CLI to build files outright; each one appears as an artifact card
-under the answer, and a click opens it.
-
-### 9 · CLI — your coding agent drives Onyou Office, on your machine
-
-Onyou Office ships an `onyouoffice` command line and an agent skill. Install the
-skill and Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode or
-Windsurf can create, convert, read and edit real Office files through the
-same engines as the apps, without opening a window.
-
-- **One prompt to your agent** — "Build an eight-slide deck about the Solar System." The agent reads the skill, writes a style sheet, an outline and one page spec per slide, generates the two photos with `onyouoffice image`, and lets `onyouoffice slides check` reject anything that overflows or overlaps before `onyouoffice create` assembles the `.pptx` and `slides render` hands back a PNG per slide to look at.
-- **Install once, from Settings → Integrations** — Onyou Office lists the coding agents it finds on this computer and writes the skill into each one you pick. Or download the skill as a zip, or run `npx skills add onyouoffice/onyouoffice`. Commands and the full workflow are in [Command line and agent skill](#command-line-and-agent-skill).
-
-### 10 · MCP — the same tools over the Model Context Protocol
-
-Every `onyouoffice` command is also an MCP tool. Claude Code, Claude Desktop,
-Cursor and any other MCP client can start `onyouoffice mcp` themselves, with no
-skill to install and no window open, and get 29 tools plus the op references
-as resources. A second, HTTP server inside the app lets an agent build a Word
-document in a visible editor tab while you watch.
-
-- **One prompt, 38 tool calls, no shell** — "Build an eight-slide investor briefing about renewable energy in 2026, with a real photo on the cover and wherever a photo helps." The agent pulls the figures and the photos with `search`, asks `media` whether each candidate picture is a real photograph, calls `deck_start` with a style sheet and an outline, then `deck_page` once per slide; every page is checked against the outline and the palette before it is kept, `deck_build` assembles the `.pptx`, `slides_audit` looks for overflow, `slides_render` hands back a PNG per slide as image content the model can look at, and `deck_replace` fixes the three pages it did not like.
-- **Connect once, from Settings → Integrations** — copy the `claude mcp add` line for Claude Code, or the JSON block into Cursor, Claude Desktop or any other MCP client. Option B switches on the local HTTP server for the visible Word editor. Both are described in [MCP server](#mcp-server).
-
-### 11 · Legacy files — `.doc`, `.xls` and `.ppt` from the 2000s open too
-
-A Word 97–2003 `.doc`, an Excel `.xls` or a PowerPoint `.ppt` opens as a
-converted `.docx`, `.xlsx` or `.pptx` copy, made on your machine; the original
-file is never changed. Pictures, tables, formulas, number formats, fills and
-layout carry over. What each format keeps and drops is in [Legacy and ODF
-files open as converted copies](#legacy-and-odf-files-open-as-converted-copies).
-
-## Why Onyou Office
-
-- **Open source**, AGPL-3.0, built in the open on GitHub.
-- **Yours to run.** Native apps for macOS, Windows and Linux; files stay on your
-  disk and every edit, save and conversion happens on your machine.
-- **Real Office files.** Native `.docx`, `.xlsx` and `.pptx`, byte-preserving:
-  the parts of a file you did not touch are copied exactly as they were.
-- **An AI that edits the document itself.** Tracked changes in Docs, live
-  formulas and charts in Sheets, slides drawn onto the canvas, every AI turn a
-  snapshot you can roll back.
-- **Your model, your key.** Connect Codex with ChatGPT, or bring a key for Claude,
-  OpenAI, Gemini, DeepSeek and more, local servers and any OpenAI-compatible
-  endpoint included.
-- **PDF done properly.** Edit text inside the page, and convert PDF to Word,
-  Excel or PowerPoint on-device, with system OCR for scans.
-- **Markdown and HTML too**, with the same AI panel and local export to Word.
-- **Search that finds the answer, not the keyword.** Full-text search over
-  every document in your folders, indexed on-device, with optional reranking
-  by TypeSafe Jev, the System One judgment model.
-- **Ask AI across your files.** Star the files that matter and ask questions
-  in plain language; every answer cites the file it came from, one click away.
-- **Skills.** Ready-made skills, or your own `SKILL.md`, attached from
-  the **+** menu of any AI panel.
-- **Scriptable.** An `onyouoffice` command line, an agent skill and an MCP server
-  put every engine at the service of Claude Code, Claude Desktop, Codex, Cursor
-  and other agents, still on-device.
-- **Free**, for individuals and teams alike.
-
-## AI backends
-
-**Bring your own key.** Settings → AI lists Claude, OpenAI, Gemini,
-DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter, Requesty, Opper,
-Cheaper Inference, Atlas Cloud, SiliconFlow, PPIO, Command Code and OpenCode Zen/Go, plus a
-custom slot for any OpenAI-compatible endpoint (base URL + key), including local model servers. Search and media have their own
-per-capability providers under **AI Media & Search**: Serper, Serply, SearchApi, Tavily, Parallel,
-Keenable, Exa or Firecrawl for web search, and OpenAI, Gemini, Doubao/Seedream, GLM, Grok,
-Qwen, MiniMax, Stability, FLUX or any OpenAI-compatible images endpoint for image
-generation and image/video analysis, plus DeepSeek V4.1 Flash for image analysis.
-
-**TypeSafe Jev** is the default endpoint for reranking the home screen's file search. Under **AI Media & Search →
-Local file search**, switch on Search reranking and pick an endpoint:
-[OpenRouter](https://openrouter.ai/typesafe) (model `typesafe/jev-1.13`),
-TypeSafe's own API, another hosted model, a local engine or a custom URL. The
-key is stored only on this device. It is off by default; when on, the search
-text, the file and folder names and short excerpts of the top 20 local hits go
-to that endpoint for judgment.
-
-**Parallel** works without an account: its free Search MCP (rate-limited) is the
-default web search whenever no search key is configured, and
-it runs ahead of the DuckDuckGo scrape. Select Parallel under Web search and
-enter a [Parallel](https://platform.parallel.ai/) key to use the Search API
-instead. Keenable is keyless too; a key only raises the rate limits.
-
-The whole suite ships light, dark and system themes. Themes only change what
-is on screen: exports, prints and saved files always keep the document's own
-colors.
-
-## Skills
-
-A skill is a `SKILL.md` that tells the AI how to do one job well: a weekly
-report, an NDA, a lesson plan. Onyou Office ships a set of them and takes your own,
-in the same format coding agents use.
-
-- **Settings → Skills.** **Install** a recommended skill, or **Import** a
-  folder, a zip or a single `SKILL.md`. Nothing runs on import. The **All** tab
-  lists the whole recommended catalog in one place, with descriptions that
-  follow the app language.
-- **In a chat.** Open the **+** menu next to the composer of any AI panel,
-  pick **Skills**, tick one, send. The skill goes along with that message only.
-
----
-
-## Command line and agent skill
-
-Everything the apps can do to a file, the `onyouoffice` command line can do from
-a terminal: inspect, convert, create, read and edit Word, Excel, PowerPoint,
-PDF, Markdown and HTML on the same engines, headless. It installs with
-Onyou Office, needs no runtime of its own, and never sends a document anywhere.
-Paired with the bundled **agent skill**, it turns a coding agent into a
-document worker that produces real Office files instead of Markdown
-approximations.
-
-**Works with:** Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot,
-OpenCode and Windsurf out of the box, any other agent that reads skills, and,
-through the [MCP server](#mcp-server), Claude Desktop and every MCP client.
-
-### Install the skill
-
-| How                                      | What happens                                                                                                                                                                 |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Settings → Integrations** in the app   | Lists the agents found on this computer; one click writes the skill into each one you choose. An **Update** button appears when an Onyou Office release ships a newer skill. |
-| **Download as zip** on the same page     | The layout claude.ai, the Claude desktop apps and other assistants accept as an uploaded skill.                                                                              |
-| `npx skills add onyouoffice/onyouoffice` | Installs from this repository into any skills-compatible agent.                                                                                                              |
-
-Then start a new chat and ask for a document. The skill teaches the agent when
-to reach for `onyouoffice`, how to read a file before editing it, and how to
-check its own work.
-
-### Quickstart from the terminal
+<details>
+<summary><b>在 Linux 上安装</b></summary>
 
 ```bash
-onyouoffice --version
+sudo apt install ./onyouoffice_<version>_amd64.deb      # Debian / Ubuntu
+sudo dnf install ./onyouoffice-<version>.x86_64.rpm     # Fedora / RHEL family
+sudo zypper install ./onyouoffice-<version>.x86_64.rpm  # openSUSE
+chmod +x OnyouOffice-<version>.AppImage && ./OnyouOffice-<version>.AppImage   # needs FUSE 2 (libfuse2)
+```
+
+在 Chromebook 上，同样的软件包可在 Linux 环境中运行；参见 [docs/platforms/chromeos.md](../platforms/chromeos.md)。
+
+</details>
+
+## 命令行与 MCP
+
+Onyou Office 会安装 `onyouoffice` 命令行，它运行与应用相同的引擎，无需打开任何窗口。编程智能体可以通过内置的技能使用它，也可以把它作为 MCP 服务器使用。
+
+```bash
+onyouoffice convert report.md --to pdf                              # convert on your machine
+npx skills add onyouoffice/onyouoffice                              # install the agent skill
+claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
+```
+
+**Settings → Integrations** 会列出在你电脑上找到的智能体，一键安装技能，并显示每个客户端的 MCP 配置方法。
+
+<details>
+<summary><b>更多命令</b></summary>
+
+```bash
 onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice convert report.md --to pdf               # md/html/docx/xlsx/pptx → pdf, pdf → docx/xlsx/pptx/md/html, odt/ods/odp → docx/xlsx/pptx, doc/dot → docx, ppt → pptx, …
-onyouoffice create --type docx --from notes.md --out notes.docx
 onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
 onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
-onyouoffice docs compare original.docx revised.docx --out redline.docx   # the differences as tracked Word revisions
-onyouoffice render report.docx --out shots/          # one PNG per page, to look at what you made
+onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
+onyouoffice render report.docx --out shots/          # one PNG per page
 onyouoffice open sales.xlsx                          # hand the result to the editor
 ```
 
-Every command prints a one-line summary, or a single JSON object with
-`--json`. Edits are atomic: a rejected op leaves the file untouched and comes
-back with a guided error. `onyouoffice help` lists the current command surface;
-the full reference is [packages/cli/README.md](../../packages/cli/README.md).
+每条命令都会输出一行摘要；加上 `--json` 时输出一个 JSON 对象。编辑是原子性的：只要有一个操作被拒绝，文件就保持原样。`onyouoffice` 内部不会调用任何模型；只有 `search`、`image` 和 `media` 会使用应用中配置的服务提供方。完整参考见 [packages/cli/README.md](../../packages/cli/README.md)。
 
-### What the agent actually runs
-
-The Solar System deck described in [CLI](#9--cli--your-coding-agent-drives-onyou-office-on-your-machine) took one prompt in Claude Code.
-Behind it, the agent followed the skill's staged workflow and the CLI checked
-every stage before the next one started:
-
-```bash
-onyouoffice capabilities --json                        # which cloud tools Onyou Office has configured
-onyouoffice guide slides design                        # the deck workflow and layout library
-onyouoffice image "the eight planets in a row …" --aspect 16:9 --out deck/assets/cover.jpg
-onyouoffice slides check deck/outline.json --json      # 8 pages, no findings
-onyouoffice slides check deck/pages/01.json --json     # builds one slide, audits overflow and overlap
-…                                                    # one page file per slide, fixed until each check is clean
-onyouoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck/solar-system.pptx --json
-onyouoffice slides render deck/solar-system.pptx --out deck/shots --json
-onyouoffice slides audit deck/solar-system.pptx --json    # 8 slides, no layout issues
-onyouoffice slides replace deck/solar-system.pptx --slide 4 --spec deck/pages/05.json --json
-onyouoffice open deck/solar-system.pptx
-```
-
-No model call happens inside `onyouoffice`: the agent does the thinking, the CLI
-does the building and the checking, and the result opens in Onyou Office or
-PowerPoint as an ordinary `.pptx`.
-
-### MCP server
-
-The same commands are available as [Model Context Protocol](https://modelcontextprotocol.io)
-tools, for assistants that cannot run a terminal or that you would rather not
-give one. There are two ways in, both shown with copy-ready snippets in
-**Settings → Integrations → MCP**:
-
-| Way                                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A · `onyouoffice mcp`** (recommended) | A stdio server the assistant starts itself; Onyou Office does not need to be open. One tool per command (`info`, `convert`, `create_docx`, `create_xlsx`, `create_pptx`, `create_pdf`, `docs_read` / `docs_apply` / `docs_check`, `sheet_*`, `slides_*`, `render`, `guide`, `search`, `image`, `media`, `open`) plus the staged deck flow `deck_start` → `deck_page` → `deck_build` → `deck_replace`. Ops, specs and Markdown are passed inline, so a client without a file system still works.                      |
-| **B · Local HTTP server**               | Runs inside the Onyou Office app on `http://127.0.0.1:3093/mcp` (Streamable HTTP, with legacy SSE). Its tools drive a visible Word editor tab: `create_session`, `insert_content`, `replace_blocks`, `apply_ops`, `read_document`, `save_session`, and you watch the document take shape. Off by default; switch it on in the same settings pane.                                                                                                                                                                    |
-| **C · `onyouoffice mcp --http`**        | The stdio tool set as a Streamable HTTP server for clients on other machines: a container, a sandbox, a shared box on your network. Files travel with the calls: `PUT /files/<name>` uploads one and returns a URL, every `file` parameter takes an http(s) URL, and a tool that writes a file hands it back as a download URL plus, when small, the bytes as an MCP resource. `--host 0.0.0.0` opens it to the network; a bind outside loopback is refused unless `--token` is set — the tools read and write files |
-
-```bash
-# Claude Code
-claude mcp add --transport stdio onyouoffice -- onyouoffice mcp
-```
-
-```jsonc
-// Cursor, Claude Desktop or any other MCP client
-{ "mcpServers": { "onyouoffice": { "command": "onyouoffice", "args": ["mcp"] } } }
-```
-
-```bash
-# On the machine that has Onyou Office (private network; add --token for a shared box)
-onyouoffice mcp --http 3093 --host 0.0.0.0 --token "$GENOFFICE_MCP_TOKEN"
-
-# From the client: upload, then use the URL wherever a tool takes a file
-curl -T report.docx -H "Authorization: Bearer $GENOFFICE_MCP_TOKEN" http://server:3093/files/
-#   → { "url": "http://server:3093/files/<id>/report.docx", ... }
-#   docs_read({ "file": "http://server:3093/files/<id>/report.docx" })
-#   docs_apply(...) → output_url, downloadable with curl -o
-```
-
-Over HTTP every session gets a private scratch folder, relative paths and deck
-folders resolve inside it, `open` is not offered, and with
-`GENOFFICE_ALLOWED_ROOTS` unset the tools cannot leave the server's own file
-store. `render`, `convert` to PDF and `create_pdf` still start a hidden
-Onyou Office process, so a headless host needs the app installed and a virtual
-display (`xvfb-run`).
-
-`onyouoffice` here is the CLI shipped inside the app (on macOS
-`/Applications/OnyouOffice.app/Contents/Resources/cli/onyouoffice`; the settings
-pane prints the exact path for your install). The server carries its own
-workflow instructions and exposes the op references as `onyouoffice://guide/*`
-resources, so no skill is needed; the skill and the MCP server can coexist and
-the assistant picks one. Cloud features (`search`, `image`, `media`) still go
-through the provider configured in Onyou Office; everything else runs locally, and
-`GENOFFICE_ALLOWED_ROOTS` confines every tool to the folders you list.
-
-The renewable-energy deck described in [MCP](#10--mcp--the-same-tools-over-the-model-context-protocol) is what one prompt in Claude Code
-with only the `onyouoffice` MCP server attached looks like from the protocol
-side:
-
-```text
-capabilities · guide(slides, spec) · guide(slides, design)
-search(query) ×4                         → IEA, BNEF and IRENA figures for the slides
-search(query, images) ×7 · media(url, ask) ×7
-                                         → candidate photos, each one checked to be a real photograph
-deck_start(dir, style, outline)          → outline checked: 8 pages to write
-deck_page(dir, 0, page) … deck_page(dir, 7, page)
-                                         → each page checked against the outline and the palette; one page sent again
-deck_build(dir, out)                     → renewables-2026.pptx, no image failures
-slides_audit(file) · slides_render(file, out)
-                                         → no layout findings; 8 PNGs come back as image content
-deck_replace(dir, n, page) ×3 · slides_render(file, out)
-                                         → three pages fixed after looking at the renders
-```
-
-Thirty-eight calls, about thirteen minutes, and the assistant never touched a
-shell: the figures, the photos, the guides, the checks and the renders all
-travelled as MCP tool results. Only `search` and `media` left the machine, to
-the provider configured in Onyou Office.
-
-## Download
-
-| Platform                             | Requirements                                          | Download                                                                                    |
-| ------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** — Apple Silicon (arm64)    | macOS 11+                                             | [Latest `.dmg` (arm64)](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
-| **macOS** — Intel (x64)              | macOS 11+                                             | [Latest `.dmg` (x64)](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
-| **Windows** (x64, most PCs)          | Windows 10+, Intel/AMD                                | [Latest `-x64.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
-| **Windows** on Arm (ARM64)           | Windows 11 on Arm (Snapdragon X and similar)          | [Latest `-arm64.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** — Debian / Ubuntu          | x86_64, glibc 2.34+ (Ubuntu 22.04 or newer)           | [Latest `.deb`](https://github.com/onyouoffice/onyouoffice/releases/latest)                 |
-| **Linux** — Fedora / RHEL / openSUSE | x86_64, glibc 2.34+ (Fedora 35+, RHEL 9+, Leap 15.6+) | [Latest `.rpm`](https://github.com/onyouoffice/onyouoffice/releases/latest)                 |
-| **Linux** — other distributions      | x86_64, glibc 2.34+, FUSE 2                           | [Latest `.AppImage`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-
-All builds come from `main`. The first releases are not yet code-signed. On
-macOS, right-click the app in Applications and choose **Open**, or choose
-**Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose
-**More info → Run anyway** when SmartScreen appears. Each release includes a
-`SHA256SUMS` file to check your download.
-Older versions are on the [Releases](https://github.com/onyouoffice/onyouoffice/releases) page.
-
-<details>
-<summary><b>Installing on Linux</b></summary>
-
-The deb installs with apt — it pulls in the dependencies and adds Onyou Office
-to the applications menu:
-
-```bash
-sudo apt install ./onyouoffice_<version>_amd64.deb
-```
-
-On Fedora / RHEL-family / openSUSE, install the rpm instead:
-
-```bash
-sudo dnf install ./onyouoffice-<version>.x86_64.rpm     # Fedora / RHEL family
-sudo zypper install ./onyouoffice-<version>.x86_64.rpm  # openSUSE
-```
-
-The deb and rpm also add blank templates for KDE Plasma's Dolphin: right-click
-in a folder → **Create New** lists _Onyou Office Document_, _Onyou Office Spreadsheet_
-and _Onyou Office Presentation_. They live in `/usr/share/templates` and are
-removed with the package.
-
-The AppImage runs in place: install the FUSE 2 runtime
-(`sudo apt install libfuse2`; on Ubuntu 24.04 the package is `libfuse2t64`),
-make the file executable, then run it:
-
-```bash
-chmod +x OnyouOffice-<version>.AppImage
-./OnyouOffice-<version>.AppImage
-```
-
-On a Chromebook, the same packages run inside the Linux environment
-(Crostini) — [docs/platforms/chromeos.md](../../docs/platforms/chromeos.md) has the
-details.
+**MCP.** `onyouoffice mcp` 是一个 stdio 服务器，任何 MCP 客户端（Claude Code、Claude Desktop、Cursor 等）都可以启动它，每条命令对应一个工具。应用内置的本地 HTTP 服务器（`http://127.0.0.1:3093/mcp`，默认关闭）可让智能体在可见的编辑器标签页中构建 Word 文档。`onyouoffice mcp --http` 可向其他机器提供这些工具；绑定到回环地址以外时必须使用 `--token`，并可通过 `GENOFFICE_ALLOWED_ROOTS` 限制工具可访问的文件夹。
 
 </details>
 
-## How it works
+## 隐私
 
-Seven Electron apps — Docs, Sheets, Slides, PDF, Markdown, HTML and the
-tabbed shell — share one engine layer of pure TypeScript packages plus a Rust
-sidecar for `.xlsx`. The original file is always the source of truth: edits
-are applied as narrow patches, and everything the editor did not touch
-survives the round trip untouched.
+Onyou Office 没有账户，也不做使用情况分析。只有通过你使用的功能，数据才会离开你的电脑：
 
-```
-open docx ─► archive original by hash (never touched)
-          ─► parse word/document.xml into a block tree, each block anchored to its original XML
-          ─► Tiptap editor (manual + AI editing, dirty tracking)
-save      ─► dirty blocks → OOXML fragments (referencing existing styles only)
-          ─► splice into the original document.xml; untouched blocks keep their bytes
-          ─► repack the zip; every other entry is copied byte-for-byte
-```
+- **聊天** 内容发送给你选择的 AI 服务提供方。**网页搜索** 发送到设置中指定的搜索服务；如果没有搜索密钥，则先使用 Parallel 的免费服务，再使用 DuckDuckGo。
+- **搜索结果重排序** 默认关闭。开启后，查询内容、文件和文件夹名称，以及最多 20 段简短摘录，会发送到你选择的重排序服务（默认为 TypeSafe Jev）。
+- **Hide the selection from AI** 并不是隐私保证：聊天、从磁盘读取的文件、CLI 和 MCP 工具仍然可以看到被隐藏的文本。
+- **更新检查** 会连接 GitHub。**崩溃报告** 在你开启之前一直关闭。**Feedback** 链接会打开一个 GitHub Issue 或一封邮件草稿，其中已填好应用版本、操作系统版本和架构。
 
-The package-by-package tour (docx/pptx engines, `pdf2docx`, `html2docx`, the
-agent core and providers) lives in [CONTRIBUTING.md](../../CONTRIBUTING.md#engine-packages).
+完整清单见 [PRIVACY.md](../../PRIVACY.md)。
 
-### Legacy and ODF files open as converted copies
+<details>
+<summary><b>常见问题</b></summary>
 
-Formats Onyou Office cannot write back — legacy Word `.doc`/`.dot`, Hancom
-`.hwp`/`.hwpx`, Excel 97 `.xls`, `.tsv`, legacy PowerPoint `.ppt`, and the
-OpenDocument family (`.odt`, `.ott`, `.ods`, `.ots`, `.odp`, `.otp`) — are
-imports, not native files.
-Opening one converts it on your machine into a `.docx`, `.xlsx` or `.pptx`
-copy and opens that copy; the original is never read again and never written.
+**Onyou Office 免费吗？** 是的。它以 AGPL-3.0 开源，个人和团队均可免费使用。
 
-- Docs and Slides ask where to put the copy first (the sibling `.docx`/`.pptx`
-  next to the original by default), so every later Save lands there. A `.ppt`
-  converts with its masters, shape geometry, fills, pictures and text
-  formatting, so the deck looks the way PowerPoint showed it; notes,
-  animations, transitions and hyperlinks are not carried over yet.
-- Sheets opens the converted workbook straight away and routes the first Save
-  through Save As to a fresh `.xlsx`. `.csv` is the exception: it keeps its
-  identity and Save writes values back to the `.csv`, as Excel does.
-- The conversion is one-way and can drop features the source format carries
-  but OOXML does not. `.doc`, `.ppt`, `.hwp` and the ODF formats show a confirmation
-  dialog saying so; tick "Convert without asking next time" to skip it, and
-  "Ask before converting legacy files" in Settings → General turns it back on.
+**可以离线使用吗？** 打开、编辑、保存和转换文档完全在本地进行。聊天、网页搜索和图像工具需要能连接到你所配置的服务提供方的网络。
 
-## Development
+**不用 AI 也能用吗？** 可以。所有编辑器都无需 AI 服务提供方即可使用，聊天消息只会发送给你设置的服务提供方。
+
+**支持哪些 AI 服务提供方？** 搭配 Claude 套餐的 Claude Code、搭配 ChatGPT 套餐的 Codex、通过 Ollama 或 LM Studio 运行的本地模型，或者使用你自己的密钥接入 Claude、OpenAI、Gemini、DeepSeek、Kimi、GLM、Qwen、Doubao、MiniMax、Grok、Mistral、OpenRouter 等，以及任何兼容 OpenAI 的接口。
+
+**我的文件在 Microsoft Office 中还能正常使用吗？** 能。保存时只重写你改动的部分，文件的其余部分逐字节原样复制。
+
+**可以把 PDF 转换为 Word 吗？** 可以，在你的电脑上完成；在 macOS 和 Windows 上，扫描页面会使用系统 OCR。
+
+</details>
+
+<details>
+<summary><b>开发</b></summary>
 
 ```bash
 npm install
-npm run fixtures     # generate test .docx fixtures
-npm test             # engine + app unit tests (docs/sheets/slides need no display)
+npm test             # engine and app unit tests
 npm run typecheck    # tsc --noEmit across every workspace
-npm run dev          # all six editors + shell against Vite dev servers
-npm run dev:docs     # a single app (same pattern works per workspace)
-npm run dist:mac     # package macOS dmg (regenerates third-party notices)
-npm run dist:win     # package Windows nsis installer
-npm run dist:linux   # package Linux AppImage + deb + rpm
+npm run dev          # all editors and the shell against Vite dev servers
+npm run dist:mac     # package a macOS dmg (also dist:win, dist:linux)
 ```
 
-The sheets app additionally needs a Rust toolchain for its xlsx sidecar
-(`cargo` on PATH); `npm run build -w @genoffice/sheets` compiles it
-automatically. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the checks every
-change must pass and how pull requests land.
-
-## Community
-
-Onyou Office is in active development and your feedback shapes it.
-
-- **Report a bug or request a feature** in
-  [GitHub Issues](https://github.com/onyouoffice/onyouoffice/issues).
-- Visit the [Onyou Office website](https://onyouoffice.com).
-- **Star the repo** if Onyou Office is useful to you — it is the best way to
-  support the project.
-
-## FAQ
-
-<details>
-<summary><b>Is Onyou Office free?</b></summary>
-
-Yes. Onyou Office is free and open-source under the AGPL-3.0 license — no
-trial, no paid tier for the apps themselves.
+Sheets 的 `.xlsx` 辅助进程需要 Rust 工具链（PATH 中有 `cargo`）。七个 Electron 应用共享同一个由 TypeScript 包组成的引擎层；编辑以精确的小补丁形式应用到原文件。包结构介绍以及每项改动都必须通过的检查见 [CONTRIBUTING.md](../../CONTRIBUTING.md)，安全模型见 [SECURITY.md](../../SECURITY.md)。
 
 </details>
 
-<details>
-<summary><b>Can Onyou Office open Microsoft Word, Excel and PowerPoint files?</b></summary>
+## 社区
 
-Yes. Onyou Office opens and saves native `.docx`, `.xlsx` and `.pptx` files.
-Saving is byte-preserving: parts of the file you didn't touch are written
-back byte-for-byte, so documents keep working in Microsoft Office.
-Legacy `.doc`/`.dot`, `.xls` and `.ppt` files open too, as converted
-`.docx`/`.xlsx`/`.pptx` copies — see [Legacy and ODF files open as converted
-copies](#legacy-and-odf-files-open-as-converted-copies).
+Onyou Office 正处于测试阶段，你的反馈将决定它的走向。可以使用应用中的 **Feedback** 按钮，提交 [GitHub Issue](https://github.com/onyouoffice/onyouoffice/issues)，或发送邮件至 [support@onyouoffice.com](mailto:support@onyouoffice.com)。目前暂不接受 Pull Request，欢迎提交 Issue。
 
-</details>
+## 许可证
 
-<details>
-<summary><b>Does Onyou Office work offline?</b></summary>
+Onyou Office 依据 [GNU Affero General Public License v3.0 only](../../LICENSE)（`AGPL-3.0-only`）开源。你可以免费使用它（包括在工作中使用），并可依据 AGPL-3.0 修改和分享。闭源分发、嵌入闭源产品，以及不公开修改后源代码的托管服务，需要书面商业许可；[LICENSING.md](../../LICENSING.md) 说明了哪些用途免费、哪些需要许可。
 
-Document editing is fully local — files never leave your machine to be
-opened, edited, saved or converted. The AI features (agents, search, image
-tools) need a network connection, with the provider you configure.
+Onyou Office 的名称和标志不在软件许可证的范围内；参见 [TRADEMARK.md](../../TRADEMARK.md)。派生项目（fork）必须使用自己的名称和标志。
 
-</details>
+## 致谢
+
+本项目基于 GenOffice（Apache-2.0）构建，其代码继续适用 [Apache License 2.0](../../LICENSE-APACHE) 条款；参见 [NOTICE](../../NOTICE)，我们修改过的文件列于 [CHANGES.md](../../CHANGES.md)。
 
 <details>
-<summary><b>Can Onyou Office edit PDF files?</b></summary>
+<summary><b>我们所依赖的开源项目</b></summary>
 
-Yes — real PDF text and image editing that rewrites the page content stream
-with the original fonts preserved, not cover-up annotations.
-
-</details>
-
-<details>
-<summary><b>Can Onyou Office convert PDF to Word, Excel or PowerPoint?</b></summary>
-
-Yes — entirely on-device: PDFium character-level extraction plus
-geometry-based layout analysis, no cloud service, no upload. Scanned pages
-are covered too: on macOS and Windows the system OCR reads them, so they
-convert to editable text rather than a page image.
+Electron、Univer (Apache-2.0)、PDFium (BSD-3-Clause，通过 @embedpdf/pdfium)、pdf.js (Apache-2.0)、pdf-lib (MIT)、Tiptap 和 ProseMirror、CodeMirror (MIT)、Konva、HarfBuzz、calamine 和 IronCalc、libeot (MPL-2.0)、rhwp (MIT)、React (MIT)、Mermaid (MIT)、KaTeX (MIT)、opentype.js (MIT)、JSZip (MIT)、fast-xml-parser (MIT)、Fluent UI System Icons (MIT)、electron-updater (MIT)，以及 Liberation、Carlito、Caladea 和 Noto CJK 字体 (OFL/Apache-2.0)。随附的第三方声明列出了每个组件及其许可证（`npm run notices`）。“한글”“한컴”“HWP”和“HWPX”是 Hancom Inc. 的注册商标；Onyou Office 与 Hancom 没有关联。
 
 </details>
-
-<details>
-<summary><b>Can I use my own AI model or API key?</b></summary>
-
-Yes. Onyou Office supports bring your own key for Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax,
-Grok, Mistral, OpenRouter, Requesty, Opper, Cheaper Inference, Atlas Cloud and OpenCode Zen/Go, plus any OpenAI-compatible
-endpoint — including local model servers. Search, image generation and
-image/video analysis take their own keys under Settings → AI Media & Search.
-
-</details>
-
-<details>
-<summary><b>Can I turn the AI panel off?</b></summary>
-
-Yes. Settings → AI carries a **Show the AI sidebar** switch. Off, and every
-editor hides the sidebar; new documents stop opening it on their own. An
-explicit AI action — a ribbon button, a menu item — still opens the panel for
-that document, and closing it returns to hidden.
-
-</details>
-
-<details>
-<summary><b>Can Onyou Office convert HTML to Word?</b></summary>
-
-Yes — Export as Word in the HTML app produces a native, editable `.docx`
-entirely on-device. The page is rendered in the built-in Chromium and reduced
-to real Word structures: headings, paragraphs, lists, tables, cards, KPI rows,
-form fields and page backgrounds; only visuals with no Word counterpart
-(charts, icons, decorated boxes) are embedded as pictures.
-
-</details>
-
-<details>
-<summary><b>Can I drive Onyou Office from Claude Code, Codex, Cursor or a script?</b></summary>
-
-Yes. Onyou Office installs an `onyouoffice` command line that runs the same engines
-headless: inspect, convert, create, read and edit documents from a terminal or
-a script, with `--json` output for programs. The bundled agent skill teaches
-Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and Windsurf
-to use it; install it from **Settings → Integrations**. See
-[Command line and agent skill](#command-line-and-agent-skill).
-
-</details>
-
-<details>
-<summary><b>Does Onyou Office collect any data?</b></summary>
-
-Onyou Office sends no usage analytics. Crash reports are off until you turn
-them on (on the last onboarding step or under Settings → General). They carry
-the error, its code location and the app and system version, never document
-contents, chat text or prompts. See [Onyou Office Privacy](../../PRIVACY.md) for the
-complete data disclosures.
-
-</details>
-
-## Security
-
-See [SECURITY.md](../../SECURITY.md) for the process security posture (renderer
-sandboxing, IPC validation, external-link gating) and the threat models for
-AI-generated content.
-
-## Acknowledgements
-
-Onyou Office would not be possible without these open-source projects:
-
-- [Electron](https://www.electronjs.org/) — the desktop runtime for every app.
-- [Univer](https://github.com/dream-num/univer) (Apache-2.0) — the spreadsheet
-  UI core that Sheets extends.
-- [PDFium](https://pdfium.googlesource.com/pdfium/) (BSD-3-Clause, bundled via
-  [@embedpdf/pdfium](https://github.com/embedpdf/embed-pdf-viewer)) — the
-  content-stream engine behind true PDF text and image editing.
-- [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) and
-  [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) — PDF rendering and
-  document assembly.
-- [Tiptap](https://tiptap.dev/) / [ProseMirror](https://prosemirror.net/) —
-  the block editors in Docs and Markdown.
-- [CodeMirror](https://codemirror.net/) (MIT) — the source editor in HTML.
-- [Konva](https://konvajs.org/) — canvas rendering for Slides and Sheets
-  charts.
-- [HarfBuzz](https://github.com/harfbuzz/harfbuzz) (wasm) — text-shaping
-  metrics for complex scripts.
-- [calamine](https://github.com/tafia/calamine) and
-  [IronCalc](https://github.com/ironcalc/IronCalc) — the read and calc layers
-  of the Rust xlsx sidecar.
-- [libeot](https://github.com/umanwizard/libeot) (MPL-2.0) — the MicroType
-  Express decoder for embedded PowerPoint fonts, ported to TypeScript.
-- [rhwp](https://github.com/edwardkim/rhwp) (MIT) — reads binary `.hwp`
-  documents into HWPX for the Hancom import; its WebAssembly build carries the
-  Rust crates and the Volexity hwp-extract port listed in the third-party
-  notices. "한글", "한컴", "HWP" and "HWPX" are registered trademarks of Hancom
-  Inc.; Onyou Office is not affiliated with Hancom.
-- [React](https://react.dev/) (MIT) — the UI layer of every app.
-- [Mermaid](https://mermaid.js.org/) (MIT) and [KaTeX](https://katex.org/)
-  (MIT) — diagrams and math in Markdown and Docs.
-- [opentype.js](https://opentype.js.org/) (MIT) — font parsing for metrics
-  and glyph lookup.
-- [JSZip](https://stuk.github.io/jszip/) (MIT) and
-  [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser)
-  (MIT) — the OOXML container and XML layers.
-- [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)
-  (MIT) — the icon set across the ribbons.
-- [electron-updater](https://www.electron.build/) (MIT) — in-app updates.
-- Liberation, Carlito, Caladea, and Noto CJK fonts (OFL/Apache-2.0) — bundled
-  document fonts.
-
-`npm run notices` regenerates the bundled third-party license summary
-(`tools/gen-third-party-notices.mjs`); all runtime dependencies are
-MIT/Apache-2.0/BSD-3-Clause/OFL.
-
-## License
-
-Onyou Office is open source under the
-[GNU Affero General Public License v3.0 only](../../LICENSE) (`AGPL-3.0-only`).
-You can use it for free, including at work, and change and share it under the
-AGPL-3.0.
-
-Onyou Office includes open-source components under their own licenses,
-including the [Apache License 2.0](../../LICENSE-APACHE). They are listed in
-[NOTICE](../../NOTICE) and [LICENSING.md](../../LICENSING.md).
-
-Closed-source or proprietary distribution, embedding in a closed product, and
-hosted services that do not publish their modified source need a written
-commercial license. [LICENSING.md](../../LICENSING.md) explains what is free and what
-needs one; write to [support@onyouoffice.com](mailto:support@onyouoffice.com).
-
-The Onyou Office name and logo are not covered by the software licenses; see
-[TRADEMARK.md](../../TRADEMARK.md). Forks must use their own name and logo.
-
-Pull requests are not accepted for now; issues are welcome. See
-[CONTRIBUTING.md](../../CONTRIBUTING.md).
