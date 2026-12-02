@@ -1,0 +1,78 @@
+OpenWhispr (adapted source code)
+https://github.com/OpenWhispr/openwhispr, commit 6d4a7d3
+
+Voice dictation adapts OpenWhispr's whisper.cpp server manager, model download and
+integrity checks, model registry, recording hook, live waveform, microphone permission
+notice and local model picker, and for online transcription its provider list and
+default models, OpenAI-compatible and ElevenLabs Scribe requests and provider error
+classification. The adapted files carry a header naming their OpenWhispr source:
+apps/shell/src/main/voice/*, packages/ui/src/voice/* and tools/fetch-whisper-server.mjs.
+
+MIT License
+
+Copyright (c) 2024 OpenWhispr Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+whisper.cpp (bundled whisper-server binary)
+https://github.com/OpenWhispr/whisper.cpp, release 0.0.11 (a build of
+https://github.com/ggml-org/whisper.cpp)
+
+The installer ships whisper-server from that release, unmodified, as
+Resources/whisper/whisper-server-<platform>-<arch>. Each archive is pinned by
+SHA-256 in apps/shell/src/main/voice/whisper-cpp-release.json:
+  whisper-server-darwin-arm64.zip  d248c01c8824271487fb3dea5aab1aa20ba4a47e04d99b5e0fa13e9efb25d313
+  whisper-server-darwin-x64.zip    3a952899bf01d959f7459e1240bd900f7e2855a4fa0ce875e05885f2952a7b61
+  whisper-server-win32-x64-cpu.zip 7fca73533d5ac5d30f8f6aa0967672321861887c8ea1000cb13196a7d5135fd3
+  whisper-server-linux-x64-cpu.zip d184b6037f33d15f639cf3363c583148a6b2cb8d0ae7b73aafb8e71950f9fbe7
+The Windows archive also carries the Microsoft Visual C++ runtime DLLs
+(msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll, vcomp140.dll), which
+Microsoft permits applications to redistribute.
+
+MIT License
+
+Copyright (c) 2023-2026 The ggml authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Speech models (downloaded on request, not bundled)
+
+The whisper models voice dictation offers are fetched from
+https://huggingface.co/ggerganov/whisper.cpp only when the user asks, and each
+file is checked against the SHA-256 pinned in
+apps/shell/src/main/voice/whisper-models.ts. They are OpenAI Whisper weights
+converted to the ggml format, released under the MIT License.

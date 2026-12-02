@@ -1,0 +1,48 @@
+/* The line above an editor's AI chat that offers a conversation kept for an
+   earlier file with the same name. Quiet: it is information, not a warning. */
+
+.ai-previous-chat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-8);
+  background: var(--color-bg-subtle);
+  font-size: var(--text-caption);
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.ai-previous-chat-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-previous-chat-toggle {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--radius-6);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.ai-previous-chat-toggle:hover {
+  background: var(--hover);
+}
+
+.ai-previous-chat-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ai-previous-chat-note {
+  padding: 4px 2px 8px;
+  text-align: center;
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+}

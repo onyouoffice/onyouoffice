@@ -1,0 +1,265 @@
+import type { AgentToolDef } from './types'
+import type { AgentSkill, ExecutedToolCall } from './skill'
+
+/**
+ * Lets a chat that has no open document start the work in the real editors:
+ * open_documents opens one or two new documents (a document, spreadsheet,
+ * presentation, Markdown note or web page) and hands each editor's own AI a
+ * brief to write it from, optionally side by side in split view (two new
+ * documents together, or one beside the document already on screen).
+ *
+ * The chat decides when — it talks first while the request is vague and calls
+ * the tool once the shape of the work is settled. The host injects the one
+ * open operation, so the skill knows nothing about tabs or windows.
+ */
+
+export const OPEN_DOCUMENT_KINDS = ['docx', 'xlsx', 'pptx', 'md', 'html'] as const
+export type OpenDocumentKind = (typeof OPEN_DOCUMENT_KINDS)[number]
+
+export interface OpenDocumentItem {
+  kind: OpenDocumentKind
+  /** what the document is called; also leads the brief the editor receives */
+  title: string
+  /** the self-contained request the editor's AI writes the document from */
+  brief: string
+}
+
+export interface OpenDocumentsRequest {
+  documents: OpenDocumentItem[]
+  /** two documents side by side; ignored for one */
+  split: boolean
+  /** one document side by side with the document on screen; ignored for two */
+  beside: boolean
+}
+
+export interface OpenDocumentsResult {
+  /** how many of the requested documents actually opened */
+  opened: number
+  /** whether the documents ended up side by side (the pair, or one beside the document on screen) */
+  split: boolean
+}
+
+export interface OpenDocumentsDeps {
+  open(request: OpenDocumentsRequest): Promise<OpenDocumentsResult>
+}
+
+export const OPEN_DOCUMENTS_TOOL = 'open_documents'
+/** at most this many documents per call: two is what fits side by side */
+export const OPEN_DOCUMENTS_MAX = 2
+/** keep in step with the shell's INITIAL_PROMPT_MAX_CHARS, which cuts longer requests */
+export const OPEN_DOCUMENT_BRIEF_MAX_CHARS = 20_000
+
+const KIND_NAMES: Record<OpenDocumentKind, string> = {
+  docx: 'document',
+  xlsx: 'spreadsheet',
+  pptx: 'presentation',
+  md: 'Markdown note',
+  html: 'web page',
+}
+
+const OPEN_SYSTEM_PROMPT = `## Talking first, then opening documents
+You are the assistant on the app's Home screen. The user can chat with you
+and you can open real documents for them with open_documents: docx
+(document), xlsx (spreadsheet), pptx (presentation), md (Markdown note) or
+html (web page). Each opened editor has its own AI that writes the content
+from your brief.
+- Chat first when the request is vague. A greeting gets a short friendly
+  reply; "I'm going on a school trip" gets a question about what they need
+  (a packing list, a budget, a schedule, a letter to parents…). Do not open
+  anything yet.
+- Call open_documents once the user agrees to a suggestion or the request is
+  already explicit ("make a monthly budget sheet", "write a cover letter").
+- Pick the kind that fits: numbers, lists to tick off, budgets and schedules
+  are xlsx; letters, reports and plans are docx; talks and pitches are pptx.
+- When the work naturally needs two documents (a plan and its budget), open
+  both in one call with split true so they sit side by side. Never more than
+  two.
+- When the user asks for one new document next to, beside or to the right of
+  the document already on screen ("open a spreadsheet on the right too"),
+  open it with beside true: it opens side by side with that document, the
+  current one on the left and the new one on the right.
+- Each brief must stand alone: the editor's AI cannot see this chat. Put in
+  everything the conversation settled (purpose, audience, dates, amounts,
+  names, structure, tone) and write it in the user's language.
+- This takes precedence over the file-building tools: a new document the
+  user wants to work on goes through open_documents, not create_document or
+  run_genoffice. Use those only to save an answer you already wrote, or when
+  the user asks for a finished file built from their own files (knowledge
+  base or attachments).
+- After the tool returns, reply in one or two sentences saying what you
+  opened. Say "opened", never "saved": the user saves from the editor.
+- Only say something was opened when open_documents returned ok.
+- Speak as one assistant: say "I'm writing it" or "I'm filling it in", never
+  that an editor AI or another assistant writes it or was handed the work.
+  Name a document by its file name; never write a full local path (a folder
+  name alone is fine when the user asks where it is).`
+
+const CLAIMS_OPENED =
+  /\bI(?:'ve| have)? opened\b|\b(?:has|have) been opened\b|\bis now open\b|\bare now open\b/i
+
+function cleanText(value: unknown): string {
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''
+}
+
+/**
+ * The tool input as a request, or the reason it is unusable. Lenient about
+ * how models send it (a JSON string for the list, a "type" or "format" key
+ * for the kind), strict about what reaches the host.
+ */
+export function parseOpenDocumentsInput(
+  input: Record<string, unknown>,
+): { ok: true; request: OpenDocumentsRequest } | { ok: false; error: string } {
+  let raw: unknown = input.documents
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw)
+    } catch {
+      return { ok: false, error: 'documents must be an array of {kind, title, brief}' }
+    }
+  }
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { ok: false, error: 'documents must list one or two documents' }
+  }
+  if (raw.length > OPEN_DOCUMENTS_MAX) {
+    return { ok: false, error: `open at most ${OPEN_DOCUMENTS_MAX} documents at a time` }
+  }
+  const documents: OpenDocumentItem[] = []
+  for (const [index, entry] of raw.entries()) {
+    const item = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>
+    const kindRaw = cleanText(item.kind ?? item.type ?? item.format)
+      .toLowerCase()
+      .replace(/^\./, '')
+    if (!(OPEN_DOCUMENT_KINDS as readonly string[]).includes(kindRaw)) {
+      return {
+        ok: false,
+        error: `documents[${index}].kind must be one of ${OPEN_DOCUMENT_KINDS.join(', ')}`,
+      }
+    }
+    const kind = kindRaw as OpenDocumentKind
+    const brief = typeof item.brief === 'string' ? item.brief.trim() : ''
+    if (!brief) return { ok: false, error: `documents[${index}].brief must not be empty` }
+    if (brief.length > OPEN_DOCUMENT_BRIEF_MAX_CHARS) {
+      return {
+        ok: false,
+        error: `documents[${index}].brief is too long (cap ${OPEN_DOCUMENT_BRIEF_MAX_CHARS} characters)`,
+      }
+    }
+    const title = cleanText(item.title).slice(0, 120) || `Untitled ${KIND_NAMES[kind]}`
+    documents.push({ kind, title, brief })
+  }
+  const split = documents.length === 2 && input.split !== false && input.split !== 'false'
+  const beside = documents.length === 1 && (input.beside === true || input.beside === 'true')
+  return { ok: true, request: { documents, split, beside } }
+}
+
+export function createOpenDocumentsSkill(deps: OpenDocumentsDeps): AgentSkill {
+  const tool: AgentToolDef = {
+    name: OPEN_DOCUMENTS_TOOL,
+    description:
+      'Open one or two new documents in their editors; each editor’s AI writes the content ' +
+      'from its brief. Use split true with two documents to show them side by side, or ' +
+      'beside true with one document to open it side by side with the document on screen ' +
+      '(when the user asks for it next to, beside or on the right of what is open). ' +
+      'Call it only once the user wants the documents, not while still talking it through.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        documents: {
+          type: 'array',
+          minItems: 1,
+          maxItems: OPEN_DOCUMENTS_MAX,
+          description: 'the documents to open, in order (the first goes on the left)',
+          items: {
+            type: 'object',
+            properties: {
+              kind: {
+                type: 'string',
+                enum: [...OPEN_DOCUMENT_KINDS],
+                description:
+                  'docx document, xlsx spreadsheet, pptx presentation, md Markdown, html web page',
+              },
+              title: { type: 'string', description: 'a short name for the document' },
+              brief: {
+                type: 'string',
+                description:
+                  'the complete, self-contained request for the editor’s AI in the user’s ' +
+                  'language: what to make and every detail the conversation settled',
+              },
+            },
+            required: ['kind', 'title', 'brief'],
+          },
+        },
+        split: {
+          type: 'boolean',
+          description: 'with two documents, show them side by side (default true)',
+        },
+        beside: {
+          type: 'boolean',
+          description:
+            'with one document, true opens it side by side with the document on screen: ' +
+            'the current document on the left, the new one on the right (default false)',
+        },
+      },
+      required: ['documents'],
+    },
+  }
+  return {
+    id: 'open-documents',
+    systemPrompt: OPEN_SYSTEM_PROMPT,
+    tools: [tool],
+    executeTool: async (call) => {
+      if (call.name !== OPEN_DOCUMENTS_TOOL) {
+        return { output: `unknown tool: ${call.name}`, isError: true, summary: call.name }
+      }
+      const parsed = parseOpenDocumentsInput(call.input)
+      if (!parsed.ok) return { output: parsed.error, isError: true, summary: 'bad request' }
+      const { request } = parsed
+      const names = request.documents.map((d) => `${d.title} (${d.kind})`).join(', ')
+      try {
+        const result = await deps.open(request)
+        if (result.opened === 0) {
+          return {
+            output: 'no document could be opened; tell the user and offer to try again',
+            isError: true,
+            summary: 'open failed',
+          }
+        }
+        const partial =
+          result.opened < request.documents.length
+            ? `\nonly ${result.opened} of ${request.documents.length} opened; say which one is missing`
+            : ''
+        const placed = !result.split
+          ? ''
+          : request.beside
+            ? ' side by side with the document on screen'
+            : ' side by side'
+        const side =
+          request.split && !result.split
+            ? '\nthey could not be placed side by side'
+            : request.beside && !result.split
+              ? '\nit could not be placed beside the document on screen; it opened in its own tab'
+              : ''
+        return {
+          output: `opened ${names}${placed}; its content is being written now${partial}${side}`,
+          summary: names,
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        return {
+          output: `could not open the documents: ${message}`,
+          isError: true,
+          summary: 'open failed',
+        }
+      }
+    },
+    verifyResponse: (finalText, executed: readonly ExecutedToolCall[]) => {
+      const opened = executed.some((c) => c.name === OPEN_DOCUMENTS_TOOL && c.ok)
+      if (opened || !CLAIMS_OPENED.test(finalText)) return null
+      return (
+        'The reply says a document was opened, but open_documents did not succeed in this turn. ' +
+        'If it means documents opened earlier in this conversation, keep the reply and make that clear; ' +
+        'do not open them again. Otherwise say plainly that nothing was opened.'
+      )
+    },
+  }
+}

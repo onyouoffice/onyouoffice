@@ -1,0 +1,74 @@
+/* Word for Mac "Collapse ribbon" (see ribbon-collapse.tsx for the markup contract) */
+.ribbon-collapsible {
+  position: relative;
+}
+.ribbon-collapsible [data-ribbon-body] {
+  anchor-name: --ribbon-body;
+}
+.ribbon-collapsible.ribbon-collapsed [data-ribbon-body] {
+  display: none;
+}
+.ribbon-collapse-btn {
+  position: absolute;
+  position-anchor: --ribbon-body;
+  bottom: calc(anchor(bottom) + 3px);
+  right: calc(anchor(right) + 4px);
+  z-index: 61;
+}
+.ribbon-collapse-btn,
+.ribbon-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.ribbon-collapse-btn:hover,
+.ribbon-expand-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.ribbon-expand-btn {
+  margin-left: 4px;
+}
+/* tab-row end of a tabbed ribbon (RibbonToggleButton): the same chevron box in
+   every app, whatever that app's own .qa-btn metrics are */
+.ribbon-tabs .qa-btn.ribbon-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: center;
+  width: 24px;
+  height: 22px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.ribbon-tabs .qa-btn.ribbon-toggle-btn svg {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+.ribbon-tabs .qa-btn.ribbon-toggle-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* The Chat ribbon button shows the same gray icon plate in every editor while the
+   chat column is open (Docs, Slides and PDF already paint it for .rb-big.active). */
+.rb-big.chat-entry.active .rb-big-icon {
+  background: var(--active-bg);
+}

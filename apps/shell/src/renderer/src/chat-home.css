@@ -1,0 +1,335 @@
+/* Home's chat: KbAskPanel's Home variant, the view the app opens on */
+.home-chat-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-content);
+}
+
+/* nothing said yet: the greeting and composer fill the first screen and sit
+   in its middle (a little above it, where the eye lands); Featured follows
+   below and is reached by scrolling */
+.kb-ask-home {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 32px 0 8vh;
+}
+
+.kb-ask-home-below {
+  flex: 0 0 auto;
+  padding-bottom: 24px;
+}
+
+.kb-ask-home > .hero-title {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+/* the empty-state composer is the bigger one the old Home composer had */
+.kb-ask .kb-ask-home .ai-input-box textarea {
+  padding: 0 18px;
+  margin: 16px 0 6px;
+  font-size: 16px;
+  line-height: 26px;
+  min-height: 78px;
+}
+
+.chat-home-notice {
+  margin: 10px 0 0;
+}
+
+.featured-templates {
+  margin-top: 8px;
+}
+
+/* category tabs: a quiet segmented row, the active kind filled */
+.featured-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+
+.featured-tab {
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.featured-tab:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.featured-tab.active {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.featured-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* bigger cards than the gallery's: four to a row in Home's measure, three or
+   two as the window narrows, so a thumbnail reads as the document it starts */
+.featured-templates .templates-grid.featured-grid {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  animation: featured-in 0.22s ease-out;
+}
+
+@keyframes featured-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.featured-grid .template-card {
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s ease-out;
+}
+
+.featured-grid .template-card:hover {
+  transform: translateY(-2px);
+}
+
+.featured-grid .template-thumb img {
+  transition: transform 0.25s ease-out;
+}
+
+.featured-grid .template-card:hover .template-thumb img {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-templates .templates-grid.featured-grid {
+    animation: none;
+  }
+
+  .featured-grid .template-card,
+  .featured-grid .template-thumb img,
+  .featured-tab {
+    transition: none;
+  }
+
+  .featured-grid .template-card:hover,
+  .featured-grid .template-card:hover .template-thumb img {
+    transform: none;
+  }
+}
+
+/* ── the Home sidebar's conversation list (HomeChats.tsx) ── */
+.home-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+  min-height: 0;
+}
+
+.home-chats > .home-chats-head {
+  padding: 0 10px 6px;
+}
+
+/* the divider under the main nav already spaces the Chats section */
+.sidebar-divider-chats + .home-chats {
+  margin-top: 0;
+}
+
+/* collapsible sidebar section headers (Chats, Folders): chevron + label */
+.sidebar-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sidebar-section-toggle:hover {
+  color: var(--text);
+}
+
+.sidebar-section-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.sidebar-section-chevron {
+  flex-shrink: 0;
+  transition: transform 0.12s;
+}
+
+.sidebar-section-chevron.open {
+  transform: rotate(90deg);
+}
+
+html[dir='rtl'] .sidebar-section-chevron:not(.open) {
+  transform: scaleX(-1);
+}
+
+.home-chats-new {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-chats-new:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* the empty conversation New chat opened is the one on screen */
+.home-chats-new.active {
+  background: var(--bg-hover);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* recent conversations scroll in their own box, so a long history never
+   pushes the folders out of the sidebar */
+.home-chats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 232px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.home-chat-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.home-chat-row:hover,
+.home-chat-row:focus-within,
+.home-chat-row.active {
+  background: var(--bg-hover);
+}
+
+.home-chat-open {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.home-chat-row.active .home-chat-open {
+  font-weight: 600;
+}
+
+/* rename and delete appear on the hovered or focused row only */
+.home-chat-tools {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1px;
+  padding-inline-end: 4px;
+}
+
+.home-chat-row:hover .home-chat-tools,
+.home-chat-row:focus-within .home-chat-tools {
+  display: inline-flex;
+}
+
+.home-chat-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.home-chat-tool:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.home-chat-del:hover {
+  color: var(--danger);
+}
+
+.home-chats-new:focus-visible,
+.home-chat-open:focus-visible,
+.home-chat-tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.home-chat-rename {
+  flex: 1;
+  min-width: 0;
+  margin: 2px 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}

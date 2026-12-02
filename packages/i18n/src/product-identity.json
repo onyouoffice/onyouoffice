@@ -1,0 +1,9 @@
+{
+  "name": "Onyou Office",
+  "fileName": "OnyouOffice",
+  "command": "onyouoffice",
+  "appId": "com.onyouoffice.desktop",
+  "repository": "onyouoffice/onyouoffice",
+  "website": "https://onyouoffice.com",
+  "contact": "support@onyouoffice.com"
+}

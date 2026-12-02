@@ -1,0 +1,128 @@
+{
+  "batches": [
+    [
+      {
+        "op": "set_page_setup",
+        "margins": {
+          "top": "1.5cm",
+          "right": "1.6cm",
+          "bottom": "1.5cm",
+          "left": "1.6cm"
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Normal",
+        "run": {
+          "fontSize": 10
+        },
+        "paragraph": {
+          "spaceAfter": "3pt",
+          "lineSpacing": 1.1
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Heading1",
+        "run": {
+          "fontSize": 22,
+          "color": "#1F57C3"
+        },
+        "paragraph": {
+          "align": "center",
+          "spaceAfter": "4pt"
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Heading2",
+        "run": {
+          "fontSize": 11,
+          "caps": false,
+          "smallCaps": true,
+          "color": "#1A1A1A"
+        },
+        "paragraph": {
+          "spaceBefore": "12pt",
+          "spaceAfter": "5pt"
+        }
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "nodeType": "docHeading",
+          "headingLevel": 2
+        },
+        "borders": "b"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "nodeType": "docParagraph"
+        },
+        "tabs": [
+          {
+            "pos": 10318,
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Seattle, WA \\|"
+          }
+        },
+        "align": "center",
+        "spaceAfter": 80
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Seattle, WA \\|"
+          }
+        },
+        "fontSize": 9,
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "\\t(\\w{3} )?\\d{4} – (Present|(\\w{3} )?\\d{4})$"
+          }
+        },
+        "spaceBefore": 120,
+        "spaceAfter": 0
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "\\t(Seattle|Portland), \\w\\w$"
+          }
+        },
+        "spaceAfter": 60
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "\\t(Seattle|Portland), \\w\\w$"
+          }
+        },
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "set_properties",
+        "core": {
+          "title": "Resume",
+          "creator": "Onyou Office",
+          "lastModifiedBy": "Onyou Office"
+        }
+      }
+    ]
+  ]
+}

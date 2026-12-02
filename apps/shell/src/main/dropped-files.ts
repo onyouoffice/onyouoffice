@@ -1,0 +1,47 @@
+/// Payload handling for OS file drops (installDropOpenBridge in preloads).
+/// Kept in its own module so the decision logic is unit-testable without
+/// booting the whole shell main process.
+import { partitionDropPayload } from '@genoffice/electron-utils'
+
+export interface DroppedFilesDeps {
+  /** the normal File > Open pipeline; false = the path didn't open */
+  openDocumentPath: (path: string) => boolean
+  /** bring the shell window forward (the drop may land in a detached editor) */
+  revealShellWindow: () => void
+  /** the shared warning box; receives a localized message */
+  showWarning: (message: string) => void
+  /** localized template for one-or-more unsupported extensions */
+  unsupportedMessage: (exts: string[]) => string
+}
+
+/**
+ * Open each openable path (last drop wins activation), reveal the shell if
+ * anything opened, and surface one combined warning for known-but-unsupported
+ * formats instead of letting them disappear silently.
+ */
+export function handleDroppedFiles(raw: unknown, deps: DroppedFilesDeps): void {
+  const { supported, unsupportedExts } = partitionDropPayload(raw)
+  let opened = false
+  for (const path of supported) opened = deps.openDocumentPath(path) || opened
+  if (opened) deps.revealShellWindow()
+  if (unsupportedExts.length > 0) deps.showWarning(deps.unsupportedMessage(unsupportedExts))
+}
+
+export interface DroppedBesideDeps extends DroppedFilesDeps {
+  /** open one path on the waiting right half of the split (see openBesideActive) */
+  openBeside: (path: string) => void
+}
+
+/**
+ * A drop onto the empty right half of a split: the first openable file goes
+ * there. One half holds one document, so the rest of the drop is not opened
+ * (each would replace the split on screen); unsupported formats still warn.
+ * Returns whether a file was sent to the side.
+ */
+export function handleDroppedFilesBeside(raw: unknown, deps: DroppedBesideDeps): boolean {
+  const { supported, unsupportedExts } = partitionDropPayload(raw)
+  const first = supported[0]
+  if (first) deps.openBeside(first)
+  if (unsupportedExts.length > 0) deps.showWarning(deps.unsupportedMessage(unsupportedExts))
+  return first !== undefined
+}

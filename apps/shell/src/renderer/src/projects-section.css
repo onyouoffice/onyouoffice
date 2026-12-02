@@ -1,0 +1,457 @@
+/* Home › Projects. Chrome tokens only. */
+
+.projects-section {
+  margin: 0 0 28px;
+}
+
+/* the empty state centres in the view, like the other Home lists */
+.projects-section:has(.proj-empty) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.projects-add,
+.projects-action {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.projects-add:hover,
+.projects-action:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--border-hover);
+}
+
+.projects-action:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.projects-add:focus-visible,
+.projects-action:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.projects-hint {
+  margin: -6px 0 10px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* layout comes from Home's .proj-empty; these only size the copy and the button */
+.projects-empty {
+  font-size: 13px;
+}
+
+.projects-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+}
+
+.projects-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.projects-row + .projects-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.projects-name {
+  flex-shrink: 0;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.projects-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.projects-row.missing .projects-name {
+  color: var(--text-tertiary);
+}
+
+.projects-editor {
+  width: min(640px, 90vw);
+}
+
+.projects-editor-text {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 280px;
+  margin: 8px 0 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.projects-editor-text:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.projects-editor-error {
+  color: var(--danger);
+}
+
+/* Home › Manage folders (FoldersSection). Chrome tokens only. */
+
+.folders-section {
+  max-width: 960px;
+  padding: 8px 0 28px;
+}
+
+.folders-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.folders-hint {
+  margin: 0 0 16px;
+  max-width: 640px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.folders-actions {
+  margin-bottom: 20px;
+}
+
+.folders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folders-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folders-card:hover {
+  border-color: var(--border-hover);
+}
+
+.folders-card:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.folders-card-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.folders-card-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folders-badge {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.folders-card-path {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folders-card-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.folders-warn {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 3px 8px;
+  border-radius: var(--radius-6);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 12px;
+}
+
+.folders-back {
+  margin: 0 0 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.folders-back:hover {
+  color: var(--text);
+}
+
+.folders-path-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 860px;
+}
+
+.folders-path-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.folders-switch-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 860px;
+  margin: 16px 0 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+}
+
+.folders-switch-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.folders-switch-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.folders-switch-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.folders-switch-state {
+  min-width: 36px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.folders-subtitle {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.folders-instructions {
+  max-width: 860px;
+}
+
+.folders-textarea {
+  min-height: 220px;
+  margin-top: 0;
+}
+
+.folders-save-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.folders-save-note {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folders-tabs {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 3px;
+  border-radius: var(--radius-8);
+  background: var(--bg-hover-subtle);
+}
+
+.folders-tab {
+  padding: 5px 14px;
+  border: none;
+  border-radius: var(--radius-6);
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.folders-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.folders-panel {
+  max-width: 860px;
+}
+
+.folders-meta-line {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.folders-notes,
+.folders-excluded {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+}
+
+.folders-notes li,
+.folders-excluded li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.folders-notes li + li,
+.folders-excluded li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.folders-note-text {
+  flex: 1;
+  white-space: pre-wrap;
+}
+
+.folders-link {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.folders-link:hover {
+  color: var(--text);
+}
+
+.folders-memory-actions {
+  margin-bottom: 10px;
+}
+
+.folders-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.folders-summary strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.folders-subtitle-small {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.folders-excluded-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.folders-excluded-why {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}

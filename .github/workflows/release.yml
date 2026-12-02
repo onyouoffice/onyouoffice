@@ -1,0 +1,286 @@
+name: Release
+
+# Builds the unsigned desktop installers for macOS, Windows and Linux and
+# collects them, with the electron-updater metadata (latest*.yml, *.blockmap)
+# and a SHA256SUMS file, into a DRAFT GitHub release. A maintainer reviews the
+# draft and publishes it by hand; the update feed only sees published releases.
+# See docs/RELEASING.md.
+#
+# - push of a v* tag: full build, then the draft release for that tag.
+# - workflow_dispatch: full build; with dry_run (the default) the files stay
+#   workflow artifacts and no release is touched.
+#
+# Signing: 0.9.0 ships without Apple notarization or Windows code signing.
+# macOS apps are signed ad hoc (apps/shell/electron-builder.cjs). No secret
+# other than the automatic GITHUB_TOKEN is used. Build caches are not restored
+# on purpose, so a release never depends on cache entries written by other
+# workflow runs.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build only; do not create or change a release'
+        type: boolean
+        default: true
+      mac_x64:
+        description: 'Also package the Intel (x64) macOS dmg and zip'
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./apps/shell/package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+            { echo "::error::apps/shell/package.json has no valid version: $version"; exit 1; }
+          tag="v$version"
+          if [ "$EVENT" = "push" ] && [ "$REF_NAME" != "$tag" ]; then
+            echo "::error::tag $REF_NAME does not match apps/shell/package.json ($tag)"
+            exit 1
+          fi
+          # a release is only ever built from its own tag, never from a branch
+          if [ "$DRY_RUN" != "true" ] && [ "$REF" != "refs/tags/$tag" ]; then
+            echo "::error::a release run must start from refs/tags/$tag, not $REF (or use dry_run)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Release $tag from ${GITHUB_SHA}"
+
+  build:
+    needs: prepare
+    name: build (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: mac
+            os: macos-15
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - platform: win
+            os: windows-2025
+            rust_targets: ''
+          # 22.04 keeps the glibc floor of the native sidecar lower than 24.04
+          - platform: linux
+            os: ubuntu-22.04
+            rust_targets: ''
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # dual-arch mac packaging in one job, so a single latest-mac.yml lists both zips
+      GENOFFICE_MAC_X64: ${{ (github.event_name != 'workflow_dispatch' || inputs.mac_x64) && '1' || '0' }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      # opt-in crash reports; empty leaves the build without the switch
+      ONYOU_SENTRY_DSN: ${{ secrets.ONYOU_SENTRY_DSN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+        with:
+          toolchain: stable
+          targets: ${{ matrix.rust_targets }}
+
+      - name: Install rpmbuild
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
+
+      # forward slashes on Windows too (cygpath -m), so node and bash globs agree
+      - name: Set the output directories
+        run: |
+          set -euo pipefail
+          temp="$RUNNER_TEMP"
+          if command -v cygpath >/dev/null; then temp="$(cygpath -m "$temp")"; fi
+          echo "BUILD_DIR=$temp/onyou-release" >> "$GITHUB_ENV"
+          echo "UPLOAD_DIR=$temp/upload" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Package
+        run: npm run dist:${{ matrix.platform }}
+
+      - name: Check the macOS apps
+        if: matrix.platform == 'mac'
+        run: |
+          set -euo pipefail
+          pairs="mac-arm64:arm64"
+          if [ "$GENOFFICE_MAC_X64" = "1" ]; then pairs="$pairs mac:x86_64"; fi
+          for pair in $pairs; do
+            app="$BUILD_DIR/${pair%%:*}/OnyouOffice.app"
+            cpu="${pair##*:}"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            signature="$(codesign -dv "$app" 2>&1)"
+            echo "$signature"
+            grep -q 'Signature=adhoc' <<<"$signature" ||
+              { echo "::error::$app is not signed ad hoc"; exit 1; }
+            for bin in \
+              "$app/Contents/MacOS/OnyouOffice" \
+              "$app/Contents/Resources/native/xlsx-sidecar" \
+              "$app/Contents/Resources/ocr/vision-ocr"; do
+              test -f "$bin" || { echo "::error::missing $bin"; exit 1; }
+              lipo -archs "$bin" | grep -qw "$cpu" || { echo "::error::$bin is not $cpu"; exit 1; }
+            done
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION"
+          done
+
+      - name: Collect the release files
+        run: |
+          set -euo pipefail
+          mkdir -p "$UPLOAD_DIR"
+          shopt -s nullglob
+          files=("$BUILD_DIR"/*.dmg "$BUILD_DIR"/*.zip "$BUILD_DIR"/*.exe \
+            "$BUILD_DIR"/*.AppImage "$BUILD_DIR"/*.deb "$BUILD_DIR"/*.rpm \
+            "$BUILD_DIR"/*.blockmap "$BUILD_DIR"/latest*.yml)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::no release files in $BUILD_DIR"; exit 1; }
+          cp "${files[@]}" "$UPLOAD_DIR/"
+          feeds=("$UPLOAD_DIR"/latest*.yml)
+          [ "${#feeds[@]}" -eq 1 ] || { echo "::error::expected one update feed, found ${#feeds[@]}"; exit 1; }
+          grep -qx "version: $VERSION" "${feeds[0]}" ||
+            { echo "::error::${feeds[0]} does not carry version $VERSION"; cat "${feeds[0]}"; exit 1; }
+          ls -la "$UPLOAD_DIR"
+
+      - name: Upload the release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: onyouoffice-${{ matrix.platform }}
+          path: ${{ env.UPLOAD_DIR }}/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: [prepare, build]
+    # only the public product repository publishes; forks stop at the artifacts
+    if: github.repository == 'onyouoffice/onyouoffice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - name: Download the release files
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --pattern 'onyouoffice-*' --dir parts
+          mkdir dist
+          # one flat directory; a name produced by two platforms is an error
+          find parts -type f -print0 | while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            [ ! -e "dist/$name" ] || { echo "::error::duplicate release file $name"; exit 1; }
+            mv "$file" "dist/$name"
+          done
+          ls -la dist
+
+      - name: Check the update feeds
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          for feed in latest.yml latest-mac.yml latest-linux.yml; do
+            test -f "$feed" || { echo "::error::missing $feed"; exit 1; }
+            grep -qx "version: $VERSION" "$feed" || { echo "::error::$feed is not $VERSION"; exit 1; }
+            # every file a feed names must be attached next to it
+            sed -n 's/^ *- url: *//p' "$feed" | while read -r name; do
+              test -f "$name" || { echo "::error::$feed names $name, which is missing"; exit 1; }
+            done
+          done
+
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort |
+            xargs -d '\n' sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Keep the checksums with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: onyouoffice-SHA256SUMS
+          path: dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create the draft release
+        if: env.DRY_RUN != 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json isDraft --jq .isDraft > is-draft.txt 2>/dev/null; then
+            if [ "$(cat is-draft.txt)" != "true" ]; then
+              echo "::error::release $TAG is already published; it is never replaced"
+              exit 1
+            fi
+            rm is-draft.txt
+            echo "Updating the files of the existing draft $TAG"
+            gh release upload "$TAG" ./* --clobber
+          else
+            rm -f is-draft.txt
+            gh release create "$TAG" ./* \
+              --draft \
+              --verify-tag \
+              --generate-notes \
+              --title "Onyou Office $VERSION"
+          fi
+          gh release view "$TAG" --json isDraft,assets --jq '{isDraft, assets: [.assets[].name]}'
+
+      - name: Dry run summary
+        if: env.DRY_RUN == 'true'
+        run: |
+          {
+            echo "### Dry run: no release was created"
+            echo
+            echo "Release files for $TAG are attached to this run as artifacts."
+            echo
+            echo '```'
+            cat dist/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

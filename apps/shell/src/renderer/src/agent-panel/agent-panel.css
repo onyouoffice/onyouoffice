@@ -1,0 +1,337 @@
+/* Agent side panel. It lives inside `.app-frame`, which is zoomed by the
+ * interface scale, so 360px here is AGENT_PANEL_WIDTH in
+ * src/shared/agent-panel-api.ts: the main process leaves the same width free
+ * beside the document views. Colors are theme tokens only. */
+
+.app-frame.agent-open .app-frame-content {
+  margin-right: 360px;
+}
+
+/* Home has no agent panel; it stays mounted (sessions kept) and returns with a document */
+.app-frame.home-active .agent-panel {
+  display: none;
+}
+
+.agent-panel {
+  position: fixed;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+  font-size: 13px;
+  z-index: 5;
+}
+
+.agent-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 6px 12px;
+}
+
+.agent-panel-title {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.agent-select {
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 0 6px;
+}
+
+.agent-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-6);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.agent-icon-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.agent-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.agent-folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.agent-folder:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.agent-folder-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.agent-intro {
+  margin: 12px 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.agent-msg {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.agent-msg-user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 6px 10px;
+  border-radius: var(--radius-12);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.agent-msg-assistant {
+  color: var(--text);
+}
+
+.agent-tool {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface-subtle);
+}
+
+.agent-tool summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.agent-tool summary::-webkit-details-marker {
+  display: none;
+}
+
+.agent-tool-icon {
+  display: flex;
+  color: var(--text-secondary);
+}
+
+.agent-tool-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-tool-status {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.agent-tool-failed .agent-tool-status {
+  color: var(--danger);
+}
+
+.agent-tool-detail,
+.agent-permission-detail {
+  margin: 0;
+  padding: 6px 8px;
+  max-height: 180px;
+  overflow: auto;
+  border-top: 1px solid var(--border-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  user-select: text;
+}
+
+.agent-permission {
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-permission:not(.agent-permission-pending) {
+  border-color: var(--border);
+}
+
+.agent-permission-ask {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.agent-permission-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.agent-permission-detail {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-6);
+  background: var(--surface-subtle);
+}
+
+.agent-permission-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.agent-permission-outcome {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.agent-permission-denied .agent-permission-outcome {
+  color: var(--danger);
+}
+
+.agent-notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.agent-notice-error {
+  padding: 6px 8px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-6);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.agent-progress {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.agent-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.agent-input {
+  flex: 1;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  padding: 6px 8px;
+}
+
+.agent-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.agent-input:disabled {
+  background: var(--surface-subtle);
+}
+
+.agent-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.agent-btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.agent-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.agent-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.agent-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* tab strip toggle, beside the tab list button */
+.tab-agent-btn {
+  -webkit-app-region: no-drag;
+  position: relative;
+  flex-shrink: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 2px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tabstrip-text);
+  cursor: pointer;
+}
+
+.tab-agent-btn:hover,
+.tab-agent-btn.active {
+  background: var(--bg-hover-strong);
+}

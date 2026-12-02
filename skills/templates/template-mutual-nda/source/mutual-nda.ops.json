@@ -1,0 +1,331 @@
+{
+  "batches": [
+    [
+      {
+        "op": "set_page_setup",
+        "paper": "Letter",
+        "margins": {
+          "top": "1in",
+          "right": "1in",
+          "bottom": "1in",
+          "left": "1in"
+        }
+      },
+      {
+        "op": "define_style",
+        "styleId": "Normal",
+        "run": {
+          "fontFamily": "Cambria",
+          "fontSize": 11
+        },
+        "paragraph": {
+          "align": "left",
+          "spaceAfter": "8pt",
+          "lineSpacing": 1.35
+        }
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^MUTUAL NON-DISCLOSURE AGREEMENT$"
+          }
+        },
+        "align": "center",
+        "spaceAfter": 240
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^MUTUAL NON-DISCLOSURE AGREEMENT$"
+          }
+        },
+        "fontSize": 14,
+        "bold": true
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Template note:"
+          }
+        },
+        "shadingFill": "#F3F4F6",
+        "spaceAfter": 240,
+        "indentLeft": 120,
+        "indentRight": 120,
+        "lineSpacing": 1.2
+      },
+      {
+        "op": "setFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Template note:"
+          }
+        },
+        "fontFamily": "Aptos",
+        "fontSize": 9,
+        "color": "#6B6B6B"
+      },
+      {
+        "op": "setMatchedFont",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^Template note:"
+          }
+        },
+        "text": "Template note:",
+        "bold": true,
+        "color": "#1F57C3"
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^\\d+\\.\\t"
+          }
+        },
+        "indentLeft": 540,
+        "indentFirstLine": -540,
+        "tabs": [
+          {
+            "pos": 540,
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^\\([a-e]\\)\\t"
+          }
+        },
+        "indentLeft": 1080,
+        "indentFirstLine": -540,
+        "tabs": [
+          {
+            "pos": 1080,
+            "align": "left"
+          }
+        ],
+        "spaceAfter": 80
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^For purposes of"
+          }
+        },
+        "indentLeft": 540
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^\\[Remainder of page"
+          }
+        },
+        "align": "center",
+        "spaceBefore": 240
+      },
+      {
+        "op": "setParagraphFormat",
+        "target": {
+          "blockIndexes": {
+            "$blocks": "^The parties have executed"
+          }
+        },
+        "pageBreakBefore": true,
+        "spaceAfter": 360
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^COMPANYOTHER SIGNATORY"
+            }
+          ]
+        },
+        "fill": null,
+        "vAlign": "bottom",
+        "borders": {
+          "all": null,
+          "bottom": {
+            "style": "single",
+            "width": 0.5,
+            "color": "#1A1A1A"
+          }
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^COMPANYOTHER SIGNATORY"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "colEnd": 1
+        },
+        "borders": {
+          "all": null
+        }
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^COMPANYOTHER SIGNATORY"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 0,
+          "rowEnd": 7
+        },
+        "width": "8.25cm"
+      },
+      {
+        "op": "setTableCellFormat",
+        "target": {
+          "blockIndexes": [
+            {
+              "$block": "^COMPANYOTHER SIGNATORY"
+            }
+          ]
+        },
+        "range": {
+          "row": 0,
+          "col": 1,
+          "rowEnd": 7
+        },
+        "width": "8.25cm"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Company Name]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[a Delaware corporation]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Effective Date]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[five years]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[seven years]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[the State of Delaware]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Other Signatory Name]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Name]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Title]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Title, if applicable]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Date]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Email]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "setMatchedFont",
+        "text": "[Notice address]",
+        "matchCase": true,
+        "highlight": "yellow"
+      },
+      {
+        "op": "set_header_footer",
+        "kind": "footer",
+        "text": "Mutual Non-Disclosure Agreement · Page {PAGE} of {NUMPAGES}"
+      },
+      {
+        "op": "define_style",
+        "styleId": "Footer",
+        "name": "footer",
+        "type": "paragraph",
+        "basedOn": "Normal",
+        "run": {
+          "fontSize": 8,
+          "color": "#6B6B6B"
+        },
+        "paragraph": {
+          "align": "right",
+          "spaceAfter": "0pt"
+        }
+      },
+      {
+        "op": "set_properties",
+        "core": {
+          "title": "Mutual Non-Disclosure Agreement",
+          "creator": "Onyou Office",
+          "lastModifiedBy": "Onyou Office"
+        }
+      }
+    ],
+    [
+      {
+        "op": "insert_footnote",
+        "blockIndex": {
+          "$block": "^MUTUAL NON-DISCLOSURE AGREEMENT$"
+        },
+        "text": "This template was prepared and made publicly available by General Legal, PC (\"General Legal\"). It is provided for general reference purposes only and does not constitute, and should not be construed as, legal advice, or an endorsement or review of any particular transaction in which it is used. Use of this template does not create an attorney-client relationship with General Legal. General Legal has not reviewed, and takes no position on, any modifications made to this document or the deal terms it is used to document."
+      }
+    ]
+  ]
+}

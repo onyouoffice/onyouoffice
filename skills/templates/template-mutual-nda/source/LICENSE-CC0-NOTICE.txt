@@ -1,0 +1,13 @@
+Source of the agreement text
+
+The agreement text in mutual-nda.html comes from the General Legal "Mutual
+Non-Disclosure Agreement (NDA)" template:
+https://github.com/General-Legal/legal-templates/tree/main/templates/mutual-nda
+(commit d739ea42cd364f21913544b3cb757adec4680aa5), released under CC0 1.0
+Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+
+The authors ask that their credit note be kept; it is the document's footnote.
+Changes: the company, entity type, effective date, term, survival period,
+governing law and signature details became highlighted [bracketed] fields;
+clause numbers and sub-clause letters are written out; a template note on
+jurisdiction was added at the top.

@@ -1,0 +1,25 @@
+{
+  "name": "@genoffice/rtf",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "RTF filters: .rtf \u2192 .docx (hand-written tokenizer, rebuilt through docx-engine) and .docx \u2192 7-bit .rtf",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@genoffice/docx-engine": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "jszip": "^3.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
