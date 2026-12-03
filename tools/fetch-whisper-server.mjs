@@ -62,9 +62,16 @@ function findFile(dir, name) {
 }
 
 function extractZip(zipPath, destDir) {
-  // bsdtar (macOS, Windows 10+) and Info-ZIP both read zip archives
-  if (process.platform === 'linux') execFileSync('unzip', ['-q', '-o', zipPath, '-d', destDir])
-  else execFileSync('tar', ['-xf', zipPath, '-C', destDir])
+  if (process.platform === 'linux') {
+    execFileSync('unzip', ['-q', '-o', zipPath, '-d', destDir])
+    return
+  }
+  // Git Bash can put GNU tar ahead of the Windows system tar on PATH.
+  // The bundled bsdtar handles ZIP files and Windows drive-letter paths.
+  const tar = process.platform === 'win32'
+    ? join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
+    : 'tar'
+  execFileSync(tar, ['-xf', zipPath, '-C', destDir])
 }
 
 async function fetchOne(key) {
