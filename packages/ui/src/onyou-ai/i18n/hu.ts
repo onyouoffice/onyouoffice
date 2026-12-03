@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, hu. */
+/** Onyou Office Pro strings, hu. */
 export const hu = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Bezárás',
   cancel: 'Mégse',
@@ -38,7 +38,7 @@ export const hu = {
   ownKeyDetail: 'A Beállításokban hozzáadva',
   moreOptions: 'További lehetőségek…',
   moreOptionsDetail: 'API-kulcsok és más szolgáltatók, a Beállításokban',
-  signInTitle: 'Bejelentkezés az Onyou Plus-ba',
+  signInTitle: 'Bejelentkezés az Onyou Office-ba',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Folytatás Google-fiókkal',
@@ -47,7 +47,8 @@ export const hu = {
   email: 'E-mail',
   emailPlaceholder: 'name@example.com',
   emailCode: 'Bejelentkezési hivatkozás küldése e-mailben',
-  fineAdults: 'Felnőtteknek szól (18 éves kortól, vagy a lakóhelyén érvényes nagykorúsági kortól).',
+  fineAdults:
+    'Felnőtteknek: 18 éves vagy idősebb, és a lakóhelyén nagykorú is (Dél-Koreában 19 éves kortól).',
   fineAgree: 'A folytatással elfogadja a {terms} és az {privacy}.',
   terms: 'Felhasználási feltételeket',
   privacy: 'Adatvédelmi irányelveket',
@@ -60,13 +61,13 @@ export const hu = {
   codeExpired: 'A kód lejárt. Kezdje újra.',
   profileTitle: 'Még egy lépés',
   profileLead:
-    'Az Onyou Plus felnőtteknek szól. Csak egyszer kérdezzük meg, és kizárólag a jogosultság ellenőrzésére használjuk.',
+    'A kreditek és az Onyou Office Pro felnőtteknek szólnak. Csak egyszer kérdezzük meg, és kizárólag a jogosultság ellenőrzésére használjuk.',
   birthDate: 'Születési dátum',
   country: 'Ország',
   chooseCountry: 'Válasszon országot',
   finish: 'Befejezés és {n} kredit jóváírása',
   restricted:
-    'Az Onyou Plus csak felnőtteknek szól (18 éves kortól, vagy a lakóhelyén érvényes nagykorúsági kortól).',
+    'A kreditek és az Onyou Office Pro csak olyan felnőtteknek szólnak, akik betöltötték a 18. életévüket, és a lakóhelyükön nagykorúak is (Dél-Koreában 19 évesen).',
   signInError: 'A bejelentkezés nem fejeződött be. Próbálja újra.',
   atLeast: 'legalább {n}',
   receiptChat: 'Ez a csevegés',
@@ -91,10 +92,11 @@ export const hu = {
   plansTitle: 'Kreditek hozzáadása',
   freeLeft: '{total} ingyenes kreditből {left} maradt',
   freeEnds: 'Lejár: {date}',
-  everyMonth: 'Havonta',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Egyszeri',
   monthlyTitle: 'Havi {n} kredit',
-  monthlyDetail: 'Kb. {edits} szerkesztés. A fel nem használt kreditek még egy hónapig érvényesek.',
+  monthlyDetail:
+    'Kb. {edits} szerkesztés. A fel nem használt kreditek még egy hónapig átvihetők, utána lejárnak.',
   perMonth: 'havonta',
   perYear: 'évente',
   payYearlyOff: 'Éves fizetés: {price}, {percent}% kedvezmény',
@@ -104,9 +106,12 @@ export const hu = {
   checkoutYearly: 'Tovább a fizetéshez · évente {price}',
   checkoutOnce: 'Tovább a fizetéshez · {price}',
   checkoutOpening: 'A fizetési oldal megnyílik a böngészőben…',
-  fineTaxAdded: 'Biztonságos fizetés a Paddle-on keresztül; az adót ott számítják hozzá.',
-  fineTaxIncluded: 'Biztonságos fizetés a Paddle-on keresztül. Az árak tartalmazzák az ÁFA-t.',
-  fineRefund: 'A fel nem használt kreditek ára 14 napon belül visszatéríthető.',
+  fineTaxAdded:
+    'Biztonságos fizetés a Paddle-lel, amely az eladó (Merchant of Record); az adót ott számítják hozzá.',
+  fineTaxIncluded:
+    'Biztonságos fizetés a Paddle-lel, amely az eladó (Merchant of Record). Az árak tartalmazzák az adót; a végösszeget a fizetési oldal mutatja.',
+  fineRefund:
+    'A fel nem használt kreditek a vásárlástól számított 14 napon belül visszatéríthetők. Dél-Koreában az írásos visszaigazolástól (vagy a szolgáltatás megkezdésétől, ha az későbbi) számított 7 napon belül el is állhatsz a szerződéstől, és teljes visszatérítést kapsz, akkor is, ha felhasználtad a krediteket. Csak az adott vásárlásból megmaradt kreditek kerülnek levonásra, későbbi beszámítás nélkül.',
   help: 'Súgó: {email}',
   pricesUnavailable: 'Az árak most nem érhetők el. Próbálja újra később.',
   signedInWith: '{email} · bejelentkezve ezzel: {method}',
@@ -118,31 +123,33 @@ export const hu = {
   creditsWord: 'kredit',
   usedSince: '{date} óta {n} felhasználva',
   subscription: 'Előfizetés',
-  planMonthly: 'Havi · havonta {price}',
-  planAnnual: 'Éves · évente {price}',
-  renewsDetail: '{date}: {n} kredit. A fel nem használt kreditek még egy hónapig érvényesek.',
+  planMonthly: 'Pro havi · havonta {price}',
+  planAnnual: 'Pro éves · évente {price}',
+  renewsDetail:
+    '{date}: {n} kredit. A fel nem használt kreditek még egy hónapig átvihetők, utána lejárnak.',
   canceledDetail: 'Lemondva. {date} napon megszűnik, a meglévő kreditjei megmaradnak.',
   noSubscription: 'Nincs előfizetés',
-  noSubscriptionDetail: 'Adjon hozzá krediteket egyszer, vagy kapjon havonta {n} kreditet.',
+  noSubscriptionDetail:
+    'Adjon hozzá krediteket egyszer, vagy kapjon havonta {n} kreditet az Onyou Office Pro előfizetéssel.',
   seePlans: 'Csomagok megtekintése',
   manageOrCancel: 'Kezelés vagy lemondás',
   purchases: 'Vásárlások',
   noPurchases: 'Még nincs vásárlás.',
-  purchaseMonthly: 'Havi csomag · {n} kredit',
-  purchaseAnnual: 'Éves csomag · {n} kredit',
+  purchaseMonthly: 'Pro havi · {n} kredit',
+  purchaseAnnual: 'Pro éves · {n} kredit',
   purchaseTopup: '{n} kredit',
   receipt: 'Nyugta',
   allInvoices: 'Összes számla',
   opensInBrowser: 'A böngészőben nyílik meg',
   deleteAccount: 'Fiók törlése',
-  deleteDetail: 'Törli az Onyou Plus-fiókját. A dokumentumai ezen a számítógépen maradnak.',
+  deleteDetail: 'Törli az Onyou Office-fiókját. A dokumentumai ezen a számítógépen maradnak.',
   deleteButton: 'Törlés…',
-  deleteTitle: 'Törli az Onyou Plus-fiókját?',
+  deleteTitle: 'Törli az Onyou Office-fiókját?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Az Onyou Office Pro előfizetése a kifizetett időszak végén ({date}) megszűnik. Többé nem terheljük.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Az Onyou Office Pro előfizetése a kifizetett időszak végén megszűnik. Többé nem terheljük.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -151,11 +158,17 @@ export const hu = {
   deleteFailed: 'A fiókot nem sikerült törölni. Próbálja újra, vagy írjon ide: {email}.',
   deleteConfirm: 'Fiók törlése',
   settingsSignedOut:
-    'Jelentkezzen be az Onyou Plus használatához, valamint kreditjei és vásárlásai megtekintéséhez.',
-  usageTitle: 'Onyou Plus credits',
+    'Jelentkezzen be a kreditek és az Onyou Office Pro használatához, valamint a vásárlásai megtekintéséhez.',
+  usageTitle: 'Onyou Office kreditek',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'A kreditek csak az Onyou Office fizetős funkcióihoz használhatók, nem ruházhatók át, és nem válthatók készpénzre.',
+  fineRenewal:
+    'Az Onyou Office Pro automatikusan megújul. Bármikor lemondható a Paddle-nyugtában található „Előfizetés kezelése” lehetőséggel.',
+  monthlyRollover: 'A fel nem használt kreditek még egy hónapig átvihetők, utána lejárnak.',
+  topupNeverExpire: 'Soha nem járnak le.',
 } satisfies Record<keyof typeof zh, string>

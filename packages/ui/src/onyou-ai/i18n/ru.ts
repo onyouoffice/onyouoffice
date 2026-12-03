@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, ru. */
+/** Onyou Office Pro strings, ru. */
 export const ru = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Закрыть',
   cancel: 'Отмена',
@@ -38,7 +38,7 @@ export const ru = {
   ownKeyDetail: 'Добавлен в настройках',
   moreOptions: 'Другие варианты…',
   moreOptionsDetail: 'Ключи API и другие провайдеры — в настройках',
-  signInTitle: 'Вход в Onyou Plus',
+  signInTitle: 'Вход в Onyou Office',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Продолжить с Google',
@@ -47,7 +47,8 @@ export const ru = {
   email: 'Эл. почта',
   emailPlaceholder: 'name@example.com',
   emailCode: 'Прислать ссылку для входа на почту',
-  fineAdults: 'Для взрослых (от 18 лет или с возраста совершеннолетия в вашей стране).',
+  fineAdults:
+    'Для взрослых: от 18 лет и одновременно совершеннолетних по закону места проживания (19 лет в Южной Корее).',
   fineAgree: 'Продолжая, вы принимаете {terms} и {privacy}.',
   terms: 'Условия использования',
   privacy: 'Политику конфиденциальности',
@@ -60,13 +61,13 @@ export const ru = {
   codeExpired: 'Срок действия кода истёк. Начните заново.',
   profileTitle: 'Последний шаг',
   profileLead:
-    'Onyou Plus — для взрослых. Мы спросим один раз и используем это только для проверки права на доступ.',
+    'Кредиты и Onyou Office Pro предназначены для взрослых. Мы спрашиваем один раз и используем это только для проверки соответствия условиям.',
   birthDate: 'Дата рождения',
   country: 'Страна',
   chooseCountry: 'Выберите страну',
   finish: 'Завершить и получить {n} кредитов',
   restricted:
-    'Onyou Plus доступен только взрослым (от 18 лет или с возраста совершеннолетия в вашей стране).',
+    'Кредиты и Onyou Office Pro предназначены только для взрослых, которым исполнилось 18 лет и которые одновременно совершеннолетние по закону места проживания (19 лет в Южной Корее).',
   signInError: 'Вход не завершён. Попробуйте ещё раз.',
   atLeast: 'не менее {n}',
   receiptChat: 'Этот чат',
@@ -91,10 +92,11 @@ export const ru = {
   plansTitle: 'Добавить кредиты',
   freeLeft: 'Осталось {left} из {total} бесплатных кредитов',
   freeEnds: 'Действует до {date}',
-  everyMonth: 'Каждый месяц',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Разово',
   monthlyTitle: '{n} кредитов в месяц',
-  monthlyDetail: 'Около {edits} правок. Неиспользованные кредиты переносятся на один месяц.',
+  monthlyDetail:
+    'Около {edits} правок. Неиспользованные кредиты переносятся на один месяц, затем сгорают.',
   perMonth: 'в месяц',
   perYear: 'в год',
   payYearlyOff: 'Оплата за год: {price}, скидка {percent}%',
@@ -104,9 +106,12 @@ export const ru = {
   checkoutYearly: 'Перейти к оплате · {price} в год',
   checkoutOnce: 'Перейти к оплате · {price}',
   checkoutOpening: 'Открываем оплату в браузере…',
-  fineTaxAdded: 'Безопасная оплата через Paddle; налог добавляется там.',
-  fineTaxIncluded: 'Безопасная оплата через Paddle. Цены включают НДС.',
-  fineRefund: 'За неиспользованные кредиты можно вернуть деньги в течение 14 дней.',
+  fineTaxAdded:
+    'Безопасная оплата через Paddle, продавца (Merchant of Record); налог добавляется там.',
+  fineTaxIncluded:
+    'Безопасная оплата через Paddle, продавца (Merchant of Record). Цены включают налог; итоговая сумма отображается при оплате.',
+  fineRefund:
+    'Неиспользованные кредиты можно вернуть в течение 14 дней после покупки. В Южной Корее можно также отказаться от покупки в течение 7 дней со дня письменного подтверждения (или начала предоставления, если оно позже) и получить полный возврат, даже если кредиты использованы. Списываются только кредиты, оставшиеся от этой покупки, без последующего зачёта.',
   help: 'Помощь: {email}',
   pricesUnavailable: 'Цены сейчас недоступны. Попробуйте позже.',
   signedInWith: '{email} · способ входа: {method}',
@@ -118,31 +123,33 @@ export const ru = {
   creditsWord: 'кредитов',
   usedSince: 'Использовано {n} с {date}',
   subscription: 'Подписка',
-  planMonthly: 'Ежемесячно · {price} в месяц',
-  planAnnual: 'Ежегодно · {price} в год',
-  renewsDetail: '{date} поступит {n} кредитов. Неиспользованные кредиты переносятся на один месяц.',
+  planMonthly: 'Pro на месяц · {price} в месяц',
+  planAnnual: 'Pro на год · {price} в год',
+  renewsDetail:
+    '{date} поступит {n} кредитов. Неиспользованные кредиты переносятся на один месяц, затем сгорают.',
   canceledDetail: 'Отменена. Действует до {date}, имеющиеся кредиты сохранятся.',
   noSubscription: 'Нет подписки',
-  noSubscriptionDetail: 'Добавьте кредиты разово или получайте {n} кредитов каждый месяц.',
+  noSubscriptionDetail:
+    'Добавьте кредиты разово или получайте {n} кредитов каждый месяц с Onyou Office Pro.',
   seePlans: 'Посмотреть тарифы',
   manageOrCancel: 'Управлять или отменить',
   purchases: 'Покупки',
   noPurchases: 'Покупок пока нет.',
-  purchaseMonthly: 'Месячный тариф · {n} кредитов',
-  purchaseAnnual: 'Годовой тариф · {n} кредитов',
+  purchaseMonthly: 'Pro на месяц · {n} кредитов',
+  purchaseAnnual: 'Pro на год · {n} кредитов',
   purchaseTopup: '{n} кредитов',
   receipt: 'Чек',
   allInvoices: 'Все счета',
   opensInBrowser: 'Откроется в браузере',
   deleteAccount: 'Удалить аккаунт',
-  deleteDetail: 'Удаляет ваш аккаунт Onyou Plus. Документы остаются на этом компьютере.',
+  deleteDetail: 'Удаляет ваш аккаунт Onyou Office. Документы остаются на этом компьютере.',
   deleteButton: 'Удалить…',
-  deleteTitle: 'Удалить аккаунт Onyou Plus?',
+  deleteTitle: 'Удалить аккаунт Onyou Office?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Ваша подписка Onyou Office Pro будет отменена в конце оплаченного периода ({date}). Больше списаний не будет.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Ваша подписка Onyou Office Pro будет отменена в конце оплаченного периода. Больше списаний не будет.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -150,11 +157,18 @@ export const ru = {
   deleteRest: 'Всё остальное удаляется сразу. Документы остаются на этом компьютере.',
   deleteFailed: 'Не удалось удалить аккаунт. Повторите попытку или напишите на {email}.',
   deleteConfirm: 'Удалить аккаунт',
-  settingsSignedOut: 'Войдите, чтобы пользоваться Onyou Plus и видеть свои кредиты и покупки.',
-  usageTitle: 'Onyou Plus credits',
+  settingsSignedOut:
+    'Войдите, чтобы пользоваться кредитами и Onyou Office Pro и видеть свои покупки.',
+  usageTitle: 'Кредиты Onyou Office',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'Кредиты действуют только для платных функций Onyou Office, их нельзя передавать или обменять на наличные.',
+  fineRenewal:
+    'Onyou Office Pro продлевается автоматически. Отменить подписку можно в любой момент через «Управление подпиской» в квитанции Paddle.',
+  monthlyRollover: 'Неиспользованные кредиты переносятся на один месяц, затем сгорают.',
+  topupNeverExpire: 'Без срока действия.',
 } satisfies Record<keyof typeof zh, string>

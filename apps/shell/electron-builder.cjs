@@ -16,6 +16,7 @@ const [repoOwner, repoName] = identity.repository.split('/')
 // artifact. The downstream layout (feed archive name, GenOffice-intel.dmg
 // alias) keys off which dmgs exist, so flipping this flag is the single
 // switch.
+const macReleaseVersion = process.env.ONYOU_MAC_RELEASE_VERSION
 const includeMacX64 = process.env.GENOFFICE_MAC_X64 === '1'
 
 // GENOFFICE_WIN_ARM64=1 — package the Windows ARM64 installer instead of x64.
@@ -865,7 +866,17 @@ const config = {
     oneClick: false,
     allowToChangeInstallationDirectory: true,
   },
+  afterSign: async (context) => {
+    if (macReleaseVersion && context.electronPlatformName === 'darwin') {
+      require(join(__dirname, 'build/mac-release.cjs')).verifySignedApp(context)
+    }
+  },
   beforePack: async (context) => {
+    if (macReleaseVersion && context.electronPlatformName === 'darwin') {
+      const { assertReleaseVersion } = require(join(__dirname, 'build/mac-release.cjs'))
+      assertReleaseVersion(context.packager.config.extraMetadata?.version)
+      assertReleaseVersion(context.packager.appInfo.version)
+    }
     ensurePlatformHelpers()
     assertExtraResourceSources()
     ensureThirdPartyNotices()
@@ -901,7 +912,7 @@ const config = {
   dmg: {
     sign: true,
   },
-  afterAllArtifactBuild: 'build/notarize-dmg.js',
+  afterAllArtifactBuild: (result) => require(join(__dirname, 'build/notarize-dmg.js')).default(result),
 }
 
 // Windows in-package code signing. Security features that judge every PE
@@ -959,6 +970,19 @@ config.publish = [{ provider: 'github', owner: repoOwner, repo: repoName }]
 // The installed app is the combined work, so its metadata (and the deb/rpm
 // license tag) declares AGPL-3.0-only; see LICENSING.md.
 config.extraMetadata = { name: identity.command, license: 'AGPL-3.0-only' }
+if (macReleaseVersion) {
+  const { assertReleaseVersion, signingTeam } = require(join(__dirname, 'build/mac-release.cjs'))
+  assertReleaseVersion(macReleaseVersion)
+  config.extraMetadata.version = macReleaseVersion
+  config.mac.forceCodeSigning = true
+  config.mac.identity = `(${signingTeam()})`
+  config.mac.hardenedRuntime = true
+  config.mac.notarize = true
+  config.dmg.sign = true
+  // The updater uses the ZIP. Stapling changes the DMG after its blockmap and
+  // update metadata would be generated.
+  config.dmg.writeUpdateInfo = false
+}
 config.dmg.artifactName = `${identity.fileName}-\${version}-\${arch}.\${ext}`
 config.mac.artifactName = `${identity.fileName}-\${version}-\${arch}-mac.\${ext}`
 config.nsis.artifactName = `${identity.fileName}-Setup-\${version}-\${arch}.\${ext}`

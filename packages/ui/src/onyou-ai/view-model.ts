@@ -122,7 +122,7 @@ export interface OnyouPriceListView {
   currency: OnyouViewCurrency
   /** ISO 3166 alpha-2 billing country the service resolved (KR, DE, US…) */
   country: string
-  /** prices already include VAT (KRW); otherwise tax is added at checkout */
+  /** prices already include tax (the relay sells tax-inclusive only); false: tax is added at checkout */
   taxIncluded: boolean
   items: readonly OnyouPriceItem[]
 }

@@ -149,6 +149,24 @@ describe('OnyouPlansDialog', () => {
       }),
     )
 
+  it('hides the edit counts until the catalog gives credits per edit', () => {
+    const waiting = html(
+      createElement(OnyouPlansDialog, {
+        lang: 'en',
+        embedded: true,
+        prices: samplePrices('USD'),
+        balance: null,
+        creditsPerEdit: null,
+        onCheckout: noop,
+        onClose: noop,
+      }),
+    )
+    expect(waiting).not.toMatch(/\d+ edits/)
+    expect(waiting).toContain('Unused credits roll over one month, then expire.')
+    expect(waiting).toContain('Never expire.')
+    expect(dialog('KRW')).toMatch(/편집할 수 있습니다/)
+  })
+
   it('follows the billing currency, not the UI language', () => {
     const usd = dialog('USD')
     expect(usd).toContain('$10')
@@ -160,7 +178,7 @@ describe('OnyouPlansDialog', () => {
     const krw = dialog('KRW', true)
     expect(krw).toContain('₩159,000')
     expect(krw).toContain('₩13,250')
-    expect(krw).toContain('부가세')
+    expect(krw).toContain('부가가치세')
   })
 })
 
@@ -241,13 +259,25 @@ describe('Onyou naming and the picker tiers', () => {
     expect(card).toContain('Get 20 free credits once at first sign-in, valid 90 days')
   })
 
-  it('calls the plan "Onyou Plus" in every locale', () => {
+  it('calls the plan "Onyou Office Pro" in every locale', () => {
     for (const lang of LANGS) {
-      expect(onyouT(lang, 'productName')).toBe('Onyou Plus')
+      expect(onyouT(lang, 'productName')).toBe('Onyou Office Pro')
       expect(onyouT(lang, 'serviceName')).toBe('Onyou')
       for (const key of ['signInTitle', 'deleteTitle', 'settingsSignedOut'] as const) {
         expect(onyouT(lang, key)).not.toContain('Onyou AI')
       }
+      for (const key of ['fineRenewal', 'deleteSubscription', 'noSubscriptionDetail'] as const) {
+        expect(onyouT(lang, key)).toContain('Onyou Office Pro')
+      }
+      for (const key of [
+        'planMonthly',
+        'planAnnual',
+        'purchaseMonthly',
+        'purchaseAnnual',
+      ] as const) {
+        expect(onyouT(lang, key)).toMatch(/^Pro /)
+      }
+      expect(onyouT(lang, 'fineTaxIncluded')).toContain('Paddle')
     }
   })
 })

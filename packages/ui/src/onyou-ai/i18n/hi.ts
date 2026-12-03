@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, hi. */
+/** Onyou Office Pro strings, hi. */
 export const hi = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'बंद करें',
   cancel: 'रद्द करें',
@@ -38,7 +38,7 @@ export const hi = {
   ownKeyDetail: 'सेटिंग में जोड़ा गया',
   moreOptions: 'और विकल्प…',
   moreOptionsDetail: 'API कुंजियाँ और दूसरे प्रदाता, सेटिंग में',
-  signInTitle: 'Onyou Plus में साइन इन करें',
+  signInTitle: 'Onyou Office में साइन इन करें',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Google के साथ जारी रखें',
@@ -47,7 +47,8 @@ export const hi = {
   email: 'ईमेल',
   emailPlaceholder: 'name@example.com',
   emailCode: 'मुझे साइन-इन लिंक ईमेल करें',
-  fineAdults: 'वयस्कों के लिए (18+, या जहाँ आप रहते हैं वहाँ बालिग होने की उम्र)।',
+  fineAdults:
+    'वयस्कों के लिए: 18 वर्ष या उससे अधिक और जहाँ आप रहते हैं वहाँ कानूनन बालिग (दक्षिण कोरिया में 19 वर्ष)।',
   fineAgree: 'जारी रखकर आप {terms} और {privacy} से सहमत होते हैं।',
   terms: 'शर्तों',
   privacy: 'गोपनीयता नीति',
@@ -60,13 +61,13 @@ export const hi = {
   codeExpired: 'कोड की समय-सीमा खत्म हो गई। फिर से शुरू करें।',
   profileTitle: 'बस एक आखिरी कदम',
   profileLead:
-    'Onyou Plus वयस्कों के लिए है। हम यह एक बार पूछते हैं और सिर्फ़ पात्रता जाँचने के लिए इस्तेमाल करते हैं।',
+    'क्रेडिट और Onyou Office Pro वयस्कों के लिए हैं। हम यह एक बार पूछते हैं और सिर्फ़ पात्रता जाँचने के लिए इस्तेमाल करते हैं।',
   birthDate: 'जन्म तिथि',
   country: 'देश',
   chooseCountry: 'देश चुनें',
   finish: 'पूरा करें और {n} क्रेडिट पाएँ',
   restricted:
-    'Onyou Plus सिर्फ़ वयस्कों के लिए है (18+, या जहाँ आप रहते हैं वहाँ बालिग होने की उम्र)।',
+    'क्रेडिट और Onyou Office Pro केवल उन वयस्कों के लिए हैं जो 18 वर्ष या उससे अधिक के हैं और जहाँ वे रहते हैं वहाँ कानूनन बालिग भी हैं (दक्षिण कोरिया में 19 वर्ष)।',
   signInError: 'साइन इन पूरा नहीं हुआ। फिर से कोशिश करें।',
   atLeast: 'कम से कम {n}',
   receiptChat: 'यह चैट',
@@ -91,10 +92,11 @@ export const hi = {
   plansTitle: 'क्रेडिट जोड़ें',
   freeLeft: '{total} में से {left} मुफ़्त क्रेडिट बाकी',
   freeEnds: '{date} को खत्म',
-  everyMonth: 'हर महीने',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'एक बार',
   monthlyTitle: 'हर महीने {n} क्रेडिट',
-  monthlyDetail: 'लगभग {edits} बदलाव। इस्तेमाल न हुए क्रेडिट एक महीने तक आगे बढ़ जाते हैं।',
+  monthlyDetail:
+    'लगभग {edits} बदलाव। इस्तेमाल न हुए क्रेडिट एक महीने तक आगे बढ़ जाते हैं, फिर समाप्त हो जाते हैं।',
   perMonth: 'प्रति माह',
   perYear: 'प्रति वर्ष',
   payYearlyOff: 'सालाना भुगतान: {price}, {percent}% की छूट',
@@ -104,9 +106,12 @@ export const hi = {
   checkoutYearly: 'चेकआउट पर जाएँ · {price} प्रति वर्ष',
   checkoutOnce: 'चेकआउट पर जाएँ · {price}',
   checkoutOpening: 'आपके ब्राउज़र में चेकआउट खुल रहा है…',
-  fineTaxAdded: 'Paddle द्वारा सुरक्षित चेकआउट; टैक्स वहीं जोड़ा जाता है।',
-  fineTaxIncluded: 'Paddle द्वारा सुरक्षित चेकआउट। कीमतों में टैक्स शामिल है।',
-  fineRefund: 'इस्तेमाल न हुए क्रेडिट का रिफ़ंड 14 दिनों के भीतर मिल सकता है।',
+  fineTaxAdded:
+    'Paddle द्वारा सुरक्षित चेकआउट, जो विक्रेता (Merchant of Record) है; टैक्स वहीं जोड़ा जाता है।',
+  fineTaxIncluded:
+    'Paddle द्वारा सुरक्षित चेकआउट, जो विक्रेता (Merchant of Record) है। कीमतों में टैक्स शामिल है; अंतिम राशि चेकआउट में दिखती है।',
+  fineRefund:
+    'बिना उपयोग किए क्रेडिट खरीद के 14 दिनों के भीतर वापस किए जा सकते हैं। दक्षिण कोरिया में आप लिखित पुष्टि (या आपूर्ति शुरू होने, यदि वह बाद में हो) के 7 दिनों के भीतर अनुबंध वापस भी ले सकते हैं और पूरा रिफ़ंड पा सकते हैं, भले ही आपने क्रेडिट इस्तेमाल कर लिए हों। केवल उस खरीद के बचे हुए क्रेडिट हटाए जाते हैं, बाद के क्रेडिट से कोई समायोजन नहीं होता।',
   help: 'मदद: {email}',
   pricesUnavailable: 'अभी कीमतें उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।',
   signedInWith: '{email} · {method} से साइन इन',
@@ -118,31 +123,33 @@ export const hi = {
   creditsWord: 'क्रेडिट',
   usedSince: '{date} से {n} इस्तेमाल हुए',
   subscription: 'सदस्यता',
-  planMonthly: 'मासिक · {price} प्रति माह',
-  planAnnual: 'सालाना · {price} प्रति वर्ष',
-  renewsDetail: '{date} को {n} क्रेडिट। इस्तेमाल न हुए क्रेडिट एक महीने तक आगे बढ़ जाते हैं।',
+  planMonthly: 'Pro मासिक · {price} प्रति माह',
+  planAnnual: 'Pro वार्षिक · {price} प्रति वर्ष',
+  renewsDetail:
+    '{date} को {n} क्रेडिट। इस्तेमाल न हुए क्रेडिट एक महीने तक आगे बढ़ जाते हैं, फिर समाप्त हो जाते हैं।',
   canceledDetail: 'रद्द की गई। यह {date} को खत्म होगी, और आपके मौजूदा क्रेडिट बने रहेंगे।',
   noSubscription: 'कोई सदस्यता नहीं',
-  noSubscriptionDetail: 'एक बार क्रेडिट जोड़ें, या हर महीने {n} क्रेडिट पाएँ।',
+  noSubscriptionDetail:
+    'एक बार क्रेडिट जोड़ें, या Onyou Office Pro के साथ हर महीने {n} क्रेडिट पाएँ।',
   seePlans: 'प्लान देखें',
   manageOrCancel: 'प्रबंधित करें या रद्द करें',
   purchases: 'खरीदारी',
   noPurchases: 'अभी तक कोई खरीदारी नहीं।',
-  purchaseMonthly: 'मासिक प्लान · {n} क्रेडिट',
-  purchaseAnnual: 'सालाना प्लान · {n} क्रेडिट',
+  purchaseMonthly: 'Pro मासिक · {n} क्रेडिट',
+  purchaseAnnual: 'Pro वार्षिक · {n} क्रेडिट',
   purchaseTopup: '{n} क्रेडिट',
   receipt: 'रसीद',
   allInvoices: 'सभी इनवॉइस',
   opensInBrowser: 'आपके ब्राउज़र में खुलता है',
   deleteAccount: 'खाता हटाएँ',
-  deleteDetail: 'आपका Onyou Plus खाता हटाता है। आपके दस्तावेज़ इसी कंप्यूटर पर रहते हैं।',
+  deleteDetail: 'आपका Onyou Office खाता हटाता है। आपके दस्तावेज़ इसी कंप्यूटर पर रहते हैं।',
   deleteButton: 'हटाएँ…',
-  deleteTitle: 'अपना Onyou Plus खाता हटाएँ?',
+  deleteTitle: 'अपना Onyou Office खाता हटाएँ?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'आपकी Onyou Office Pro सदस्यता भुगतान की अवधि के अंत में ({date}) रद्द हो जाएगी। आपसे दोबारा शुल्क नहीं लिया जाएगा।',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'आपकी Onyou Office Pro सदस्यता भुगतान की अवधि के अंत में रद्द हो जाएगी। आपसे दोबारा शुल्क नहीं लिया जाएगा।',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -151,11 +158,17 @@ export const hi = {
   deleteFailed: 'खाता हटाया नहीं जा सका। फिर से कोशिश करें, या {email} पर लिखें।',
   deleteConfirm: 'खाता हटाएँ',
   settingsSignedOut:
-    'Onyou Plus इस्तेमाल करने और अपने क्रेडिट व खरीदारी देखने के लिए साइन इन करें।',
-  usageTitle: 'Onyou Plus credits',
+    'क्रेडिट और Onyou Office Pro इस्तेमाल करने और अपनी खरीदारी देखने के लिए साइन इन करें।',
+  usageTitle: 'Onyou Office क्रेडिट',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'क्रेडिट सिर्फ़ Onyou Office की सशुल्क सुविधाओं के लिए काम करते हैं, और इन्हें किसी को सौंपा या नकद में नहीं बदला जा सकता।',
+  fineRenewal:
+    'Onyou Office Pro अपने आप रिन्यू होता है। अपनी Paddle रसीद में “सदस्यता प्रबंधित करें” से कभी भी रद्द करें।',
+  monthlyRollover: 'इस्तेमाल न हुए क्रेडिट एक महीने तक आगे बढ़ जाते हैं, फिर समाप्त हो जाते हैं।',
+  topupNeverExpire: 'कभी खत्म नहीं होते।',
 } satisfies Record<keyof typeof zh, string>

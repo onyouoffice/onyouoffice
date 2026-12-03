@@ -25,8 +25,8 @@ export function useOnyouAiDialogs(
   const [open, setOpen] = useState<'signIn' | 'plans' | null>(null)
   const [prices, setPrices] = useState<OnyouPriceListView | null>(null)
   const [checkingOut, setCheckingOut] = useState(false)
-  // typical credits per edit until the catalog answers (700 credits ≈ 500 edits)
-  const [creditsPerEdit, setCreditsPerEdit] = useState(1.4)
+  // typical credits per edit from the catalog; the edit counts stay hidden until it answers
+  const [creditsPerEdit, setCreditsPerEdit] = useState<number | null>(null)
 
   const signedIn = onyou?.signedIn ?? false
   const onyouRef = useRef(onyou)

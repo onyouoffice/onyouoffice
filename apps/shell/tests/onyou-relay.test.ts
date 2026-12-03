@@ -240,7 +240,7 @@ describe('Onyou AI chat requests', () => {
       )
     await run()
     expect(fake).toHaveBeenCalledTimes(2)
-    await expect(run()).rejects.toThrow(/Not enough Onyou Plus credits/)
+    await expect(run()).rejects.toThrow(/Not enough Onyou Office credits/)
     expect(fake).toHaveBeenCalledTimes(4)
     expect(ledger.takeShortfall(9)).toBe(ONYOU_SHORT_OF_CREDITS)
     expect(ledger.takeShortfall(9)).toBeUndefined()

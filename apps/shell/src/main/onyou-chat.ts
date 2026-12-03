@@ -41,7 +41,7 @@ export const ONYOU_MAX_OUTPUT_TOKENS = 4096
 export const ONYOU_RETRY_MAX_MS = 3_000
 const ONYOU_RETRY_DEFAULT_MS = 1_500
 
-export const ONYOU_SHORT_OF_CREDITS = 'not enough Onyou Plus credits for this document'
+export const ONYOU_SHORT_OF_CREDITS = 'not enough Onyou Office credits for this document'
 export const ONYOU_BUSY = 'Onyou was busy with other requests for this document; try again'
 
 export interface OnyouStreamDeps {
@@ -91,7 +91,7 @@ export function createOnyouRelayStream(deps: OnyouStreamDeps): OnyouRelayStream 
   return async (config, system, messages, tools, maxTokens, cb) => {
     const base = deps.account.base
     const session = deps.account.session()
-    if (!base || !session) throw new Error('Sign in to Onyou Plus to continue.')
+    if (!base || !session) throw new Error('Sign in to Onyou Office to continue.')
     if (!(await deps.disclosureApproved(session))) {
       throw new Error('Review where Onyou sends your request before sending.')
     }
@@ -102,7 +102,7 @@ export function createOnyouRelayStream(deps: OnyouStreamDeps): OnyouRelayStream 
     const tier = tiers.find(({ id }) => id === tierId)
     if (!tier) throw new Error('This Onyou model is unavailable.')
     if (deps.account.session()?.accessToken !== session.accessToken) {
-      throw new Error('Sign in to Onyou Plus to continue.')
+      throw new Error('Sign in to Onyou Office to continue.')
     }
     const turnId = deps.ledger.resolveTurn({
       requestId: newKey(),

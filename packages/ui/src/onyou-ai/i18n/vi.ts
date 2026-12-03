@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, vi. */
+/** Onyou Office Pro strings, vi. */
 export const vi = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Đóng',
   cancel: 'Hủy',
@@ -38,7 +38,7 @@ export const vi = {
   ownKeyDetail: 'Đã thêm trong Cài đặt',
   moreOptions: 'Tùy chọn khác…',
   moreOptionsDetail: 'Khóa API và nhà cung cấp khác, trong Cài đặt',
-  signInTitle: 'Đăng nhập Onyou Plus',
+  signInTitle: 'Đăng nhập Onyou Office',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Tiếp tục với Google',
@@ -48,7 +48,7 @@ export const vi = {
   emailPlaceholder: 'name@example.com',
   emailCode: 'Gửi cho tôi liên kết đăng nhập qua email',
   fineAdults:
-    'Dành cho người trưởng thành (từ 18 tuổi, hoặc tuổi thành niên theo quy định nơi bạn sống).',
+    'Dành cho người lớn: từ 18 tuổi trở lên và đủ tuổi thành niên theo nơi bạn sinh sống (19 tuổi ở Hàn Quốc).',
   fineAgree: 'Khi tiếp tục, bạn đồng ý với {terms} và {privacy}.',
   terms: 'Điều khoản',
   privacy: 'Chính sách quyền riêng tư',
@@ -61,13 +61,13 @@ export const vi = {
   codeExpired: 'Mã đã hết hạn. Hãy bắt đầu lại.',
   profileTitle: 'Bước cuối cùng',
   profileLead:
-    'Onyou Plus dành cho người trưởng thành. Chúng tôi chỉ hỏi một lần và chỉ dùng để kiểm tra điều kiện sử dụng.',
+    'Tín dụng và Onyou Office Pro dành cho người trưởng thành. Chúng tôi chỉ hỏi một lần và chỉ dùng để kiểm tra điều kiện sử dụng.',
   birthDate: 'Ngày sinh',
   country: 'Quốc gia',
   chooseCountry: 'Chọn quốc gia',
   finish: 'Hoàn tất và nhận {n} tín dụng',
   restricted:
-    'Onyou Plus chỉ dành cho người trưởng thành (từ 18 tuổi, hoặc tuổi thành niên theo quy định nơi bạn sống).',
+    'Tín dụng và Onyou Office Pro chỉ dành cho người lớn từ 18 tuổi trở lên và đủ tuổi thành niên theo nơi họ sinh sống (19 tuổi ở Hàn Quốc).',
   signInError: 'Chưa đăng nhập xong. Hãy thử lại.',
   atLeast: 'ít nhất {n}',
   receiptChat: 'Cuộc trò chuyện này',
@@ -92,10 +92,11 @@ export const vi = {
   plansTitle: 'Thêm tín dụng',
   freeLeft: 'Còn {left}/{total} tín dụng miễn phí',
   freeEnds: 'Hết hạn {date}',
-  everyMonth: 'Hằng tháng',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Một lần',
   monthlyTitle: '{n} tín dụng mỗi tháng',
-  monthlyDetail: 'Khoảng {edits} lần chỉnh sửa. Tín dụng chưa dùng được giữ thêm một tháng.',
+  monthlyDetail:
+    'Khoảng {edits} lần chỉnh sửa. Tín dụng chưa dùng được chuyển sang tháng sau một tháng, sau đó hết hạn.',
   perMonth: 'mỗi tháng',
   perYear: 'mỗi năm',
   payYearlyOff: 'Trả theo năm: {price}, giảm {percent}%',
@@ -105,9 +106,12 @@ export const vi = {
   checkoutYearly: 'Tiếp tục thanh toán · {price} mỗi năm',
   checkoutOnce: 'Tiếp tục thanh toán · {price}',
   checkoutOpening: 'Đang mở trang thanh toán trong trình duyệt…',
-  fineTaxAdded: 'Thanh toán an toàn qua Paddle; thuế được cộng ở đó.',
-  fineTaxIncluded: 'Thanh toán an toàn qua Paddle. Giá đã bao gồm thuế GTGT.',
-  fineRefund: 'Tín dụng chưa dùng có thể được hoàn tiền trong vòng 14 ngày.',
+  fineTaxAdded:
+    'Thanh toán an toàn qua Paddle, người bán (Merchant of Record); thuế được cộng ở đó.',
+  fineTaxIncluded:
+    'Thanh toán an toàn qua Paddle, người bán (Merchant of Record). Giá đã bao gồm thuế; trang thanh toán hiển thị số tiền cuối cùng.',
+  fineRefund:
+    'Tín dụng chưa dùng có thể được hoàn tiền trong vòng 14 ngày kể từ khi mua. Tại Hàn Quốc, bạn cũng có thể rút lại giao dịch trong vòng 7 ngày kể từ khi có xác nhận bằng văn bản (hoặc từ khi bắt đầu cung cấp, nếu muộn hơn) và được hoàn tiền đầy đủ, kể cả khi đã dùng tín dụng. Chỉ phần tín dụng còn lại của lần mua đó bị thu hồi, không bù trừ vào tín dụng về sau.',
   help: 'Trợ giúp: {email}',
   pricesUnavailable: 'Hiện chưa có giá. Hãy thử lại sau.',
   signedInWith: '{email} · đăng nhập bằng {method}',
@@ -119,31 +123,33 @@ export const vi = {
   creditsWord: 'tín dụng',
   usedSince: 'Đã dùng {n} từ {date}',
   subscription: 'Gói đăng ký',
-  planMonthly: 'Hằng tháng · {price} mỗi tháng',
-  planAnnual: 'Hằng năm · {price} mỗi năm',
-  renewsDetail: '{n} tín dụng vào {date}. Tín dụng chưa dùng được giữ thêm một tháng.',
+  planMonthly: 'Pro hằng tháng · {price} mỗi tháng',
+  planAnnual: 'Pro hằng năm · {price} mỗi năm',
+  renewsDetail:
+    '{n} tín dụng vào {date}. Tín dụng chưa dùng được chuyển sang tháng sau một tháng, sau đó hết hạn.',
   canceledDetail: 'Đã hủy. Gói kết thúc vào {date}, tín dụng bạn đang có vẫn được giữ.',
   noSubscription: 'Chưa có gói đăng ký',
-  noSubscriptionDetail: 'Thêm tín dụng một lần, hoặc nhận {n} tín dụng mỗi tháng.',
+  noSubscriptionDetail:
+    'Thêm tín dụng một lần, hoặc nhận {n} tín dụng mỗi tháng với Onyou Office Pro.',
   seePlans: 'Xem các gói',
   manageOrCancel: 'Quản lý hoặc hủy',
   purchases: 'Giao dịch mua',
   noPurchases: 'Chưa có giao dịch mua nào.',
-  purchaseMonthly: 'Gói tháng · {n} tín dụng',
-  purchaseAnnual: 'Gói năm · {n} tín dụng',
+  purchaseMonthly: 'Pro hằng tháng · {n} tín dụng',
+  purchaseAnnual: 'Pro hằng năm · {n} tín dụng',
   purchaseTopup: '{n} tín dụng',
   receipt: 'Biên nhận',
   allInvoices: 'Tất cả hóa đơn',
   opensInBrowser: 'Mở trong trình duyệt',
   deleteAccount: 'Xóa tài khoản',
-  deleteDetail: 'Xóa tài khoản Onyou Plus của bạn. Tài liệu vẫn ở trên máy tính này.',
+  deleteDetail: 'Xóa tài khoản Onyou Office của bạn. Tài liệu vẫn ở trên máy tính này.',
   deleteButton: 'Xóa…',
-  deleteTitle: 'Xóa tài khoản Onyou Plus của bạn?',
+  deleteTitle: 'Xóa tài khoản Onyou Office của bạn?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Gói đăng ký Onyou Office Pro của bạn sẽ bị hủy khi kết thúc kỳ đã thanh toán ({date}). Bạn sẽ không bị tính phí thêm.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Gói đăng ký Onyou Office Pro của bạn sẽ bị hủy khi kết thúc kỳ đã thanh toán. Bạn sẽ không bị tính phí thêm.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -151,11 +157,18 @@ export const vi = {
   deleteRest: 'Mọi dữ liệu khác bị xóa ngay. Tài liệu của bạn vẫn ở trên máy tính này.',
   deleteFailed: 'Không thể xóa tài khoản. Hãy thử lại hoặc viết thư tới {email}.',
   deleteConfirm: 'Xóa tài khoản',
-  settingsSignedOut: 'Đăng nhập để dùng Onyou Plus và xem tín dụng cũng như giao dịch mua của bạn.',
-  usageTitle: 'Onyou Plus credits',
+  settingsSignedOut:
+    'Đăng nhập để dùng tín dụng và Onyou Office Pro, cũng như xem các giao dịch mua của bạn.',
+  usageTitle: 'Tín dụng Onyou Office',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'Tín dụng chỉ dùng cho các tính năng trả phí trong Onyou Office, không thể chuyển nhượng hoặc đổi thành tiền mặt.',
+  fineRenewal:
+    'Onyou Office Pro tự động gia hạn. Bạn có thể hủy bất cứ lúc nào bằng “Quản lý gói đăng ký” trong biên nhận Paddle.',
+  monthlyRollover: 'Tín dụng chưa dùng được chuyển sang tháng sau một tháng, sau đó hết hạn.',
+  topupNeverExpire: 'Không bao giờ hết hạn.',
 } satisfies Record<keyof typeof zh, string>

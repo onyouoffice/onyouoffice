@@ -39,8 +39,8 @@ export function OnyouPlansDialog({
   /** null while loading or when billing is unavailable */
   readonly prices: OnyouPriceListView | null
   readonly balance: OnyouBalanceView | null
-  /** typical credits per edit (catalog), for the "About N edits" lines */
-  readonly creditsPerEdit: number
+  /** typical credits per edit (catalog), for the "About N edits" lines; null hides them */
+  readonly creditsPerEdit: number | null
   readonly busy?: boolean
   readonly embedded?: boolean
   readonly defaultYearly?: boolean
@@ -124,9 +124,13 @@ export function OnyouPlansDialog({
                 selected={choice === 'plan'}
                 onSelect={() => setChoice('plan')}
                 title={t('monthlyTitle', { n: formatWholeCredits(monthly.units, lang) })}
-                detail={t('monthlyDetail', {
-                  edits: fmtInt(lang, editsFor(monthly.units, creditsPerEdit)),
-                })}
+                detail={
+                  creditsPerEdit === null
+                    ? t('monthlyRollover')
+                    : t('monthlyDetail', {
+                        edits: fmtInt(lang, editsFor(monthly.units, creditsPerEdit)),
+                      })
+                }
                 price={formatPrice(
                   yearly && offer ? priceOf(prices, 'annual')!.amount : monthly.amount,
                   prices.currency,
@@ -162,9 +166,13 @@ export function OnyouPlansDialog({
               selected={choice === item.sku}
               onSelect={() => setChoice(item.sku as Choice)}
               title={creditsLabel(lang, item.units)}
-              detail={t('topupDetail', {
-                edits: fmtInt(lang, editsFor(item.units, creditsPerEdit)),
-              })}
+              detail={
+                creditsPerEdit === null
+                  ? t('topupNeverExpire')
+                  : t('topupDetail', {
+                      edits: fmtInt(lang, editsFor(item.units, creditsPerEdit)),
+                    })
+              }
               price={formatPrice(item.amount, prices.currency)}
             />
           ))}
@@ -181,7 +189,9 @@ export function OnyouPlansDialog({
       </button>
       <p className="oy-fine">
         {[
-          prices?.taxIncluded ? t('fineTaxIncluded') : t('fineTaxAdded'),
+          prices?.taxIncluded === false ? t('fineTaxAdded') : t('fineTaxIncluded'),
+          ...(choice === 'plan' ? [t('fineRenewal')] : []),
+          t('fineCredits'),
           t('fineRefund'),
           t('fineAdults'),
           t('help', { email: ONYOU_SUPPORT_EMAIL }),

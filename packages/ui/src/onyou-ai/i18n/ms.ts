@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, ms. */
+/** Onyou Office Pro strings, ms. */
 export const ms = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Tutup',
   cancel: 'Batal',
@@ -38,7 +38,7 @@ export const ms = {
   ownKeyDetail: 'Ditambah dalam Tetapan',
   moreOptions: 'Lagi pilihan…',
   moreOptionsDetail: 'Kunci API dan pembekal lain, dalam Tetapan',
-  signInTitle: 'Log masuk ke Onyou Plus',
+  signInTitle: 'Log masuk ke Onyou Office',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Teruskan dengan Google',
@@ -47,7 +47,8 @@ export const ms = {
   email: 'E-mel',
   emailPlaceholder: 'name@example.com',
   emailCode: 'E-melkan pautan log masuk kepada saya',
-  fineAdults: 'Untuk orang dewasa (18 tahun ke atas, atau umur dewasa di tempat anda tinggal).',
+  fineAdults:
+    'Untuk orang dewasa: berumur 18 tahun ke atas dan sudah cukup umur di tempat anda tinggal (19 tahun di Korea Selatan).',
   fineAgree: 'Dengan meneruskan, anda bersetuju dengan {terms} dan {privacy}.',
   terms: 'Terma',
   privacy: 'Dasar Privasi',
@@ -60,13 +61,13 @@ export const ms = {
   codeExpired: 'Kod telah tamat tempoh. Mulakan semula.',
   profileTitle: 'Satu langkah terakhir',
   profileLead:
-    'Onyou Plus untuk orang dewasa. Kami bertanya sekali sahaja dan menggunakannya hanya untuk menyemak kelayakan.',
+    'Kredit dan Onyou Office Pro untuk orang dewasa. Kami bertanya sekali sahaja dan menggunakannya hanya untuk menyemak kelayakan.',
   birthDate: 'Tarikh lahir',
   country: 'Negara',
   chooseCountry: 'Pilih negara',
   finish: 'Selesai dan dapatkan {n} kredit',
   restricted:
-    'Onyou Plus hanya untuk orang dewasa (18 tahun ke atas, atau umur dewasa di tempat anda tinggal).',
+    'Kredit dan Onyou Office Pro hanya untuk orang dewasa yang berumur 18 tahun ke atas dan sudah cukup umur di tempat mereka tinggal (19 tahun di Korea Selatan).',
   signInError: 'Log masuk tidak selesai. Cuba lagi.',
   atLeast: 'sekurang-kurangnya {n}',
   receiptChat: 'Sembang ini',
@@ -91,11 +92,11 @@ export const ms = {
   plansTitle: 'Tambah kredit',
   freeLeft: 'Baki {left} daripada {total} kredit percuma',
   freeEnds: 'Tamat {date}',
-  everyMonth: 'Setiap bulan',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Sekali',
   monthlyTitle: '{n} kredit sebulan',
   monthlyDetail:
-    'Kira-kira {edits} suntingan. Kredit yang tidak digunakan dibawa ke hadapan selama sebulan.',
+    'Kira-kira {edits} suntingan. Kredit yang tidak digunakan dibawa ke hadapan selama sebulan, kemudian tamat tempoh.',
   perMonth: 'sebulan',
   perYear: 'setahun',
   payYearlyOff: 'Bayar tahunan: {price}, jimat {percent}%',
@@ -105,9 +106,12 @@ export const ms = {
   checkoutYearly: 'Teruskan ke pembayaran · {price} setahun',
   checkoutOnce: 'Teruskan ke pembayaran · {price}',
   checkoutOpening: 'Membuka pembayaran dalam pelayar anda…',
-  fineTaxAdded: 'Pembayaran selamat oleh Paddle; cukai ditambah di sana.',
-  fineTaxIncluded: 'Pembayaran selamat oleh Paddle. Harga termasuk cukai.',
-  fineRefund: 'Kredit yang tidak digunakan boleh dibayar balik dalam tempoh 14 hari.',
+  fineTaxAdded:
+    'Pembayaran selamat oleh Paddle, penjual (Merchant of Record); cukai ditambah di sana.',
+  fineTaxIncluded:
+    'Pembayaran selamat oleh Paddle, penjual (Merchant of Record). Harga termasuk cukai; jumlah akhir dipaparkan semasa pembayaran.',
+  fineRefund:
+    'Kredit yang tidak digunakan boleh dikembalikan wang dalam tempoh 14 hari selepas pembelian. Di Korea Selatan, anda juga boleh menarik diri dalam tempoh 7 hari dari pengesahan bertulis (atau dari permulaan bekalan, jika lebih lewat) dan mendapat bayaran balik penuh, walaupun kredit telah digunakan. Hanya kredit yang berbaki daripada pembelian itu dikeluarkan, tanpa ditolak daripada kredit kemudian.',
   help: 'Bantuan: {email}',
   pricesUnavailable: 'Harga tidak tersedia sekarang. Cuba lagi kemudian.',
   signedInWith: '{email} · log masuk dengan {method}',
@@ -119,32 +123,33 @@ export const ms = {
   creditsWord: 'kredit',
   usedSince: '{n} digunakan sejak {date}',
   subscription: 'Langganan',
-  planMonthly: 'Bulanan · {price} sebulan',
-  planAnnual: 'Tahunan · {price} setahun',
+  planMonthly: 'Pro bulanan · {price} sebulan',
+  planAnnual: 'Pro tahunan · {price} setahun',
   renewsDetail:
-    '{n} kredit pada {date}. Kredit yang tidak digunakan dibawa ke hadapan selama sebulan.',
+    '{n} kredit pada {date}. Kredit yang tidak digunakan dibawa ke hadapan selama sebulan, kemudian tamat tempoh.',
   canceledDetail: 'Dibatalkan. Tamat pada {date}, dan kredit yang anda ada kekal.',
   noSubscription: 'Tiada langganan',
-  noSubscriptionDetail: 'Tambah kredit sekali, atau dapatkan {n} kredit setiap bulan.',
+  noSubscriptionDetail:
+    'Tambah kredit sekali, atau dapatkan {n} kredit setiap bulan dengan Onyou Office Pro.',
   seePlans: 'Lihat pelan',
   manageOrCancel: 'Urus atau batalkan',
   purchases: 'Pembelian',
   noPurchases: 'Belum ada pembelian.',
-  purchaseMonthly: 'Pelan bulanan · {n} kredit',
-  purchaseAnnual: 'Pelan tahunan · {n} kredit',
+  purchaseMonthly: 'Pro bulanan · {n} kredit',
+  purchaseAnnual: 'Pro tahunan · {n} kredit',
   purchaseTopup: '{n} kredit',
   receipt: 'Resit',
   allInvoices: 'Semua invois',
   opensInBrowser: 'Dibuka dalam pelayar anda',
   deleteAccount: 'Padam akaun',
-  deleteDetail: 'Mengalih keluar akaun Onyou Plus anda. Dokumen anda kekal pada komputer ini.',
+  deleteDetail: 'Memadam akaun Onyou Office anda. Dokumen anda kekal pada komputer ini.',
   deleteButton: 'Padam…',
-  deleteTitle: 'Padam akaun Onyou Plus anda?',
+  deleteTitle: 'Padam akaun Onyou Office anda?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Langganan Onyou Office Pro anda dibatalkan pada penghujung tempoh yang telah dibayar ({date}). Anda tidak akan dicaj lagi.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Langganan Onyou Office Pro anda dibatalkan pada penghujung tempoh yang telah dibayar. Anda tidak akan dicaj lagi.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -153,11 +158,18 @@ export const ms = {
   deleteFailed: 'Akaun tidak dapat dipadamkan. Cuba lagi, atau tulis kepada {email}.',
   deleteConfirm: 'Padam akaun',
   settingsSignedOut:
-    'Log masuk untuk menggunakan Onyou Plus dan melihat kredit serta pembelian anda.',
-  usageTitle: 'Onyou Plus credits',
+    'Log masuk untuk menggunakan kredit dan Onyou Office Pro serta melihat pembelian anda.',
+  usageTitle: 'Kredit Onyou Office',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'Kredit hanya berfungsi untuk ciri berbayar dalam Onyou Office dan tidak boleh dipindah milik atau ditukar dengan wang tunai.',
+  fineRenewal:
+    'Onyou Office Pro diperbaharui secara automatik. Batalkan pada bila-bila masa melalui “Urus langganan” dalam resit Paddle anda.',
+  monthlyRollover:
+    'Kredit yang tidak digunakan dibawa ke hadapan selama sebulan, kemudian tamat tempoh.',
+  topupNeverExpire: 'Tiada tarikh luput.',
 } satisfies Record<keyof typeof zh, string>

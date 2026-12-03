@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, th. */
+/** Onyou Office Pro strings, th. */
 export const th = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'ปิด',
   cancel: 'ยกเลิก',
@@ -38,7 +38,7 @@ export const th = {
   ownKeyDetail: 'เพิ่มไว้ในการตั้งค่า',
   moreOptions: 'ตัวเลือกเพิ่มเติม…',
   moreOptionsDetail: 'คีย์ API และผู้ให้บริการอื่นๆ ในการตั้งค่า',
-  signInTitle: 'ลงชื่อเข้าใช้ Onyou Plus',
+  signInTitle: 'ลงชื่อเข้าใช้ Onyou Office',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'ดำเนินการต่อด้วย Google',
@@ -47,7 +47,8 @@ export const th = {
   email: 'อีเมล',
   emailPlaceholder: 'name@example.com',
   emailCode: 'ส่งลิงก์ลงชื่อเข้าใช้ทางอีเมล',
-  fineAdults: 'สำหรับผู้ใหญ่ (อายุ 18 ปีขึ้นไป หรืออายุที่บรรลุนิติภาวะในพื้นที่ที่คุณอาศัยอยู่)',
+  fineAdults:
+    'สำหรับผู้ใหญ่: อายุ 18 ปีขึ้นไป และบรรลุนิติภาวะตามกฎหมายในที่ที่คุณอาศัยอยู่ (19 ปีในเกาหลีใต้)',
   fineAgree: 'เมื่อดำเนินการต่อ แสดงว่าคุณยอมรับ {terms} และ {privacy}',
   terms: 'ข้อกำหนด',
   privacy: 'นโยบายความเป็นส่วนตัว',
@@ -60,13 +61,13 @@ export const th = {
   codeExpired: 'รหัสหมดอายุแล้ว โปรดเริ่มใหม่',
   profileTitle: 'อีกขั้นตอนเดียว',
   profileLead:
-    'Onyou Plus มีไว้สำหรับผู้ใหญ่ เราถามเพียงครั้งเดียวและใช้เพื่อตรวจสอบสิทธิ์เท่านั้น',
+    'เครดิตและ Onyou Office Pro มีไว้สำหรับผู้ใหญ่ เราถามเพียงครั้งเดียวและใช้เพื่อตรวจสอบสิทธิ์เท่านั้น',
   birthDate: 'วันเกิด',
   country: 'ประเทศ',
   chooseCountry: 'เลือกประเทศ',
   finish: 'เสร็จสิ้นและรับ {n} เครดิต',
   restricted:
-    'Onyou Plus มีไว้สำหรับผู้ใหญ่เท่านั้น (อายุ 18 ปีขึ้นไป หรืออายุที่บรรลุนิติภาวะในพื้นที่ที่คุณอาศัยอยู่)',
+    'เครดิตและ Onyou Office Pro สำหรับผู้ใหญ่ที่อายุ 18 ปีขึ้นไป และบรรลุนิติภาวะตามกฎหมายในที่ที่อาศัยอยู่เท่านั้น (19 ปีในเกาหลีใต้)',
   signInError: 'ลงชื่อเข้าใช้ไม่สำเร็จ โปรดลองอีกครั้ง',
   atLeast: 'อย่างน้อย {n}',
   receiptChat: 'แชตนี้',
@@ -91,10 +92,11 @@ export const th = {
   plansTitle: 'เพิ่มเครดิต',
   freeLeft: 'เหลือเครดิตฟรี {left} จาก {total}',
   freeEnds: 'สิ้นสุด {date}',
-  everyMonth: 'ทุกเดือน',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'ครั้งเดียว',
   monthlyTitle: '{n} เครดิตต่อเดือน',
-  monthlyDetail: 'ประมาณ {edits} การแก้ไข เครดิตที่ไม่ได้ใช้จะยกยอดไปได้หนึ่งเดือน',
+  monthlyDetail:
+    'ประมาณ {edits} การแก้ไข เครดิตที่ไม่ได้ใช้จะยกยอดไปได้หนึ่งเดือน จากนั้นจะหมดอายุ',
   perMonth: 'ต่อเดือน',
   perYear: 'ต่อปี',
   payYearlyOff: 'ชำระรายปี: {price} ลด {percent}%',
@@ -104,9 +106,12 @@ export const th = {
   checkoutYearly: 'ไปที่การชำระเงิน · {price} ต่อปี',
   checkoutOnce: 'ไปที่การชำระเงิน · {price}',
   checkoutOpening: 'กำลังเปิดหน้าชำระเงินในเบราว์เซอร์…',
-  fineTaxAdded: 'ชำระเงินอย่างปลอดภัยผ่าน Paddle โดยจะบวกภาษีในขั้นตอนนั้น',
-  fineTaxIncluded: 'ชำระเงินอย่างปลอดภัยผ่าน Paddle ราคารวมภาษีมูลค่าเพิ่มแล้ว',
-  fineRefund: 'ขอคืนเงินสำหรับเครดิตที่ไม่ได้ใช้ได้ภายใน 14 วัน',
+  fineTaxAdded:
+    'ชำระเงินอย่างปลอดภัยผ่าน Paddle ซึ่งเป็นผู้ขาย (Merchant of Record) โดยจะบวกภาษีในขั้นตอนนั้น',
+  fineTaxIncluded:
+    'ชำระเงินอย่างปลอดภัยผ่าน Paddle ซึ่งเป็นผู้ขาย (Merchant of Record) ราคารวมภาษีแล้ว และหน้าชำระเงินจะแสดงยอดสุดท้าย',
+  fineRefund:
+    'เครดิตที่ยังไม่ได้ใช้ขอคืนเงินได้ภายใน 14 วันนับจากวันซื้อ ในเกาหลีใต้ คุณยังบอกเลิกได้ภายใน 7 วันนับจากการยืนยันเป็นลายลักษณ์อักษร (หรือนับจากวันเริ่มให้บริการ หากช้ากว่า) และได้รับเงินคืนเต็มจำนวน แม้จะใช้เครดิตไปแล้ว โดยจะหักเฉพาะเครดิตที่เหลือจากการซื้อครั้งนั้น และไม่นำไปหักกับเครดิตครั้งหลัง',
   help: 'ความช่วยเหลือ: {email}',
   pricesUnavailable: 'ขณะนี้ไม่สามารถแสดงราคาได้ โปรดลองอีกครั้งภายหลัง',
   signedInWith: '{email} · ลงชื่อเข้าใช้ด้วย {method}',
@@ -118,31 +123,32 @@ export const th = {
   creditsWord: 'เครดิต',
   usedSince: 'ใช้ไป {n} ตั้งแต่ {date}',
   subscription: 'การสมัครสมาชิก',
-  planMonthly: 'รายเดือน · {price} ต่อเดือน',
-  planAnnual: 'รายปี · {price} ต่อปี',
-  renewsDetail: '{n} เครดิตในวันที่ {date} เครดิตที่ไม่ได้ใช้จะยกยอดไปได้หนึ่งเดือน',
+  planMonthly: 'Pro รายเดือน · {price} ต่อเดือน',
+  planAnnual: 'Pro รายปี · {price} ต่อปี',
+  renewsDetail:
+    '{n} เครดิตในวันที่ {date} เครดิตที่ไม่ได้ใช้จะยกยอดไปได้หนึ่งเดือน จากนั้นจะหมดอายุ',
   canceledDetail: 'ยกเลิกแล้ว จะสิ้นสุดในวันที่ {date} และเครดิตที่คุณมีจะยังอยู่',
   noSubscription: 'ไม่มีการสมัครสมาชิก',
-  noSubscriptionDetail: 'เพิ่มเครดิตครั้งเดียว หรือรับ {n} เครดิตทุกเดือน',
+  noSubscriptionDetail: 'เพิ่มเครดิตครั้งเดียว หรือรับ {n} เครดิตทุกเดือนด้วย Onyou Office Pro',
   seePlans: 'ดูแพ็กเกจ',
   manageOrCancel: 'จัดการหรือยกเลิก',
   purchases: 'การซื้อ',
   noPurchases: 'ยังไม่มีการซื้อ',
-  purchaseMonthly: 'แพ็กเกจรายเดือน · {n} เครดิต',
-  purchaseAnnual: 'แพ็กเกจรายปี · {n} เครดิต',
+  purchaseMonthly: 'Pro รายเดือน · {n} เครดิต',
+  purchaseAnnual: 'Pro รายปี · {n} เครดิต',
   purchaseTopup: '{n} เครดิต',
   receipt: 'ใบเสร็จ',
   allInvoices: 'ใบแจ้งหนี้ทั้งหมด',
   opensInBrowser: 'เปิดในเบราว์เซอร์',
   deleteAccount: 'ลบบัญชี',
-  deleteDetail: 'ลบบัญชี Onyou Plus ของคุณ เอกสารของคุณยังอยู่บนคอมพิวเตอร์เครื่องนี้',
+  deleteDetail: 'ลบบัญชี Onyou Office ของคุณ เอกสารของคุณยังอยู่บนคอมพิวเตอร์เครื่องนี้',
   deleteButton: 'ลบ…',
-  deleteTitle: 'ลบบัญชี Onyou Plus ของคุณใช่ไหม',
+  deleteTitle: 'ลบบัญชี Onyou Office ของคุณใช่ไหม',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'การสมัครสมาชิก Onyou Office Pro ของคุณจะถูกยกเลิกเมื่อสิ้นสุดรอบที่ชำระเงินแล้ว ({date}) และคุณจะไม่ถูกเรียกเก็บเงินอีก',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'การสมัครสมาชิก Onyou Office Pro ของคุณจะถูกยกเลิกเมื่อสิ้นสุดรอบที่ชำระเงินแล้ว และคุณจะไม่ถูกเรียกเก็บเงินอีก',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -150,11 +156,17 @@ export const th = {
   deleteRest: 'ข้อมูลอื่นทั้งหมดจะถูกลบทันที เอกสารของคุณยังอยู่บนคอมพิวเตอร์เครื่องนี้',
   deleteFailed: 'ลบบัญชีไม่สำเร็จ ลองอีกครั้ง หรือเขียนถึง {email}',
   deleteConfirm: 'ลบบัญชี',
-  settingsSignedOut: 'ลงชื่อเข้าใช้เพื่อใช้ Onyou Plus และดูเครดิตกับการซื้อของคุณ',
-  usageTitle: 'Onyou Plus credits',
+  settingsSignedOut: 'ลงชื่อเข้าใช้เพื่อใช้เครดิตและ Onyou Office Pro และดูการซื้อของคุณ',
+  usageTitle: 'เครดิต Onyou Office',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'เครดิตใช้ได้เฉพาะกับฟีเจอร์แบบชำระเงินใน Onyou Office และไม่สามารถโอนหรือแลกเป็นเงินสดได้',
+  fineRenewal:
+    'Onyou Office Pro ต่ออายุอัตโนมัติ คุณยกเลิกได้ทุกเมื่อด้วย “จัดการการสมัครสมาชิก” ในใบเสร็จจาก Paddle',
+  monthlyRollover: 'เครดิตที่ไม่ได้ใช้จะยกยอดไปได้หนึ่งเดือน จากนั้นจะหมดอายุ',
+  topupNeverExpire: 'ไม่มีวันหมดอายุ',
 } satisfies Record<keyof typeof zh, string>

@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, nl. */
+/** Onyou Office Pro strings, nl. */
 export const nl = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Sluiten',
   cancel: 'Annuleren',
@@ -38,7 +38,7 @@ export const nl = {
   ownKeyDetail: 'Toegevoegd in Instellingen',
   moreOptions: 'Meer opties…',
   moreOptionsDetail: 'API-sleutels en andere aanbieders, in Instellingen',
-  signInTitle: 'Inloggen bij Onyou Plus',
+  signInTitle: 'Inloggen bij Onyou Office',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Doorgaan met Google',
@@ -47,7 +47,8 @@ export const nl = {
   email: 'E-mail',
   emailPlaceholder: 'name@example.com',
   emailCode: 'Stuur me een inloglink per e-mail',
-  fineAdults: 'Voor volwassenen (18+, of de leeftijd van meerderjarigheid waar je woont).',
+  fineAdults:
+    'Voor volwassenen: 18 jaar of ouder én meerderjarig in het land waar je woont (19 in Zuid-Korea).',
   fineAgree: 'Door verder te gaan ga je akkoord met de {terms} en het {privacy}.',
   terms: 'Voorwaarden',
   privacy: 'Privacybeleid',
@@ -60,13 +61,13 @@ export const nl = {
   codeExpired: 'De code is verlopen. Begin opnieuw.',
   profileTitle: 'Nog één stap',
   profileLead:
-    'Onyou Plus is voor volwassenen. We vragen dit één keer en gebruiken het alleen om te controleren of je in aanmerking komt.',
+    'Credits en Onyou Office Pro zijn voor volwassenen. We vragen dit één keer en gebruiken het alleen om te controleren of je in aanmerking komt.',
   birthDate: 'Geboortedatum',
   country: 'Land',
   chooseCountry: 'Kies een land',
   finish: 'Afronden en {n} credits krijgen',
   restricted:
-    'Onyou Plus is alleen voor volwassenen (18+, of de leeftijd van meerderjarigheid waar je woont).',
+    'Credits en Onyou Office Pro zijn alleen voor volwassenen die 18 jaar of ouder zijn én meerderjarig in het land waar ze wonen (19 in Zuid-Korea).',
   signInError: 'Inloggen is niet gelukt. Probeer het opnieuw.',
   atLeast: 'minstens {n}',
   receiptChat: 'Deze chat',
@@ -91,11 +92,11 @@ export const nl = {
   plansTitle: 'Credits toevoegen',
   freeLeft: 'Nog {left} van {total} gratis credits',
   freeEnds: 'Eindigt op {date}',
-  everyMonth: 'Elke maand',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Eenmalig',
   monthlyTitle: '{n} credits per maand',
   monthlyDetail:
-    'Ongeveer {edits} bewerkingen. Ongebruikte credits blijven een maand langer geldig.',
+    'Ongeveer {edits} bewerkingen. Ongebruikte credits blijven een maand langer geldig en vervallen daarna.',
   perMonth: 'per maand',
   perYear: 'per jaar',
   payYearlyOff: 'Jaarlijks betalen: {price}, {percent}% korting',
@@ -105,9 +106,12 @@ export const nl = {
   checkoutYearly: 'Doorgaan naar afrekenen · {price} per jaar',
   checkoutOnce: 'Doorgaan naar afrekenen · {price}',
   checkoutOpening: 'Afrekenen wordt geopend in je browser…',
-  fineTaxAdded: 'Veilig afrekenen via Paddle; daar wordt belasting toegevoegd.',
-  fineTaxIncluded: 'Veilig afrekenen via Paddle. Prijzen inclusief btw.',
-  fineRefund: 'Ongebruikte credits kunnen binnen 14 dagen worden terugbetaald.',
+  fineTaxAdded:
+    'Veilig afrekenen via Paddle, de verkoper (Merchant of Record); daar wordt belasting toegevoegd.',
+  fineTaxIncluded:
+    'Veilig afrekenen via Paddle, de verkoper (Merchant of Record). Prijzen zijn inclusief belasting; bij het afrekenen zie je het eindbedrag.',
+  fineRefund:
+    'Ongebruikte credits kunnen binnen 14 dagen na aankoop worden terugbetaald. In Zuid-Korea kun je ook binnen 7 dagen na de schriftelijke bevestiging (of na de start van de levering, als die later is) herroepen en het volledige bedrag terugkrijgen, ook als je de credits hebt gebruikt. Alleen de resterende credits van die aankoop worden verwijderd, zonder latere verrekening.',
   help: 'Hulp: {email}',
   pricesUnavailable: 'Prijzen zijn nu niet beschikbaar. Probeer het later opnieuw.',
   signedInWith: '{email} · ingelogd met {method}',
@@ -119,31 +123,33 @@ export const nl = {
   creditsWord: 'credits',
   usedSince: '{n} gebruikt sinds {date}',
   subscription: 'Abonnement',
-  planMonthly: 'Maandelijks · {price} per maand',
-  planAnnual: 'Jaarlijks · {price} per jaar',
-  renewsDetail: '{n} credits op {date}. Ongebruikte credits blijven een maand langer geldig.',
+  planMonthly: 'Pro maandelijks · {price} per maand',
+  planAnnual: 'Pro jaarlijks · {price} per jaar',
+  renewsDetail:
+    '{n} credits op {date}. Ongebruikte credits blijven een maand langer geldig en vervallen daarna.',
   canceledDetail: 'Opgezegd. Het loopt af op {date} en je houdt de credits die je hebt.',
   noSubscription: 'Geen abonnement',
-  noSubscriptionDetail: 'Voeg eenmalig credits toe of krijg elke maand {n} credits.',
+  noSubscriptionDetail:
+    'Voeg eenmalig credits toe of krijg elke maand {n} credits met Onyou Office Pro.',
   seePlans: 'Prijzen bekijken',
   manageOrCancel: 'Beheren of opzeggen',
   purchases: 'Aankopen',
   noPurchases: 'Nog geen aankopen.',
-  purchaseMonthly: 'Maandabonnement · {n} credits',
-  purchaseAnnual: 'Jaarabonnement · {n} credits',
+  purchaseMonthly: 'Pro maandelijks · {n} credits',
+  purchaseAnnual: 'Pro jaarlijks · {n} credits',
   purchaseTopup: '{n} credits',
   receipt: 'Betaalbewijs',
   allInvoices: 'Alle facturen',
   opensInBrowser: 'Opent in je browser',
   deleteAccount: 'Account verwijderen',
-  deleteDetail: 'Verwijdert je Onyou Plus-account. Je documenten blijven op deze computer.',
+  deleteDetail: 'Verwijdert je Onyou Office-account. Je documenten blijven op deze computer.',
   deleteButton: 'Verwijderen…',
-  deleteTitle: 'Je Onyou Plus-account verwijderen?',
+  deleteTitle: 'Je Onyou Office-account verwijderen?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Je Onyou Office Pro-abonnement wordt aan het einde van de betaalde periode ({date}) opgezegd. Er worden geen kosten meer in rekening gebracht.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Je Onyou Office Pro-abonnement wordt aan het einde van de betaalde periode opgezegd. Er worden geen kosten meer in rekening gebracht.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -151,11 +157,17 @@ export const nl = {
   deleteRest: 'Al het andere wordt direct verwijderd. Je documenten blijven op deze computer.',
   deleteFailed: 'Het account kon niet worden verwijderd. Probeer het opnieuw of mail naar {email}.',
   deleteConfirm: 'Account verwijderen',
-  settingsSignedOut: 'Log in om Onyou Plus te gebruiken en je credits en aankopen te zien.',
-  usageTitle: 'Onyou Plus credits',
+  settingsSignedOut: 'Log in om credits en Onyou Office Pro te gebruiken en je aankopen te zien.',
+  usageTitle: 'Onyou Office credits',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'Credits werken alleen voor betaalde functies in Onyou Office en kunnen niet worden overgedragen of voor geld worden ingewisseld.',
+  fineRenewal:
+    'Onyou Office Pro wordt automatisch verlengd. Opzeggen kan altijd via Abonnement beheren in je Paddle-bon.',
+  monthlyRollover: 'Ongebruikte credits blijven een maand langer geldig en vervallen daarna.',
+  topupNeverExpire: 'Verlopen nooit.',
 } satisfies Record<keyof typeof zh, string>
