@@ -49,7 +49,7 @@ export class OnyouRelayRejectedError extends Error {
   ) {
     super(
       reason === 'credits'
-        ? 'Not enough Onyou Plus credits for this request.'
+        ? 'Not enough Onyou Office credits for this request.'
         : 'Onyou is busy with your other requests. Try again in a moment.',
     )
     this.name = 'OnyouRelayRejectedError'

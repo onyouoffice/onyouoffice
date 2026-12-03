@@ -51,7 +51,7 @@ export function samplePrices(currency: OnyouViewCurrency): OnyouPriceListView {
   return {
     currency,
     country: currency === 'KRW' ? 'KR' : currency === 'EUR' ? 'DE' : 'US',
-    taxIncluded: currency === 'KRW',
+    taxIncluded: true,
     items: [
       { sku: 'monthly', amount: a.monthly, units: c(700) },
       { sku: 'annual', amount: a.annual, units: c(700) },

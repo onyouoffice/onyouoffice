@@ -13,7 +13,7 @@
 
 Stell es dir vor. Deine Agenten setzen es um.
 
-![Version 0.9.0 Beta](https://img.shields.io/badge/version-0.9.0%20beta-2A7F62)
+![Version 0.9.1 Beta](https://img.shields.io/badge/version-0.9.1%20beta-2A7F62)
 ![Lizenz AGPL-3.0 oder kommerziell](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Plattformen macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

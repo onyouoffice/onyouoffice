@@ -138,7 +138,8 @@ export interface OnyouAiController {
   /** the relay's typical credits per task by tier (the picker's cost hints); empty until it answers */
   loadTierCredits(): Promise<Partial<Record<OnyouViewTier, number>>>
   /** typical credits per edit (Auto tier) for the plan lines; 1.4 until the catalog answers */
-  loadCreditsPerEdit(): Promise<number>
+  /** typical credits per edit from the catalog; null until it answers or when it fails */
+  loadCreditsPerEdit(): Promise<number | null>
   /** the Settings view: account, balance and subscription (purchases are on the billing page) */
   loadSettings(): Promise<OnyouSettingsView | null>
 }
@@ -301,7 +302,8 @@ export function useOnyouAi(): OnyouAiController | null {
         currency: products.currency,
         // the relay reports the currency only; the country follows it
         country: products.currency === 'KRW' ? 'KR' : '',
-        taxIncluded: products.currency === 'KRW',
+        // every relay price is tax-inclusive (Paddle tax_mode internal), in every currency
+        taxIncluded: true,
         items: products.items.map((item) => ({
           sku: item.sku,
           amount: amountOf(item.price),
@@ -321,8 +323,8 @@ export function useOnyouAi(): OnyouAiController | null {
       return byTier
     },
     loadCreditsPerEdit: async () => {
-      const auto = (await catalog()).find((tier) => tier.id === 'auto')
-      return auto && auto.typicalEditCredits > 0 ? auto.typicalEditCredits : 1.4
+      const auto = (await catalog().catch(() => [])).find((tier) => tier.id === 'auto')
+      return auto && auto.typicalEditCredits > 0 ? auto.typicalEditCredits : null
     },
     loadSettings: async () => {
       if (!state.signedIn || !state.balance) return null

@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, tr. */
+/** Onyou Office Pro strings, tr. */
 export const tr = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Kapat',
   cancel: 'İptal',
@@ -38,7 +38,7 @@ export const tr = {
   ownKeyDetail: 'Ayarlarda eklendi',
   moreOptions: 'Diğer seçenekler…',
   moreOptionsDetail: 'API anahtarları ve diğer sağlayıcılar, Ayarlarda',
-  signInTitle: 'Onyou Plus hesabınıza giriş yapın',
+  signInTitle: 'Onyou Office hesabınıza giriş yapın',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Google ile devam et',
@@ -47,7 +47,8 @@ export const tr = {
   email: 'E-posta',
   emailPlaceholder: 'name@example.com',
   emailCode: 'Bana giriş bağlantısı e-postala',
-  fineAdults: 'Yetişkinler içindir (18 yaş ve üzeri ya da yaşadığınız yerdeki reşit olma yaşı).',
+  fineAdults:
+    "Yetişkinler içindir: 18 yaşını doldurmuş olmanız ve yaşadığınız yerde reşit olmanız gerekir (Güney Kore'de 19).",
   fineAgree: 'Devam ederek {terms} ve {privacy} kabul etmiş olursunuz.',
   terms: 'Kullanım Koşullarını',
   privacy: 'Gizlilik Politikasını',
@@ -60,13 +61,13 @@ export const tr = {
   codeExpired: 'Kodun süresi doldu. Yeniden başlayın.',
   profileTitle: 'Son bir adım',
   profileLead:
-    'Onyou Plus yetişkinler içindir. Bunu bir kez sorarız ve yalnızca uygunluğu kontrol etmek için kullanırız.',
+    'Krediler ve Onyou Office Pro yetişkinler içindir. Bunu bir kez soruyoruz ve yalnızca uygunluğu denetlemek için kullanıyoruz.',
   birthDate: 'Doğum tarihi',
   country: 'Ülke',
   chooseCountry: 'Ülke seçin',
   finish: 'Bitir ve {n} kredi al',
   restricted:
-    'Onyou Plus yalnızca yetişkinler içindir (18 yaş ve üzeri ya da yaşadığınız yerdeki reşit olma yaşı).',
+    "Krediler ve Onyou Office Pro yalnızca 18 yaşını doldurmuş ve yaşadığı yerde reşit olan yetişkinler içindir (Güney Kore'de 19).",
   signInError: 'Giriş tamamlanamadı. Tekrar deneyin.',
   atLeast: 'en az {n}',
   receiptChat: 'Bu sohbet',
@@ -91,10 +92,11 @@ export const tr = {
   plansTitle: 'Kredi ekle',
   freeLeft: '{total} ücretsiz krediden {left} kaldı',
   freeEnds: 'Bitiş: {date}',
-  everyMonth: 'Her ay',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Tek seferlik',
   monthlyTitle: 'Ayda {n} kredi',
-  monthlyDetail: 'Yaklaşık {edits} düzenleme. Kullanılmayan krediler bir ay daha geçerli kalır.',
+  monthlyDetail:
+    'Yaklaşık {edits} düzenleme. Kullanılmayan krediler bir ay daha geçerli kalır, sonra sona erer.',
   perMonth: 'aylık',
   perYear: 'yıllık',
   payYearlyOff: 'Yıllık öde: {price}, %{percent} indirim',
@@ -104,9 +106,11 @@ export const tr = {
   checkoutYearly: 'Ödemeye geç · yıllık {price}',
   checkoutOnce: 'Ödemeye geç · {price}',
   checkoutOpening: 'Ödeme sayfası tarayıcınızda açılıyor…',
-  fineTaxAdded: 'Paddle ile güvenli ödeme; vergi orada eklenir.',
-  fineTaxIncluded: 'Paddle ile güvenli ödeme. Fiyatlara KDV dahildir.',
-  fineRefund: 'Kullanılmayan krediler 14 gün içinde iade edilebilir.',
+  fineTaxAdded: 'Satıcı (Merchant of Record) olan Paddle ile güvenli ödeme; vergi orada eklenir.',
+  fineTaxIncluded:
+    'Satıcı (Merchant of Record) olan Paddle ile güvenli ödeme. Fiyatlara vergi dahildir; son tutar ödeme sırasında gösterilir.',
+  fineRefund:
+    "Kullanılmamış krediler satın alımdan sonraki 14 gün içinde iade edilebilir. Güney Kore'de ayrıca yazılı onaydan (ya da daha geç ise teslimatın başlamasından) itibaren 7 gün içinde cayabilir ve kredileri kullanmış olsanız bile tam iade alabilirsiniz. Yalnızca o satın alımdan kalan krediler silinir, sonraki kredilerden mahsup yapılmaz.",
   help: 'Yardım: {email}',
   pricesUnavailable: 'Fiyatlar şu anda alınamıyor. Daha sonra tekrar deneyin.',
   signedInWith: '{email} · giriş yöntemi: {method}',
@@ -118,31 +122,32 @@ export const tr = {
   creditsWord: 'kredi',
   usedSince: '{date} tarihinden beri {n} kullanıldı',
   subscription: 'Abonelik',
-  planMonthly: 'Aylık · ayda {price}',
-  planAnnual: 'Yıllık · yılda {price}',
-  renewsDetail: '{date} tarihinde {n} kredi. Kullanılmayan krediler bir ay daha geçerli kalır.',
+  planMonthly: 'Pro aylık · ayda {price}',
+  planAnnual: 'Pro yıllık · yılda {price}',
+  renewsDetail:
+    '{date} tarihinde {n} kredi. Kullanılmayan krediler bir ay daha geçerli kalır, sonra sona erer.',
   canceledDetail: 'İptal edildi. {date} tarihinde sona erer; mevcut kredileriniz kalır.',
   noSubscription: 'Abonelik yok',
-  noSubscriptionDetail: 'Bir kez kredi ekleyin veya her ay {n} kredi alın.',
+  noSubscriptionDetail: 'Bir kez kredi ekleyin veya Onyou Office Pro ile her ay {n} kredi alın.',
   seePlans: 'Planları gör',
   manageOrCancel: 'Yönet veya iptal et',
   purchases: 'Satın alımlar',
   noPurchases: 'Henüz satın alım yok.',
-  purchaseMonthly: 'Aylık plan · {n} kredi',
-  purchaseAnnual: 'Yıllık plan · {n} kredi',
+  purchaseMonthly: 'Pro aylık · {n} kredi',
+  purchaseAnnual: 'Pro yıllık · {n} kredi',
   purchaseTopup: '{n} kredi',
   receipt: 'Makbuz',
   allInvoices: 'Tüm faturalar',
   opensInBrowser: 'Tarayıcınızda açılır',
   deleteAccount: 'Hesabı sil',
-  deleteDetail: 'Onyou Plus hesabınızı kaldırır. Belgeleriniz bu bilgisayarda kalır.',
+  deleteDetail: 'Onyou Office hesabınızı kaldırır. Belgeleriniz bu bilgisayarda kalır.',
   deleteButton: 'Sil…',
-  deleteTitle: 'Onyou Plus hesabınız silinsin mi?',
+  deleteTitle: 'Onyou Office hesabınız silinsin mi?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Onyou Office Pro aboneliğiniz ödenmiş dönemin sonunda ({date}) iptal edilir. Bir daha ücret alınmaz.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Onyou Office Pro aboneliğiniz ödenmiş dönemin sonunda iptal edilir. Bir daha ücret alınmaz.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -151,11 +156,17 @@ export const tr = {
   deleteFailed: 'Hesap silinemedi. Yeniden deneyin veya {email} adresine yazın.',
   deleteConfirm: 'Hesabı sil',
   settingsSignedOut:
-    'Onyou Plus kullanmak, kredilerinizi ve satın alımlarınızı görmek için giriş yapın.',
-  usageTitle: 'Onyou Plus credits',
+    'Kredileri ve Onyou Office Pro’yu kullanmak ve satın alımlarınızı görmek için giriş yapın.',
+  usageTitle: 'Onyou Office kredileri',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'Krediler yalnızca Onyou Office’teki ücretli özelliklerde geçerlidir; devredilemez ve nakde çevrilemez.',
+  fineRenewal:
+    'Onyou Office Pro otomatik olarak yenilenir. Paddle makbuzunuzdaki Aboneliği yönet bağlantısıyla istediğiniz zaman iptal edebilirsiniz.',
+  monthlyRollover: 'Kullanılmayan krediler bir ay daha geçerli kalır, sonra sona erer.',
+  topupNeverExpire: 'Süresi dolmaz.',
 } satisfies Record<keyof typeof zh, string>

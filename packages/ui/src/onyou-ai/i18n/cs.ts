@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, cs. */
+/** Onyou Office Pro strings, cs. */
 export const cs = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: 'Zavřít',
   cancel: 'Zrušit',
@@ -38,7 +38,7 @@ export const cs = {
   ownKeyDetail: 'Přidáno v Nastavení',
   moreOptions: 'Další možnosti…',
   moreOptionsDetail: 'Klíče API a další poskytovatelé, v Nastavení',
-  signInTitle: 'Přihlášení k Onyou Plus',
+  signInTitle: 'Přihlášení k Onyou Office',
   signInLead:
     '{n} free credits once at first sign-in, valid 90 days. The editors stay free without an account.',
   withGoogle: 'Pokračovat přes Google',
@@ -47,7 +47,8 @@ export const cs = {
   email: 'E-mail',
   emailPlaceholder: 'name@example.com',
   emailCode: 'Poslat přihlašovací odkaz e-mailem',
-  fineAdults: 'Pro dospělé (18+, nebo věk zletilosti v místě vašeho bydliště).',
+  fineAdults:
+    'Pro dospělé: ve věku 18 let a více a zároveň zletilé v místě bydliště (v Jižní Koreji 19 let).',
   fineAgree: 'Pokračováním souhlasíte s {terms} a {privacy}.',
   terms: 'podmínkami použití',
   privacy: 'zásadami ochrany osobních údajů',
@@ -60,12 +61,13 @@ export const cs = {
   codeExpired: 'Platnost kódu vypršela. Začněte znovu.',
   profileTitle: 'Poslední krok',
   profileLead:
-    'Onyou Plus je pro dospělé. Ptáme se jen jednou a údaj použijeme jen k ověření oprávnění.',
+    'Kredity a Onyou Office Pro jsou pro dospělé. Ptáme se jednou a použijeme to jen k ověření způsobilosti.',
   birthDate: 'Datum narození',
   country: 'Země',
   chooseCountry: 'Vyberte zemi',
   finish: 'Dokončit a získat {n} kreditů',
-  restricted: 'Onyou Plus je jen pro dospělé (18+, nebo věk zletilosti v místě vašeho bydliště).',
+  restricted:
+    'Kredity a Onyou Office Pro jsou pouze pro dospělé, kterým je alespoň 18 let a kteří jsou zároveň zletilí v místě bydliště (v Jižní Koreji 19 let).',
   signInError: 'Přihlášení se nedokončilo. Zkuste to znovu.',
   atLeast: 'nejméně {n}',
   receiptChat: 'Tento chat',
@@ -90,10 +92,10 @@ export const cs = {
   plansTitle: 'Přidat kredity',
   freeLeft: 'Zbývá {left} z {total} kreditů zdarma',
   freeEnds: 'Končí {date}',
-  everyMonth: 'Každý měsíc',
+  everyMonth: 'Onyou Office Pro',
   oneTime: 'Jednorázově',
   monthlyTitle: '{n} kreditů měsíčně',
-  monthlyDetail: 'Asi {edits} úprav. Nevyužité kredity platí ještě jeden měsíc.',
+  monthlyDetail: 'Asi {edits} úprav. Nevyužité kredity platí ještě jeden měsíc, pak propadnou.',
   perMonth: 'měsíčně',
   perYear: 'ročně',
   payYearlyOff: 'Roční platba: {price}, sleva {percent} %',
@@ -103,9 +105,12 @@ export const cs = {
   checkoutYearly: 'Pokračovat k platbě · {price} ročně',
   checkoutOnce: 'Pokračovat k platbě · {price}',
   checkoutOpening: 'Otevírání platby v prohlížeči…',
-  fineTaxAdded: 'Zabezpečená platba přes Paddle; daň se připočte tam.',
-  fineTaxIncluded: 'Zabezpečená platba přes Paddle. Ceny jsou včetně DPH.',
-  fineRefund: 'Za nevyužité kredity můžete do 14 dnů získat peníze zpět.',
+  fineTaxAdded:
+    'Zabezpečená platba přes Paddle, prodejce (Merchant of Record); daň se připočte tam.',
+  fineTaxIncluded:
+    'Zabezpečená platba přes Paddle, prodejce (Merchant of Record). Ceny jsou včetně daně; konečnou částku uvidíte při platbě.',
+  fineRefund:
+    'Nevyužité kredity lze vrátit do 14 dnů od nákupu. V Jižní Koreji můžete také odstoupit do 7 dnů od písemného potvrzení (nebo od zahájení dodávky, pokud nastane později) a získat plnou náhradu, i když jste kredity použili. Odebrány jsou jen kredity zbylé z tohoto nákupu, bez pozdějšího zápočtu.',
   help: 'Nápověda: {email}',
   pricesUnavailable: 'Ceny teď nejsou dostupné. Zkuste to později.',
   signedInWith: '{email} · přihlášeno přes {method}',
@@ -117,31 +122,33 @@ export const cs = {
   creditsWord: 'kreditů',
   usedSince: 'Od {date} spotřebováno {n}',
   subscription: 'Předplatné',
-  planMonthly: 'Měsíční · {price} měsíčně',
-  planAnnual: 'Roční · {price} ročně',
-  renewsDetail: '{date} přibude {n} kreditů. Nevyužité kredity platí ještě jeden měsíc.',
+  planMonthly: 'Pro měsíčně · {price} měsíčně',
+  planAnnual: 'Pro ročně · {price} ročně',
+  renewsDetail:
+    '{date} přibude {n} kreditů. Nevyužité kredity platí ještě jeden měsíc, pak propadnou.',
   canceledDetail: 'Zrušeno. Předplatné končí {date} a kredity, které máte, vám zůstanou.',
   noSubscription: 'Bez předplatného',
-  noSubscriptionDetail: 'Přidejte kredity jednorázově, nebo získávejte {n} kreditů každý měsíc.',
+  noSubscriptionDetail:
+    'Přidejte kredity jednorázově, nebo získávejte {n} kreditů každý měsíc s Onyou Office Pro.',
   seePlans: 'Zobrazit plány',
   manageOrCancel: 'Spravovat nebo zrušit',
   purchases: 'Nákupy',
   noPurchases: 'Zatím žádné nákupy.',
-  purchaseMonthly: 'Měsíční plán · {n} kreditů',
-  purchaseAnnual: 'Roční plán · {n} kreditů',
+  purchaseMonthly: 'Pro měsíčně · {n} kreditů',
+  purchaseAnnual: 'Pro ročně · {n} kreditů',
   purchaseTopup: '{n} kreditů',
   receipt: 'Účtenka',
   allInvoices: 'Všechny faktury',
   opensInBrowser: 'Otevře se v prohlížeči',
   deleteAccount: 'Smazat účet',
-  deleteDetail: 'Odstraní váš účet Onyou Plus. Vaše dokumenty zůstanou v tomto počítači.',
+  deleteDetail: 'Odstraní váš účet Onyou Office. Vaše dokumenty zůstanou v tomto počítači.',
   deleteButton: 'Smazat…',
-  deleteTitle: 'Smazat účet Onyou Plus?',
+  deleteTitle: 'Smazat účet Onyou Office?',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Vaše předplatné Onyou Office Pro bude zrušeno na konci zaplaceného období ({date}). Už vám nebude nic účtováno.',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Vaše předplatné Onyou Office Pro bude zrušeno na konci zaplaceného období. Už vám nebude nic účtováno.',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -149,11 +156,18 @@ export const cs = {
   deleteRest: 'Vše ostatní se smaže okamžitě. Vaše dokumenty zůstanou v tomto počítači.',
   deleteFailed: 'Účet se nepodařilo smazat. Zkuste to znovu, nebo napište na {email}.',
   deleteConfirm: 'Smazat účet',
-  settingsSignedOut: 'Přihlaste se, abyste mohli používat Onyou Plus a vidět své kredity a nákupy.',
-  usageTitle: 'Onyou Plus credits',
+  settingsSignedOut:
+    'Přihlaste se, abyste mohli používat kredity a Onyou Office Pro a vidět své nákupy.',
+  usageTitle: 'Kredity Onyou Office',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'Kredity lze použít jen u placených funkcí v Onyou Office, nelze je převádět ani vyměnit za hotovost.',
+  fineRenewal:
+    'Onyou Office Pro se obnovuje automaticky. Kdykoli ho zrušíte přes Spravovat předplatné v dokladu od Paddle.',
+  monthlyRollover: 'Nevyužité kredity platí ještě jeden měsíc, pak propadnou.',
+  topupNeverExpire: 'Nikdy nevyprší.',
 } satisfies Record<keyof typeof zh, string>

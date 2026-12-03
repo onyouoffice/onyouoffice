@@ -48,6 +48,7 @@
     "notices": "node tools/gen-third-party-notices.mjs",
     "licenses": "node tools/check-licenses.mjs",
     "dist:mac": "npm run notices && node tools/fetch-whisper-server.mjs --platform darwin && npm run build:all && npm run native:build:universal -w @genoffice/sheets && npm run dist:mac -w @genoffice/shell",
+    "dist:mac:release": "node scripts/build-mac-release.cjs",
     "dist:win": "npm run notices && node tools/fetch-whisper-server.mjs --platform win32 && npm run build:all && npm run dist:win -w @genoffice/shell",
     "dist:linux": "npm run notices && node tools/fetch-whisper-server.mjs --platform linux && npm run build:all && npm run dist:linux -w @genoffice/shell"
   },

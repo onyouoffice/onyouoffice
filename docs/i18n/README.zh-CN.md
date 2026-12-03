@@ -13,7 +13,7 @@
 
 只需设想，智能体替你完成。
 
-![版本 0.9.0 测试版](https://img.shields.io/badge/version-0.9.0%20beta-2A7F62)
+![版本 0.9.1 测试版](https://img.shields.io/badge/version-0.9.1%20beta-2A7F62)
 ![许可证 AGPL-3.0 或商业许可](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![平台 macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

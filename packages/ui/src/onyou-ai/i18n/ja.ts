@@ -1,8 +1,8 @@
 import type { zh } from './zh'
 
-/** Onyou Plus strings, ja. */
+/** Onyou Office Pro strings, ja. */
 export const ja = {
-  productName: 'Onyou Plus',
+  productName: 'Onyou Office Pro',
   serviceName: 'Onyou',
   close: '閉じる',
   cancel: 'キャンセル',
@@ -38,7 +38,7 @@ export const ja = {
   ownKeyDetail: '設定で追加済み',
   moreOptions: 'その他のオプション…',
   moreOptionsDetail: 'API キーやその他のプロバイダーは設定から',
-  signInTitle: 'Onyou Plus にサインイン',
+  signInTitle: 'Onyou Office にサインイン',
   signInLead:
     '初回サインイン時に1回だけ {n} クレジットを無料で差し上げます。90日間有効です。エディターはアカウントなしでも無料です。',
   withGoogle: 'Google で続ける',
@@ -47,7 +47,8 @@ export const ja = {
   email: 'メール',
   emailPlaceholder: 'name@example.com',
   emailCode: 'サインインリンクをメールで送る',
-  fineAdults: '成人向けです（18 歳以上、またはお住まいの地域の成年年齢以上）。',
+  fineAdults:
+    '成人向けです。18 歳以上で、かつお住まいの地域の成年年齢に達している方が対象です（韓国は 19 歳）。',
   fineAgree: '続行すると、{terms}と{privacy}に同意したものとみなされます。',
   terms: '利用規約',
   privacy: 'プライバシーポリシー',
@@ -59,13 +60,14 @@ export const ja = {
   emailWaitLead: '送信したサインインリンクを開いてください。ページでこのコードを入力します:',
   codeExpired: 'コードの有効期限が切れました。最初からやり直してください。',
   profileTitle: 'あと 1 ステップ',
-  profileLead: 'Onyou Plus は成人向けです。一度だけお聞きし、利用資格の確認にのみ使用します。',
+  profileLead:
+    'クレジットと Onyou Office Pro は成人向けです。一度だけお聞きし、利用資格の確認にのみ使用します。',
   birthDate: '生年月日',
   country: '国または地域',
   chooseCountry: '国または地域を選択',
   finish: '完了して {n} クレジットを受け取る',
   restricted:
-    'Onyou Plus は成人（18 歳以上、またはお住まいの地域の成年年齢以上）のみご利用いただけます。',
+    'クレジットと Onyou Office Pro は、18 歳以上で、かつお住まいの地域の成年年齢に達している成人の方のみご利用いただけます（韓国は 19 歳）。',
   signInError: 'サインインを完了できませんでした。もう一度お試しください。',
   atLeast: '{n} 以上',
   receiptChat: 'このチャット',
@@ -90,10 +92,11 @@ export const ja = {
   plansTitle: 'クレジットを追加',
   freeLeft: '無料クレジット残り {left}/{total}',
   freeEnds: '{date} に終了',
-  everyMonth: '毎月',
+  everyMonth: 'Onyou Office Pro',
   oneTime: '1 回のみ',
   monthlyTitle: '毎月 {n} クレジット',
-  monthlyDetail: '約 {edits} 回の編集に使えます。未使用のクレジットは 1 か月繰り越せます。',
+  monthlyDetail:
+    '約 {edits} 回の編集に使えます。未使用のクレジットは 1 か月繰り越せ、その後失効します。',
   perMonth: '/月',
   perYear: '/年',
   payYearlyOff: '年払い：{price}、{percent}% オフ',
@@ -103,9 +106,12 @@ export const ja = {
   checkoutYearly: '購入手続きへ · 年額 {price}',
   checkoutOnce: '購入手続きへ · {price}',
   checkoutOpening: 'ブラウザーで購入手続きを開いています…',
-  fineTaxAdded: 'Paddle による安全な決済です。税は決済時に加算されます。',
-  fineTaxIncluded: 'Paddle による安全な決済です。価格は税込みです。',
-  fineRefund: '未使用のクレジットは 14 日以内であれば返金できます。',
+  fineTaxAdded:
+    '販売者(Merchant of Record)である Paddle による安全な決済です。税は決済時に加算されます。',
+  fineTaxIncluded:
+    '販売者(Merchant of Record)である Paddle による安全な決済です。価格は税込みで、最終金額は決済画面に表示されます。',
+  fineRefund:
+    '未使用のクレジットは、購入から 14 日以内であれば返金できます。韓国では、書面による確認の日（または提供開始日のいずれか遅い日）から 7 日以内であれば、クレジットを使用済みでも契約を撤回して全額返金を受けられます。その場合、その購入で残っているクレジットのみが取り消され、以降のクレジットとの相殺はありません。',
   help: 'ヘルプ：{email}',
   pricesUnavailable: '現在、価格を取得できません。しばらくしてからもう一度お試しください。',
   signedInWith: '{email} · {method} でサインイン中',
@@ -117,32 +123,34 @@ export const ja = {
   creditsWord: 'クレジット',
   usedSince: '{date} 以降 {n} クレジット使用',
   subscription: 'サブスクリプション',
-  planMonthly: '月払い · 月額 {price}',
-  planAnnual: '年払い · 年額 {price}',
-  renewsDetail: '{date} に {n} クレジットが追加されます。未使用のクレジットは 1 か月繰り越せます。',
+  planMonthly: 'Pro 月払い · 月額 {price}',
+  planAnnual: 'Pro 年払い · 年額 {price}',
+  renewsDetail:
+    '{date} に {n} クレジットが追加されます。未使用のクレジットは 1 か月繰り越せ、その後失効します。',
   canceledDetail:
     'キャンセル済みです。{date} に終了しますが、お持ちのクレジットはそのまま残ります。',
   noSubscription: 'サブスクリプションなし',
-  noSubscriptionDetail: 'クレジットを 1 回だけ追加するか、毎月 {n} クレジットを受け取れます。',
+  noSubscriptionDetail:
+    'クレジットを 1 回だけ追加するか、Onyou Office Pro で毎月 {n} クレジットを受け取れます。',
   seePlans: 'プランを見る',
   manageOrCancel: '管理またはキャンセル',
   purchases: '購入履歴',
   noPurchases: 'まだ購入履歴はありません。',
-  purchaseMonthly: '月額プラン · {n} クレジット',
-  purchaseAnnual: '年額プラン · {n} クレジット',
+  purchaseMonthly: 'Pro 月払い · {n} クレジット',
+  purchaseAnnual: 'Pro 年払い · {n} クレジット',
   purchaseTopup: '{n} クレジット',
   receipt: '領収書',
   allInvoices: 'すべての請求書',
   opensInBrowser: 'ブラウザーで開きます',
   deleteAccount: 'アカウントを削除',
-  deleteDetail: 'Onyou Plus アカウントを削除します。文書はこのコンピューターに残ります。',
+  deleteDetail: 'Onyou Office アカウントを削除します。文書はこのコンピューターに残ります。',
   deleteButton: '削除…',
-  deleteTitle: 'Onyou Plus アカウントを削除しますか？',
+  deleteTitle: 'Onyou Office アカウントを削除しますか？',
   deleteBalance: 'Your remaining {credits} will be lost.',
   deleteSubscription:
-    'Your Onyou Plus subscription is canceled at the end of the paid period ({date}). You will not be charged again.',
+    'Onyou Office Pro のサブスクリプションは、支払い済み期間の終了時（{date}）に解約されます。以後、請求されることはありません。',
   deleteSubscriptionNoDate:
-    'Your Onyou Plus subscription is canceled at the end of the paid period. You will not be charged again.',
+    'Onyou Office Pro のサブスクリプションは、支払い済み期間の終了時に解約されます。以後、請求されることはありません。',
   deleteRefunds: 'Refunds follow the {policy}.',
   refundPolicy: 'refund policy',
   deleteRecords:
@@ -151,11 +159,18 @@ export const ja = {
   deleteFailed:
     'アカウントを削除できませんでした。もう一度お試しいただくか、{email} までご連絡ください。',
   deleteConfirm: 'アカウントを削除',
-  settingsSignedOut: 'サインインすると Onyou Plus を使用でき、クレジットと購入履歴を確認できます。',
-  usageTitle: 'Onyou Plus credits',
+  settingsSignedOut:
+    'サインインすると、クレジットと Onyou Office Pro を使用でき、購入履歴を確認できます。',
+  usageTitle: 'Onyou Office クレジット',
   usageOfFree: 'of {n} free credits',
   usageOfPlan: '{n} credits a month',
   usageRenews: 'Renews {date}',
   usageDetails: 'Usage and billing',
   usageButton: 'Credits left',
+  fineCredits:
+    'クレジットは Onyou Office の有料機能にのみ使用でき、譲渡や現金への交換はできません。',
+  fineRenewal:
+    'Onyou Office Pro は自動的に更新されます。Paddle の領収書にある「サブスクリプションを管理」からいつでも解約できます。',
+  monthlyRollover: '未使用のクレジットは 1 か月繰り越せ、その後失効します。',
+  topupNeverExpire: '有効期限はありません。',
 } satisfies Record<keyof typeof zh, string>

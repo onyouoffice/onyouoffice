@@ -12,6 +12,11 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const HAN = /[\u3400-\u9fff]/
+// A README language-switcher line: its CJK sits only in the names of links to
+// the translated READMEs, for example <a href="docs/i18n/README.ko.md">한국어</a>.
+const README_LINK = /<a href="[^"]*i18n\/README\.[\w-]+\.md">[^<]*<\/a>/g
+const isReadmeSwitcher = (line) =>
+  line.search(README_LINK) !== -1 && !HAN.test(line.replace(README_LINK, ''))
 
 const git = spawnSync('git', ['ls-files'], { encoding: 'utf8' })
 if (git.status !== 0) {
@@ -36,7 +41,12 @@ for (const file of git.stdout.trim().split('\n')) {
         : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
             line.match(/^\s*\*(.*)$/) ??
             line.match(/\/\*(.*)$/))?.[1]
-    if (text !== undefined && HAN.test(text) && !line.includes('lang-switcher')) {
+    if (
+      text !== undefined &&
+      HAN.test(text) &&
+      !line.includes('lang-switcher') &&
+      !(isDoc && isReadmeSwitcher(line))
+    ) {
       violations.push(`  ${file}:${index + 1}: ${line.trim()}`)
     }
   })
