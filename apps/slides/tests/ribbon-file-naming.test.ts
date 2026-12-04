@@ -29,9 +29,10 @@ describe('the slides ribbon can ask the model for a name', () => {
     expect(ribbonSrc).toMatch(
       /\{EDITOR_AI_ENTRIES_ENABLED && \(\s*<button\b[^>]*onClick=\{\(\) => \{[\s\S]*?onNameWithAi\(\)/,
     )
-    expect(read('src/main/slides-main.ts')).toMatch(
-      /\.\.\.\(EDITOR_AI_ENTRIES_ENABLED\s*\?\s*\[\{ label: labels\.nameWithAi/,
+    expect(read('src/shared/command-gates.ts')).toMatch(
+      /EDITOR_AI_COMMANDS[^=]*= new Set<CommandId>\(\[\s*'name-with-ai'/,
     )
+    expect(read('src/main/slides-main.ts')).toMatch(/!commandEnabled\(node\)\) return \[\]/)
   })
 
   it('the ribbon takes the handler as a prop', () => {

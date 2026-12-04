@@ -19,6 +19,7 @@ import {
   applyImageZOrder,
   applyShapeWrapAt,
   applyShapeZOrderAt,
+  moveShapeAnchorAt,
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,
@@ -33,6 +34,7 @@ import {
   patchTextboxParas,
   textboxParaTexts,
   generateTableModelXml,
+  bookmarkNamesOf,
   nextBookmarkIdAllocator,
   resolvePropChangeXml,
   inlinePictureDrawingXml,
@@ -63,6 +65,7 @@ import {
   type PropChangeInfo,
   type Run,
   type SaveBlock,
+  type ShapeAnchorMove,
   type SdtShell,
   type SectionInfo,
   type TableCell,
@@ -570,6 +573,7 @@ function blockToPmNode(
           previewText: block.previewText ?? '',
           imageDataUrl: block.imageDataUrl ?? null,
           imageVector: pictureVectorAttr(block.imageDataUrl, block.imageVectorUrl),
+          imageMetafile: block.imageMetafile ?? false,
           oleProgId: block.oleProgId ?? null,
           imageWidthPx: block.imageWidthPx ?? null,
           imageHeightPx: block.imageHeightPx ?? null,
@@ -639,6 +643,7 @@ function blockToPmNode(
           strayStyleId: block.strayStyleId ?? null,
           strayIndent: block.strayIndent ?? null,
           strayAlign: block.strayAlign ?? null,
+          strayBidi: block.strayBidi ?? null,
           strayList: block.strayList ?? null,
           formulaDisplay: block.formulaDisplay ?? null,
           chartDisplay: block.chartDisplay ?? null,
@@ -700,6 +705,10 @@ export function cellClipTwips(
 
 /** free side beside a text-anchored float below which Word's side text is only word fragments */
 const FLOAT_SIDE_MIN_TWIPS = 1440
+/** a w:tblpY band under one 12pt line hosts no anchor line (probe 2026-11-26: w:tblpY="1") */
+const FLOAT_BAND_MIN_TWIPS = 240
+/** side room under 0.25in takes no word; with more, a fitting word sits beside a w:tblpY="1" table (truths L853) */
+const FLOAT_WORD_ROOM_MIN_TWIPS = 360
 
 /** Word's per-line "next word fits" test beside a float (truths L858) passes
  *  trivially when the flow up to the next table has no words — blank or
@@ -825,8 +834,15 @@ export function tableModelToPmNode(
   )
   // a short table hung a positive w:tblpY below its anchor keeps floating: Word
   // fills that band with the anchor paragraph's lines, which only the float
-  // (shape-outside inset) reproduces
-  const bandFloat = (model.floatPos?.yTwips ?? 0) > 0 && minHeightTwips <= 6480
+  // (shape-outside inset) reproduces. Not a band under one line above a
+  // numeric-X table that leaves no word room: nothing sits above or beside it
+  const bandTwips = model.floatPos?.yTwips ?? 0
+  const lineless =
+    bandTwips < FLOAT_BAND_MIN_TWIPS &&
+    model.floatPos?.xSpec == null &&
+    sideRoom != null &&
+    sideRoom.roomTwips < FLOAT_WORD_ROOM_MIN_TWIPS
+  const bandFloat = bandTwips > 0 && !lineless && minHeightTwips <= 6480
   const floatNoSideRoom =
     (model.floatPos?.vertAnchor ?? 'text') === 'text' &&
     sideRoom != null &&
@@ -997,9 +1013,13 @@ function cellContentNodes(cell: TableCell): PmNode[] {
     // back into the save model (the regenerated cell XML re-emits the anchors)
     const bookmarks = 'bookmarks' in paragraph ? paragraph.bookmarks : undefined
     const hiddenBookmarks = 'hiddenBookmarks' in paragraph ? paragraph.hiddenBookmarks : undefined
+    const commentStarts = 'commentStarts' in paragraph ? paragraph.commentStarts : undefined
+    const commentEnds = 'commentEnds' in paragraph ? paragraph.commentEnds : undefined
     const bookmarkAttrs = {
       ...(bookmarks?.length ? { bookmarks } : {}),
       ...(hiddenBookmarks?.length ? { hiddenBookmarks } : {}),
+      ...(commentStarts?.length ? { commentStarts } : {}),
+      ...(commentEnds?.length ? { commentEnds } : {}),
       ...('pPrChange' in paragraph && paragraph.pPrChange
         ? { pPrChange: paragraph.pPrChange }
         : {}),
@@ -1171,6 +1191,8 @@ export function tableFormattingSignature(table: PmNode): string {
           paragraph.attrs?.styleId ?? null,
           nodeBookmarks(paragraph, 'bookmarks') ?? null,
           nodeBookmarks(paragraph, 'hiddenBookmarks') ?? null,
+          nodeBookmarks(paragraph, 'commentStarts') ?? null,
+          nodeBookmarks(paragraph, 'commentEnds') ?? null,
           // list toggles must force regeneration (the text patch keeps old pPr)
           paragraph.type === 'docListItem'
             ? [paragraph.attrs?.kind, paragraph.attrs?.numId, paragraph.attrs?.ilvl]
@@ -1206,6 +1228,7 @@ export function pmTableToModel(table: PmNode): TableModel {
     // the hoisted merge record is written once, on the first merged-away cell
     first: boolean
   }
+  const rangeEnds = { commentStarts: new Set<string>(), commentEnds: new Set<string>() }
   let active = new Map<number, ActiveSpan>()
   const rows: TableModel['rows'] = []
   let maximumColumns = 0
@@ -1408,6 +1431,12 @@ export function pmTableToModel(table: PmNode): TableModel {
           richParas: cellParas.map((paragraph) => {
             const bookmarks = nodeBookmarks(paragraph, 'bookmarks')
             const hiddenBookmarks = nodeBookmarks(paragraph, 'hiddenBookmarks')
+            // twins of a split paragraph all carry its comment ranges: the first keeps them
+            const fresh = (end: 'commentStarts' | 'commentEnds') => {
+              const ids = nodeBookmarks(paragraph, end)?.filter((id) => !rangeEnds[end].has(id))
+              for (const id of ids ?? []) rangeEnds[end].add(id)
+              return ids?.length ? { [end]: ids } : {}
+            }
             return {
               ...nodeFormat(paragraph),
               // the cell paragraph's w:pStyle rides along (generate.ts writes it
@@ -1420,6 +1449,8 @@ export function pmTableToModel(table: PmNode): TableModel {
               // would otherwise disappear when the cell rebuilds)
               ...(bookmarks?.length ? { bookmarks } : {}),
               ...(hiddenBookmarks?.length ? { hiddenBookmarks } : {}),
+              ...fresh('commentStarts'),
+              ...fresh('commentEnds'),
               ...(paragraph.type === 'docListItem' && paragraph.attrs?.numId
                 ? {
                     list: {
@@ -1656,6 +1687,18 @@ export function runsToInline(runs: Run[]): PmNode[] {
     noted = nodes.length
     const marks = runMarks(run, isWordBoundedScaleX(runs, i))
     const atomMarks = marks.length > 0 ? { marks } : {}
+    if (run.mathTypeFieldXml !== undefined) {
+      nodes.push({
+        type: 'docMathTypeField',
+        ...atomMarks,
+        attrs: {
+          text: run.text,
+          xml: run.mathTypeFieldXml,
+          ...bookmarkNamesOf(run.mathTypeFieldXml),
+        },
+      })
+      continue
+    }
     if (run.math) {
       // MathType OLE equations carry a negative w:position on the run only to
       // align their WMF preview image's bottom edge with the text baseline.
@@ -1674,7 +1717,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
           omml: run.math.omml,
           mathml: inlineMathML(run.math.omml, useDisplayMathStyle),
           display: !!run.math.display,
-          // recovered LaTeX makes parsed formulas re-editable; null = atom only
+          // The equation dialog offers text edits for structures outside the LaTeX subset.
           latex: ommlToLatex(run.math.omml),
           text: run.text,
           sizeHalfPoints: run.sizeHalfPoints ?? null,
@@ -2277,7 +2320,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
   newPictureSeq = 0
   newPictureTokenOf = new WeakMap()
   const doc = normalizeZoteroFieldParts(inputDoc)
-  readRangeBookmarks(doc)
+  const fieldBookmarkXml = readSaveBookmarks(doc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
@@ -2291,7 +2334,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
   // pre-rendered blocks), so one save never mints the same id twice.
   const tableBookmarkCtx = {
     allocateBookmarkId: nextBookmarkIdAllocator(
-      originalBlocks.map((b) => b.originalXml ?? '').join(''),
+      originalBlocks.map((b) => b.originalXml ?? '').join('') + fieldBookmarkXml,
     ),
   }
 
@@ -2477,7 +2520,10 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
         const tableTexts = tablePatch?.texts
         if (structurallyUnchanged && formattingUnchanged && tableTexts && original.originalXml) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: patchTableCellTexts(original.originalXml, tableTexts) })
+          pushBlock({
+            kind: 'xml',
+            xml: patchTableCellTexts(original.originalXml, tableTexts, original.table),
+          })
         } else if (structurallyUnchanged && formattingUnchanged) {
           pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
@@ -2506,12 +2552,13 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
         const fromFileBlock = member ?? originalByIndex.get(idx!)!
         // a link field of the block was locked, renamed or broken: its XML as it stands now
         const linkXml = typeof node.attrs?.linkXml === 'string' ? node.attrs.linkXml : null
-        const original = linkXml ? { ...fromFileBlock, originalXml: linkXml } : fromFileBlock
-        if (original.blockRevision && !revision && original.originalXml) {
-          changedCount++
-          pushBlock({ kind: 'xml', xml: unwrapBlockRevisionXml(original.originalXml) })
-          continue
-        }
+        const baseXml = linkXml ?? fromFileBlock.originalXml
+        // Removing a whole-block revision changes the base for edits in that same block.
+        const editedBase =
+          fromFileBlock.blockRevision && !revision && baseXml
+            ? unwrapBlockRevisionXml(baseXml)
+            : linkXml
+        const original = editedBase ? { ...fromFileBlock, originalXml: editedBase } : fromFileBlock
         // accepted / rejected records inside a passthrough block (a deleted
         // field): the decisions replay on the original bytes — the model keeps
         // no editable copy of this content (issue #2808). The replayed bytes
@@ -2545,7 +2592,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           })
           continue
         }
-        const renumbered = seqRenumberedXml(node, original)
+        const renumbered = seqRenumberedXml(node, original, stepBase)
         if (renumbered) {
           changedCount++
           pushBlock({ kind: 'xml', xml: renumbered })
@@ -2566,6 +2613,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
         const textboxSizes = textboxSizesPatch(node, original)
         const textboxStyles = textboxStylesPatch(node, original)
         const shapeWrapChanges = shapeWrapPatchOf(node, original)
+        const shapeMoves = shapeMovesOf(node, original)
         const textboxOffsetX =
           node.attrs?.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) : undefined
         const textboxOffsetY =
@@ -2577,7 +2625,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           (textboxOffsetX !== original.imageOffsetXEmu ||
             textboxOffsetY !== original.imageOffsetYEmu)
         const fieldText = fieldTextPatch(node, original)
-        const formulaTokens = formulaTokensPatch(node, original)
+        const formulaXml = patchedFormulaXml(node, original, stepBase)
         // chart data edits live in the chart's own part; the body block stays original
         const chartPatch = chartPatchOf(node, original)
         if (chartPatch) {
@@ -2675,6 +2723,7 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
             textboxSizes ||
             textboxStyles ||
             textboxPositionChanged ||
+            shapeMoves.length > 0 ||
             shapeWrapChanges.length > 0) &&
           stepBase
         ) {
@@ -2699,6 +2748,10 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
             } else if (change.zChanged) {
               xml = applyShapeZOrderAt(xml, location, change.z ?? 0)
             }
+          }
+          for (const { index, shapeId, move } of shapeMoves) {
+            const drawingIndex = original.textboxes?.[index]?.drawingIndex
+            xml = moveShapeAnchorAt(xml, { shapeId, boxIndex: index, drawingIndex }, move)
           }
           const mirrored = node.attrs?.imageWrap as ImageWrap | typeof SHAPE_INLINE_WRAP | null
           // an inline shape has no position: a drag that preceded the inline
@@ -2737,9 +2790,9 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
         } else if (fieldText && stepBase) {
           changedCount++
           pushBlock({ kind: 'xml', xml: patchFieldParagraphXml(stepBase, fieldText) })
-        } else if (formulaTokens && stepBase) {
+        } else if (formulaXml) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: patchMathTokens(stepBase, formulaTokens) })
+          pushBlock({ kind: 'xml', xml: formulaXml })
         } else if (chartSize && stepBase) {
           changedCount++
           pushBlock({
@@ -2763,18 +2816,11 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
             kind: 'xml',
             xml: applyImageZOrder(stepBase, original.imageZOrder),
           })
-        } else if (member || linkXml) {
+        } else if (member || editedBase || resolvedBase !== null) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: original.originalXml! })
+          pushBlock({ kind: 'xml', xml: stepBase! })
         } else {
-          // a resolution that changed the bytes and no other patch: the
-          // replay itself is this block's output
-          if (resolvedBase !== null) {
-            changedCount++
-            pushBlock({ kind: 'xml', xml: resolvedBase })
-          } else {
-            pushBlock({ kind: 'original', docxIndex: idx! })
-          }
+          pushBlock({ kind: 'original', docxIndex: idx! })
         }
       } else if (idx !== null && idx !== undefined && originalByIndex.has(idx)) {
         // pasted copy: the anchor is consumed by the first occurrence, so clone from the block's own data
@@ -2787,7 +2833,11 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           changedCount++
           pushBlock({
             kind: 'xml',
-            xml: stripAnchorMarkers(seqRenumberedXml(node, original) ?? original.originalXml),
+            xml: stripAnchorMarkers(
+              seqRenumberedXml(node, original) ??
+                patchedFormulaXml(node, original) ??
+                original.originalXml,
+            ),
           })
         } else {
           console.warn('dropping unclonable copy of protected block', node.attrs?.label)
@@ -3250,6 +3300,7 @@ interface ImageBlockPatch {
   flipV?: boolean
   /** alternative text; '' removes; undefined = keep */
   altText?: string
+  crop?: { l: number; t: number; r: number; b: number }
 }
 
 /**
@@ -3348,6 +3399,15 @@ function imagePatchOf(node: PmNode, original: Block): ImageBlockPatch | null {
   if (flipV !== (original.imageFlipV ?? false)) patch.flipV = flipV
   const altText = String(node.attrs?.imageAlt ?? '')
   if (altText !== (original.imageAlt ?? '')) patch.altText = altText
+  // new bytes drop the file's crop with the old ones; a crop on the same bytes is written
+  const crop = node.attrs?.imageCrop as ImageBlockPatch['crop'] | null
+  const was = original.imageCrop
+  if (
+    crop &&
+    !node.attrs?.imageReplace &&
+    (['l', 't', 'r', 'b'] as const).some((side) => crop[side] !== (was?.[side] ?? 0))
+  )
+    patch.crop = crop
   const posH = (node.attrs?.imagePosH as ImageBlockPatch['posH'] | null) ?? null
   const posV = (node.attrs?.imagePosV as ImageBlockPatch['posV'] | null) ?? null
   if (
@@ -3452,10 +3512,19 @@ function tableTextsPatchFromModel(
 }
 
 function cellParaMathChanged(current: Run[], original: Run[] | undefined): boolean {
-  const cur = current.filter((r) => r.math).map((r) => `${r.math!.omml}\0${r.math!.oleXml ?? ''}`)
-  const orig = (original ?? [])
-    .filter((r) => r.math)
-    .map((r) => `${r.math!.omml}\0${r.math!.oleXml ?? ''}`)
+  const mathItems = (runs: Run[]) => {
+    const items: string[] = []
+    let offset = 0
+    for (const run of runs) {
+      if (run.math) items.push(JSON.stringify([offset, run.math.omml, run.math.oleXml]))
+      if (run.mathTypeFieldXml !== undefined)
+        items.push(JSON.stringify([offset, run.mathTypeFieldXml]))
+      offset += run.text.length
+    }
+    return items
+  }
+  const cur = mathItems(current)
+  const orig = mathItems(original ?? [])
   return cur.length !== orig.length || cur.some((m, i) => m !== orig[i])
 }
 
@@ -3488,9 +3557,16 @@ function nestedTextsDiff(
       const richTexts = parsedCellParaTexts(originalCell)
       if (text === originalCell.paras.join('\n') || text === richTexts.join('\n')) return null
       changed = true
-      if (cell.paras.length !== originalCell.paras.length) return cell.paras
+      // a writer that set the text alone leaves runs that no longer say it
+      const rich =
+        cell.richParas?.length === cell.paras.length &&
+        cell.richParas.every((p, i) => p.runs.map((run) => run.text).join('') === cell.paras[i])
+          ? cell.richParas
+          : null
+      const patch = (i: number): CellParaPatch => (rich ? { runs: rich[i].runs } : cell.paras[i])
+      if (cell.paras.length !== originalCell.paras.length) return cell.paras.map((_, i) => patch(i))
       return cell.paras.map((p, i) =>
-        p === originalCell.paras[i] || p === richTexts[i] ? null : p,
+        p === originalCell.paras[i] || p === richTexts[i] ? null : patch(i),
       )
     })
   })
@@ -3509,6 +3585,7 @@ export function textboxParaSignature(para: TextboxDisplay['paras'][number]): str
     para.indentLeft ?? null,
     normalizedRuns(para.runs),
     list,
+    para.pPrResolved ?? null,
   ])
 }
 
@@ -3556,6 +3633,9 @@ function textboxParasPatch(node: PmNode, original: Block): TextboxParasPatchSet 
           align: p.align ?? null,
           numPr: m?.numId != null ? { numId: m.numId, ilvl: m.ilvl ?? 0 } : null,
           ...(indent !== origIndent ? { indentLeft: indent } : {}),
+          // a resolved paragraph-property revision rides the patch: accept
+          // strips the record, reject swaps the pPr for the record's old one
+          ...(p.pPrResolved && origParas[j]?.pPrChangeInfo ? { pPrResolution: p.pPrResolved } : {}),
         }
       })
     } else if (origBox.shapeId) {
@@ -3649,6 +3729,8 @@ function alignTextboxParasToReplay(
     if (!groups) return
     const next: (TextboxParaPatch | null)[] = []
     for (const [from, to] of groups) {
+      // trailing paragraphs dropped in the editor: a shorter list drops them from the box
+      if (from >= box.paras.length) break
       const touched = Array.from({ length: to - from }, (_, x) => from + x).some(
         (j) => j < patchList.length && patchList[j] != null,
       )
@@ -3657,7 +3739,6 @@ function alignTextboxParasToReplay(
         continue
       }
       const kept = box.paras.slice(from, Math.min(to, box.paras.length))
-      if (kept.length === 0) continue // dropped in the editor: no content to re-emit
       const first = box.paras[from]
       const m = first.listMarker
       const origIndent = origBox.paras[from]?.indentLeft ?? null
@@ -3801,6 +3882,34 @@ function shapeWrapPatchOf(
   return out
 }
 
+/** The boxes of a multi-drawing paragraph that were moved on their own, each by how far. */
+function shapeMovesOf(
+  node: { attrs?: Record<string, unknown> } | null,
+  original: Block,
+): Array<{ index: number; shapeId?: string; move: ShapeAnchorMove }> {
+  const boxes = node?.attrs?.textboxes as TextboxDisplay[] | undefined
+  const originals = original.textboxes
+  if (!Array.isArray(boxes) || !originals?.length) return []
+  const out: Array<{ index: number; shapeId?: string; move: ShapeAnchorMove }> = []
+  const count = Math.min(boxes.length, originals.length)
+  for (let i = 0; i < count; i++) {
+    const own = boxes[i].ownMove
+    if (!own) continue
+    const x = boxes[i].offsetXEmu ?? 0
+    const y = boxes[i].offsetYEmu ?? 0
+    out.push({
+      index: i,
+      shapeId: boxes[i].shapeId,
+      move: {
+        dxEmu: x - (originals[i].offsetXEmu ?? 0),
+        dyEmu: y - (originals[i].offsetYEmu ?? 0),
+        page: { xEmu: own.pageXEmu + x - own.atXEmu, yEmu: own.pageYEmu + y - own.atYEmu },
+      },
+    })
+  }
+  return out
+}
+
 const DIRTY_FIELD_BEGIN = /(<w:fldChar w:fldCharType="begin") w:dirty="true"/
 
 /**
@@ -3844,10 +3953,14 @@ function tocLineWithPage(xml: string, page: string): string {
 }
 
 /** a caption renumbered since the file was read: its XML with the new numbers, and the text typed into it since */
-function seqRenumberedXml(node: PmNode, original: Block): string | null {
+function seqRenumberedXml(
+  node: PmNode,
+  original: Block,
+  base = original.originalXml,
+): string | null {
   const renumber = node.attrs?.seqRenumber as SeqRenumber | null | undefined
-  if (!renumber || !original.originalXml) return null
-  const xml = rewriteSeqResultsXml(original.originalXml, renumber.results)
+  if (!renumber || !base) return null
+  const xml = rewriteSeqResultsXml(base, renumber.results)
   const current = (node.attrs?.fieldDisplay as FieldDisplay | null)?.left ?? ''
   const initial = original.fieldDisplay?.left ?? ''
   const edited = current !== (renumber.left ?? initial) && current !== initial
@@ -3866,11 +3979,22 @@ function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | null {
   return Object.keys(patch).length > 0 ? patch : null
 }
 
-function formulaTokensPatch(node: PmNode, original: Block): string[] | null {
+function patchedFormulaXml(
+  node: PmNode,
+  original: Block,
+  xml = original.originalXml,
+): string | null {
   const current = node.attrs?.formulaDisplay as FormulaDisplay | null
   const initial = original.formulaDisplay
-  if (!current || !initial || current.tokens.length !== initial.tokens.length) return null
-  return current.tokens.some((token, i) => token !== initial.tokens[i]) ? current.tokens : null
+  if (!current || !initial || !xml) return null
+  if (initial.omml && current.omml && current.omml !== initial.omml && xml.includes(initial.omml))
+    return xml.replace(initial.omml, () => current.omml!)
+  if (
+    current.tokens.length === initial.tokens.length &&
+    current.tokens.some((token, i) => token !== initial.tokens[i])
+  )
+    return patchMathTokens(xml, current.tokens)
+  return null
 }
 
 /**
@@ -4275,12 +4399,16 @@ function markBookmarkRanges(content: PmNode[]): void {
 let rangeEnds = new WeakMap<PmNode, { start: string[]; end: string[] }>()
 let rangeNames = new Set<string>()
 
-function readRangeBookmarks(doc: PmNode): void {
+/** Locate live bookmark ranges and reserve the ids of any pasted equation numbers. */
+function readSaveBookmarks(doc: PmNode): string {
   rangeEnds = new WeakMap()
   rangeNames = new Set()
+  const fields: string[] = []
   const first = new Map<string, PmNode>()
   const last = new Map<string, PmNode>()
   const walk = (node: PmNode): void => {
+    if (node.type === 'docMathTypeField' && (node.attrs?.bookmarks || node.attrs?.hiddenBookmarks))
+      fields.push(String(node.attrs.xml))
     for (const mark of node.marks ?? []) {
       if (mark.type !== RANGE_BOOKMARK_MARK) continue
       const name = String(mark.attrs?.name ?? '')
@@ -4301,6 +4429,7 @@ function readRangeBookmarks(doc: PmNode): void {
     endsOf(node).start.push(name)
     endsOf(last.get(name)!).end.push(name)
   }
+  return fields.join('')
 }
 
 /** pictures the editor placed in cells this save: placeholder token -> bytes (see SaveOptions.newPictures) */
@@ -4468,6 +4597,7 @@ export function inlineToRuns(inline: PmNode[]): Run[] {
           prev.sym ||
           prev.ruby ||
           prev.eqLayout ||
+          prev.mathTypeFieldXml !== undefined ||
           prev.image)
       if (node.marks?.length) runs.push(runFromMarks(ch, node.marks))
       // an unformatted break joins a plain run only: folding it into a
@@ -4547,6 +4677,17 @@ export function inlineToRuns(inline: PmNode[]): Run[] {
             ...(oleRawRPr ? { oleRawRPr } : {}),
             ...(oleProgId ? { oleProgId } : {}),
           },
+        })
+      }
+      continue
+    }
+    if (node.type === 'docMathTypeField') {
+      const xml = node.attrs?.xml
+      if (typeof xml === 'string' && xml) {
+        runs.push({
+          ...atomBase(node),
+          text: String(node.attrs?.text ?? ''),
+          mathTypeFieldXml: xml,
         })
       }
       continue
@@ -4862,6 +5003,7 @@ function mergeRuns(runs: Run[]): Run[] {
       run.sym ||
       run.ruby ||
       run.eqLayout ||
+      run.mathTypeFieldXml !== undefined ||
       run.image ||
       prev?.noteRef ||
       prev?.xeTerm !== undefined ||
@@ -4871,6 +5013,7 @@ function mergeRuns(runs: Run[]): Run[] {
       prev?.sym ||
       prev?.ruby ||
       prev?.eqLayout ||
+      prev?.mathTypeFieldXml !== undefined ||
       prev?.image
     if (prev && !atomic && runStyleKey(prev) === runStyleKey(run)) prev.text += run.text
     else merged.push({ ...run })
@@ -4961,6 +5104,7 @@ function runStyleKey(run: Run): string {
     run.sym ? [run.sym.font, run.sym.char] : null,
     run.ruby?.xml ?? null,
     run.eqLayout ?? null,
+    run.mathTypeFieldXml ?? null,
   ])
 }
 
@@ -5041,6 +5185,7 @@ function normalizedRuns(runs: Run[]): unknown[] {
           r.sym ? [r.sym.font, r.sym.char] : null,
           r.ruby?.xml ?? null,
           r.eqLayout ?? null,
+          r.mathTypeFieldXml ?? null,
           r.image?.xml ?? null,
         ],
   )

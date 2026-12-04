@@ -359,7 +359,8 @@ export function encloseStyleOf(
   let mark: number | null = null
   let inside: number | null = null
   for (const run of fieldXml.match(/<w:r\b[\s\S]*?<\/w:r>/g) ?? []) {
-    const code = (/<w:instrText[^>]*>([\s\S]*?)<\/w:instrText>/.exec(run)?.[1] ?? '').trim()
+    // a tracked-deleted field keeps its code in w:delInstrText
+    const code = (/<w:(instrText|delInstrText)[^>]*>([\s\S]*?)<\/w:\1>/.exec(run)?.[2] ?? '').trim()
     if (code === '') continue
     const sz = /<w:rPr>[\s\S]*?<w:sz\b[^>]*w:val="(\d+)"[\s\S]*?<\/w:rPr>/.exec(run)?.[1]
     const size = sz === undefined ? null : parseInt(sz, 10)

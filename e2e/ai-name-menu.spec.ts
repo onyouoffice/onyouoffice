@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import JSZip from 'jszip'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
+
+// "Suggest a name…" is an editor AI entry: the File menus hide it with EDITOR_AI_ENTRIES_ENABLED off
+test.skip(!EDITOR_AI_ENTRIES_ENABLED, 'editor AI entries are switched off')
 
 /**
  * AI file naming ("Suggest a name…") lives in the ribbon's File tab, which docs
