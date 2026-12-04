@@ -134,7 +134,14 @@ export {
   type PrintableHtml,
   type PrintWindow,
 } from './print-html-pdf'
-export { isHeadlessMode, setHeadlessMode } from './headless-mode'
+export {
+  isHeadlessMode,
+  isHiddenExport,
+  isHiddenExportPath,
+  setHeadlessMode,
+  setHiddenExport,
+  setHiddenExportPath,
+} from './headless-mode'
 export {
   HEADLESS_EXIT,
   HEADLESS_EXPORT_FLAG,
@@ -210,3 +217,10 @@ export {
   type TileRect,
   type TileWindow,
 } from './window-tiles'
+export {
+  captureScreenSource,
+  listScreenSources,
+  type ScreenCapture,
+  type ScreenSource,
+  type ScreenSourcesList,
+} from './screen-capture'

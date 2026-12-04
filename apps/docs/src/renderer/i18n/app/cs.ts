@@ -85,8 +85,8 @@ export const cs = {
   appScSpikeInsert: 'Vložit obsah sběrného koše',
   appScPromoteHeading: 'Zvýšit úroveň nadpisu',
   appScDemoteHeading: 'Snížit úroveň nadpisu',
-  appScOutlineExpand: 'Rozbalit nadpis (zobrazení osnovy)',
-  appScOutlineCollapse: 'Sbalit nadpis (zobrazení osnovy)',
+  appScOutlineExpand: 'Rozbalit nadpis',
+  appScOutlineCollapse: 'Sbalit nadpis',
   appScLockFields: 'Zamknout pole',
   appScUnlockFields: 'Odemknout pole',
   appScUnlinkFields: 'Zrušit propojení polí',
@@ -306,6 +306,7 @@ export const cs = {
   appWrongPassword: 'Nesprávné heslo',
   appCombineDone:
     'Sloučeno s {name}: vložení: {ins}, odstranění: {del}, změny formátování: {fmt}, označeno jako změny autora {author}.',
+  appCombineMoved: 'Přesuny: {n}.',
   appCombineSame: '{name} má stejný text jako tento dokument; není co slučovat.',
   appCombineSkipped: 'Lišící se tabulky nebo objekty ponechané beze změny: {n}.',
   appCombineUnrelated:
@@ -355,6 +356,9 @@ export const cs = {
   appSaveShortcutTip: 'Uložit (⌘S)',
   appUndo: 'Zpět',
   appRedo: 'Znovu',
+  appUndoNamed: 'Zpět: {name}',
+  appRedoNamed: 'Znovu: {name}',
+  appUndoTyping: 'Psaní',
   appStartOpening: 'Otevírání…',
   appDocPwdTitle: 'Chráněno heslem',
   appDocPwdBody: 'Dokument „{name}“ je chráněn heslem. Zadejte heslo pro jeho otevření.',

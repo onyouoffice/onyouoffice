@@ -13,7 +13,7 @@
 
 Задумайте. Ваши агенты это сделают.
 
-![Версия 0.9.1 beta](https://img.shields.io/badge/version-0.9.1%20beta-2A7F62)
+![Версия 0.9.2 beta](https://img.shields.io/badge/version-0.9.2%20beta-2A7F62)
 ![Лицензия AGPL-3.0 или коммерческая](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Платформы macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

@@ -120,7 +120,7 @@ async function load(
         'Op groups (onyouoffice guide slides <group> prints one; onyouoffice guide slides <op> prints one op):',
         docs.opGuideCatalog(),
         '',
-        'Building a new deck: `onyouoffice guide slides design` (the staged workflow: style sheet, outline, one page file at a time, build, QC) and `onyouoffice guide slides spec` (the outline and page spec JSON for `onyouoffice slides check` and `onyouoffice create --type pptx --spec`).',
+        'Building a new deck: `onyouoffice guide slides design` (the staged workflow: deck style, outline, one page file at a time, build, QC) and `onyouoffice guide slides spec` (the outline and page spec JSON for `onyouoffice slides check` and `onyouoffice create --type pptx --spec`).',
         '',
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `onyouoffice slides read <file>` lists ids and geometry.',

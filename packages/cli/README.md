@@ -20,6 +20,7 @@ onyouoffice create --type pptx --spec deck.json --out deck.pptx --render deck/pr
 onyouoffice slides check deck/outline.json | deck/pages/03.json   # outline rules (exit 1 on errors) / build + audit one page file
 onyouoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json   # rebuild one slide from its page file
 onyouoffice slides apply deck.pptx --ops edit.json [--dry-run] [--out copy.pptx]
+onyouoffice slides prompt request.json --stage style|outline|page|repair   # the system and user text of one generation request, as the app sends it
 onyouoffice slides audit deck.pptx [--slide 0] --json            # out_of_bounds / off_slide / text_overflow / text_overflow_width / overlap / picture_distorted: typed issues with durable ids and a setTransform `suggest` where geometry fixes it
 onyouoffice slides render deck.pptx --out shots/ [--scale 2]     # one PNG per slide through the app's PDF export
 onyouoffice render report.docx|book.xlsx|page.html|file.pdf --out shots/ [--page 3] [--scale 2]   # one PNG per page of any document, to look at what was made
@@ -68,7 +69,7 @@ Workbook writes go through `@genoffice/xlsx-gateway` (the app's save path). The 
 
 `create`/`slides apply` take the same ops the in-app AI uses (`@genoffice/pptx-ops`), as a JSON array or `{ "ops": [...] }`; `--ops -` reads stdin. Image ops accept a local file path in their `bytes` field. A rejected op comes back with the guided error and its usage line so the caller can fix and retry; atomic transactions leave the file untouched.
 
-`create --type pptx --spec` is the CLI end of the app's deck generation pipeline (`@genoffice/pipelines`): the caller's agent does the design work following `onyouoffice guide slides design`, writing the style sheet, the outline and one page spec file per slide (`onyouoffice guide slides spec`), and the same page builder the app uses turns them into a pptx, measuring every text box and growing it to its content. Where the app separates the stages into model calls, the CLI separates them into files: `slides check` validates the outline against the planning rules and builds and audits a single page file, then checks it against its outline entry and the style sheet's palette (both found beside the page files), `create --spec <dir>` runs the same checks on every file and refuses to assemble a deck with pages missing or disagreeing with the outline, and `slides replace` rebuilds one slide from its file. `slides audit` runs the app's deterministic layout audit; `slides render` gives the agent PNGs to look at. No model call happens inside genoffice.
+`create --type pptx --spec` is the CLI end of the app's deck generation pipeline (`@genoffice/pipelines`): the caller's agent does the design work following `onyouoffice guide slides design`, writing the deck style, the outline and one page spec file per slide (`onyouoffice guide slides spec`), and the same page builder the app uses turns them into a pptx, measuring every text box and growing it to its content. Where the app separates the stages into model calls, the CLI separates them into files: `slides check` validates the outline against the planning rules and builds and audits a single page file, then checks it against its outline entry and the deck style's palette (both found beside the page files), `create --spec <dir>` runs the same checks on every file and refuses to assemble a deck with pages missing or disagreeing with the outline, and `slides replace` rebuilds one slide from its file. `slides audit` runs the app's deterministic layout audit; `slides render` gives the agent PNGs to look at. No model call happens inside onyouoffice.
 
 Every command prints a one-line human summary by default or a single JSON
 object with `--json` (`{ status, command, summary, output_path?, warnings?, detail? }`);
@@ -158,7 +159,7 @@ plain arrays for clients with a small context budget. The op references are
 also resources (`onyouoffice://guide/docs`, `…/sheets`, `…/slides`,
 `…/slides/design`, `…/slides/spec`).
 
-A new deck goes through `deck_start` (style sheet + outline, returns the
+A new deck goes through `deck_start` (deck style + outline, returns the
 design and spec guides), `deck_page` (one page per call, checked against its
 outline entry and the palette), `deck_build` and `deck_replace`
 (`src/mcp/deck.ts`). The deck directory is the state, laid out exactly as the
@@ -184,12 +185,12 @@ file store.
 ## Putting onyouoffice on the PATH
 
 - **macOS**: the app tries to symlink `/usr/local/bin/onyouoffice` (or `/opt/homebrew/bin/onyouoffice`) on every launch until one succeeds. If neither directory is writable it stays silent; run `onyouoffice install-cli` from the launcher, or `sudo mkdir -p /usr/local/bin && sudo ln -sf "/Applications/OnyouOffice.app/Contents/Resources/cli/onyouoffice" /usr/local/bin/onyouoffice`.
-- **Windows**: the installer appends `<install dir>\resources\cli` to the user PATH (`apps/shell/build/installer.nsh`, REG_EXPAND_SZ preserved, removed on uninstall) and the app re-checks once per version; new terminals see `onyouoffice`. The directory holds `genoffice.cmd` for cmd / PowerShell and the extension-less `onyouoffice` for Git Bash.
+- **Windows**: the installer appends `<install dir>\resources\cli` to the user PATH (`apps/shell/build/installer.nsh`, REG_EXPAND_SZ preserved, removed on uninstall) and the app re-checks once per version; new terminals see `onyouoffice`. The directory holds `onyouoffice.cmd` for cmd / PowerShell and the extension-less `onyouoffice` for Git Bash.
 - **Linux**: the deb/rpm post-install links `/usr/bin/onyouoffice`; the AppImage relies on the first-launch symlink into `/usr/local/bin` when it is writable.
 
 `onyouoffice install-cli` repeats the attempt and prints the manual command when it cannot finish. jsdom (for Word/Markdown) ships beside the bundle as `Resources/cli/node_modules`, collected by `collect-deps.mjs` at build time.
 
-Independently of the PATH, every launch of the packaged app writes the launcher directory to `~/.onyouoffice/launcher` (`GENOFFICE_AUTH_DIR` overrides the directory, as for `auth.json`). The `onyouoffice` agent skill (`skills/genoffice/SKILL.md`) reads it when `onyouoffice` is not on the PATH. `onyouoffice --version` prints this package's version, inlined by `build.mjs`.
+Independently of the PATH, every launch of the packaged app writes the launcher directory to `~/.onyouoffice/launcher` (`GENOFFICE_AUTH_DIR` overrides the directory, as for `auth.json`). The `onyouoffice` agent skill (`skills/onyouoffice/SKILL.md`) reads it when `onyouoffice` is not on the PATH. `onyouoffice --version` prints this package's version, inlined by `build.mjs`.
 
 ## Layout
 

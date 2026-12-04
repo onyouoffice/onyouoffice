@@ -6,7 +6,7 @@ import { PRODUCT_COMMAND } from '../../i18n/src/product'
 /// Every editor main module resolves through here so they all honor the same
 /// setting.
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 /** the subset of Electron's `app` needed here (kept structural: this package has no Electron dependency) */
@@ -66,7 +66,8 @@ export function isUsableSaveDir(dir: string): boolean {
 
 /**
  * Pick the effective default save folder: the configured one when it is
- * usable, otherwise the first usable fallback (created on demand). A
+ * usable, otherwise the first usable fallback (created on demand). Pass the
+ * fallbacks as a function to look them up only when the configured one fails. A
  * configured folder on an unplugged drive or with revoked permissions
  * degrades to a fallback instead of breaking silent saves.
  *
@@ -77,12 +78,31 @@ export function isUsableSaveDir(dir: string): boolean {
  */
 export function resolveDefaultSaveDir(
   configured: string | null,
-  fallbacks: string | readonly string[],
+  fallbacks: string | readonly string[] | (() => string | readonly string[]),
 ): string {
-  const candidates = typeof fallbacks === 'string' ? [fallbacks] : [...fallbacks]
   if (configured && isUsableSaveDir(configured)) return configured
+  // a function is asked only now: a usable configured folder needs no OS folder lookups
+  let listed: string | readonly string[]
+  try {
+    listed = typeof fallbacks === 'function' ? fallbacks() : fallbacks
+  } catch {
+    // a lookup the OS refuses (getPath('documents') on a blocked share) must not break the never-throws contract
+    listed = []
+  }
+  const candidates = typeof listed === 'string' ? [listed] : [...listed]
   for (const dir of candidates) if (isUsableSaveDir(dir)) return dir
-  return candidates.at(-1) ?? configured ?? homedir()
+  return candidates.at(-1) ?? configured ?? homeOrTemp()
+}
+
+/** the last resort: the home folder, or the temp folder when the OS cannot name a home */
+function homeOrTemp(): string {
+  try {
+    const home = homedir()
+    if (home) return home
+  } catch {
+    // fall through to the temp folder
+  }
+  return tmpdir()
 }
 
 /** Electron's getPath throws when the OS cannot name a folder (Windows with
@@ -155,7 +175,7 @@ export function configuredDefaultSaveDir(app: PathProvider): string {
   ) {
     return hit.dir
   }
-  const dir = resolveDefaultSaveDir(configured, defaultSaveDirFallbacks(app))
+  const dir = resolveDefaultSaveDir(configured, () => defaultSaveDirFallbacks(app))
   cache.set(app, { key, dir, at: now })
   return dir
 }

@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  consumeLastSessionPlan,
   createSessionDocumentsPersister,
   launchPathsWithLastSession,
-  planLastSessionRestore,
   readLastSessionDocuments,
-  settledRestoreWrite,
+  scheduleRestoreRelease,
+  watchRestoreLoadSignals,
+  type RestoreRelease,
 } from '../src/main/last-session'
 
 const all = () => true
@@ -48,100 +50,267 @@ describe('launchPathsWithLastSession', () => {
   })
 })
 
-/** Settings as JSON keeps them: writing `undefined` removes a key. */
-function apply(settings: Record<string, unknown>, update: Record<string, unknown> | null) {
-  return JSON.parse(JSON.stringify({ ...settings, ...(update ?? {}) })) as Record<string, unknown>
-}
-
-describe('planLastSessionRestore: the list survives the restore (genoffice#2891)', () => {
+describe('consumeLastSessionPlan — the restore survives the launch (#2891)', () => {
   const saved = { lastSessionDocuments: ['/a.docx', '/gone.pptx', '/b.xlsx'] }
   const exists = (p: string) => p !== '/gone.pptx'
 
-  it('keeps the saved list while the documents open and marks the restore as running', () => {
-    const plan = planLastSessionRestore(saved, ['/c.pdf'], exists)
-    expect(plan.paths).toEqual(['/a.docx', '/b.xlsx', '/c.pdf'])
-    // only these are already saved; the launch's own file still has to be written
-    expect(plan.restored).toEqual(['/a.docx', '/b.xlsx'])
-    expect(plan.armed).toBe(true)
-    expect(plan.dropped).toBe(false)
-    const after = apply(saved, plan.before)
-    // the regression: the list used to be erased before anything opened
-    expect(after.lastSessionDocuments).toEqual(saved.lastSessionDocuments)
-    expect(after.lastSessionRestoreInFlight).toBe(true)
-    expect(after.lastSessionRestoreFailures).toBe(0)
-  })
-
-  it('a restore that survived leaves the list and no mark', () => {
-    const running = apply(saved, planLastSessionRestore(saved, [], exists).before)
-    const settled = apply(running, settledRestoreWrite())
-    expect(settled).toEqual(saved)
-    // and the next launch restores it again as a fresh restore
-    const next = planLastSessionRestore(settled, [], exists)
-    expect(next.paths).toEqual(['/a.docx', '/b.xlsx'])
-    expect(apply(settled, next.before).lastSessionRestoreFailures).toBe(0)
-  })
-
-  it('one crashed restore retries the same documents; a second in a row drops the list', () => {
-    let settings = apply(saved, planLastSessionRestore(saved, [], exists).before)
-    // crash: nothing cleared the mark
-    const retry = planLastSessionRestore(settings, [], exists)
-    expect(retry.paths).toEqual(['/a.docx', '/b.xlsx'])
-    expect(retry.armed).toBe(true)
-    expect(retry.dropped).toBe(false)
-    settings = apply(settings, retry.before)
-    expect(settings.lastSessionRestoreFailures).toBe(1)
-    expect(settings.lastSessionDocuments).toEqual(saved.lastSessionDocuments)
-    // crash again
-    const dropped = planLastSessionRestore(settings, ['/c.pdf'], exists)
-    expect(dropped.paths).toEqual(['/c.pdf'])
-    expect(dropped.armed).toBe(false)
-    expect(dropped.dropped).toBe(true)
-    settings = apply(settings, dropped.before)
-    expect(settings).toEqual({})
-  })
-
-  it('a retry that survives resets the count', () => {
-    let settings = apply(saved, planLastSessionRestore(saved, [], exists).before)
-    settings = apply(settings, planLastSessionRestore(settings, [], exists).before)
-    expect(settings.lastSessionRestoreFailures).toBe(1)
-    settings = apply(settings, settledRestoreWrite())
-    // a later crashed restore is the first failure again, not the second
-    settings = apply(settings, planLastSessionRestore(settings, [], exists).before)
-    const plan = planLastSessionRestore(settings, [], exists)
-    expect(plan.dropped).toBe(false)
+  it('a fresh launch restores and arms the restore, then disarms once opened', () => {
+    const plan = consumeLastSessionPlan(saved, [], exists)
     expect(plan.paths).toEqual(['/a.docx', '/b.xlsx'])
-  })
-
-  it('does not mark anything when there is nothing to restore, and keeps the list', () => {
-    const missing = { lastSessionDocuments: ['/gone.pptx'] }
-    const plan = planLastSessionRestore(missing, ['/c.pdf'], exists)
-    expect(plan).toEqual({
-      paths: ['/c.pdf'],
-      restored: [],
-      before: null,
-      armed: false,
-      dropped: false,
+    expect(plan.writes).toEqual([
+      { lastSessionRestoreInFlight: true, lastSessionRestoreFailures: 0 },
+    ])
+    expect(plan.completedWrite).toEqual({
+      lastSessionRestoreInFlight: false,
+      lastSessionRestoreFailures: 0,
     })
-    expect(planLastSessionRestore({}, [], exists).before).toBeNull()
-    // a stale mark is cleared, the list stays
-    const stale = { ...missing, lastSessionRestoreInFlight: true, lastSessionRestoreFailures: 0 }
-    expect(apply(stale, planLastSessionRestore(stale, [], exists).before)).toEqual(missing)
-  })
-
-  it('switched off, opens only the launch paths and clears a leftover mark', () => {
-    const off = { ...saved, restoreLastSession: false, lastSessionRestoreInFlight: true }
-    const plan = planLastSessionRestore(off, ['/c.pdf'], exists)
-    expect(plan.paths).toEqual(['/c.pdf'])
-    expect(plan.armed).toBe(false)
-    expect(apply(off, plan.before)).toEqual({ ...saved, restoreLastSession: false })
-    expect(planLastSessionRestore({ restoreLastSession: false }, [], exists).before).toBeNull()
-  })
-
-  it('ignores a malformed failure count', () => {
-    const odd = { ...saved, lastSessionRestoreInFlight: true, lastSessionRestoreFailures: 'x' }
-    const plan = planLastSessionRestore(odd, [], exists)
     expect(plan.dropped).toBe(false)
-    expect(apply(odd, plan.before).lastSessionRestoreFailures).toBe(1)
+    // nothing to restore: no writes at all, not even the arm
+    const empty = consumeLastSessionPlan({ lastSessionDocuments: [] }, [], exists)
+    expect(empty.writes).toEqual([])
+    expect(empty.completedWrite).toBeNull()
+  })
+
+  it('the first crashed attempt retries once and counts the failure', () => {
+    const crashed = { ...saved, lastSessionRestoreInFlight: true, lastSessionRestoreFailures: 0 }
+    const plan = consumeLastSessionPlan(crashed, [], exists)
+    // the session gets its second chance: same paths, failure recorded up front
+    expect(plan.paths).toEqual(['/a.docx', '/b.xlsx'])
+    expect(plan.writes).toEqual([{ lastSessionRestoreFailures: 1 }])
+    expect(plan.dropped).toBe(false)
+  })
+
+  it('the second crashed attempt drops the list — the crash-loop guard', () => {
+    const crashedTwice = {
+      ...saved,
+      lastSessionRestoreInFlight: true,
+      lastSessionRestoreFailures: 1,
+    }
+    const plan = consumeLastSessionPlan(crashedTwice, [], exists)
+    expect(plan.paths).toEqual([])
+    expect(plan.dropped).toBe(true)
+    expect(plan.writes).toEqual([
+      {
+        lastSessionDocuments: undefined,
+        lastSessionRestoreInFlight: undefined,
+        lastSessionRestoreFailures: 0,
+      },
+    ])
+    expect(plan.completedWrite).toBeNull()
+  })
+
+  it('a corrupt failure count counts from 0, so the next crash still drops the list', () => {
+    for (const bad of [-2, Number.NaN, 1.5, Number.POSITIVE_INFINITY, '1', null]) {
+      const crashed = {
+        ...saved,
+        lastSessionRestoreInFlight: true,
+        lastSessionRestoreFailures: bad,
+      }
+      const plan = consumeLastSessionPlan(crashed, [], exists)
+      expect(plan.dropped, String(bad)).toBe(false)
+      expect(plan.writes, String(bad)).toEqual([{ lastSessionRestoreFailures: 1 }])
+      // the launch after this one finds the count at 1 and drops the list
+      const again = consumeLastSessionPlan({ ...crashed, ...plan.writes[0] }, [], exists)
+      expect(again.dropped, String(bad)).toBe(true)
+    }
+  })
+
+  it('a crash after the documents opened costs nothing — the flag was already disarmed', () => {
+    // the launch completed (flag cleared), then the app crashed an hour later:
+    // the next launch restores the last clean close's set again
+    const later = { ...saved, lastSessionRestoreInFlight: false, lastSessionRestoreFailures: 0 }
+    const plan = consumeLastSessionPlan(later, [], exists)
+    expect(plan.paths).toEqual(['/a.docx', '/b.xlsx'])
+    expect(plan.dropped).toBe(false)
+  })
+
+  it('a retry with nothing left to restore clears the failed state without dropping', () => {
+    const crashed = {
+      lastSessionDocuments: ['/gone.pptx'],
+      lastSessionRestoreInFlight: true,
+      lastSessionRestoreFailures: 0,
+    }
+    const plan = consumeLastSessionPlan(crashed, [], exists)
+    expect(plan.paths).toEqual([])
+    expect(plan.writes).toEqual([
+      { lastSessionRestoreInFlight: undefined, lastSessionRestoreFailures: 0 },
+    ])
+    expect(plan.dropped).toBe(false)
+  })
+
+  it('switched off, the restore stays off — even mid-failed-attempt', () => {
+    const off = {
+      ...saved,
+      restoreLastSession: false,
+      lastSessionRestoreInFlight: true,
+      lastSessionRestoreFailures: 0,
+    }
+    const plan = consumeLastSessionPlan(off, ['/new.md'], exists)
+    expect(plan.paths).toEqual(['/new.md'])
+    expect(plan.dropped).toBe(false)
+    expect(plan.writes).toEqual([
+      {
+        lastSessionDocuments: undefined,
+        lastSessionRestoreInFlight: undefined,
+        lastSessionRestoreFailures: 0,
+      },
+    ])
+  })
+})
+
+describe('scheduleRestoreRelease — when the protection is released (review of #2905)', () => {
+  // the timers are injected, so every case runs without real time passing
+  function makeRelease(
+    expected: number,
+    graceMs = 30_000,
+    settleMs?: number,
+  ): {
+    release: RestoreRelease
+    write: ReturnType<typeof vi.fn>
+    firePending: () => void
+    pendingMs: () => number | undefined
+  } {
+    const write = vi.fn()
+    let pending: (() => void) | undefined
+    let ms: number | undefined
+    const release = scheduleRestoreRelease({
+      write,
+      expected,
+      graceMs,
+      ...(settleMs !== undefined ? { settleMs } : {}),
+      schedule: (fn, delay) => {
+        pending = fn
+        ms = delay
+        return 'timer'
+      },
+      cancel: () => {
+        pending = undefined
+        ms = undefined
+      },
+    })
+    return { release, write, firePending: () => pending?.(), pendingMs: () => ms }
+  }
+
+  it('nothing left to load — the release write happens at once', () => {
+    // the restored documents landed in already-open tabs: no fresh load, no
+    // arm held while it waits — today's immediate release is safe
+    const { release, write, firePending } = makeRelease(0)
+    expect(release.released()).toBe(true)
+    expect(write).toHaveBeenCalledTimes(1)
+    firePending()
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it('every document reports loaded — the arm holds through the settle window', () => {
+    // did-finish-load is the page, not the document: the renderer opens the
+    // documents after it, so the release waits the settle hold out
+    const { release, write, firePending, pendingMs } = makeRelease(2, 30_000, 5_000)
+    expect(release.released()).toBe(false)
+    expect(write).not.toHaveBeenCalled()
+    release.loaded()
+    expect(release.released()).toBe(false)
+    release.loaded()
+    expect(release.released()).toBe(false)
+    expect(write).not.toHaveBeenCalled()
+    // the grace timer was replaced by the settle timer, measured from the
+    // last loaded report
+    expect(pendingMs()).toBe(5_000)
+    firePending()
+    expect(release.released()).toBe(true)
+    expect(write).toHaveBeenCalledTimes(1)
+    // the old timer is cancelled: firing it must not write again
+    firePending()
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it('a clean close inside the settle window flushes at once', () => {
+    const { release, write, firePending } = makeRelease(1, 30_000, 5_000)
+    release.loaded()
+    release.flush()
+    expect(release.released()).toBe(true)
+    expect(write).toHaveBeenCalledTimes(1)
+    firePending()
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it('documents that never finish — the grace timer releases the protection', () => {
+    // the crash-loop scenario: a document hangs or dies mid-load, no signal
+    // arrives; surviving the grace period still disarms the restore
+    const { release, write, firePending } = makeRelease(1)
+    expect(release.released()).toBe(false)
+    expect(write).not.toHaveBeenCalled()
+    firePending()
+    expect(release.released()).toBe(true)
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it('a loaded report after the release is a no-op — exactly one write', () => {
+    const { release, write, firePending } = makeRelease(1)
+    firePending()
+    release.loaded()
+    release.loaded()
+    firePending()
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it('a clean close flushes the release — the quit must not count as a crash', () => {
+    const { release, write, firePending } = makeRelease(2)
+    release.flush()
+    expect(release.released()).toBe(true)
+    expect(write).toHaveBeenCalledTimes(1)
+    // stragglers and the grace timer stay silent after the flush
+    release.loaded()
+    firePending()
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('watchRestoreLoadSignals — the wiring of the per-tab signals (review of #2905)', () => {
+  /** a webContents double that records the once() listeners by channel */
+  function fakeWc(destroyed = false): {
+    isDestroyed: () => boolean
+    once: (channel: string, listener: () => void) => void
+    fire: (channel: string) => void
+  } {
+    const listeners = new Map<string, () => void>()
+    return {
+      isDestroyed: () => destroyed,
+      once: (channel, listener) => {
+        listeners.set(channel, listener)
+      },
+      fire: (channel) => listeners.get(channel)?.(),
+    }
+  }
+
+  it('a destroyed webContents answers at once — the wait cannot hang on it', () => {
+    const loaded = vi.fn()
+    watchRestoreLoadSignals(undefined, { loaded })
+    expect(loaded).toHaveBeenCalledTimes(1)
+    const gone = fakeWc(true)
+    watchRestoreLoadSignals(gone, { loaded })
+    expect(loaded).toHaveBeenCalledTimes(2)
+    expect(gone.fire('did-finish-load')).toBeUndefined()
+  })
+
+  it('a tab that emits several signals still reports once', () => {
+    const loaded = vi.fn()
+    const wc = fakeWc()
+    watchRestoreLoadSignals(wc, { loaded })
+    wc.fire('did-fail-load')
+    wc.fire('did-finish-load')
+    wc.fire('render-process-gone')
+    expect(loaded).toHaveBeenCalledTimes(1)
+  })
+
+  it('finish, fail and renderer-gone each answer — one report per tab', () => {
+    for (const channel of ['did-finish-load', 'did-fail-load', 'render-process-gone']) {
+      const loaded = vi.fn()
+      const wc = fakeWc()
+      watchRestoreLoadSignals(wc, { loaded })
+      expect(loaded).not.toHaveBeenCalled()
+      wc.fire(channel)
+      expect(loaded).toHaveBeenCalledTimes(1)
+    }
   })
 })
 
@@ -202,15 +371,14 @@ describe('createSessionDocumentsPersister', () => {
     // nothing restored, the user double-clicked X.docx: its tab change scheduled a write
     setOpen(['/x.docx'])
     persister.schedule()
-    persister.prime(planLastSessionRestore({}, ['/x.docx'], () => true).restored)
+    persister.prime(readLastSessionDocuments({}))
     vi.runAllTimers()
     expect(writes).toEqual([['/x.docx']])
     // saved [a, b] plus a launch file: the restored part alone is already on disk
     const saved = { lastSessionDocuments: ['/a.docx', '/b.xlsx'] }
-    const plan = planLastSessionRestore(saved, ['/x.docx'], () => true)
     setOpen(['/a.docx', '/b.xlsx', '/x.docx'])
     persister.schedule()
-    persister.prime(plan.restored)
+    persister.prime(readLastSessionDocuments(saved))
     vi.runAllTimers()
     expect(writes.at(-1)).toEqual(['/a.docx', '/b.xlsx', '/x.docx'])
   })

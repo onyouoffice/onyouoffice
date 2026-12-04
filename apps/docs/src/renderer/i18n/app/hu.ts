@@ -86,8 +86,8 @@ export const hu = {
   appScSpikeInsert: 'A gyűjtő tartalmának beszúrása',
   appScPromoteHeading: 'Címsor előléptetése',
   appScDemoteHeading: 'Címsor lefokozása',
-  appScOutlineExpand: 'Címsor kibontása (Vázlat nézet)',
-  appScOutlineCollapse: 'Címsor összecsukása (Vázlat nézet)',
+  appScOutlineExpand: 'Címsor kibontása',
+  appScOutlineCollapse: 'Címsor összecsukása',
   appScLockFields: 'Mezők zárolása',
   appScUnlockFields: 'Mezők zárolásának feloldása',
   appScUnlinkFields: 'Mezők csatolásának megszüntetése',
@@ -311,6 +311,7 @@ export const hu = {
   appWrongPassword: 'Hibás jelszó',
   appCombineDone:
     'Egyesítve ezzel: {name} – {ins} beszúrás, {del} törlés, {fmt} formázási változás, {author} változtatásaiként jelölve.',
+  appCombineMoved: 'Áthelyezések: {n}.',
   appCombineSame: 'A(z) {name} szövege megegyezik ezzel a dokumentummal; nincs mit egyesíteni.',
   appCombineSkipped: 'Eltérő, de változatlanul hagyott táblázatok vagy objektumok: {n}.',
   appCombineUnrelated:
@@ -361,6 +362,9 @@ export const hu = {
   appSaveShortcutTip: 'Mentés (⌘S)',
   appUndo: 'Visszavonás',
   appRedo: 'Ismétlés',
+  appUndoNamed: 'Visszavonás: {name}',
+  appRedoNamed: 'Ismétlés: {name}',
+  appUndoTyping: 'Gépelés',
   appStartOpening: 'Megnyitás…',
   appDocPwdTitle: 'Jelszóval védett',
   appDocPwdBody: 'A(z) „{name}” dokumentum jelszóval védett. A megnyitáshoz add meg a jelszót.',
