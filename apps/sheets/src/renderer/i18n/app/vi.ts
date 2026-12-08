@@ -577,6 +577,10 @@ export const vi = {
   appSaveCanceled: 'Đã hủy lưu.',
   appSavedCopy: 'Đã lưu một bản sao: {path}',
   appSaved: 'Đã lưu.',
+  appSavedLateEditsPending: 'Đã lưu. Các thay đổi bạn thực hiện trong khi lưu chưa được lưu.',
+  appSaveLateEditsLost:
+    'Đã lưu, nhưng không thể giữ lại một số thay đổi bạn thực hiện trong khi lưu. Hãy kiểm tra sổ làm việc và thực hiện lại.',
+  appSaveWindowBlocked: 'Đang lưu… Hãy thử lại khi lưu xong.',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
     'Quy tắc định dạng có điều kiện này không thể lưu vào xlsx — hãy chuyển sang loại quy tắc khác.',

@@ -613,6 +613,11 @@ export const tr = {
   appSaveCanceled: 'Kaydetme iptal edildi.',
   appSavedCopy: 'Bir kopya kaydedildi: {path}',
   appSaved: 'Kaydedildi.',
+  appSavedLateEditsPending:
+    'Kaydedildi. Kaydetme sırasında yaptığınız değişiklikler henüz kaydedilmedi.',
+  appSaveLateEditsLost:
+    'Kaydedildi, ancak kaydetme sırasında yaptığınız bazı değişiklikler korunamadı. Çalışma kitabını kontrol edip bunları yeniden yapın.',
+  appSaveWindowBlocked: 'Kaydediliyor… Kaydetme bitince yeniden deneyin.',
   appSaveFailed: 'Çalışma kitabı kaydedilemiyor.',
   appCfRuleUnsaveable:
     'Bu koşullu biçimlendirme kuralı xlsx’e kaydedilemez — başka bir kural türüne geçin.',

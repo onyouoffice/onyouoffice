@@ -13,7 +13,7 @@
 
 思い描くだけで、エージェントが形にします。
 
-![バージョン 0.9.2 ベータ](https://img.shields.io/badge/version-0.9.2%20beta-2A7F62)
+![バージョン 0.9.3 ベータ](https://img.shields.io/badge/version-0.9.3%20beta-2A7F62)
 ![ライセンス AGPL-3.0 または商用](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![対応プラットフォーム macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

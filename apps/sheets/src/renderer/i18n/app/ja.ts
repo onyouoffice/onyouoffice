@@ -620,6 +620,10 @@ export const ja = {
   appSaveCanceled: '保存をキャンセルしました。',
   appSavedCopy: 'コピーを保存しました: {path}',
   appSaved: '保存しました。',
+  appSavedLateEditsPending: '保存しました。保存中に行った変更はまだ保存されていません。',
+  appSaveLateEditsLost:
+    '保存しましたが、保存中に行った変更の一部を保持できませんでした。ブックを確認して、もう一度変更してください。',
+  appSaveWindowBlocked: '保存中…保存が完了してからもう一度お試しください。',
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
     'この条件付き書式ルールは xlsx に保存できません — 別のルールの種類をお使いください。',

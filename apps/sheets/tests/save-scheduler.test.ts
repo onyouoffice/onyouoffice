@@ -153,3 +153,24 @@ describe('a workbook whose only edit is a withheld cell still saves', () => {
     ).toBe(false)
   })
 })
+
+describe('createSaveGate idle', () => {
+  it('resolves at once when no save runs, and after queued saves otherwise', async () => {
+    const gate = createSaveGate()
+    await gate.idle()
+    const order: string[] = []
+    let release: () => void = () => {}
+    void gate.run(() =>
+      new Promise<void>((resolve) => (release = resolve)).then(() => void order.push('first')),
+    )
+    const waited = gate.idle().then(() => void order.push('idle'))
+    void gate.run(async () => void order.push('second'))
+    // the first task starts a microtask after run()
+    await Promise.resolve()
+    await Promise.resolve()
+    release()
+    await waited
+    expect(order).toEqual(['first', 'second', 'idle'])
+    expect(gate.busy).toBe(false)
+  })
+})

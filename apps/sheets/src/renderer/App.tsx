@@ -57,7 +57,12 @@ import {
   hashSheetPassword,
   type SheetPasswordHash,
 } from '@genoffice/xlsx-gateway/gateway/xlsx-protection-hash'
-import { applyChangePlan, planFromOps, type OpExecutorContext } from './op-executor'
+import {
+  appliesSettled,
+  applyChangePlan,
+  planFromOps,
+  type OpExecutorContext,
+} from './op-executor'
 import { installSheetsMcpBridge, type McpSheetHandlers } from './mcp-bridge'
 import { renameChartRefsForSheet } from './workbook-ops'
 import {
@@ -812,9 +817,12 @@ export function App({
       // and would wipe the edit), never for converted .xls imports whose
       // first save opens a Save As dialog (a new unsaved workbook saves its
       // backing file quietly instead), and never for CSV sessions —
-      // AutoSave would silently flatten the user's file.
+      // AutoSave would silently flatten the user's file. Never during an AI
+      // run either: its next plan would meet the save and be turned away,
+      // and the run saves when it ends (autoSaveCompletedAiRun).
       if (
         !state ||
+        aiBusyRef.current ||
         !shouldRunSaveTick({
           saveInFlight: saveGateRef.current.busy,
           hasWorkbook: true,
@@ -988,6 +996,10 @@ export function App({
   /// In-session slicers (persisted on save through the gateway's slicer
   /// parts; restored from the file after each open — see restoreSlicerPanels).
   const [slicers, setSlicers] = useState<readonly SlicerUiState[]>([])
+  // read at call time by the save context: a save in flight compares the
+  // panels before and after, and a render-time closure would never see a change
+  const slicersRef = useRef(slicers)
+  slicersRef.current = slicers
   const [watchOpen, setWatchOpen] = useState(false)
   const [linksOpen, setLinksOpen] = useState(false)
   const [linkStatuses, setLinkStatuses] = useState<ExternalLinkRow[]>([])
@@ -1263,11 +1275,13 @@ export function App({
       // would wipe the withheld-cell marks the file already carries.
       redactionStates: () =>
         loadedRedactionStatesRef.current === null ? null : redactionStatesRef.current,
+      redactionsPending: () => redactionsPendingSave(),
       slicerState: () => {
         // Only a session that changed its slicers rides them on the save:
         // untouched panels keep their parts byte-identical (raw-copied), and
         // a file without slicers never gains any.
         if (!slicersDirtyRef.current) return null
+        const slicers = slicersRef.current
         if (slicers.length === 0 && removedSlicerPartsRef.current.length === 0) {
           return null
         }
@@ -4435,6 +4449,16 @@ export function App({
     if (!(await commitActiveEditor())) {
       return { ok: false, reason: t('appApplyTxFailed') }
     }
+    // Applied to the session a save in flight retires, the plan would
+    // vanish. The reopen drops the stored preview, so a plan that had to
+    // wait is turned away with a reason instead of failing unexplained.
+    const previewBeforeWait = lazyPreviewRef.current
+    await saveGateRef.current.idle()
+    if (lazyPreviewRef.current !== previewBeforeWait) {
+      const reason = t('appSaveWindowBlocked')
+      setMessage(reason)
+      return { ok: false, reason }
+    }
     const opCount =
       plan.cellChanges.length +
       plan.formatChanges.length +
@@ -4613,10 +4637,13 @@ export function App({
   }
 
   /** Ribbon/dialog edits run the same executor as AI proposals (op-executor.ts). */
-  function runUiOps(
+  async function runUiOps(
     ops: readonly WorkbookOperation[],
     successMessage?: string | null,
   ): Promise<ApplyOutcome> {
+    // A save in flight retires the session these ops would be recorded in
+    // and reopens the tab on the written file: wait, then run on that one.
+    await saveGateRef.current.idle()
     const runtime = univerRef.current
     const state = lazyWorkbookRef.current
     const workbook = runtime?.univerAPI.getActiveWorkbook()
@@ -5754,6 +5781,10 @@ export function App({
     const gate = saveGateRef.current
     if (mode === 'recovery' && gate.busy) return { ok: false }
     return gate.run(async () => {
+      // A save reopens the tab on the file it writes. A change batch still
+      // applying would be cut in two by that, so the save waits for it; new
+      // batches wait for the save in turn (see runUiOps).
+      if (mode !== 'recovery') await appliesSettled()
       if (!(await commitActiveEditor())) return { ok: false }
       return handleSaveImpl(saveContext(), mode, quiet, explicitTarget, defaultName)
     })
@@ -5761,6 +5792,8 @@ export function App({
   async function updateWorkbookPassword(newPassword: string): Promise<string | null> {
     try {
       return await saveGateRef.current.run(async () => {
+        // like handleSave: never read the journal in the middle of a batch
+        await appliesSettled()
         if (!(await commitActiveEditor())) return t('appSaveFailed')
         const beforeSave = lazyWorkbookRef.current
         if (!beforeSave?.file.passwordProtected) {
@@ -5776,6 +5809,7 @@ export function App({
         if (!saved.ok && journalSize(current.editJournal) > 0) {
           return saved.error ?? t('appSaveFailed')
         }
+        if (saved.lateEditsLost) return t('appSaveLateEditsLost')
         if (!current.file.passwordProtected) {
           return t('appWorkbookNotPasswordProtected')
         }
@@ -5820,12 +5854,13 @@ export function App({
       window.desktopApi?.reportCloseSaveResult?.(true)
       return
     }
-    await handleSave('save')
+    const outcome = await handleSave('save')
     // handleSave swallows errors into the status bar; a drained journal
-    // (fresh state after openLazyWorkbook) is the success signal.
+    // (fresh state after openLazyWorkbook) is the success signal — unless
+    // edits made during the save could not be kept.
     const after = lazyWorkbookRef.current
     window.desktopApi?.reportCloseSaveResult?.(
-      after === null || journalSize(after.editJournal) === 0,
+      outcome.lateEditsLost !== true && (after === null || journalSize(after.editJournal) === 0),
     )
   }
   function sortColumnOptions(): { label: string; colIndex: number }[] {

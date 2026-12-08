@@ -8,6 +8,8 @@
 export interface SaveGate {
   readonly busy: boolean
   run<T>(task: () => Promise<T>): Promise<T>
+  /** resolves once no save is running or queued */
+  idle(): Promise<void>
 }
 
 export function createSaveGate(): SaveGate {
@@ -25,6 +27,9 @@ export function createSaveGate(): SaveGate {
         })
         .catch(() => undefined)
       return next
+    },
+    async idle() {
+      while (inFlight !== null) await inFlight.catch(() => undefined)
     },
   }
 }

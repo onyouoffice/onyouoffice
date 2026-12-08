@@ -609,6 +609,11 @@ export const pl = {
   appSaveCanceled: 'Anulowano zapisywanie.',
   appSavedCopy: 'Zapisano kopię: {path}',
   appSaved: 'Zapisano.',
+  appSavedLateEditsPending:
+    'Zapisano. Zmiany wprowadzone podczas zapisywania nie zostały jeszcze zapisane.',
+  appSaveLateEditsLost:
+    'Zapisano, ale niektórych zmian wprowadzonych podczas zapisywania nie udało się zachować. Sprawdź skoroszyt i wprowadź je ponownie.',
+  appSaveWindowBlocked: 'Zapisywanie… Spróbuj ponownie po zakończeniu zapisywania.',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
     'Tej reguły formatowania warunkowego nie można zapisać w xlsx — użyj innego typu reguły.',

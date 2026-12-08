@@ -2538,28 +2538,45 @@ export function snapshotJournalCells(journal: EditJournal): JournalCellSnapshot 
 /// Copies into `into` every cell entry of `journal` that was recorded (or
 /// merged) after `snapshot` was taken. Each merge allocates a new entry
 /// object, so identity against the snapshot is the change test. A sheet
-/// whose rows/columns shifted since the snapshot is skipped: its entries
+/// whose rows/columns shifted since the snapshot is left out: its entries
 /// were re-keyed to coordinates the unshifted reopened file does not have,
-/// and the shift itself is not carried; sheets added this session have no
-/// part in the reopened file either.
+/// and the shift itself is not carried. Sheets added this session are left
+/// out unless `savedSheetId` names the id the saved file gave them.
+/// `onLeftOut` hears about every late entry that was not carried.
 export function carryLateJournalCells(
   journal: EditJournal,
   snapshot: JournalCellSnapshot,
   into: EditJournal,
+  options: {
+    savedSheetId?: (sheetId: string) => string | undefined
+    onLeftOut?: (count: number) => void
+  } = {},
 ): number {
   let carried = 0
   for (const [sheetId, entries] of journal.cells) {
-    if (journal.sheets.added.has(sheetId)) continue
-    const opsBefore = snapshot.structuralOps.get(sheetId) ?? 0
-    if ((journal.structuralOps.get(sheetId)?.length ?? 0) !== opsBefore) continue
+    if (journal.sheets.removed.has(sheetId)) continue
     const before = snapshot.cells.get(sheetId)
-    for (const [key, entry] of entries) {
-      if (before?.get(key) === entry) continue
-      let target = into.cells.get(sheetId)
-      if (!target) {
-        target = new Map()
-        into.cells.set(sheetId, target)
-      }
+    const late = [...entries].filter(([key, entry]) => before?.get(key) !== entry)
+    if (late.length === 0) continue
+    const opsBefore = snapshot.structuralOps.get(sheetId) ?? 0
+    const shifted = (journal.structuralOps.get(sheetId)?.length ?? 0) !== opsBefore
+    const targetId = shifted
+      ? undefined
+      : options.savedSheetId
+        ? options.savedSheetId(sheetId)
+        : journal.sheets.added.has(sheetId)
+          ? undefined
+          : sheetId
+    if (targetId === undefined) {
+      options.onLeftOut?.(late.length)
+      continue
+    }
+    let target = into.cells.get(targetId)
+    if (!target) {
+      target = new Map()
+      into.cells.set(targetId, target)
+    }
+    for (const [key, entry] of late) {
       target.set(key, entry)
       carried += 1
     }

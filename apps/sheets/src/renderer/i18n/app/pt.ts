@@ -624,6 +624,11 @@ export const pt = {
   appSaveCanceled: 'Salvamento cancelado.',
   appSavedCopy: 'Cópia salva: {path}',
   appSaved: 'Salvo.',
+  appSavedLateEditsPending:
+    'Salvo. As alterações feitas durante o salvamento ainda não foram salvas.',
+  appSaveLateEditsLost:
+    'Salvo, mas não foi possível manter algumas alterações feitas durante o salvamento. Verifique a pasta de trabalho e faça-as novamente.',
+  appSaveWindowBlocked: 'Salvando… Tente novamente quando o salvamento terminar.',
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
     'Esta regra de formatação condicional não pode ser salva em xlsx — use outro tipo de regra.',

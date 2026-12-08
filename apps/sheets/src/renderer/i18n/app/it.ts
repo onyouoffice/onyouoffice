@@ -620,6 +620,11 @@ export const it = {
   appSaveCanceled: 'Salvataggio annullato.',
   appSavedCopy: 'Copia salvata: {path}',
   appSaved: 'Salvato.',
+  appSavedLateEditsPending:
+    'Salvato. Le modifiche apportate durante il salvataggio non sono ancora salvate.',
+  appSaveLateEditsLost:
+    'Salvato, ma non è stato possibile mantenere alcune modifiche apportate durante il salvataggio. Controlla la cartella di lavoro e apportale di nuovo.',
+  appSaveWindowBlocked: 'Salvataggio… Riprova al termine del salvataggio.',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
     'Questa regola di formattazione condizionale non può essere salvata in xlsx — usa un altro tipo di regola.',

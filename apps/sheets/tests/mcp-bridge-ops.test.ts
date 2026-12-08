@@ -77,3 +77,29 @@ describe('mcp bridge apply_ops validation', () => {
     expect(reply.ok).toBe(true)
   })
 })
+
+describe('mcp bridge save_sheet', () => {
+  it('fails a save that lost edits made while it was writing', async () => {
+    const saveTo = vi.fn().mockResolvedValue({ ok: true, path: '/tmp/a.xlsx', lateEditsLost: true })
+    const uninstall = installSheetsMcpBridge(bridgeWith({ saveTo }))
+    commandListener!({ requestId: 1, command: 'save_sheet', payload: { path: '/tmp/a.xlsx' } })
+    uninstall()
+    await vi.waitFor(() => expect(reportMcpResult).toHaveBeenCalledTimes(1))
+    const reply = reportMcpResult.mock.calls[0]![0] as { ok: boolean; error?: string }
+    expect(reply.ok).toBe(false)
+    expect(reply.error).toContain('changes made while it was saving were lost')
+  })
+
+  it('fails a save whose late edits are still pending, so the caller does not close', async () => {
+    const saveTo = vi
+      .fn()
+      .mockResolvedValue({ ok: true, path: '/tmp/a.xlsx', lateEditsPending: true })
+    const uninstall = installSheetsMcpBridge(bridgeWith({ saveTo }))
+    commandListener!({ requestId: 1, command: 'save_sheet', payload: { path: '/tmp/a.xlsx' } })
+    uninstall()
+    await vi.waitFor(() => expect(reportMcpResult).toHaveBeenCalledTimes(1))
+    const reply = reportMcpResult.mock.calls[0]![0] as { ok: boolean; error?: string }
+    expect(reply.ok).toBe(false)
+    expect(reply.error).toContain('not saved yet')
+  })
+})

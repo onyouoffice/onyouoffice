@@ -587,6 +587,10 @@ export const cs = {
   appSaveCanceled: 'Ukládání zrušeno.',
   appSavedCopy: 'Kopie uložena: {path}',
   appSaved: 'Uloženo.',
+  appSavedLateEditsPending: 'Uloženo. Změny provedené během ukládání ještě uloženy nejsou.',
+  appSaveLateEditsLost:
+    'Uloženo, ale některé změny provedené během ukládání se nepodařilo zachovat. Zkontrolujte sešit a proveďte je znovu.',
+  appSaveWindowBlocked: 'Ukládá se… Zkuste to znovu, až se ukládání dokončí.',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
     'Toto pravidlo podmíněného formátování nelze uložit do xlsx — přepněte na jiný typ pravidla.',

@@ -13,7 +13,7 @@
 
 떠올리기만 하세요. 에이전트가 만듭니다.
 
-![버전 0.9.2 베타](https://img.shields.io/badge/version-0.9.2%20beta-2A7F62)
+![버전 0.9.3 베타](https://img.shields.io/badge/version-0.9.3%20beta-2A7F62)
 ![라이선스 AGPL-3.0 또는 상업용](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![플랫폼 macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

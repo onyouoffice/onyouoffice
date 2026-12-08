@@ -360,6 +360,13 @@ function planTargetSheets(plan: ChangePlan): Set<string> {
  */
 let applyQueue: Promise<void> = Promise.resolve()
 
+/// Resolves once every apply queued so far has finished. A save waits on it:
+/// a batch still running when the save read the journal would land half in
+/// the file and half in the session the save retires.
+export function appliesSettled(): Promise<void> {
+  return applyQueue
+}
+
 export function applyChangePlan(
   plan: ChangePlan,
   ctx: OpExecutorContext,

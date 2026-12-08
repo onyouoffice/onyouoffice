@@ -603,6 +603,10 @@ export const hu = {
   appSaveCanceled: 'Mentés megszakítva.',
   appSavedCopy: 'Másolat mentve: {path}',
   appSaved: 'Mentve.',
+  appSavedLateEditsPending: 'Mentve. A mentés közben végzett módosítások még nincsenek mentve.',
+  appSaveLateEditsLost:
+    'Mentve, de a mentés közben végzett módosítások egy részét nem sikerült megőrizni. Ellenőrizd a munkafüzetet, és végezd el őket újra.',
+  appSaveWindowBlocked: 'Mentés… Próbáld újra, amikor a mentés befejeződött.',
   appSaveFailed: 'Nem sikerült menteni a munkafüzetet.',
   appCfRuleUnsaveable:
     'Ez a feltételes formázási szabály nem menthető xlsx-formátumba — válts másik szabálytípusra.',

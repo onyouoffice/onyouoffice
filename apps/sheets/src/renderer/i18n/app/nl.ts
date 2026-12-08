@@ -620,6 +620,11 @@ export const nl = {
   appSaveCanceled: 'Opslaan geannuleerd.',
   appSavedCopy: 'Kopie opgeslagen: {path}',
   appSaved: 'Opgeslagen.',
+  appSavedLateEditsPending:
+    'Opgeslagen. Wijzigingen die tijdens het opslaan zijn gemaakt, zijn nog niet opgeslagen.',
+  appSaveLateEditsLost:
+    'Opgeslagen, maar sommige wijzigingen die tijdens het opslaan zijn gemaakt, konden niet worden behouden. Controleer de werkmap en breng ze opnieuw aan.',
+  appSaveWindowBlocked: 'Opslaan… Probeer het opnieuw wanneer het opslaan is voltooid.',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',

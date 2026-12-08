@@ -566,6 +566,10 @@ export const en = {
   appSaveCanceled: 'Save canceled.',
   appSavedCopy: 'Saved a copy: {path}',
   appSaved: 'Saved.',
+  appSavedLateEditsPending: 'Saved. Changes you made while saving are not saved yet.',
+  appSaveLateEditsLost:
+    'Saved, but some changes you made while saving could not be kept. Check the workbook and make them again.',
+  appSaveWindowBlocked: 'Saving… Try again when the save finishes.',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
     'This conditional formatting rule cannot be saved to xlsx — switch to another rule type.',
