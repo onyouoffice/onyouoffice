@@ -6,6 +6,7 @@
  * Extracted from App.tsx; App-scope state comes in through PlanContext.
  */
 import { planPrompt } from '../ai/deterministic-planner'
+import { noteApplyProgress } from './apply-progress'
 import {
   columnIndex,
   columnLabel,
@@ -1407,6 +1408,7 @@ export async function structuralDeleteFormulaError(
       } catch {
         return null
       }
+      noteApplyProgress()
       if (result.truncated || !result.indexingComplete) return null
       for (const cell of indexedFormulas(
         result.cells,

@@ -589,6 +589,10 @@ export const hi = {
   appSavedLateEditsPending: 'सहेजा गया। सहेजते समय किए गए बदलाव अभी सहेजे नहीं गए हैं।',
   appSaveLateEditsLost:
     'सहेजा गया, लेकिन सहेजते समय किए गए कुछ बदलाव बरकरार नहीं रखे जा सके। कार्यपुस्तिका जाँचें और उन्हें फिर से करें।',
+  appSaveApplyCutShort:
+    'सहेजा गया। एक बदलाव ने जवाब देना बंद कर दिया था, इसलिए उसे बीच में रोका गया; फ़ाइल में उसका केवल कुछ हिस्सा हो सकता है। वर्कबुक जाँचें और बदलाव फिर से करें।',
+  appApplyCutShort:
+    'एक बदलाव ने जवाब देना बंद कर दिया था, इसलिए उसे बीच में रोका गया। वर्कबुक जाँचें, फिर से कोशिश करें।',
   appSaveWindowBlocked: 'सहेजा जा रहा है… सहेजना पूरा होने पर फिर से आज़माएँ।',
   appSaveFailed: 'कार्यपुस्तिका सहेजी नहीं जा सकी।',
   appCfRuleUnsaveable:
@@ -664,6 +668,9 @@ export const hi = {
   appRecalcPartial:
     'आपके संपादनों से सूत्रों की पुनर्गणना हुई — {count} ने कैश किए गए मान रखे (फ़ॉलबैक इंजन में अनुपलब्ध फ़ंक्शन)।',
   appRecalcDone: 'आपके संपादनों से सूत्रों की पुनर्गणना हुई ({count} सेल, फ़ॉलबैक इंजन)।',
+  appReadOnlyIndexing: 'शीट की सुरक्षा जाँचे जाने तक केवल पढ़ सकते हैं।',
+  appReadOnlyMetadataFailed:
+    'शीट की सुरक्षा की शुरुआती जाँच नहीं हो सकी। इंडेक्स बनने तक शीट केवल पढ़ी जा सकती है।',
   appIndexing: '{name} अनुक्रमित हो रहा है: {rows} पंक्तियाँ तैयार।',
   appStreamingRows: '{name} स्ट्रीम हो रहा है: {rows} पंक्तियाँ उपलब्ध।',
   appLoadRangeFailed: 'दृश्यमान श्रेणी लोड नहीं की जा सकी।',
@@ -1449,6 +1456,9 @@ export const hi = {
   appFindTitle: 'ढूँढें और चुनें ⌘F',
   appReplace: 'बदलें',
   appGoTo: 'इस पर जाएँ',
+  appModeReady: 'तैयार',
+  appModeEnter: 'दर्ज करें',
+  appModeEdit: 'संपादित करें',
   appInsertCells: 'सेल सम्मिलित करें…',
   appDeleteCells: 'सेल हटाएँ…',
   appProtectedCellBlocked:

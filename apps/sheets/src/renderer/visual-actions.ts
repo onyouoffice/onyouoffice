@@ -608,6 +608,8 @@ export async function insertAiChartVisual(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
   op: AddChartOperation,
+  /** a change batch's checkpoint: stops here once a save abandoned the batch */
+  checkpoint?: () => void,
 ): Promise<void> {
   const workbook = runtime.univerAPI.getActiveWorkbook()
   const target = workbook?.getSheetBySheetId(op.sheetId)
@@ -617,6 +619,7 @@ export async function insertAiChartVisual(
         readChartGridValues(state, runtime, op.sheetId, range),
       )
     : await readChartGridValues(state, runtime, op.sheetId, op.dataRange)
+  checkpoint?.()
   const visual: WorkbookVisualObject = buildChartVisual({
     id: `added-chart-${Date.now().toString(36)}-${state.editJournal.visualAdds.length + 1}`,
     sheetId: op.sheetId,

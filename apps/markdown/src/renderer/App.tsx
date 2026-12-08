@@ -4,7 +4,7 @@ import {
   serializeMarkdown,
   type MarkdownSourceSnapshot,
 } from './markdown/roundtripSerializer'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { EDITOR_AI_ENTRIES_ENABLED } from '@genoffice/ui/features'
 import {
   ImageViewer,
@@ -19,6 +19,7 @@ import {
   pollUntilReady,
   runHeadlessRendererExport,
 } from '@genoffice/electron-utils/headless-export'
+import { safeExternalUrl } from '@genoffice/electron-utils/safe-external-url'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { FindPanel, type FindFocusRequest, type FindPanelStrings } from '@genoffice/ui'
 import type { Editor } from '@tiptap/core'
@@ -53,6 +54,7 @@ import { Ribbon } from './components/Ribbon'
 import { deriveAutoFileName } from './auto-file-name'
 import { modelSaveAsName, proposedSaveName } from './file-naming'
 import type { MarkdownTheme } from '../shared/markdown-theme'
+import { pageSizeInches, pageViewWidthPx, type MarkdownPageSize } from '../shared/markdown-page'
 import { ImageHostDialog } from './components/ImageHostDialog'
 import { RedactMenu } from './components/RedactMenu'
 import { OutlinePane } from './components/OutlinePane'
@@ -136,6 +138,16 @@ function applyImageRewrites(
 /** Measure a document image via the DOM (the editor already displays it) */
 export { deriveAutoFileName } from './auto-file-name'
 
+function followEditorLink(event: MouseEvent<HTMLDivElement>): void {
+  if (event.defaultPrevented || !(event.ctrlKey || event.metaKey)) return
+  if (!(event.target instanceof Element)) return
+  const href = event.target.closest('a[href]')?.getAttribute('href')
+  const target = safeExternalUrl(href, { allowedProtocols: ['http:', 'https:', 'mailto:'] })
+  if (!target) return
+  event.preventDefault()
+  window.open(target, '_blank', 'noopener')
+}
+
 export default function App() {
   const { lang, t } = useI18n()
   const [status, setStatus] = useState<LoadStatus>('loading')
@@ -212,6 +224,19 @@ export default function App() {
     else document.documentElement.setAttribute('data-markdown-theme', theme)
     window.markdownApi.setMarkdownTheme(theme).catch(() => {})
   }
+  // page geometry (#2950): the view shows the picked sheet, the PDF exports on it
+  const [mdPageSize, setMdPageSize] = useState<MarkdownPageSize>('auto')
+  useEffect(() => {
+    window.markdownApi
+      .getMarkdownPageSize?.()
+      .then(setMdPageSize)
+      .catch(() => {})
+  }, [])
+  const pickMarkdownPageSize = (size: MarkdownPageSize): void => {
+    setMdPageSize(size)
+    window.markdownApi.setMarkdownPageSize(size).catch(() => {})
+  }
+  const mdPageWidthPx = pageViewWidthPx(mdPageSize)
   // off by default: it takes over the editor's right-click menu, and a reader
   // should opt into that rather than discover it
   const [redactEnabled, setRedactEnabled] = useState(
@@ -907,10 +932,12 @@ export default function App() {
       try {
         if (format === 'pdf') {
           const html = buildPrintHtml(current.view.dom, suggestedName)
+          const sheet = pageSizeInches(mdPageSize)
           const result = await window.markdownApi.exportPdf({
             html,
             suggestedName,
             ...(outPath ? { outPath } : {}),
+            ...(sheet ? { pageSize: sheet } : {}),
           })
           if (!result.ok) console.error('[markdown] pdf export failed:', result.error)
           return result.ok && !('canceled' in result)
@@ -936,7 +963,7 @@ export default function App() {
         return false
       }
     },
-    [sourceMode],
+    [sourceMode, mdPageSize],
   )
 
   // Headless export mode (--headless-export): this renderer lives in a hidden
@@ -1374,6 +1401,8 @@ export default function App() {
         imageEnabled={Boolean(filePath)}
         mdTheme={mdTheme}
         onMarkdownTheme={pickMarkdownTheme}
+        mdPageSize={mdPageSize}
+        onMarkdownPageSize={pickMarkdownPageSize}
         onInsertImage={insertImage}
         onImageHost={() => setImageHostOpen(true)}
         frontmatterOpen={fmOpen}
@@ -1502,9 +1531,15 @@ export default function App() {
                 className={`editor-scroll${sourceViewOpen ? ' source-off' : ''}`}
                 ref={scrollRef}
               >
-                <div className="doc-page" style={{ zoom: zoom / 100 }}>
+                <div
+                  className="doc-page"
+                  style={{
+                    zoom: zoom / 100,
+                    ...(mdPageWidthPx ? { '--md-page-width': `${mdPageWidthPx}px` } : {}),
+                  }}
+                >
                   {fmOpen && <FrontmatterPanel value={fmText} onChange={onFrontmatterChange} />}
-                  <EditorContent editor={editor} />
+                  <EditorContent editor={editor} onClick={followEditorLink} />
                 </div>
               </div>
               {sourceViewOpen && (

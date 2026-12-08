@@ -606,6 +606,10 @@ export const hu = {
   appSavedLateEditsPending: 'Mentve. A mentés közben végzett módosítások még nincsenek mentve.',
   appSaveLateEditsLost:
     'Mentve, de a mentés közben végzett módosítások egy részét nem sikerült megőrizni. Ellenőrizd a munkafüzetet, és végezd el őket újra.',
+  appSaveApplyCutShort:
+    'Mentve. Egy módosítás nem válaszolt, ezért megszakadt, így lehet, hogy csak egy része került a fájlba. Ellenőrizze a munkafüzetet, és végezze el újra a módosítást.',
+  appApplyCutShort:
+    'Egy módosítás nem válaszolt, ezért megszakadt. Ellenőrizze a munkafüzetet, majd próbálja újra.',
   appSaveWindowBlocked: 'Mentés… Próbáld újra, amikor a mentés befejeződött.',
   appSaveFailed: 'Nem sikerült menteni a munkafüzetet.',
   appCfRuleUnsaveable:
@@ -682,6 +686,9 @@ export const hu = {
     'A képletek újraszámolódtak a módosításaid alapján — {count} képlet gyorsítótárazott értéket tartott meg (a tartalék motorból hiányzó függvények).',
   appRecalcDone:
     'A képletek újraszámolódtak a módosításaid alapján ({count} cella, tartalék motor).',
+  appReadOnlyIndexing: 'Írásvédett előnézet a lapvédelem ellenőrzése közben.',
+  appReadOnlyMetadataFailed:
+    'A lapvédelmet nem sikerült előzetesen ellenőrizni. A munkalap az indexelés végéig írásvédett.',
   appIndexing: 'Indexelés: {name} ({rows} sor kész).',
   appStreamingRows: 'Betöltés: {name} ({rows} sor érhető el).',
   appLoadRangeFailed: 'Nem sikerült betölteni a látható tartományt.',
@@ -1473,6 +1480,9 @@ export const hu = {
   appFindTitle: 'Keresés és kijelölés ⌘F',
   appReplace: 'Csere',
   appGoTo: 'Ugrás',
+  appModeReady: 'Kész',
+  appModeEnter: 'Beírás',
+  appModeEdit: 'Szerkesztés',
   appInsertCells: 'Cellák beszúrása…',
   appDeleteCells: 'Cellák törlése…',
   appProtectedCellBlocked:

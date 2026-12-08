@@ -628,6 +628,10 @@ export const pt = {
     'Salvo. As alterações feitas durante o salvamento ainda não foram salvas.',
   appSaveLateEditsLost:
     'Salvo, mas não foi possível manter algumas alterações feitas durante o salvamento. Verifique a pasta de trabalho e faça-as novamente.',
+  appSaveApplyCutShort:
+    'Salvo. Uma alteração parou de responder e foi interrompida, então só parte dela pode estar no arquivo. Verifique a pasta de trabalho e refaça a alteração.',
+  appApplyCutShort:
+    'Uma alteração parou de responder e foi interrompida. Verifique a pasta de trabalho e tente novamente.',
   appSaveWindowBlocked: 'Salvando… Tente novamente quando o salvamento terminar.',
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
@@ -703,6 +707,10 @@ export const pt = {
     'Fórmulas recalculadas com base nas suas edições — {count} mantiveram valores em cache (funções ausentes no mecanismo de fallback).',
   appRecalcDone:
     'Fórmulas recalculadas com base nas suas edições ({count} células, mecanismo de fallback).',
+  appReadOnlyIndexing:
+    'Pré-visualização somente leitura enquanto a proteção da planilha é verificada.',
+  appReadOnlyMetadataFailed:
+    'Não foi possível verificar antecipadamente a proteção da planilha. A edição estará disponível após a indexação.',
   appIndexing: 'Indexando {name}: {rows} linhas prontas.',
   appStreamingRows: 'Carregando {name} por streaming: {rows} linhas disponíveis.',
   appLoadRangeFailed: 'Não foi possível carregar o intervalo visível.',
@@ -1492,6 +1500,9 @@ export const pt = {
   appFindTitle: 'Localizar e Selecionar ⌘F',
   appReplace: 'Substituir',
   appGoTo: 'Ir para',
+  appModeReady: 'Pronto',
+  appModeEnter: 'Inserir',
+  appModeEdit: 'Editar',
   appInsertCells: 'Inserir células…',
   appDeleteCells: 'Excluir células…',
   appProtectedCellBlocked:

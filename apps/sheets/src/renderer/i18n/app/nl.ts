@@ -624,6 +624,10 @@ export const nl = {
     'Opgeslagen. Wijzigingen die tijdens het opslaan zijn gemaakt, zijn nog niet opgeslagen.',
   appSaveLateEditsLost:
     'Opgeslagen, maar sommige wijzigingen die tijdens het opslaan zijn gemaakt, konden niet worden behouden. Controleer de werkmap en breng ze opnieuw aan.',
+  appSaveApplyCutShort:
+    'Opgeslagen. Een wijziging reageerde niet meer en is afgebroken, dus mogelijk staat maar een deel ervan in het bestand. Controleer de werkmap en voer de wijziging opnieuw uit.',
+  appApplyCutShort:
+    'Een wijziging reageerde niet meer en is afgebroken. Controleer de werkmap en probeer het opnieuw.',
   appSaveWindowBlocked: 'Opslaan… Probeer het opnieuw wanneer het opslaan is voltooid.',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
@@ -701,6 +705,9 @@ export const nl = {
     'Formules opnieuw berekend op basis van uw bewerkingen — {count} behielden waarden uit de cache (functies die de terugvalengine mist).',
   appRecalcDone:
     'Formules opnieuw berekend op basis van uw bewerkingen ({count} cellen, terugvalengine).',
+  appReadOnlyIndexing: 'Alleen-lezenvoorbeeld terwijl de bladbeveiliging wordt gecontroleerd.',
+  appReadOnlyMetadataFailed:
+    'De bladbeveiliging kon niet vooraf worden gecontroleerd. Bewerken kan zodra het blad is geïndexeerd.',
   appIndexing: '{name} wordt geïndexeerd: {rows} rijen gereed.',
   appStreamingRows: '{name} wordt streamend geladen: {rows} rijen beschikbaar.',
   appLoadRangeFailed: 'Kan het zichtbare bereik niet laden.',
@@ -1488,6 +1495,9 @@ export const nl = {
   appFindTitle: 'Zoeken en selecteren ⌘F',
   appReplace: 'Vervangen',
   appGoTo: 'Ga naar',
+  appModeReady: 'Gereed',
+  appModeEnter: 'Invoeren',
+  appModeEdit: 'Bewerken',
   appInsertCells: 'Cellen invoegen…',
   appDeleteCells: 'Cellen verwijderen…',
   appProtectedCellBlocked:

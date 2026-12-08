@@ -638,6 +638,10 @@ export const de = {
     'Gespeichert. Während des Speicherns vorgenommene Änderungen sind noch nicht gespeichert.',
   appSaveLateEditsLost:
     'Gespeichert, aber einige während des Speicherns vorgenommene Änderungen konnten nicht übernommen werden. Prüfen Sie die Arbeitsmappe und nehmen Sie sie erneut vor.',
+  appSaveApplyCutShort:
+    'Gespeichert. Eine Änderung reagierte nicht mehr und wurde abgebrochen; nur ein Teil davon ist möglicherweise in der Datei. Prüfen Sie die Arbeitsmappe und nehmen Sie die Änderung erneut vor.',
+  appApplyCutShort:
+    'Eine Änderung reagierte nicht mehr und wurde abgebrochen. Prüfen Sie die Arbeitsmappe und versuchen Sie es dann erneut.',
   appSaveWindowBlocked:
     'Wird gespeichert… Versuchen Sie es erneut, sobald das Speichern abgeschlossen ist.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
@@ -717,6 +721,9 @@ export const de = {
   appRecalcPartial:
     'Formeln anhand Ihrer Bearbeitungen neu berechnet — {count} behielten zwischengespeicherte Werte (Funktionen, die dem Ersatzmodul fehlen).',
   appRecalcDone: 'Formeln anhand Ihrer Bearbeitungen neu berechnet ({count} Zellen, Ersatzmodul).',
+  appReadOnlyIndexing: 'Schreibgeschützte Vorschau, während der Blattschutz geprüft wird.',
+  appReadOnlyMetadataFailed:
+    'Der Blattschutz konnte nicht vorab gelesen werden. Bis zum Ende der Indizierung ist das Blatt schreibgeschützt.',
   appIndexing: '{name} wird indiziert: {rows} Zeilen bereit.',
   appStreamingRows: '{name} wird gestreamt: {rows} Zeilen verfügbar.',
   appLoadRangeFailed: 'Der sichtbare Bereich kann nicht geladen werden.',
@@ -1508,6 +1515,9 @@ export const de = {
   appFindTitle: 'Suchen und Auswählen ⌘F',
   appReplace: 'Ersetzen',
   appGoTo: 'Gehe zu',
+  appModeReady: 'Bereit',
+  appModeEnter: 'Eingeben',
+  appModeEdit: 'Bearbeiten',
   appInsertCells: 'Zellen einfügen…',
   appDeleteCells: 'Zellen löschen…',
   appProtectedCellBlocked:

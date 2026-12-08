@@ -649,6 +649,10 @@ export const fr = {
     "Enregistré. Les modifications effectuées pendant l'enregistrement ne sont pas encore enregistrées.",
   appSaveLateEditsLost:
     "Enregistré, mais certaines modifications effectuées pendant l'enregistrement n'ont pas pu être conservées. Vérifiez le classeur et refaites-les.",
+  appSaveApplyCutShort:
+    'Enregistré. Une modification ne répondait plus et a été interrompue ; seule une partie peut se trouver dans le fichier. Vérifiez le classeur et refaites la modification.',
+  appApplyCutShort:
+    'Une modification ne répondait plus et a été interrompue. Vérifiez le classeur, puis réessayez.',
   appSaveWindowBlocked: "Enregistrement… Réessayez une fois l'enregistrement terminé.",
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
@@ -727,6 +731,10 @@ export const fr = {
     'Formules recalculées selon vos modifications — {count} ont conservé leurs valeurs en cache (fonctions absentes du moteur de secours).',
   appRecalcDone:
     'Formules recalculées selon vos modifications ({count} cellules, moteur de secours).',
+  appReadOnlyIndexing:
+    'Aperçu en lecture seule pendant la vérification de la protection de la feuille.',
+  appReadOnlyMetadataFailed:
+    'Impossible de vérifier la protection de la feuille à l’avance. La feuille reste en lecture seule jusqu’à la fin de l’indexation.',
   appIndexing: 'Indexation de {name} : {rows} lignes prêtes.',
   appStreamingRows: 'Chargement en flux de {name} : {rows} lignes disponibles.',
   appLoadRangeFailed: 'Impossible de charger la zone visible.',
@@ -1518,6 +1526,9 @@ export const fr = {
   appFindTitle: 'Rechercher et sélectionner ⌘F',
   appReplace: 'Remplacer',
   appGoTo: 'Atteindre',
+  appModeReady: 'Prêt',
+  appModeEnter: 'Entrer',
+  appModeEdit: 'Modifier',
   appInsertCells: 'Insérer des cellules…',
   appDeleteCells: 'Supprimer des cellules…',
   appProtectedCellBlocked:

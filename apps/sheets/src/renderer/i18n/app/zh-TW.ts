@@ -520,6 +520,9 @@ export const zhTW = {
   appSavedLateEditsPending: '已儲存。儲存期間所做的變更尚未儲存。',
   appSaveLateEditsLost:
     '已儲存，但儲存期間所做的部分變更未能保留。請檢查活頁簿並重新進行這些變更。',
+  appSaveApplyCutShort:
+    '已儲存。一項停止回應的變更已被中斷，檔案中可能只包含其中一部分。請檢查活頁簿並重新進行該變更。',
+  appApplyCutShort: '一項停止回應的變更已被中斷。請檢查活頁簿後再試一次。',
   appSaveWindowBlocked: '正在儲存…請在儲存完成後重試。',
   appSaveFailed: '無法儲存活頁簿。',
   appCfRuleUnsaveable: '這種設定格式化的條件規則無法儲存到 xlsx——請改用其他規則類型。',
@@ -581,6 +584,8 @@ export const zhTW = {
   appClosureActive: '{count} 個公式即時重新計算（閉包模式）；其餘部分依需求串流載入。',
   appRecalcPartial: '公式已依你的編輯重新計算——{count} 個保留了快取值（後備引擎不支援的函數）。',
   appRecalcDone: '公式已依你的編輯重新計算（{count} 個儲存格，引擎後備）。',
+  appReadOnlyIndexing: '正在檢查工作表保護，暫時只能檢視。',
+  appReadOnlyMetadataFailed: '無法提前檢查工作表保護。工作表完成索引後即可編輯。',
   appIndexing: '正在索引 {name}：{rows} 列就緒。',
   appStreamingRows: '正在串流載入 {name}：{rows} 列可用。',
   appLoadRangeFailed: '無法載入可見範圍。',
@@ -1358,6 +1363,9 @@ export const zhTW = {
   appFindTitle: '尋找與選取 ⌘F',
   appReplace: '取代',
   appGoTo: '到',
+  appModeReady: '就緒',
+  appModeEnter: '輸入',
+  appModeEdit: '編輯',
   appInsertCells: '插入儲存格…',
   appDeleteCells: '刪除儲存格…',
   appProtectedCellBlocked:

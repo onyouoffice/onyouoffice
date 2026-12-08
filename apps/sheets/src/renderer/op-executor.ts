@@ -107,6 +107,8 @@ import {
   applyAiTableRowDelete,
 } from './workbook-ops'
 import type { ChartEditData, ShapeEditChanges } from './WorkbookVisuals'
+import { settledWithin } from './save-scheduler'
+import { noteApplyProgress, setApplyProgressSink } from './apply-progress'
 
 export type PlannedOp = StructuralChange['op']
 
@@ -152,6 +154,10 @@ interface OpRun {
   /// intermediate commit points of multi-step handlers): a throw before any
   /// call really is "unchanged".
   readonly markApplied: () => void
+  /// Called after every await: throws once a save abandoned this batch, so it
+  /// stops before writing into the session the save reopened; otherwise it
+  /// counts as progress.
+  readonly checkpoint: () => void
   readonly userFacing: boolean
 }
 
@@ -211,6 +217,7 @@ export async function prefetchOpImages(
     }
     const size = await measureImage(dataUrl)
     imageData.set(op.path, { dataUrl, mediaType, ...size })
+    noteApplyProgress()
   }
   return imageData
 }
@@ -360,11 +367,103 @@ function planTargetSheets(plan: ChangePlan): Set<string> {
  */
 let applyQueue: Promise<void> = Promise.resolve()
 
-/// Resolves once every apply queued so far has finished. A save waits on it:
-/// a batch still running when the save read the journal would land half in
-/// the file and half in the session the save retires.
-export function appliesSettled(): Promise<void> {
-  return applyQueue
+/// One change batch in the apply queue.
+interface QueuedApply {
+  abandoned: boolean
+  /// when an await inside the batch last came back or something applied
+  lastProgress: number
+  /// something in the batch already changed the workbook
+  anyApplied: boolean
+  /// releases the undo batching and the bulk-undo gate the batch holds
+  settleUndo: (() => void) | null
+  readonly release: () => void
+  readonly released: Promise<void>
+}
+
+/** Thrown at a checkpoint of a batch a save abandoned. */
+export class ApplyAbandonedError extends Error {}
+
+let runningApply: QueuedApply | null = null
+
+function newQueuedApply(): QueuedApply {
+  let release = (): void => undefined
+  const released = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return {
+    abandoned: false,
+    lastProgress: Date.now(),
+    anyApplied: false,
+    settleUndo: null,
+    release,
+    released,
+  }
+}
+
+// Sidecar loops inside a batch step report progress here (apply-progress.ts).
+setApplyProgressSink(() => {
+  if (runningApply) runningApply.lastProgress = Date.now()
+})
+
+/// What the caller of an abandoned batch is told, at the moment it is
+/// abandoned: the stalled await may never come back, and a caller waiting
+/// for it (the MCP command queue, the save after an AI run) would wait for
+/// good. What applied before the stall is in the workbook, and the save that
+/// abandoned the batch reopens the tab, so no undo reaches it.
+function abandonedOutcome(entry: QueuedApply): ApplyOutcome {
+  const reason = t('appApplyCutShort')
+  return entry.anyApplied
+    ? { ok: false, reason, partiallyApplied: true, undoDropped: true }
+    : { ok: false, reason }
+}
+
+function checkpointFor(entry: QueuedApply): () => void {
+  return () => {
+    if (entry.abandoned) throw new ApplyAbandonedError(t('appApplyCutShort'))
+    entry.lastProgress = Date.now()
+  }
+}
+
+function abandonApply(entry: QueuedApply): void {
+  entry.abandoned = true
+  entry.settleUndo?.()
+  if (runningApply === entry) runningApply = null
+  // the next queued batch (and any save waiting) goes on without it
+  entry.release()
+}
+
+/**
+ * What a save waits on before it reads the journal: a batch still running
+ * then would land half in the file and half in the session the save retires.
+ * It waits for every queued batch, except
+ * that a running batch with no progress for `stallMs` (no await came back,
+ * nothing applied) is abandoned. Without that, one batch stalled on a picture
+ * download or a sidecar read held the save gate for good. The abandoned batch
+ * stops at its next checkpoint; what it applied before stalling stays in the
+ * workbook and is saved.
+ */
+export async function waitForApplies(stallMs: number, pollMs = 1000): Promise<AppliesWaited> {
+  const waited: AppliesWaited = { abandoned: false, partlyApplied: false }
+  for (;;) {
+    const tail = applyQueue
+    if (await settledWithin(tail, pollMs)) {
+      if (tail === applyQueue) return waited
+      continue
+    }
+    const running = runningApply
+    if (running && Date.now() - running.lastProgress >= stallMs) {
+      abandonApply(running)
+      waited.abandoned = true
+      if (running.anyApplied) waited.partlyApplied = true
+    }
+  }
+}
+
+export interface AppliesWaited {
+  /** a stalled batch was given up on */
+  abandoned: boolean
+  /** and part of it had already changed the workbook */
+  partlyApplied: boolean
 }
 
 export function applyChangePlan(
@@ -375,40 +474,56 @@ export function applyChangePlan(
   // One apply at a time: the undo batch and aiBulkUndoGate are not reentrant,
   // and the async prechecks yield — a ribbon click landing during an AI apply
   // (or a second click during a delete precheck) must wait its turn.
-  const run = applyQueue.then(() => applyChangePlanNow(plan, ctx, options))
-  applyQueue = run.then(
+  const entry = newQueuedApply()
+  const run = applyQueue.then(() => {
+    entry.lastProgress = Date.now()
+    runningApply = entry
+    return applyChangePlanNow(plan, ctx, options, entry)
+  })
+  const done = run.then(
     () => undefined,
     () => undefined,
   )
-  return run
+  void done.then(() => {
+    if (runningApply === entry) runningApply = null
+  })
+  applyQueue = Promise.race([done, entry.released])
+  return Promise.race([run, entry.released.then(() => abandonedOutcome(entry))])
 }
 
 async function applyChangePlanNow(
   plan: ChangePlan,
   ctx: OpExecutorContext,
   options: ApplyPlanOptions,
+  entry: QueuedApply,
 ): Promise<ApplyOutcome> {
   const { runtime, workbook, state, lazyWorkbookRef, setMessage, setPendingEdits } = ctx
+  const checkpoint = checkpointFor(entry)
   const plannedOps = plan.structuralChanges.map((structural) => structural.op)
   const notices: string[] = []
   let imageData: Map<string, LoadedImage>
   try {
     imageData = await prefetchOpImages(plannedOps)
+    checkpoint()
     const spanError = await precheckStructuralDeletes(state, workbook, plannedOps)
+    checkpoint()
     if (spanError) throw new Error(options.userFacing ? t('appDeleteSpanFormulas') : spanError)
     for (const sheetId of planTargetSheets(plan)) {
-      if (!(await ensureSheetFileState(state, sheetId, lazyWorkbookRef))) {
-        throw new Error(t('appProtectionNeedsIndexed'))
-      }
+      const ready = await ensureSheetFileState(state, sheetId, lazyWorkbookRef)
+      checkpoint()
+      if (!ready) throw new Error(t('appProtectionNeedsIndexed'))
     }
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appCannotReadImage')
+    // an abandoned batch is not the tab's news any more: the save said it
+    if (entry.abandoned) return { ok: false, reason }
     setMessage(reason)
     return { ok: false, reason }
   }
   const stale = options.verifyBeforeApply?.()
   if (stale) return stale
   const undoBatch = beginUndoBatch(runtime)
+  entry.settleUndo = () => undoBatch.settle()
   let anyApplied = false
   try {
     // Structural and layout changes go through the same facade commands as
@@ -447,7 +562,10 @@ async function applyChangePlanNow(
       notices,
       markApplied: () => {
         anyApplied = true
+        entry.anyApplied = true
+        entry.lastProgress = Date.now()
       },
+      checkpoint,
       userFacing: options.userFacing ?? false,
     }
     // Checked for the whole batch BEFORE anything applies — a mid-loop
@@ -455,7 +573,10 @@ async function applyChangePlanNow(
     if (workbookStructureLocked(state) && plannedOps.some((op) => SHEET_LIFECYCLE_OPS.has(op.op))) {
       throw new Error(t('appWorkbookStructureLocked'))
     }
-    for (const op of plannedOps) await executeOp(op, run)
+    for (const op of plannedOps) {
+      await executeOp(op, run)
+      checkpoint()
+    }
     setPendingEdits(journalSize(state.editJournal))
     // Streaming mode: formulas in this batch may reference file cells the
     // engine does not hold — load & pin them first so the formulas compute
@@ -474,10 +595,11 @@ async function applyChangePlanNow(
           state.closure.pinned,
         )
       }
-      if (
-        streamedNeeds.size > 0 &&
-        !(await pinStreamedPrecedents(runtime, lazyWorkbookRef, streamedNeeds))
-      ) {
+      const pinned =
+        streamedNeeds.size === 0 ||
+        (await pinStreamedPrecedents(runtime, lazyWorkbookRef, streamedNeeds))
+      checkpoint()
+      if (!pinned) {
         throw new Error(
           'The cells referenced by the formulas could not be loaded from the streamed workbook — ' +
             'the formulas were not written; retry in a moment.',
@@ -527,6 +649,9 @@ async function applyChangePlanNow(
     return notices.length > 0 ? { ok: true, notices } : { ok: true }
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : t('appApplyTxFailed')
+    // the caller already has abandonedOutcome; the tab's message and edit
+    // count belong to the session the save reopened
+    if (entry.abandoned) return abandonedOutcome(entry)
     setMessage(reason)
     // Settle here, not just in finally: the return value is computed first,
     // and a budget-dropped batch must not advertise the ⌘Z rollback.
@@ -537,6 +662,47 @@ async function applyChangePlanNow(
   } finally {
     undoBatch.settle()
   }
+}
+
+/// applyRangeInLoadedChunks with the batch's checkpoint between chunks: each
+/// loaded chunk counts as progress, and an abandoned batch writes no more.
+/// A writing pass marks each chunk applied (a later chunk may be where the
+/// batch stalls, and what landed so far is a partial apply); a reading pass
+/// (copy source, sort keys) leaves the workbook as it was and marks nothing.
+async function chunksChecked(
+  run: OpRun,
+  writes: boolean,
+  ...args: Parameters<typeof applyRangeInLoadedChunks>
+): Promise<void> {
+  const [runtime, lazyWorkbookRef, worksheet, bounds, applyChunk, setMessage, options] = args
+  await applyRangeInLoadedChunks(
+    runtime,
+    lazyWorkbookRef,
+    worksheet,
+    bounds,
+    (chunk) => {
+      run.checkpoint()
+      applyChunk(chunk)
+      if (writes) run.markApplied()
+    },
+    setMessage,
+    options,
+  )
+  run.checkpoint()
+}
+
+function applyChunksChecked(
+  run: OpRun,
+  ...args: Parameters<typeof applyRangeInLoadedChunks>
+): Promise<void> {
+  return chunksChecked(run, true, ...args)
+}
+
+function readChunksChecked(
+  run: OpRun,
+  ...args: Parameters<typeof applyRangeInLoadedChunks>
+): Promise<void> {
+  return chunksChecked(run, false, ...args)
 }
 
 /** One structural / layout / range-level op against the live workbook. */
@@ -649,7 +815,7 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     }
     setPendingEdits(journalSize(state.editJournal))
   } else if (op.op === 'add_chart') {
-    await insertAiChartVisual(ctx.visualContext(), runtime, state, op)
+    await insertAiChartVisual(ctx.visualContext(), runtime, state, op, run.checkpoint)
   } else if (op.op === 'add_shape') {
     insertAiShapeVisual(ctx.visualContext(), runtime, state, op)
   } else if (op.op === 'edit_shape') {
@@ -679,7 +845,9 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (!op.protected && current?.hasPassword) {
       // A stale sidecar may report a password without its hash: fail closed.
       if (!current.password) throw new Error(t('appProtectedWithPassword'))
-      if (!(await verifySheetPassword(op.password ?? '', current.password))) {
+      const verified = await verifySheetPassword(op.password ?? '', current.password)
+      run.checkpoint()
+      if (!verified) {
         throw new Error(t('appProtectionWrongPassword'))
       }
     }
@@ -688,7 +856,10 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const password = !op.protected
       ? null
       : op.password
-        ? await hashSheetPassword(op.password)
+        ? await hashSheetPassword(op.password).then((hash) => {
+            run.checkpoint()
+            return hash
+          })
         : current?.protected
           ? current.password
           : null
@@ -792,7 +963,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // is loaded first so the clear lands on real cells and the edit
     // journal records it; preloaded workbooks clear in one command.
     const targetSheet = sheetById(op.sheetId)
-    await applyRangeInLoadedChunks(
+    await applyChunksChecked(
+      run,
       runtime,
       lazyWorkbookRef,
       targetSheet,
@@ -1004,7 +1176,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       refresh()
       return
     }
-    await applyRangeInLoadedChunks(
+    await applyChunksChecked(
+      run,
       runtime,
       lazyWorkbookRef,
       targetSheet,
@@ -1095,6 +1268,7 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
             setMessage,
           )
         : null
+    run.checkpoint()
     if (directSource) {
       for (let row = 0; row < directSource.length; row += 1) {
         const rowIn = directSource[row]
@@ -1109,7 +1283,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       }
     }
     if (!directSource)
-      await applyRangeInLoadedChunks(
+      await readChunksChecked(
+        run,
         runtime,
         lazyWorkbookRef,
         sourceSheet,
@@ -1232,7 +1407,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const copyWritesFormulas =
       carriedFormulas.size > 0 ||
       (!filtered && sourceCells.some((row) => row?.some((cell) => cell.f !== null)))
-    await applyRangeInLoadedChunks(
+    await applyChunksChecked(
+      run,
       runtime,
       lazyWorkbookRef,
       targetSheet,
@@ -1298,7 +1474,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // only the formula cells, one command per chunk — non-formula
     // cells, including rich text, are never touched.
     const targetSheet = sheetById(op.sheetId)
-    await applyRangeInLoadedChunks(
+    await applyChunksChecked(
+      run,
       runtime,
       lazyWorkbookRef,
       targetSheet,
@@ -1363,7 +1540,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     // Spaces trimmed, line breaks kept — same convention as the find
     // dialog (lazy-find.ts) so chunk replaces agree with per-cell ones.
     const trimSpaces = (s: string): string => s.replace(/^ +/g, '').replace(/ +$/g, '')
-    await applyRangeInLoadedChunks(
+    await applyChunksChecked(
+      run,
       runtime,
       lazyWorkbookRef,
       targetSheet,
@@ -1440,7 +1618,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const sortCells: SortCell[][] = Array.from({ length: sortHeight }, () =>
       Array.from({ length: sortWidth }, (): SortCell => ({ v: null, t: null, rich: false })),
     )
-    await applyRangeInLoadedChunks(
+    await readChunksChecked(
+      run,
       runtime,
       lazyWorkbookRef,
       targetSheet,
@@ -1495,7 +1674,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       .map((sourceIndex, target) => ({ sourceIndex, target }))
       .filter((entry) => entry.sourceIndex !== entry.target)
     if (movedRows.length > 0) {
-      await applyRangeInLoadedChunks(
+      await applyChunksChecked(
+        run,
         runtime,
         lazyWorkbookRef,
         targetSheet,
@@ -1577,10 +1757,9 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       })
     }
   } else {
-    ctx.chartEditRef.current(
-      op.chartPath,
-      await buildAiChartEdit(ctx.visualContext(), state, workbook, op),
-    )
+    const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
+    run.checkpoint()
+    ctx.chartEditRef.current(op.chartPath, edit)
   }
   run.markApplied()
 }

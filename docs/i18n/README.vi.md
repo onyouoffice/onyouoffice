@@ -13,7 +13,7 @@
 
 Bạn hình dung. Các agent của bạn sẽ làm ra.
 
-![Phiên bản 0.9.3 beta](https://img.shields.io/badge/version-0.9.3%20beta-2A7F62)
+![Phiên bản 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
 ![Giấy phép AGPL-3.0 hoặc thương mại](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Nền tảng macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

@@ -70,3 +70,30 @@ export function shouldRunSaveTick(s: SaveTickState): boolean {
   if (s.kind === 'recovery' && (s.restoredFromRecovery || s.automaticRecoveryDisabled)) return false
   return true
 }
+
+/**
+ * How long a change batch may go without any progress (no await came back,
+ * nothing applied) before a save gives up on it (op-executor waitForApplies).
+ * A slow batch that keeps moving, such as a fill loading chunk after chunk,
+ * is never cut; one stalled on a picture download or a sidecar read is.
+ * Above the sidecar's own 30-second request timeout, so a slow single read
+ * fails on its own before the save gives up on the batch.
+ */
+export const APPLY_STALL_MS = 45_000
+
+/** Resolves true once `pending` settles, or false if `ms` pass first. */
+export function settledWithin(pending: Promise<unknown>, ms: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), ms)
+    pending.then(
+      () => {
+        clearTimeout(timer)
+        resolve(true)
+      },
+      () => {
+        clearTimeout(timer)
+        resolve(true)
+      },
+    )
+  })
+}

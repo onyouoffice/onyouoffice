@@ -13,7 +13,7 @@
 
 你負責想像，代理程式幫你完成。
 
-![版本 0.9.3 測試版](https://img.shields.io/badge/version-0.9.3%20beta-2A7F62)
+![版本 0.9.4 測試版](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
 ![授權 AGPL-3.0 或商業授權](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![平台 macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
