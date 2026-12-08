@@ -45,7 +45,7 @@ export interface McpSheetHandlers {
   saveTo: (
     path: string,
     overwrite: boolean,
-  ) => Promise<{ ok: boolean; path?: string; error?: string }>
+  ) => Promise<{ ok: boolean; path?: string; error?: string; lateEditsLost?: true; lateEditsPending?: true }>
 }
 
 export function installSheetsMcpBridge(handlers: McpSheetHandlers): () => void {
@@ -190,6 +190,24 @@ export function installSheetsMcpBridge(handlers: McpSheetHandlers): () => void {
           // a refused save must surface as an error so the agent keeps its session and can retry
           if (!saved.ok) {
             reply(false, undefined, saved.error ?? 'the spreadsheet could not be saved')
+            return
+          }
+          // written, but without edits made while it was saving: not a finished file
+          if (saved.lateEditsLost) {
+            reply(
+              false,
+              undefined,
+              'the file was written, but changes made while it was saving were lost; check the workbook, redo them and save again',
+            )
+            return
+          }
+          // written, but edits made meanwhile are still pending: closing now would drop them
+          if (saved.lateEditsPending) {
+            reply(
+              false,
+              undefined,
+              'the file was written, but changes made while it was saving are not saved yet; save again',
+            )
             return
           }
           reply(true, saved)

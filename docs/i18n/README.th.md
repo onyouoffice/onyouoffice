@@ -13,7 +13,7 @@
 
 จินตนาการไว้ แล้วเอเจนต์ของคุณจะสร้างขึ้นมาให้
 
-![เวอร์ชัน 0.9.2 เบตา](https://img.shields.io/badge/version-0.9.2%20beta-2A7F62)
+![เวอร์ชัน 0.9.3 เบตา](https://img.shields.io/badge/version-0.9.3%20beta-2A7F62)
 ![สัญญาอนุญาต AGPL-3.0 หรือเชิงพาณิชย์](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![แพลตฟอร์ม macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

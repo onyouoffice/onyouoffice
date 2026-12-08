@@ -634,6 +634,12 @@ export const de = {
   appSaveCanceled: 'Speichern abgebrochen.',
   appSavedCopy: 'Kopie gespeichert: {path}',
   appSaved: 'Gespeichert.',
+  appSavedLateEditsPending:
+    'Gespeichert. Während des Speicherns vorgenommene Änderungen sind noch nicht gespeichert.',
+  appSaveLateEditsLost:
+    'Gespeichert, aber einige während des Speicherns vorgenommene Änderungen konnten nicht übernommen werden. Prüfen Sie die Arbeitsmappe und nehmen Sie sie erneut vor.',
+  appSaveWindowBlocked:
+    'Wird gespeichert… Versuchen Sie es erneut, sobald das Speichern abgeschlossen ist.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
     'Diese Regel für bedingte Formatierung kann nicht in xlsx gespeichert werden — verwenden Sie einen anderen Regeltyp.',

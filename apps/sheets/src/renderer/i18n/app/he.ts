@@ -538,6 +538,10 @@ export const he = {
   appSaveCanceled: 'השמירה בוטלה.',
   appSavedCopy: 'נשמר עותק: {path}',
   appSaved: 'נשמר.',
+  appSavedLateEditsPending: 'נשמר. שינויים שביצעתם במהלך השמירה עדיין לא נשמרו.',
+  appSaveLateEditsLost:
+    'נשמר, אך חלק מהשינויים שביצעתם במהלך השמירה אבדו. בדקו את חוברת העבודה ובצעו אותם שוב.',
+  appSaveWindowBlocked: 'שומר… נסו שוב לאחר סיום השמירה.',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
   appSaveErrMultiSelectList:

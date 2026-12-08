@@ -527,6 +527,10 @@ export const zh = {
   appSaveCanceled: '保存已取消。',
   appSavedCopy: '已另存一份副本：{path}',
   appSaved: '已保存。',
+  appSavedLateEditsPending: '已保存。保存期间所做的更改尚未保存。',
+  appSaveLateEditsLost:
+    '已保存，但保存期间所做的部分更改未能保留。请检查工作簿并重新进行这些更改。',
+  appSaveWindowBlocked: '正在保存…请在保存完成后重试。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到 xlsx——请换用其他规则类型。',
   appSaveErrMultiSelectList: '多选列表验证无法保存到 xlsx——请先删除该规则再保存。',

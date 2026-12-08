@@ -517,6 +517,10 @@ export const zhTW = {
   appSaveCanceled: '儲存已取消。',
   appSavedCopy: '已另存一份副本：{path}',
   appSaved: '已儲存。',
+  appSavedLateEditsPending: '已儲存。儲存期間所做的變更尚未儲存。',
+  appSaveLateEditsLost:
+    '已儲存，但儲存期間所做的部分變更未能保留。請檢查活頁簿並重新進行這些變更。',
+  appSaveWindowBlocked: '正在儲存…請在儲存完成後重試。',
   appSaveFailed: '無法儲存活頁簿。',
   appCfRuleUnsaveable: '這種設定格式化的條件規則無法儲存到 xlsx——請改用其他規則類型。',
   appSaveErrMultiSelectList: '多選清單驗證無法儲存到 xlsx——請先刪除該規則再儲存。',

@@ -13,7 +13,7 @@
 
 דמיינו את זה. הסוכנים שלכם ייצרו את זה.
 
-![גרסה 0.9.2 בטא](https://img.shields.io/badge/version-0.9.2%20beta-2A7F62)
+![גרסה 0.9.3 בטא](https://img.shields.io/badge/version-0.9.3%20beta-2A7F62)
 ![רישיון AGPL-3.0 או מסחרי](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![פלטפורמות macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 

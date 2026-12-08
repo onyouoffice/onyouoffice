@@ -26,6 +26,7 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
   toSaveCellImageAdds,
+  type EditJournal,
 } from './edit-journal'
 import {
   activeCsvSheet,
@@ -45,8 +46,11 @@ import { COORDINATE_SHIFTING_OPS } from './formula-cached-fallback'
 import { t } from './i18n/locale'
 import { abortStagedEditsTransfer, stageEditsForSave, type StagedEdits } from './save-edits-staging'
 import { showToast } from './toast-bus'
+import { uncarriedJournalSignature } from './save-window-gate'
+import { journalSuppression } from './univer-state'
 import { captureUndoCarry, hasPendingUndoCarry, stashUndoCarry } from './undo-carry'
 import {
+  applyJournalOverlay,
   collectCfStates,
   getScrollAnchor,
   collectDefinedNamesState,
@@ -81,6 +85,9 @@ export interface SaveContext {
    * claiming nothing is hidden.
    */
   redactionStates?: () => readonly SheetRedactionState[] | null
+  /** whether the marks differ from what the file was opened with; the save
+      window compares only such changes, not the file's own marks arriving */
+  redactionsPending?: () => boolean
   /**
    * Slicer panels to persist as OOXML parts on this save, null when the
    * session changed nothing slicer-related (any file parts stay
@@ -419,6 +426,11 @@ export interface SaveOutcome {
    * treating it as a failed save.
    */
   reason?: 'no-edits'
+  /** the file was written, but edits made while it was saving are not in it */
+  lateEditsLost?: true
+  /** the file was written; cell edits made while it was saving are carried
+      as pending edits and need another save */
+  lateEditsPending?: true
 }
 
 /**
@@ -429,6 +441,11 @@ export interface SaveOutcome {
  * explicitTarget: MCP save_sheet — a dialog-free Save As to an exact path
  * (main enforces the overwrite policy; the request carries it). Callers pass
  * mode 'save-as' with it.
+ *
+ * The tab reopens on the written file after a save, and only plain cell
+ * edits made meanwhile are carried over. The save compares everything else
+ * before and after (save-window-gate.ts) and reports a loss instead of
+ * "Saved". Change batches wait for the save (App.tsx).
  */
 export async function handleSave(
   ctx: SaveContext,
@@ -475,7 +492,14 @@ export async function handleSave(
     return { ok: false }
   }
   const edits = toSaveEdits(state.editJournal)
-  const cellsAtSave = snapshotJournalCells(state.editJournal)
+  // What the reopen carries (late cell edits) and what it cannot: anything
+  // else that moves from here on is lost with the old session.
+  const atSave: SaveWindowBaseline = {
+    cells: snapshotJournalCells(state.editJournal),
+    uncarried: uncarriedSignature(state),
+    outside: outsideJournalSignature(ctx),
+    live: liveDirtySignature(ctx, state),
+  }
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
   const structuralOps = toSaveStructuralOps(state.editJournal)
   const chartEdits = toSaveChartEdits(state.editJournal)
@@ -881,18 +905,20 @@ export async function handleSave(
       // pending stash means the previous reopen has not finished its undo
       // bookkeeping, so the stack is not capturable yet either.
       stashUndoCarry(
-        sheetStructureOps.length === 0 && !hasPendingUndoCarry()
+        // an edit the reopen cannot keep must not stay redoable/undoable
+        // against a file that never saw it
+        sheetStructureOps.length === 0 &&
+          !hasPendingUndoCarry() &&
+          uncarriedSignature(state) === atSave.uncarried &&
+          outsideJournalSignature(ctx) === atSave.outside &&
+          liveDirtySignature(ctx, state) === atSave.live
           ? captureUndoCarry(ctx.univerRef.current, result.file.sha256)
           : null,
       )
       ctx.stashViewRestore(viewAtSave)
-      if (!(await reopenCarryingLateEdits(ctx, state, cellsAtSave, result.file))) {
-        return { ok: false }
-      }
-      const saved = t('appSaved')
-      ctx.setMessage(saved)
-      if (!quiet) showToast(saved)
-      return { ok: true, ...(result.file.path !== undefined ? { path: result.file.path } : {}) }
+      const late = await reopenCarryingLateEdits(ctx, state, atSave, result.file)
+      if (late === null) return { ok: false }
+      return reportSaved(ctx, quiet, late, 'appSaved', result.file)
     }
     // Two-phase saves reopen twice with structural entanglement; v1 does not
     // carry undo history across them (and clears any stale stash).
@@ -943,32 +969,28 @@ export async function handleSave(
       if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
       if (second.canceled) {
         ctx.stashViewRestore(viewAtSave)
-        if (!(await reopenCarryingLateEdits(ctx, state, cellsAtSave, result.file))) {
-          return { ok: false }
-        }
+        const late = await reopenCarryingLateEdits(ctx, state, atSave, result.file)
+        if (late === null) return { ok: false }
         ctx.setMessage(t('appSaveSecondCanceled'))
-        return { ok: false }
+        if (late === 'lost') reportLateEditsLost()
+        return { ok: false, ...(late === 'lost' ? { lateEditsLost: true as const } : {}) }
       }
       ctx.stashViewRestore(viewAtSave)
-      if (!(await reopenCarryingLateEdits(ctx, state, cellsAtSave, second.file))) {
-        return { ok: false }
-      }
-      const saved = t('appSavedTwoPhase')
-      ctx.setMessage(saved)
-      if (!quiet) showToast(saved)
-      return { ok: true, ...(second.file.path !== undefined ? { path: second.file.path } : {}) }
+      const late = await reopenCarryingLateEdits(ctx, state, atSave, second.file)
+      if (late === null) return { ok: false }
+      return reportSaved(ctx, quiet, late, 'appSavedTwoPhase', second.file)
     } catch (error: unknown) {
       if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
       ctx.stashViewRestore(viewAtSave)
-      if (!(await reopenCarryingLateEdits(ctx, state, cellsAtSave, result.file))) {
-        return { ok: false }
-      }
+      const late = await reopenCarryingLateEdits(ctx, state, atSave, result.file)
+      if (late === null) return { ok: false }
       const failed = t('appSaveSecondFailed', {
         reason: error instanceof Error ? error.message : String(error),
       })
       ctx.setMessage(failed)
       if (!quiet) showToast(failed, 'error')
-      return { ok: false }
+      if (late === 'lost') reportLateEditsLost()
+      return { ok: false, ...(late === 'lost' ? { lateEditsLost: true as const } : {}) }
     }
   } catch (error: unknown) {
     // The save may have failed before consuming the chunked transfer (e.g.
@@ -982,22 +1004,167 @@ export async function handleSave(
   }
 }
 
+function uncarriedSignature(state: LazyWorkbookState): string {
+  return uncarriedJournalSignature(state.editJournal, {
+    fileVisuals: state.file.visuals,
+    protectedRanges: state.sheetProtectedRanges,
+  })
+}
+
+/// The journal as a save request took it, for telling afterwards what the
+/// user changed while the save ran.
+interface SaveWindowBaseline {
+  readonly cells: JournalCellSnapshot
+  readonly uncarried: string
+  readonly outside: string
+  readonly live: string
+}
+
+/// The journal only flags a sheet's filter, conditional formats, validation
+/// and notes, the defined names and the tab order as changed; the save reads
+/// their content live. A second change to an already flagged one leaves the
+/// journal as it was, so the content itself is compared too.
+function liveDirtySignature(ctx: SaveContext, state: LazyWorkbookState): string {
+  try {
+    const runtime = ctx.univerRef.current
+    return JSON.stringify([
+      // Criteria only. The range grows by itself when a value lands under
+      // it (a lazy chunk loading), and the hidden rows follow the criteria.
+      collectFilterStates(runtime, state).map((entry) => [
+        entry.sheetId,
+        entry.filter ? entry.filter.columns : null,
+      ]),
+      collectCfStates(runtime, state),
+      collectDvStates(runtime, state),
+      collectNoteStates(runtime, state),
+      collectDefinedNamesState(runtime, state),
+      runtime?.univerAPI
+        .getActiveWorkbook()
+        ?.getSheets()
+        .map((sheet) => sheet.getSheetId()) ?? null,
+    ])
+  } catch {
+    return ''
+  }
+}
+
+/// Pending work the App keeps outside the journal (withheld-cell marks,
+/// slicer panels, external-link changes): none of it survives the reopen.
+function outsideJournalSignature(ctx: SaveContext): string {
+  try {
+    const marks = ctx.redactionsPending
+      ? ctx.redactionsPending()
+        ? ctx.redactionStates?.()
+        : null
+      : ctx.redactionStates?.()
+    return JSON.stringify([
+      marks ?? null,
+      ctx.slicerState?.() ?? null,
+      ctx.externalLinkOps?.() ?? null,
+    ])
+  } catch {
+    return ''
+  }
+}
+
+/// 'clean': the file holds everything; 'pending': late cell edits were
+/// carried and still need a save; 'lost': something changed during the save
+/// that neither the file nor the reopened session holds.
+type LateEdits = 'clean' | 'pending' | 'lost'
+
 /// Cells edited while the save IPC was in flight were not in the request;
 /// the swapped-in session must keep them pending (and show them: range
-/// installs overlay the journal) or the reopen silently drops them.
+/// installs overlay the journal) or the reopen silently drops them. Nothing
+/// else is carried, which the save window keeps from happening: whatever
+/// slipped past it is reported instead of silently dropped. Null when the
+/// reopen failed or the tab moved on.
 async function reopenCarryingLateEdits(
   ctx: SaveContext,
   state: LazyWorkbookState,
-  cellsAtSave: JournalCellSnapshot,
+  atSave: SaveWindowBaseline,
   file: WorkbookFile,
-): Promise<boolean> {
-  if ((await ctx.openLazyWorkbook(file, { continueChat: true })) === false) return false
+): Promise<LateEdits | null> {
+  // read before the reopen, which resets the App's own pending state
+  const outsideMoved =
+    outsideJournalSignature(ctx) !== atSave.outside ||
+    liveDirtySignature(ctx, state) !== atSave.live
+  if ((await ctx.openLazyWorkbook(file, { continueChat: true })) === false) return null
+  // Read after the reopen: the old journal takes edits until the swap.
+  let lost = outsideMoved || uncarriedSignature(state) !== atSave.uncarried
   const next = ctx.lazyWorkbookRef.current
-  if (!next || next === state) return true
-  if (carryLateJournalCells(state.editJournal, cellsAtSave, next.editJournal) > 0) {
-    ctx.setPendingEdits?.(journalSize(next.editJournal))
+  if (!next || next === state) return lost ? 'lost' : 'clean'
+  // A sheet added this session got its saved id from the file; find it by
+  // the name it was saved under.
+  const savedSheetId = (sheetId: string): string | undefined => {
+    const added = state.editJournal.sheets.added.get(sheetId)
+    if (!added) return sheetId
+    const named = next.file.sheets.filter((sheet) => sheet.name === added.name)
+    return named.length === 1 ? named[0]?.id : undefined
   }
-  return true
+  const carried = carryLateJournalCells(state.editJournal, atSave.cells, next.editJournal, {
+    savedSheetId,
+    onLeftOut: () => {
+      lost = true
+    },
+  })
+  if (carried > 0) {
+    ctx.setPendingEdits?.(journalSize(next.editJournal))
+    showCarriedCells(ctx, next.editJournal)
+  }
+  return lost ? 'lost' : carried > 0 ? 'pending' : 'clean'
+}
+
+/// The reopen installed the grid from the written file before the late
+/// cells were carried into the new journal, so they would stay out of sight
+/// until the next save wrote them. Draw them now; the journal already holds
+/// them, so the writes are not recorded again.
+function showCarriedCells(ctx: SaveContext, journal: EditJournal): void {
+  const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
+  if (!workbook) return
+  const suppressed = journalSuppression.active
+  journalSuppression.active = true
+  try {
+    for (const sheetId of journal.cells.keys()) {
+      const worksheet = workbook.getSheetBySheetId(sheetId)
+      if (!worksheet) continue
+      applyJournalOverlay(worksheet, journal, {
+        startRow: 0,
+        startColumn: 0,
+        endRow: worksheet.getMaxRows() - 1,
+        endColumn: worksheet.getMaxColumns() - 1,
+      })
+    }
+  } catch {
+    // display only: the cells are pending in the journal either way
+  } finally {
+    journalSuppression.active = suppressed
+  }
+}
+
+function reportLateEditsLost(): void {
+  // loud even for a quiet save: the user has to redo these edits
+  showToast(t('appSaveLateEditsLost'), 'error')
+}
+
+/// The status a completed save leaves. "Saved" only when the file holds
+/// everything the grid shows.
+function reportSaved(
+  ctx: SaveContext,
+  quiet: boolean | 'first-save',
+  late: LateEdits,
+  savedKey: 'appSaved' | 'appSavedTwoPhase',
+  file: WorkbookFile,
+): SaveOutcome {
+  const path = file.path !== undefined ? { path: file.path } : {}
+  if (late === 'lost') {
+    ctx.setMessage(t('appSaveLateEditsLost'))
+    reportLateEditsLost()
+    return { ok: true, lateEditsLost: true, ...path }
+  }
+  const message = late === 'pending' ? t('appSavedLateEditsPending') : t(savedKey)
+  ctx.setMessage(message)
+  if (!quiet) showToast(message)
+  return { ok: true, ...(late === 'pending' ? { lateEditsPending: true as const } : {}), ...path }
 }
 
 /// Errors thrown by main-process handlers arrive wrapped as

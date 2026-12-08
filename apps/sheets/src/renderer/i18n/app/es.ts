@@ -626,6 +626,11 @@ export const es = {
   appSaveCanceled: 'Guardado cancelado.',
   appSavedCopy: 'Copia guardada: {path}',
   appSaved: 'Guardado.',
+  appSavedLateEditsPending:
+    'Guardado. Los cambios realizados durante el guardado aún no se han guardado.',
+  appSaveLateEditsLost:
+    'Guardado, pero no se pudieron conservar algunos cambios realizados durante el guardado. Revise el libro y vuelva a hacerlos.',
+  appSaveWindowBlocked: 'Guardando… Inténtelo de nuevo cuando termine el guardado.',
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
     'Esta regla de formato condicional no se puede guardar en xlsx — use otro tipo de regla.',

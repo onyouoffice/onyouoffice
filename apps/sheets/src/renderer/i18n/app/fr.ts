@@ -645,6 +645,11 @@ export const fr = {
   appSaveCanceled: 'Enregistrement annulé.',
   appSavedCopy: 'Copie enregistrée : {path}',
   appSaved: 'Enregistré.',
+  appSavedLateEditsPending:
+    "Enregistré. Les modifications effectuées pendant l'enregistrement ne sont pas encore enregistrées.",
+  appSaveLateEditsLost:
+    "Enregistré, mais certaines modifications effectuées pendant l'enregistrement n'ont pas pu être conservées. Vérifiez le classeur et refaites-les.",
+  appSaveWindowBlocked: "Enregistrement… Réessayez une fois l'enregistrement terminé.",
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
     'Cette règle de mise en forme conditionnelle ne peut pas être enregistrée en xlsx — utilisez un autre type de règle.',

@@ -586,6 +586,10 @@ export const ms = {
   appSaveCanceled: 'Penyimpanan dibatalkan.',
   appSavedCopy: 'Salinan disimpan: {path}',
   appSaved: 'Disimpan.',
+  appSavedLateEditsPending: 'Disimpan. Perubahan yang anda buat semasa penyimpanan belum disimpan.',
+  appSaveLateEditsLost:
+    'Disimpan, tetapi sebahagian perubahan yang anda buat semasa penyimpanan tidak dapat dikekalkan. Semak buku kerja dan buat semula perubahan itu.',
+  appSaveWindowBlocked: 'Menyimpan… Cuba lagi selepas penyimpanan selesai.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
     'Peraturan pemformatan bersyarat ini tidak boleh disimpan ke xlsx — gunakan jenis peraturan lain.',

@@ -593,6 +593,10 @@ export const ko = {
   appSaveCanceled: '저장을 취소했습니다.',
   appSavedCopy: '사본을 저장했습니다: {path}',
   appSaved: '저장했습니다.',
+  appSavedLateEditsPending: '저장했습니다. 저장하는 동안 바꾼 내용은 아직 저장되지 않았습니다.',
+  appSaveLateEditsLost:
+    '저장했지만 저장하는 동안 바꾼 내용 일부를 유지하지 못했습니다. 통합 문서를 확인하고 다시 적용하세요.',
+  appSaveWindowBlocked: '저장하는 중입니다. 저장이 끝난 뒤 다시 시도하세요.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',
