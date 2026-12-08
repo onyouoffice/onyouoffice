@@ -630,6 +630,10 @@ export const es = {
     'Guardado. Los cambios realizados durante el guardado aún no se han guardado.',
   appSaveLateEditsLost:
     'Guardado, pero no se pudieron conservar algunos cambios realizados durante el guardado. Revise el libro y vuelva a hacerlos.',
+  appSaveApplyCutShort:
+    'Guardado. Un cambio dejó de responder y se interrumpió, así que puede que solo una parte esté en el archivo. Revise el libro y vuelva a hacer el cambio.',
+  appApplyCutShort:
+    'Un cambio dejó de responder y se interrumpió. Revise el libro y vuelva a intentarlo.',
   appSaveWindowBlocked: 'Guardando… Inténtelo de nuevo cuando termine el guardado.',
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
@@ -705,6 +709,10 @@ export const es = {
   appRecalcPartial:
     'Fórmulas recalculadas según sus ediciones — {count} conservaron valores en caché (funciones que faltan en el motor de reserva).',
   appRecalcDone: 'Fórmulas recalculadas según sus ediciones ({count} celdas, motor de reserva).',
+  appReadOnlyIndexing:
+    'Vista previa de solo lectura mientras se comprueba la protección de la hoja.',
+  appReadOnlyMetadataFailed:
+    'No se pudo comprobar la protección de la hoja de forma anticipada. Podrás editarla cuando termine la indexación.',
   appIndexing: 'Indexando {name}: {rows} filas listas.',
   appStreamingRows: 'Cargando {name} por streaming: {rows} filas disponibles.',
   appLoadRangeFailed: 'No se puede cargar el rango visible.',
@@ -1494,6 +1502,9 @@ export const es = {
   appFindTitle: 'Buscar y seleccionar ⌘F',
   appReplace: 'Reemplazar',
   appGoTo: 'Ir a',
+  appModeReady: 'Listo',
+  appModeEnter: 'Introducir',
+  appModeEdit: 'Modificar',
   appInsertCells: 'Insertar celdas…',
   appDeleteCells: 'Eliminar celdas…',
   appProtectedCellBlocked:

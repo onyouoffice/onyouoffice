@@ -1105,4 +1105,9 @@ contextBridge.exposeInMainWorld('aiOfficeTabs', tabsApi)
 exposeAgentPanelApi()
 
 // open documents dragged from the OS anywhere over Home or the tab strip
-installDropOpenBridge()
+installDropOpenBridge((target) => {
+  if (!(target instanceof Element)) return undefined
+  return (
+    target.closest('[data-docs-drop-tab-id]')?.getAttribute('data-docs-drop-tab-id') ?? undefined
+  )
+})

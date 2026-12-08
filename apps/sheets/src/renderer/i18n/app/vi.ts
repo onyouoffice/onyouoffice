@@ -580,6 +580,10 @@ export const vi = {
   appSavedLateEditsPending: 'Đã lưu. Các thay đổi bạn thực hiện trong khi lưu chưa được lưu.',
   appSaveLateEditsLost:
     'Đã lưu, nhưng không thể giữ lại một số thay đổi bạn thực hiện trong khi lưu. Hãy kiểm tra sổ làm việc và thực hiện lại.',
+  appSaveApplyCutShort:
+    'Đã lưu. Một thay đổi đã ngừng phản hồi và bị dừng giữa chừng, nên tệp có thể chỉ chứa một phần. Hãy kiểm tra sổ làm việc và thực hiện lại thay đổi.',
+  appApplyCutShort:
+    'Một thay đổi đã ngừng phản hồi và bị dừng giữa chừng. Hãy kiểm tra sổ làm việc rồi thử lại.',
   appSaveWindowBlocked: 'Đang lưu… Hãy thử lại khi lưu xong.',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
@@ -656,6 +660,9 @@ export const vi = {
     'Các công thức được tính toán lại từ các chỉnh sửa của bạn — {count} công thức giữ lại giá trị đệm (các hàm mà công cụ dự phòng còn thiếu).',
   appRecalcDone:
     'Các công thức đã được tính toán lại từ các chỉnh sửa của bạn ({count} ô, công cụ dự phòng).',
+  appReadOnlyIndexing: 'Chỉ xem trong khi kiểm tra chế độ bảo vệ trang tính.',
+  appReadOnlyMetadataFailed:
+    'Không thể kiểm tra trước chế độ bảo vệ trang tính. Bạn có thể chỉnh sửa sau khi lập chỉ mục xong.',
   appIndexing: 'Đang lập chỉ mục {name}: {rows} hàng đã sẵn sàng.',
   appStreamingRows: 'Đang tải theo luồng {name}: {rows} hàng khả dụng.',
   appLoadRangeFailed: 'Không thể tải vùng hiển thị.',
@@ -1439,6 +1446,9 @@ export const vi = {
   appFindTitle: 'Tìm & Chọn ⌘F',
   appReplace: 'Thay thế',
   appGoTo: 'Đi tới',
+  appModeReady: 'Sẵn sàng',
+  appModeEnter: 'Nhập',
+  appModeEdit: 'Sửa',
   appInsertCells: 'Chèn ô…',
   appDeleteCells: 'Xóa ô…',
   appProtectedCellBlocked:

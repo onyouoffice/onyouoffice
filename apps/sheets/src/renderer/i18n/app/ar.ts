@@ -562,6 +562,9 @@ export const ar = {
   appSavedLateEditsPending: 'تم الحفظ. التغييرات التي أجريتها أثناء الحفظ لم تُحفظ بعد.',
   appSaveLateEditsLost:
     'تم الحفظ، لكن تعذر الاحتفاظ ببعض التغييرات التي أجريتها أثناء الحفظ. راجع المصنف وأجرِها مجددًا.',
+  appSaveApplyCutShort:
+    'تم الحفظ. توقف تغيير عن الاستجابة فتم إيقافه، لذا قد يكون جزء منه فقط في الملف. تحقق من المصنف وأعد إجراء التغيير.',
+  appApplyCutShort: 'توقف تغيير عن الاستجابة فتم إيقافه. تحقق من المصنف ثم حاول مرة أخرى.',
   appSaveWindowBlocked: 'جارٍ الحفظ… أعد المحاولة بعد انتهاء الحفظ.',
   appSaveFailed: 'يتعذر حفظ المصنف.',
   appCfRuleUnsaveable: 'لا يمكن حفظ قاعدة التنسيق الشرطي هذه في xlsx — استخدم نوع قاعدة آخر.',
@@ -631,6 +634,9 @@ export const ar = {
   appRecalcPartial:
     'أُعيد حساب الصيغ وفق تعديلاتك — احتفظ {count} منها بالقيم المخزنة مؤقتًا (دوال لا يدعمها المحرك الاحتياطي).',
   appRecalcDone: 'أُعيد حساب الصيغ وفق تعديلاتك ({count} خلية، المحرك الاحتياطي).',
+  appReadOnlyIndexing: 'معاينة للقراءة فقط أثناء التحقق من حماية الورقة.',
+  appReadOnlyMetadataFailed:
+    'تعذرت قراءة حماية الورقة مبكرًا. العرض للقراءة فقط حتى تكتمل فهرسة الورقة.',
   appIndexing: 'جارٍ فهرسة {name}: {rows} صفًا جاهزًا.',
   appStreamingRows: 'جارٍ تحميل {name} بالبث: {rows} صفًا متاحًا.',
   appLoadRangeFailed: 'يتعذر تحميل النطاق المرئي.',
@@ -1412,6 +1418,9 @@ export const ar = {
   appFindTitle: 'بحث وتحديد ⌘F',
   appReplace: 'استبدال',
   appGoTo: 'الانتقال إلى',
+  appModeReady: 'جاهز',
+  appModeEnter: 'إدخال',
+  appModeEdit: 'تحرير',
   appInsertCells: 'إدراج خلايا…',
   appDeleteCells: 'حذف خلايا…',
   appProtectedCellBlocked:

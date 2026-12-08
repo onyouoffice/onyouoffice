@@ -617,6 +617,10 @@ export const tr = {
     'Kaydedildi. Kaydetme sırasında yaptığınız değişiklikler henüz kaydedilmedi.',
   appSaveLateEditsLost:
     'Kaydedildi, ancak kaydetme sırasında yaptığınız bazı değişiklikler korunamadı. Çalışma kitabını kontrol edip bunları yeniden yapın.',
+  appSaveApplyCutShort:
+    'Kaydedildi. Yanıt vermeyi bırakan bir değişiklik yarıda kesildi; dosyada yalnızca bir kısmı olabilir. Çalışma kitabını kontrol edip değişikliği yeniden yapın.',
+  appApplyCutShort:
+    'Yanıt vermeyi bırakan bir değişiklik yarıda kesildi. Çalışma kitabını kontrol edip yeniden deneyin.',
   appSaveWindowBlocked: 'Kaydediliyor… Kaydetme bitince yeniden deneyin.',
   appSaveFailed: 'Çalışma kitabı kaydedilemiyor.',
   appCfRuleUnsaveable:
@@ -693,6 +697,9 @@ export const tr = {
     'Formüller düzenlemelerinize göre yeniden hesaplandı — {count} tanesi önbellek değerini korudu (yedek motorun desteklemediği işlevler).',
   appRecalcDone:
     'Formüller düzenlemelerinize göre yeniden hesaplandı ({count} hücre, yedek motor).',
+  appReadOnlyIndexing: 'Sayfa koruması denetlenirken salt okunur önizleme.',
+  appReadOnlyMetadataFailed:
+    'Sayfa koruması önceden denetlenemedi. Sayfa dizine eklendikten sonra düzenlenebilir.',
   appIndexing: '{name} dizinleniyor: {rows} satır hazır.',
   appStreamingRows: '{name} akışla yükleniyor: {rows} satır kullanılabilir.',
   appLoadRangeFailed: 'Görünür aralık yüklenemiyor.',
@@ -1481,6 +1488,9 @@ export const tr = {
   appFindTitle: 'Bul ve Seç ⌘F',
   appReplace: 'Değiştir',
   appGoTo: 'Git',
+  appModeReady: 'Hazır',
+  appModeEnter: 'Gir',
+  appModeEdit: 'Düzenle',
   appInsertCells: 'Hücre Ekle…',
   appDeleteCells: 'Hücre Sil…',
   appProtectedCellBlocked:

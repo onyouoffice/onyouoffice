@@ -530,6 +530,9 @@ export const zh = {
   appSavedLateEditsPending: '已保存。保存期间所做的更改尚未保存。',
   appSaveLateEditsLost:
     '已保存，但保存期间所做的部分更改未能保留。请检查工作簿并重新进行这些更改。',
+  appSaveApplyCutShort:
+    '已保存。一项停止响应的更改已被中断，文件中可能只包含其中一部分。请检查工作簿并重新进行该更改。',
+  appApplyCutShort: '一项停止响应的更改已被中断。请检查工作簿后重试。',
   appSaveWindowBlocked: '正在保存…请在保存完成后重试。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到 xlsx——请换用其他规则类型。',
@@ -592,6 +595,8 @@ export const zh = {
   appClosureActive: '{count} 个公式实时重算（闭包模式）；其余部分按需流式加载。',
   appRecalcPartial: '公式已按你的编辑重算——{count} 个保留了缓存值（回退引擎不支持的函数）。',
   appRecalcDone: '公式已按你的编辑重算（{count} 个单元格，引擎回退）。',
+  appReadOnlyIndexing: '正在检查工作表保护，暂时只能查看。',
+  appReadOnlyMetadataFailed: '无法提前检查工作表保护。工作表完成索引后即可编辑。',
   appIndexing: '正在索引 {name}：{rows} 行就绪。',
   appStreamingRows: '正在流式加载 {name}：{rows} 行可用。',
   appLoadRangeFailed: '无法加载可见区域。',
@@ -1386,6 +1391,9 @@ export const zh = {
   appFindTitle: '查找和选择 ⌘F',
   appReplace: '替换',
   appGoTo: '定位',
+  appModeReady: '就绪',
+  appModeEnter: '输入',
+  appModeEdit: '编辑',
   appInsertCells: '插入单元格…',
   appDeleteCells: '删除单元格…',
   appProtectedCellBlocked:

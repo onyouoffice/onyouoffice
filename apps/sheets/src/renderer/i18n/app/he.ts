@@ -541,6 +541,9 @@ export const he = {
   appSavedLateEditsPending: 'נשמר. שינויים שביצעתם במהלך השמירה עדיין לא נשמרו.',
   appSaveLateEditsLost:
     'נשמר, אך חלק מהשינויים שביצעתם במהלך השמירה אבדו. בדקו את חוברת העבודה ובצעו אותם שוב.',
+  appSaveApplyCutShort:
+    'נשמר. שינוי הפסיק להגיב ונקטע, ולכן ייתכן שרק חלק ממנו נמצא בקובץ. בדקו את חוברת העבודה ובצעו את השינוי מחדש.',
+  appApplyCutShort: 'שינוי הפסיק להגיב ונקטע. בדקו את חוברת העבודה ונסו שוב.',
   appSaveWindowBlocked: 'שומר… נסו שוב לאחר סיום השמירה.',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
@@ -610,6 +613,9 @@ export const he = {
   appRecalcPartial:
     'הנוסחאות חושבו מחדש לפי העריכות שלך — {count} שמרו על ערכים מהמטמון (פונקציות שחסרות במנוע הגיבוי).',
   appRecalcDone: 'הנוסחאות חושבו מחדש לפי העריכות שלך ({count} תאים, מנוע גיבוי).',
+  appReadOnlyIndexing: 'תצוגה לקריאה בלבד בזמן בדיקת הגנת הגיליון.',
+  appReadOnlyMetadataFailed:
+    'לא ניתן היה לבדוק מראש את הגנת הגיליון. העריכה תתאפשר בתום יצירת האינדקס.',
   appIndexing: 'יוצר אינדקס עבור {name}: {rows} שורות מוכנות.',
   appStreamingRows: 'מזרים את {name}: {rows} שורות זמינות.',
   appLoadRangeFailed: 'לא ניתן לטעון את הטווח הגלוי.',
@@ -1388,6 +1394,9 @@ export const he = {
   appFindTitle: 'חפש ובחר ⌘F',
   appReplace: 'החלף',
   appGoTo: 'עבור אל',
+  appModeReady: 'מוכן',
+  appModeEnter: 'הזנה',
+  appModeEdit: 'עריכה',
   appInsertCells: 'הוסף תאים…',
   appDeleteCells: 'מחק תאים…',
   appProtectedCellBlocked:

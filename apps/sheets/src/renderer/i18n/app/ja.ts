@@ -623,6 +623,10 @@ export const ja = {
   appSavedLateEditsPending: '保存しました。保存中に行った変更はまだ保存されていません。',
   appSaveLateEditsLost:
     '保存しましたが、保存中に行った変更の一部を保持できませんでした。ブックを確認して、もう一度変更してください。',
+  appSaveApplyCutShort:
+    '保存しました。応答しなくなった変更を中断したため、ファイルには一部しか含まれていない可能性があります。ブックを確認して変更をやり直してください。',
+  appApplyCutShort:
+    '応答しなくなった変更を中断しました。ブックを確認してから、もう一度お試しください。',
   appSaveWindowBlocked: '保存中…保存が完了してからもう一度お試しください。',
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
@@ -700,6 +704,9 @@ export const ja = {
   appRecalcPartial:
     '編集に合わせて数式を再計算しました — {count} 個はキャッシュ値を保持しています（フォールバックエンジン未対応の関数）。',
   appRecalcDone: '編集に合わせて数式を再計算しました（{count} 個のセル、エンジンフォールバック）。',
+  appReadOnlyIndexing: 'シートの保護を確認している間は読み取り専用です。',
+  appReadOnlyMetadataFailed:
+    'シートの保護を事前に確認できませんでした。インデックスの作成が完了するまで編集できません。',
   appIndexing: '{name} のインデックスを作成中：{rows} 行が準備できました。',
   appStreamingRows: '{name} をストリーミング読み込み中：{rows} 行が利用可能です。',
   appLoadRangeFailed: '表示範囲を読み込めません。',
@@ -1500,6 +1507,9 @@ export const ja = {
   appFindTitle: '検索と選択 ⌘F',
   appReplace: '置換',
   appGoTo: 'ジャンプ',
+  appModeReady: '準備完了',
+  appModeEnter: '入力',
+  appModeEdit: '編集',
   appInsertCells: 'セルの挿入…',
   appDeleteCells: 'セルの削除…',
   appProtectedCellBlocked:

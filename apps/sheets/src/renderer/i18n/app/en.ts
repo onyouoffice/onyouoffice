@@ -569,6 +569,10 @@ export const en = {
   appSavedLateEditsPending: 'Saved. Changes you made while saving are not saved yet.',
   appSaveLateEditsLost:
     'Saved, but some changes you made while saving could not be kept. Check the workbook and make them again.',
+  appSaveApplyCutShort:
+    'Saved. A change stopped responding and was cut short, so only part of it may be in the file. Check the workbook and redo the change.',
+  appApplyCutShort:
+    'A change stopped responding and was cut short. Check the workbook, then try again.',
   appSaveWindowBlocked: 'Saving… Try again when the save finishes.',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
@@ -643,6 +647,9 @@ export const en = {
   appRecalcPartial:
     'Formulas recalculated from your edits — {count} kept cached values (functions the fallback engine lacks).',
   appRecalcDone: 'Formulas recalculated from your edits ({count} cells, engine fallback).',
+  appReadOnlyIndexing: 'Read-only preview while sheet protection is checked.',
+  appReadOnlyMetadataFailed:
+    'Could not check sheet protection early. Editing is unavailable until the sheet is indexed.',
   appIndexing: 'Indexing {name}: {rows} rows ready.',
   appStreamingRows: 'Streaming {name}: {rows} rows available.',
   appLoadRangeFailed: 'Unable to load the visible range.',
@@ -1425,6 +1432,9 @@ export const en = {
   appFindTitle: 'Find & Select ⌘F',
   appReplace: 'Replace',
   appGoTo: 'Go To',
+  appModeReady: 'Ready',
+  appModeEnter: 'Enter',
+  appModeEdit: 'Edit',
   appInsertCells: 'Insert Cells…',
   appDeleteCells: 'Delete Cells…',
   appProtectedCellBlocked:

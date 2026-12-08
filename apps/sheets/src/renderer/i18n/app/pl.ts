@@ -613,6 +613,10 @@ export const pl = {
     'Zapisano. Zmiany wprowadzone podczas zapisywania nie zostały jeszcze zapisane.',
   appSaveLateEditsLost:
     'Zapisano, ale niektórych zmian wprowadzonych podczas zapisywania nie udało się zachować. Sprawdź skoroszyt i wprowadź je ponownie.',
+  appSaveApplyCutShort:
+    'Zapisano. Zmiana przestała odpowiadać i została przerwana, więc w pliku może być tylko jej część. Sprawdź skoroszyt i wprowadź zmianę ponownie.',
+  appApplyCutShort:
+    'Zmiana przestała odpowiadać i została przerwana. Sprawdź skoroszyt, a następnie spróbuj ponownie.',
   appSaveWindowBlocked: 'Zapisywanie… Spróbuj ponownie po zakończeniu zapisywania.',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
@@ -688,6 +692,9 @@ export const pl = {
     'Formuły przeliczono na podstawie Twoich zmian — {count} zachowało wartości z pamięci podręcznej (funkcje nieobsługiwane przez silnik zastępczy).',
   appRecalcDone:
     'Formuły przeliczono na podstawie Twoich zmian ({count} komórek, silnik zastępczy).',
+  appReadOnlyIndexing: 'Podgląd tylko do odczytu podczas sprawdzania ochrony arkusza.',
+  appReadOnlyMetadataFailed:
+    'Nie udało się wcześniej sprawdzić ochrony arkusza. Edycja będzie możliwa po zakończeniu indeksowania.',
   appIndexing: 'Indeksowanie {name}: {rows} wierszy gotowych.',
   appStreamingRows: 'Ładowanie strumieniowe {name}: dostępnych {rows} wierszy.',
   appLoadRangeFailed: 'Nie można załadować widocznego zakresu.',
@@ -1478,6 +1485,9 @@ export const pl = {
   appFindTitle: 'Znajdź i zaznacz ⌘F',
   appReplace: 'Zamień',
   appGoTo: 'Przejdź do',
+  appModeReady: 'Gotowy',
+  appModeEnter: 'Wprowadź',
+  appModeEdit: 'Edycja',
   appInsertCells: 'Wstaw komórki…',
   appDeleteCells: 'Usuń komórki…',
   appProtectedCellBlocked:

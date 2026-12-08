@@ -590,6 +590,10 @@ export const cs = {
   appSavedLateEditsPending: 'Uloženo. Změny provedené během ukládání ještě uloženy nejsou.',
   appSaveLateEditsLost:
     'Uloženo, ale některé změny provedené během ukládání se nepodařilo zachovat. Zkontrolujte sešit a proveďte je znovu.',
+  appSaveApplyCutShort:
+    'Uloženo. Změna přestala reagovat a byla přerušena, v souboru proto může být jen její část. Zkontrolujte sešit a proveďte změnu znovu.',
+  appApplyCutShort:
+    'Změna přestala reagovat a byla přerušena. Zkontrolujte sešit a zkuste to znovu.',
   appSaveWindowBlocked: 'Ukládá se… Zkuste to znovu, až se ukládání dokončí.',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
@@ -665,6 +669,9 @@ export const cs = {
   appRecalcPartial:
     'Vzorce přepočítány podle vašich úprav — {count} si ponechalo hodnoty z mezipaměti (funkce, které záložní modul nezná).',
   appRecalcDone: 'Vzorce přepočítány podle vašich úprav ({count} buněk, záložní modul).',
+  appReadOnlyIndexing: 'Náhled jen pro čtení během kontroly ochrany listu.',
+  appReadOnlyMetadataFailed:
+    'Ochranu listu se nepodařilo načíst předem. List lze pouze číst, dokud se nedokončí indexování.',
   appIndexing: 'Indexuje se {name}: {rows} řádků připraveno.',
   appStreamingRows: 'Načítá se {name}: {rows} řádků k dispozici.',
   appLoadRangeFailed: 'Nelze načíst viditelnou oblast.',
@@ -1450,6 +1457,9 @@ export const cs = {
   appFindTitle: 'Najít a vybrat ⌘F',
   appReplace: 'Nahradit',
   appGoTo: 'Přejít na',
+  appModeReady: 'Připraven',
+  appModeEnter: 'Zadání',
+  appModeEdit: 'Úpravy',
   appInsertCells: 'Vložit buňky…',
   appDeleteCells: 'Odstranit buňky…',
   appProtectedCellBlocked:

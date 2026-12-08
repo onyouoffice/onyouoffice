@@ -210,8 +210,10 @@ describe('cross-reference and index-entry fields deleted with track changes', ()
       `<w:del w:id="3" ${AT}><w:r><w:delText>OLD</w:delText></w:r></w:del>` +
       '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
     const { block, xml } = await editAndSave(p)
-    expect(block.runs!.some((r) => r.eqLayout?.xml)).toBe(true)
+    // a deletion inside a field result keeps the paragraph protected until it is resolved
+    expect(block.type).toBe('passthrough')
     expect(xml).not.toContain('<w:t>OLD</w:t>')
+    expect(xml).toContain('<w:delText>OLD</w:delText>')
   })
 
   it('a moved-away field keeps w:instrText and w:t, as Word writes it', async () => {
@@ -255,7 +257,8 @@ describe('cross-reference and index-entry fields deleted with track changes', ()
     const { block, xml } = await editAndSave(p, (old) =>
       old.map((r) => (r.eqLayout ? { ...r, del: undefined } : r)),
     )
-    expect(block.runs!.some((r) => r.eqLayout?.xml && r.del)).toBe(true)
+    // a deletion inside a field result keeps the paragraph protected until it is resolved
+    expect(block.type).toBe('passthrough')
     expect(xml).not.toContain('<w:t>OLD</w:t>')
     expect(xml).toContain('<w:delText>OLD</w:delText>')
   })

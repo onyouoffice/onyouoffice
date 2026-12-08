@@ -596,6 +596,9 @@ export const ko = {
   appSavedLateEditsPending: '저장했습니다. 저장하는 동안 바꾼 내용은 아직 저장되지 않았습니다.',
   appSaveLateEditsLost:
     '저장했지만 저장하는 동안 바꾼 내용 일부를 유지하지 못했습니다. 통합 문서를 확인하고 다시 적용하세요.',
+  appSaveApplyCutShort:
+    '저장했습니다. 응답이 멈춘 변경을 중단해서 일부만 파일에 들어갔을 수 있습니다. 통합 문서를 확인하고 변경을 다시 하세요.',
+  appApplyCutShort: '응답이 멈춘 변경을 중단했습니다. 통합 문서를 확인한 뒤 다시 시도하세요.',
   appSaveWindowBlocked: '저장하는 중입니다. 저장이 끝난 뒤 다시 시도하세요.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
@@ -671,6 +674,9 @@ export const ko = {
   appRecalcPartial:
     '편집에 따라 수식을 다시 계산했습니다 — {count}개는 캐시된 값을 유지했습니다(대체 엔진이 지원하지 않는 함수).',
   appRecalcDone: '편집에 따라 수식을 다시 계산했습니다({count}개 셀, 엔진 대체).',
+  appReadOnlyIndexing: '시트 보호를 확인하는 동안에는 읽기 전용입니다.',
+  appReadOnlyMetadataFailed:
+    '시트 보호를 미리 확인하지 못했습니다. 색인 생성이 완료될 때까지 편집할 수 없습니다.',
   appIndexing: '{name}의 인덱스를 만드는 중: {rows}행 준비됨.',
   appStreamingRows: '{name}을(를) 스트리밍하는 중: {rows}행 사용 가능.',
   appLoadRangeFailed: '표시 범위를 로드할 수 없습니다.',
@@ -1470,6 +1476,9 @@ export const ko = {
   appFindTitle: '찾기 및 선택 ⌘F',
   appReplace: '바꾸기',
   appGoTo: '이동',
+  appModeReady: '준비',
+  appModeEnter: '입력',
+  appModeEdit: '편집',
   appInsertCells: '셀 삽입…',
   appDeleteCells: '셀 삭제…',
   appProtectedCellBlocked:

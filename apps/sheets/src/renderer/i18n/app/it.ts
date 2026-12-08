@@ -624,6 +624,10 @@ export const it = {
     'Salvato. Le modifiche apportate durante il salvataggio non sono ancora salvate.',
   appSaveLateEditsLost:
     'Salvato, ma non è stato possibile mantenere alcune modifiche apportate durante il salvataggio. Controlla la cartella di lavoro e apportale di nuovo.',
+  appSaveApplyCutShort:
+    'Salvato. Una modifica ha smesso di rispondere ed è stata interrotta, quindi nel file potrebbe esserci solo una parte. Controlla la cartella di lavoro e ripeti la modifica.',
+  appApplyCutShort:
+    'Una modifica ha smesso di rispondere ed è stata interrotta. Controlla la cartella di lavoro, poi riprova.',
   appSaveWindowBlocked: 'Salvataggio… Riprova al termine del salvataggio.',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
@@ -701,6 +705,9 @@ export const it = {
     'Formule ricalcolate in base alle tue modifiche — {count} hanno mantenuto i valori memorizzati nella cache (funzioni assenti nel motore di fallback).',
   appRecalcDone:
     'Formule ricalcolate in base alle tue modifiche ({count} celle, motore di fallback).',
+  appReadOnlyIndexing: 'Anteprima in sola lettura durante la verifica della protezione del foglio.',
+  appReadOnlyMetadataFailed:
+    'Impossibile verificare in anticipo la protezione del foglio. Sarà possibile modificarlo al termine dell’indicizzazione.',
   appIndexing: 'Indicizzazione di {name}: {rows} righe pronte.',
   appStreamingRows: 'Caricamento in streaming di {name}: {rows} righe disponibili.',
   appLoadRangeFailed: "Impossibile caricare l'intervallo visibile.",
@@ -1492,6 +1499,9 @@ export const it = {
   appFindTitle: 'Trova e seleziona ⌘F',
   appReplace: 'Sostituisci',
   appGoTo: 'Vai a',
+  appModeReady: 'Pronto',
+  appModeEnter: 'Invio',
+  appModeEdit: 'Modifica',
   appInsertCells: 'Inserisci celle…',
   appDeleteCells: 'Elimina celle…',
   appProtectedCellBlocked:

@@ -588,6 +588,10 @@ export const id = {
   appSavedLateEditsPending: 'Disimpan. Perubahan yang Anda buat selama penyimpanan belum disimpan.',
   appSaveLateEditsLost:
     'Disimpan, tetapi sebagian perubahan yang Anda buat selama penyimpanan tidak dapat dipertahankan. Periksa buku kerja dan buat lagi perubahan tersebut.',
+  appSaveApplyCutShort:
+    'Disimpan. Sebuah perubahan berhenti merespons dan dihentikan, jadi mungkin hanya sebagian yang ada di file. Periksa buku kerja dan ulangi perubahan.',
+  appApplyCutShort:
+    'Sebuah perubahan berhenti merespons dan dihentikan. Periksa buku kerja, lalu coba lagi.',
   appSaveWindowBlocked: 'Menyimpan… Coba lagi setelah penyimpanan selesai.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
@@ -662,6 +666,9 @@ export const id = {
   appRecalcPartial:
     'Rumus dihitung ulang dari pengeditan Anda — {count} mempertahankan nilai cache (fungsi yang tidak ada di mesin cadangan).',
   appRecalcDone: 'Rumus dihitung ulang dari pengeditan Anda ({count} sel, mesin cadangan).',
+  appReadOnlyIndexing: 'Pratinjau hanya baca selama perlindungan lembar diperiksa.',
+  appReadOnlyMetadataFailed:
+    'Perlindungan lembar tidak dapat diperiksa lebih awal. Pengeditan tersedia setelah pengindeksan selesai.',
   appIndexing: 'Mengindeks {name}: {rows} baris siap.',
   appStreamingRows: 'Memuat {name} secara streaming: {rows} baris tersedia.',
   appLoadRangeFailed: 'Tidak dapat memuat rentang yang terlihat.',
@@ -1449,6 +1456,9 @@ export const id = {
   appFindTitle: 'Temukan & Pilih ⌘F',
   appReplace: 'Ganti',
   appGoTo: 'Buka',
+  appModeReady: 'Siap',
+  appModeEnter: 'Masukkan',
+  appModeEdit: 'Edit',
   appInsertCells: 'Sisipkan Sel…',
   appDeleteCells: 'Hapus Sel…',
   appProtectedCellBlocked:

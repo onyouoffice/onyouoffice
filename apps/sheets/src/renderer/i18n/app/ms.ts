@@ -589,6 +589,10 @@ export const ms = {
   appSavedLateEditsPending: 'Disimpan. Perubahan yang anda buat semasa penyimpanan belum disimpan.',
   appSaveLateEditsLost:
     'Disimpan, tetapi sebahagian perubahan yang anda buat semasa penyimpanan tidak dapat dikekalkan. Semak buku kerja dan buat semula perubahan itu.',
+  appSaveApplyCutShort:
+    'Disimpan. Satu perubahan berhenti bertindak balas dan dihentikan, jadi mungkin hanya sebahagiannya ada dalam fail. Semak buku kerja dan buat semula perubahan itu.',
+  appApplyCutShort:
+    'Satu perubahan berhenti bertindak balas dan dihentikan. Semak buku kerja, kemudian cuba lagi.',
   appSaveWindowBlocked: 'Menyimpan… Cuba lagi selepas penyimpanan selesai.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
@@ -664,6 +668,9 @@ export const ms = {
   appRecalcPartial:
     'Formula dikira semula daripada suntingan anda — {count} mengekalkan nilai cache (fungsi yang tiada pada enjin sandaran).',
   appRecalcDone: 'Formula dikira semula daripada suntingan anda ({count} sel, enjin sandaran).',
+  appReadOnlyIndexing: 'Pratonton baca sahaja semasa perlindungan helaian disemak.',
+  appReadOnlyMetadataFailed:
+    'Perlindungan helaian tidak dapat disemak lebih awal. Penyuntingan tersedia selepas pengindeksan selesai.',
   appIndexing: 'Mengindeks {name}: {rows} baris sedia.',
   appStreamingRows: 'Menstrim {name}: {rows} baris tersedia.',
   appLoadRangeFailed: 'Tidak dapat memuatkan julat yang kelihatan.',
@@ -1451,6 +1458,9 @@ export const ms = {
   appFindTitle: 'Cari & Pilih ⌘F',
   appReplace: 'Ganti',
   appGoTo: 'Pergi Ke',
+  appModeReady: 'Sedia',
+  appModeEnter: 'Masukkan',
+  appModeEdit: 'Edit',
   appInsertCells: 'Sisip Sel…',
   appDeleteCells: 'Padam Sel…',
   appProtectedCellBlocked:
