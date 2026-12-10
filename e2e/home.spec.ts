@@ -1,20 +1,24 @@
 import { test, expect } from '@playwright/test'
 import { launchShell, closeAndSaveVideo, screenshotPath, expectOnHome, gotoRecent } from './helpers'
+import { TEMPLATES_ENABLED } from '../packages/ui/src/features'
 
 test.describe('home screen', () => {
   test('opens on Home, with Quick start under Recent and the tab bar', async () => {
     const launched = await launchShell({ onboardingSeen: true, videoDir: 'home-basics' })
     const { page } = launched
     try {
-      // Home is the launch view: greeting, the chat composer and Featured templates
+      // Home is the launch view: greeting, the chat composer and, with the template
+      // gallery on (TEMPLATES_ENABLED), Featured templates
       await expectOnHome(page)
       await expect(page.locator('.home-chat-view .hero-title')).toBeVisible()
       await expect(page.locator('.home-chat-view .kb-ask textarea')).toBeVisible()
-      await expect(page.locator('.featured-templates .template-card').first()).toBeVisible()
+      const featured = page.locator('.featured-templates .template-card')
+      if (TEMPLATES_ENABLED) await expect(featured.first()).toBeVisible()
+      else await expect(featured).toHaveCount(0)
       await expect(page.locator('.tab-bar .tab-item.tab-home')).toBeVisible()
       await page.screenshot({ path: screenshotPath('home-overview') })
 
-      // Recent holds Quick start: one AI create card per kind, Open file beside them
+      // Recent holds Quick start: one create card per kind, Open file beside them
       await gotoRecent(page)
       const cards = page.locator('main.content .quick-card')
       await expect(cards).toHaveCount(6)
@@ -22,7 +26,6 @@ test.describe('home screen', () => {
         await expect(cards.nth(index).locator('.quick-sub')).toHaveText(sub)
       }
       await expect(cards.first()).toContainText('Document')
-      await expect(cards.first().locator('.ai-chip')).toHaveText('AI')
       await page.screenshot({ path: screenshotPath('home-recent-quick-start') })
     } finally {
       await closeAndSaveVideo(launched, 'home-basics')
