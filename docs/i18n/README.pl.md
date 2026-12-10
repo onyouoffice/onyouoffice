@@ -71,15 +71,15 @@ W zestawie również: **PDF** (edycja tekstu na stronie, konwersja PDF do Worda,
 <details>
 <summary><b>Obsługiwane formaty</b></summary>
 
-| Format                                         | Obsługa                                                                      |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Natywne otwieranie, edycja i zapis z zachowaniem oryginalnych bajtów         |
-| PDF                                            | Edycja tekstu i obrazów na stronie; konwersja do Worda, Excela, PowerPointa  |
-| Markdown (`.md`), HTML                         | Edycja; eksport do Worda i PDF                                               |
-| `.csv`                                         | Otwieranie w Sheets; Zapisz zapisuje wartości z powrotem do `.csv`           |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Otwieranie jako przekonwertowana kopia `.docx`/`.xlsx`/`.pptx`               |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Otwieranie jako przekonwertowana kopia `.docx`/`.xlsx`/`.pptx`               |
-| `.hwp`, `.hwpx`                                | Otwieranie jako przekonwertowana kopia `.docx`                               |
+| Format                                         | Obsługa                                                                     |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Natywne otwieranie, edycja i zapis z zachowaniem oryginalnych bajtów        |
+| PDF                                            | Edycja tekstu i obrazów na stronie; konwersja do Worda, Excela, PowerPointa |
+| Markdown (`.md`), HTML                         | Edycja; eksport do Worda i PDF                                              |
+| `.csv`                                         | Otwieranie w Sheets; Zapisz zapisuje wartości z powrotem do `.csv`          |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Otwieranie jako przekonwertowana kopia `.docx`/`.xlsx`/`.pptx`              |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Otwieranie jako przekonwertowana kopia `.docx`/`.xlsx`/`.pptx`              |
+| `.hwp`, `.hwpx`                                | Otwieranie jako przekonwertowana kopia `.docx`                              |
 
 Przekonwertowane kopie powstają na Twoim komputerze; oryginalny plik nigdy nie jest zmieniany. Konwersja działa w jedną stronę i może utracić funkcje, które ma format źródłowy, a których nie ma OOXML; w przypadku większości formatów najpierw pojawia się prośba o potwierdzenie.
 
@@ -87,11 +87,11 @@ Przekonwertowane kopie powstają na Twoim komputerze; oryginalny plik nigdy nie 
 
 ## Pobieranie
 
-| Platforma                      | Wymagania                                             | Pobieranie                                                                                  |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Najnowszy `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
-| **Windows** (x64)              | Windows 10+                                           | [Najnowszy instalator `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Najnowsze pakiety](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
+| Platforma                      | Wymagania                                             | Pobieranie                                                                                |
+| ------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Najnowszy `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)              | Windows 10+                                           | [Najnowszy instalator `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Najnowsze pakiety](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 Pierwsze wydania nie są jeszcze podpisane cyfrowo. W macOS otwórz aplikację raz, a następnie przejdź do **Ustawienia systemowe → Prywatność i ochrona** (System Settings → Privacy & Security) i wybierz **Otwórz mimo to** (Open Anyway) (w macOS 14 i starszych działa też kliknięcie aplikacji prawym przyciskiem i wybranie **Otwórz** (Open)). W systemie Windows wybierz **More info → Run anyway**, gdy pojawi się SmartScreen. Każde wydanie zawiera plik `SHA256SUMS` do sprawdzenia pobranych plików.
 

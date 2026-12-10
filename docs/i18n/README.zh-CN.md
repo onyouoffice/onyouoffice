@@ -71,15 +71,15 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 <details>
 <summary><b>支持的格式</b></summary>
 
-| 格式                                           | 支持情况                                                      |
-| ---------------------------------------------- | ------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | 原生打开、编辑和保存，按字节保留原文件                        |
-| PDF                                            | 在页面中编辑文本和图片；转换为 Word、Excel、PowerPoint        |
-| Markdown (`.md`), HTML                         | 编辑；导出为 Word 和 PDF                                      |
-| `.csv`                                         | 在 Sheets 中打开；保存时将值写回 `.csv`                       |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开                   |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开                   |
-| `.hwp`, `.hwpx`                                | 以转换后的 `.docx` 副本打开                                   |
+| 格式                                           | 支持情况                                               |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| `.docx`, `.xlsx`, `.pptx`                      | 原生打开、编辑和保存，按字节保留原文件                 |
+| PDF                                            | 在页面中编辑文本和图片；转换为 Word、Excel、PowerPoint |
+| Markdown (`.md`), HTML                         | 编辑；导出为 Word 和 PDF                               |
+| `.csv`                                         | 在 Sheets 中打开；保存时将值写回 `.csv`                |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开            |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开            |
+| `.hwp`, `.hwpx`                                | 以转换后的 `.docx` 副本打开                            |
 
 转换后的副本在你的电脑上生成，原文件绝不会被修改。转换是单向的，源格式中有而 OOXML 中没有的功能可能会丢失；大多数格式会先显示确认提示。
 
@@ -87,11 +87,11 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 
 ## 下载
 
-| 平台                           | 系统要求                                              | 下载                                                                             |
-| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
+| 平台                           | 系统要求                                              | 下载                                                                               |
+| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
 | **Windows** (x64)              | Windows 10 及以上                                     | [最新 `.exe` 安装程序](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新软件包](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新软件包](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 最初的几个版本尚未进行代码签名。在 macOS 上，先打开一次应用，然后前往 **系统设置 → 隐私与安全性**（System Settings → Privacy & Security），选择 **仍要打开**（Open Anyway）（在 macOS 14 及更早版本上，也可以右键点按应用并选择 **打开**（Open））。在 Windows 上，出现 SmartScreen 时选择 **More info → Run anyway**。每个版本都附带一个 `SHA256SUMS` 文件，用于校验你下载的文件。
 

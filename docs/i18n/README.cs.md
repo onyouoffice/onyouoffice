@@ -71,15 +71,15 @@ Součástí je také: **PDF** (úprava textu přímo na stránce, převod PDF do
 <details>
 <summary><b>Podporované formáty</b></summary>
 
-| Formát                                         | Podpora                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| `.docx`, `.xlsx`, `.pptx`                      | Nativní otevření, úprava a uložení se zachováním původních bajtů         |
-| PDF                                            | Úprava textu a obrázků na stránce; převod do Wordu, Excelu, PowerPointu  |
-| Markdown (`.md`), HTML                         | Úprava; export do Wordu a PDF                                            |
-| `.csv`                                         | Otevření v Sheets; Uložit zapíše hodnoty zpět do `.csv`                  |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Otevření jako převedená kopie `.docx`/`.xlsx`/`.pptx`                    |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Otevření jako převedená kopie `.docx`/`.xlsx`/`.pptx`                    |
-| `.hwp`, `.hwpx`                                | Otevření jako převedená kopie `.docx`                                    |
+| Formát                                         | Podpora                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Nativní otevření, úprava a uložení se zachováním původních bajtů        |
+| PDF                                            | Úprava textu a obrázků na stránce; převod do Wordu, Excelu, PowerPointu |
+| Markdown (`.md`), HTML                         | Úprava; export do Wordu a PDF                                           |
+| `.csv`                                         | Otevření v Sheets; Uložit zapíše hodnoty zpět do `.csv`                 |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Otevření jako převedená kopie `.docx`/`.xlsx`/`.pptx`                   |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Otevření jako převedená kopie `.docx`/`.xlsx`/`.pptx`                   |
+| `.hwp`, `.hwpx`                                | Otevření jako převedená kopie `.docx`                                   |
 
 Převedené kopie vznikají ve vašem počítači; původní soubor se nikdy nemění. Převod je jednosměrný a může vynechat funkce, které zdrojový formát má, ale OOXML ne; u většiny formátů se nejprve zobrazí potvrzení.
 
@@ -87,11 +87,11 @@ Převedené kopie vznikají ve vašem počítači; původní soubor se nikdy nem
 
 ## Stažení
 
-| Platforma                      | Požadavky                                             | Stažení                                                                                  |
-| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Nejnovější `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| Platforma                      | Požadavky                                             | Stažení                                                                                    |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Nejnovější `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 | **Windows** (x64)              | Windows 10+                                           | [Nejnovější instalátor `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nejnovější balíčky](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nejnovější balíčky](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 První vydání zatím nejsou podepsaná. V macOS aplikaci jednou otevřete, pak přejděte do **Nastavení systému → Soukromí a zabezpečení** (System Settings → Privacy & Security) a zvolte **Open Anyway** (v macOS 14 a starších funguje také kliknout na aplikaci pravým tlačítkem a zvolit **Otevřít** (Open)). Když se ve Windows objeví SmartScreen, zvolte **More info → Run anyway**. Každé vydání obsahuje soubor `SHA256SUMS` pro kontrolu staženého souboru.
 

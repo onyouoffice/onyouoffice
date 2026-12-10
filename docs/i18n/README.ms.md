@@ -87,11 +87,11 @@ Salinan yang ditukar dibuat pada mesin anda; fail asal tidak pernah diubah. Penu
 
 ## Muat turun
 
-| Platform                       | Keperluan                                             | Muat turun                                                                                |
-| ------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
-| **Windows** (x64)              | Windows 10+                                           | [Pemasang `.exe` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)     |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Pakej terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| Platform                       | Keperluan                                             | Muat turun                                                                            |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Windows** (x64)              | Windows 10+                                           | [Pemasang `.exe` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Pakej terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 Keluaran pertama belum ditandatangani kod. Pada macOS, buka aplikasi sekali, kemudian pergi ke **System Settings → Privacy & Security** dan pilih **Open Anyway** (pada macOS 14 dan versi lebih awal, klik kanan aplikasi dan pilih **Open** juga boleh). Pada Windows, pilih **More info → Run anyway** apabila SmartScreen muncul. Setiap keluaran menyertakan fail `SHA256SUMS` untuk menyemak muat turun anda.
 

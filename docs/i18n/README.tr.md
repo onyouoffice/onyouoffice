@@ -71,15 +71,15 @@ Ayrıca şunlar da var: **PDF** (sayfadaki metni düzenleme, PDF'yi cihazda Word
 <details>
 <summary><b>Desteklenen biçimler</b></summary>
 
-| Biçim                                          | Destek                                                                       |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Yerel olarak açma, düzenleme ve kaydetme; orijinal baytlar korunur           |
+| Biçim                                          | Destek                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Yerel olarak açma, düzenleme ve kaydetme; orijinal baytlar korunur            |
 | PDF                                            | Sayfadaki metni ve görselleri düzenleme; Word, Excel, PowerPoint'e dönüştürme |
-| Markdown (`.md`), HTML                         | Düzenleme; Word ve PDF'ye aktarma                                            |
-| `.csv`                                         | Sheets'te açma; Kaydet, değerleri `.csv` dosyasına geri yazar                |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Dönüştürülmüş `.docx`/`.xlsx`/`.pptx` kopyası olarak açma                    |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Dönüştürülmüş `.docx`/`.xlsx`/`.pptx` kopyası olarak açma                    |
-| `.hwp`, `.hwpx`                                | Dönüştürülmüş `.docx` kopyası olarak açma                                    |
+| Markdown (`.md`), HTML                         | Düzenleme; Word ve PDF'ye aktarma                                             |
+| `.csv`                                         | Sheets'te açma; Kaydet, değerleri `.csv` dosyasına geri yazar                 |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Dönüştürülmüş `.docx`/`.xlsx`/`.pptx` kopyası olarak açma                     |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Dönüştürülmüş `.docx`/`.xlsx`/`.pptx` kopyası olarak açma                     |
+| `.hwp`, `.hwpx`                                | Dönüştürülmüş `.docx` kopyası olarak açma                                     |
 
 Dönüştürülmüş kopyalar bilgisayarınızda oluşturulur; orijinal dosya asla değiştirilmez. Dönüştürme tek yönlüdür ve kaynak biçimde bulunup OOXML'de bulunmayan özellikleri kaybedebilir; çoğu biçim önce onay ister.
 
@@ -87,11 +87,11 @@ Dönüştürülmüş kopyalar bilgisayarınızda oluşturulur; orijinal dosya as
 
 ## Uygulamayı indirin
 
-| Platform                       | Gereksinimler                                         | İndir                                                                                    |
-| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [En son `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
-| **Windows** (x64)              | Windows 10+                                           | [En son `.exe` yükleyici](https://github.com/onyouoffice/onyouoffice/releases/latest)    |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [En son paketler](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| Platform                       | Gereksinimler                                         | İndir                                                                                 |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [En son `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| **Windows** (x64)              | Windows 10+                                           | [En son `.exe` yükleyici](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [En son paketler](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
 İlk sürümler henüz kod imzalı değil. macOS'te uygulamayı bir kez açın, ardından **Sistem Ayarları → Gizlilik ve Güvenlik** (System Settings → Privacy & Security) bölümüne gidin ve **Open Anyway** seçeneğini seçin (macOS 14 ve öncesinde uygulamaya sağ tıklayıp **Aç** (Open) seçeneğini seçmek de işe yarar). Windows'ta SmartScreen göründüğünde **More info → Run anyway** seçeneğini seçin. Her sürüm, indirdiğiniz dosyayı doğrulamanız için bir `SHA256SUMS` dosyası içerir.
 

@@ -71,15 +71,15 @@ Sono inclusi anche: **PDF** (modifica del testo nella pagina, conversione da PDF
 <details>
 <summary><b>Formati supportati</b></summary>
 
-| Formato                                        | Supporto                                                                    |
-| ---------------------------------------------- | --------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Apertura, modifica e salvataggio nativi, preservando i byte                 |
+| Formato                                        | Supporto                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Apertura, modifica e salvataggio nativi, preservando i byte                       |
 | PDF                                            | Modifica di testo e immagini nella pagina; conversione in Word, Excel, PowerPoint |
-| Markdown (`.md`), HTML                         | Modifica; esportazione in Word e PDF                                        |
-| `.csv`                                         | Apertura in Sheets; Salva riscrive i valori nel `.csv`                      |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Apertura come copia convertita in `.docx`/`.xlsx`/`.pptx`                   |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Apertura come copia convertita in `.docx`/`.xlsx`/`.pptx`                   |
-| `.hwp`, `.hwpx`                                | Apertura come copia convertita in `.docx`                                   |
+| Markdown (`.md`), HTML                         | Modifica; esportazione in Word e PDF                                              |
+| `.csv`                                         | Apertura in Sheets; Salva riscrive i valori nel `.csv`                            |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Apertura come copia convertita in `.docx`/`.xlsx`/`.pptx`                         |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Apertura come copia convertita in `.docx`/`.xlsx`/`.pptx`                         |
+| `.hwp`, `.hwpx`                                | Apertura come copia convertita in `.docx`                                         |
 
 Le copie convertite vengono create sul tuo computer; il file originale non viene mai modificato. La conversione è a senso unico e può perdere funzioni che il formato di origine ha ma OOXML no; la maggior parte dei formati chiede prima una conferma.
 
@@ -87,11 +87,11 @@ Le copie convertite vengono create sul tuo computer; il file originale non viene
 
 ## Download
 
-| Piattaforma                    | Requisiti                                             | Download                                                                                    |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Ultimo `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                 |
+| Piattaforma                    | Requisiti                                             | Download                                                                                               |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Ultimo `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                            |
 | **Windows** (x64)              | Windows 10+                                           | [Ultimo programma di installazione `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Ultimi pacchetti](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Ultimi pacchetti](https://github.com/onyouoffice/onyouoffice/releases/latest)                         |
 
 Le prime versioni non sono ancora firmate. Su macOS, apri l'app una volta, poi vai in **Impostazioni di Sistema → Privacy e sicurezza** (System Settings → Privacy & Security) e scegli **Apri comunque** (Open Anyway) (su macOS 14 e precedenti funziona anche fare clic con il tasto destro sull'app e scegliere **Apri** (Open)). Su Windows, scegli **More info → Run anyway** quando compare SmartScreen. Ogni versione include un file `SHA256SUMS` per verificare il download.
 

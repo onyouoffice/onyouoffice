@@ -71,15 +71,15 @@ Szintén benne van: **PDF** (szöveg szerkesztése közvetlenül az oldalon, PDF
 <details>
 <summary><b>Támogatott formátumok</b></summary>
 
-| Formátum                                       | Támogatás                                                                  |
-| ---------------------------------------------- | -------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Natív megnyitás, szerkesztés és mentés, bájtpontos megőrzéssel             |
+| Formátum                                       | Támogatás                                                                              |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Natív megnyitás, szerkesztés és mentés, bájtpontos megőrzéssel                         |
 | PDF                                            | Szöveg és képek szerkesztése az oldalon; átalakítás Word, Excel, PowerPoint formátumba |
-| Markdown (`.md`), HTML                         | Szerkesztés; exportálás Wordbe és PDF-be                                   |
-| `.csv`                                         | Megnyitás a Sheetsben; a Mentés visszaírja az értékeket a `.csv` fájlba    |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Megnyitás átalakított `.docx`/`.xlsx`/`.pptx` másolatként                  |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Megnyitás átalakított `.docx`/`.xlsx`/`.pptx` másolatként                  |
-| `.hwp`, `.hwpx`                                | Megnyitás átalakított `.docx` másolatként                                  |
+| Markdown (`.md`), HTML                         | Szerkesztés; exportálás Wordbe és PDF-be                                               |
+| `.csv`                                         | Megnyitás a Sheetsben; a Mentés visszaírja az értékeket a `.csv` fájlba                |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Megnyitás átalakított `.docx`/`.xlsx`/`.pptx` másolatként                              |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Megnyitás átalakított `.docx`/`.xlsx`/`.pptx` másolatként                              |
+| `.hwp`, `.hwpx`                                | Megnyitás átalakított `.docx` másolatként                                              |
 
 Az átalakított másolatok az Ön gépén készülnek; az eredeti fájl soha nem változik. Az átalakítás egyirányú, és elhagyhat olyan funkciókat, amelyek a forrásformátumban megvannak, az OOXML-ben viszont nem; a legtöbb formátum előbb megerősítést kér.
 
@@ -87,11 +87,11 @@ Az átalakított másolatok az Ön gépén készülnek; az eredeti fájl soha ne
 
 ## Letöltés
 
-| Platform                       | Követelmények                                         | Letöltés                                                                                 |
-| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Legújabb `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)              | Windows 10+                                           | [Legújabb `.exe` telepítő](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Legújabb csomagok](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| Platform                       | Követelmények                                         | Letöltés                                                                               |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Legújabb `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Windows** (x64)              | Windows 10+                                           | [Legújabb `.exe` telepítő](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Legújabb csomagok](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
 
 Az első kiadások még nincsenek kódaláírással ellátva. macOS-en nyissa meg egyszer az alkalmazást, majd lépjen a **Rendszerbeállítások → Adatvédelem és biztonság** (System Settings → Privacy & Security) részhez, és válassza az **Open Anyway** lehetőséget (macOS 14-en és korábbi verziókon az is működik, ha jobb gombbal az alkalmazásra kattint, és a **Megnyitás** (Open) parancsot választja). Windowson, amikor megjelenik a SmartScreen, válassza a **More info → Run anyway** lehetőséget. Minden kiadás tartalmaz egy `SHA256SUMS` fájlt a letöltés ellenőrzéséhez.
 
