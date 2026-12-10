@@ -6,7 +6,10 @@ name: Release
 # draft and publishes it by hand; the update feed only sees published releases.
 # See docs/RELEASING.md.
 #
-# - push of a v* tag: full build, then the draft release for that tag.
+# - push of a v* tag: full build, then the draft release for that tag. When the
+#   tag already carries a published release (a release published by hand from
+#   the artifacts of a manual run creates its tag), the run stops after prepare
+#   instead of rebuilding every platform for a release that is never replaced.
 # - workflow_dispatch: full build; with dry_run (the default) the files stay
 #   workflow artifacts and no release is touched.
 #
@@ -48,6 +51,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
+      skip: ${{ steps.published.outputs.skip }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,8 +84,33 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Release $tag from ${GITHUB_SHA}"
 
+      # a published release is never replaced, so building for it is wasted work
+      - name: Check for a published release
+        id: published
+        if: github.event_name == 'push' || !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          is_draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo missing)"
+          if [ "$is_draft" != "false" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT" = "push" ]; then
+            echo "::notice::release $TAG is already published; nothing to build"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::release $TAG is already published; it is never replaced"
+            exit 1
+          fi
+
   build:
     needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
     name: build (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120

@@ -71,15 +71,15 @@ Ook inbegrepen: **PDF** (tekst in de pagina bewerken, PDF op het apparaat zelf c
 <details>
 <summary><b>Ondersteunde formaten</b></summary>
 
-| Formaat                                        | Ondersteuning                                                                 |
-| ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Native openen, bewerken en bewaren, bytebehoudend                             |
+| Formaat                                        | Ondersteuning                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Native openen, bewerken en bewaren, bytebehoudend                                     |
 | PDF                                            | Tekst en afbeeldingen in de pagina bewerken; converteren naar Word, Excel, PowerPoint |
-| Markdown (`.md`), HTML                         | Bewerken; exporteren naar Word en PDF                                         |
-| `.csv`                                         | Openen in Sheets; Bewaren schrijft de waarden terug naar de `.csv`            |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Openen als geconverteerde `.docx`/`.xlsx`/`.pptx`-kopie                       |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Openen als geconverteerde `.docx`/`.xlsx`/`.pptx`-kopie                       |
-| `.hwp`, `.hwpx`                                | Openen als geconverteerde `.docx`-kopie                                       |
+| Markdown (`.md`), HTML                         | Bewerken; exporteren naar Word en PDF                                                 |
+| `.csv`                                         | Openen in Sheets; Bewaren schrijft de waarden terug naar de `.csv`                    |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Openen als geconverteerde `.docx`/`.xlsx`/`.pptx`-kopie                               |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Openen als geconverteerde `.docx`/`.xlsx`/`.pptx`-kopie                               |
+| `.hwp`, `.hwpx`                                | Openen als geconverteerde `.docx`-kopie                                               |
 
 Geconverteerde kopieën worden op je eigen computer gemaakt; het oorspronkelijke bestand wordt nooit gewijzigd. De conversie werkt maar één kant op en kan functies verliezen die het bronformaat wel heeft maar OOXML niet; bij de meeste formaten wordt eerst om bevestiging gevraagd.
 
@@ -87,11 +87,11 @@ Geconverteerde kopieën worden op je eigen computer gemaakt; het oorspronkelijke
 
 ## Downloaden
 
-| Platform                       | Vereisten                                             | Downloaden                                                                                  |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Nieuwste `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| Platform                       | Vereisten                                             | Downloaden                                                                                         |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Nieuwste `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                      |
 | **Windows** (x64)              | Windows 10+                                           | [Nieuwste `.exe`-installatieprogramma](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nieuwste pakketten](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nieuwste pakketten](https://github.com/onyouoffice/onyouoffice/releases/latest)                   |
 
 De eerste versies zijn nog niet ondertekend. Open de app op macOS één keer, ga daarna naar **Systeeminstellingen → Privacy en beveiliging** (System Settings → Privacy & Security) en kies **Open toch** (Open Anyway) (op macOS 14 en eerder werkt ook rechtsklikken op de app en **Open** kiezen). Kies op Windows **More info → Run anyway** als SmartScreen verschijnt. Elke versie bevat een `SHA256SUMS`-bestand om je download te controleren.
 

@@ -71,15 +71,15 @@ Ngoài ra còn có: **PDF** (sửa văn bản ngay trên trang, chuyển PDF san
 <details>
 <summary><b>Định dạng được hỗ trợ</b></summary>
 
-| Định dạng                                      | Mức hỗ trợ                                                                 |
-| ---------------------------------------------- | -------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Mở, chỉnh sửa và lưu trực tiếp, giữ nguyên các byte gốc                    |
-| PDF                                            | Sửa văn bản và hình ảnh trên trang; chuyển sang Word, Excel, PowerPoint    |
-| Markdown (`.md`), HTML                         | Chỉnh sửa; xuất sang Word và PDF                                           |
-| `.csv`                                         | Mở trong Sheets; Lưu sẽ ghi giá trị trở lại tệp `.csv`                     |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Mở dưới dạng bản sao đã chuyển sang `.docx`/`.xlsx`/`.pptx`                |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Mở dưới dạng bản sao đã chuyển sang `.docx`/`.xlsx`/`.pptx`                |
-| `.hwp`, `.hwpx`                                | Mở dưới dạng bản sao đã chuyển sang `.docx`                                |
+| Định dạng                                      | Mức hỗ trợ                                                              |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Mở, chỉnh sửa và lưu trực tiếp, giữ nguyên các byte gốc                 |
+| PDF                                            | Sửa văn bản và hình ảnh trên trang; chuyển sang Word, Excel, PowerPoint |
+| Markdown (`.md`), HTML                         | Chỉnh sửa; xuất sang Word và PDF                                        |
+| `.csv`                                         | Mở trong Sheets; Lưu sẽ ghi giá trị trở lại tệp `.csv`                  |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Mở dưới dạng bản sao đã chuyển sang `.docx`/`.xlsx`/`.pptx`             |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Mở dưới dạng bản sao đã chuyển sang `.docx`/`.xlsx`/`.pptx`             |
+| `.hwp`, `.hwpx`                                | Mở dưới dạng bản sao đã chuyển sang `.docx`                             |
 
 Bản sao chuyển đổi được tạo trên máy của bạn; tệp gốc không bao giờ bị thay đổi. Việc chuyển đổi là một chiều và có thể làm mất những tính năng mà định dạng nguồn có nhưng OOXML không có; hầu hết các định dạng sẽ hiện hộp xác nhận trước.
 
@@ -87,11 +87,11 @@ Bản sao chuyển đổi được tạo trên máy của bạn; tệp gốc kh�
 
 ## Tải xuống
 
-| Nền tảng                       | Yêu cầu                                               | Tải xuống                                                                               |
-| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| Nền tảng                       | Yêu cầu                                               | Tải xuống                                                                                   |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 | **Windows** (x64)              | Windows 10+                                           | [Trình cài đặt `.exe` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Các gói mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Các gói mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
 
 Các bản phát hành đầu tiên chưa được ký mã. Trên macOS, hãy mở ứng dụng một lần, sau đó vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** (System Settings → Privacy & Security) và chọn **Vẫn mở** (Open Anyway) (trên macOS 14 trở về trước, bạn cũng có thể bấm chuột phải vào ứng dụng và chọn **Mở** (Open)). Trên Windows, chọn **More info → Run anyway** khi SmartScreen xuất hiện. Mỗi bản phát hành đều kèm tệp `SHA256SUMS` để kiểm tra tệp bạn đã tải về.
 

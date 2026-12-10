@@ -818,8 +818,7 @@ function patchCellXml(
   )
   // the paragraph's own (direct child) pPr; a paragraph without one falls back
   // to the depth-aware first match
-  const pPrOf = (pXml: string) =>
-    directChildXml(pXml, 'w:pPr', /(?!)/) || rawPprOfParagraph(pXml)
+  const pPrOf = (pXml: string) => directChildXml(pXml, 'w:pPr', /(?!)/) || rawPprOfParagraph(pXml)
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
   const rPr = directChildXml(firstRun, 'w:rPr', /<w:rPr[\s\S]*?<\/w:rPr>/)

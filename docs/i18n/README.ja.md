@@ -71,15 +71,15 @@ Onyou Office は、macOS、Windows、Linux 向けの無料のオープンソー�
 <details>
 <summary><b>対応形式</b></summary>
 
-| 形式                                           | 対応内容                                                               |
-| ---------------------------------------------- | ---------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | ネイティブで開く・編集・保存(バイト単位で元のファイルを保持)         |
-| PDF                                            | ページ上でテキストと画像を編集、Word、Excel、PowerPoint に変換         |
-| Markdown (`.md`), HTML                         | 編集、Word と PDF にエクスポート                                       |
-| `.csv`                                         | Sheets で開く。保存すると値を `.csv` に書き戻す                        |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | 変換した `.docx`/`.xlsx`/`.pptx` のコピーとして開く                    |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 変換した `.docx`/`.xlsx`/`.pptx` のコピーとして開く                    |
-| `.hwp`, `.hwpx`                                | 変換した `.docx` のコピーとして開く                                    |
+| 形式                                           | 対応内容                                                       |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | ネイティブで開く・編集・保存(バイト単位で元のファイルを保持)   |
+| PDF                                            | ページ上でテキストと画像を編集、Word、Excel、PowerPoint に変換 |
+| Markdown (`.md`), HTML                         | 編集、Word と PDF にエクスポート                               |
+| `.csv`                                         | Sheets で開く。保存すると値を `.csv` に書き戻す                |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | 変換した `.docx`/`.xlsx`/`.pptx` のコピーとして開く            |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 変換した `.docx`/`.xlsx`/`.pptx` のコピーとして開く            |
+| `.hwp`, `.hwpx`                                | 変換した `.docx` のコピーとして開く                            |
 
 変換したコピーはあなたのマシン上で作成され、元のファイルが変更されることはありません。変換は一方向で、元の形式にはあって OOXML にはない機能は失われることがあります。ほとんどの形式では、変換の前に確認が表示されます。
 
@@ -87,11 +87,11 @@ Onyou Office は、macOS、Windows、Linux 向けの無料のオープンソー�
 
 ## ダウンロード
 
-| プラットフォーム               | 動作環境                                              | ダウンロード                                                                                |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12 以降                                         | [最新の `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                 |
-| **Windows** (x64)              | Windows 10 以降                                       | [最新の `.exe` インストーラー](https://github.com/onyouoffice/onyouoffice/releases/latest)  |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新のパッケージ](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
+| プラットフォーム               | 動作環境                                              | ダウンロード                                                                               |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **macOS** (Apple Silicon)      | macOS 12 以降                                         | [最新の `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                |
+| **Windows** (x64)              | Windows 10 以降                                       | [最新の `.exe` インストーラー](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新のパッケージ](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
 初期のリリースには、まだコード署名がありません。macOS では、アプリを一度開いてから **システム設定 → プライバシーとセキュリティ**(System Settings → Privacy & Security)に進み、**このまま開く**(Open Anyway)を選んでください(macOS 14 以前では、アプリを右クリックして **開く**(Open)を選んでも開けます)。Windows では、SmartScreen が表示されたら **More info → Run anyway** を選んでください。各リリースには、ダウンロードしたファイルを確認するための `SHA256SUMS` ファイルが含まれています。
 

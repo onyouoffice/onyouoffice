@@ -71,15 +71,15 @@ También incluye: **PDF** (edita el texto en la propia página y convierte PDF a
 <details>
 <summary><b>Formatos compatibles</b></summary>
 
-| Formato                                        | Compatibilidad                                                              |
-| ---------------------------------------------- | --------------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Abrir, editar y guardar de forma nativa, conservando los bytes originales   |
-| PDF                                            | Editar texto e imágenes en la página; convertir a Word, Excel, PowerPoint   |
-| Markdown (`.md`), HTML                         | Editar; exportar a Word y PDF                                               |
-| `.csv`                                         | Abrir en Sheets; Guardar escribe los valores de vuelta en el `.csv`         |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Abrir como copia convertida a `.docx`/`.xlsx`/`.pptx`                       |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Abrir como copia convertida a `.docx`/`.xlsx`/`.pptx`                       |
-| `.hwp`, `.hwpx`                                | Abrir como copia convertida a `.docx`                                       |
+| Formato                                        | Compatibilidad                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Abrir, editar y guardar de forma nativa, conservando los bytes originales |
+| PDF                                            | Editar texto e imágenes en la página; convertir a Word, Excel, PowerPoint |
+| Markdown (`.md`), HTML                         | Editar; exportar a Word y PDF                                             |
+| `.csv`                                         | Abrir en Sheets; Guardar escribe los valores de vuelta en el `.csv`       |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Abrir como copia convertida a `.docx`/`.xlsx`/`.pptx`                     |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Abrir como copia convertida a `.docx`/`.xlsx`/`.pptx`                     |
+| `.hwp`, `.hwpx`                                | Abrir como copia convertida a `.docx`                                     |
 
 Las copias convertidas se crean en tu equipo; el archivo original nunca se modifica. La conversión es unidireccional y puede perder funciones que el formato de origen tiene pero OOXML no; la mayoría de los formatos piden confirmación antes.
 
@@ -87,11 +87,11 @@ Las copias convertidas se crean en tu equipo; el archivo original nunca se modif
 
 ## Descarga
 
-| Plataforma                     | Requisitos                                            | Descarga                                                                                    |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Último `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                 |
-| **Windows** (x64)              | Windows 10+                                           | [Último instalador `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest)      |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Últimos paquetes](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
+| Plataforma                     | Requisitos                                            | Descarga                                                                               |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Último `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)              | Windows 10+                                           | [Último instalador `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Últimos paquetes](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
 Las primeras versiones todavía no están firmadas. En macOS, abre la aplicación una vez y luego ve a **Ajustes del Sistema → Privacidad y seguridad** (System Settings → Privacy & Security) y elige **Abrir igualmente** (Open Anyway) (en macOS 14 y anteriores también puedes hacer clic derecho en la aplicación y elegir **Abrir** (Open)). En Windows, elige **More info → Run anyway** cuando aparezca SmartScreen. Cada versión incluye un archivo `SHA256SUMS` para comprobar tu descarga.
 

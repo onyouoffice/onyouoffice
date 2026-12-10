@@ -71,15 +71,15 @@ Juga tersedia: **PDF** (edit teks langsung di halaman, konversi PDF ke Word, Exc
 <details>
 <summary><b>Format yang didukung</b></summary>
 
-| Format                                         | Dukungan                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| `.docx`, `.xlsx`, `.pptx`                      | Buka, edit, dan simpan secara native, dengan byte asli dipertahankan     |
-| PDF                                            | Edit teks dan gambar di halaman; konversi ke Word, Excel, PowerPoint     |
-| Markdown (`.md`), HTML                         | Edit; ekspor ke Word dan PDF                                             |
-| `.csv`                                         | Buka di Sheets; Simpan menulis nilai kembali ke `.csv`                   |
-| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Dibuka sebagai salinan `.docx`/`.xlsx`/`.pptx` hasil konversi            |
-| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Dibuka sebagai salinan `.docx`/`.xlsx`/`.pptx` hasil konversi            |
-| `.hwp`, `.hwpx`                                | Dibuka sebagai salinan `.docx` hasil konversi                            |
+| Format                                         | Dukungan                                                             |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| `.docx`, `.xlsx`, `.pptx`                      | Buka, edit, dan simpan secara native, dengan byte asli dipertahankan |
+| PDF                                            | Edit teks dan gambar di halaman; konversi ke Word, Excel, PowerPoint |
+| Markdown (`.md`), HTML                         | Edit; ekspor ke Word dan PDF                                         |
+| `.csv`                                         | Buka di Sheets; Simpan menulis nilai kembali ke `.csv`               |
+| `.doc`/`.dot`, `.xls`, `.ppt`, `.tsv`          | Dibuka sebagai salinan `.docx`/`.xlsx`/`.pptx` hasil konversi        |
+| `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Dibuka sebagai salinan `.docx`/`.xlsx`/`.pptx` hasil konversi        |
+| `.hwp`, `.hwpx`                                | Dibuka sebagai salinan `.docx` hasil konversi                        |
 
 Salinan hasil konversi dibuat di komputer Anda; file aslinya tidak pernah diubah. Konversi bersifat satu arah dan dapat menghilangkan fitur yang dimiliki format sumber tetapi tidak dimiliki OOXML; sebagian besar format menampilkan konfirmasi terlebih dahulu.
 
