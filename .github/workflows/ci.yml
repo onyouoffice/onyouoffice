@@ -1,9 +1,12 @@
 name: CI
 
 # Test gate for every PR and push: changed-file formatting, lint, typecheck across
-# all workspaces, and the full unit-test suite (engine packages and app tests; the
-# sheets suite also runs the Rust xlsx-sidecar tests). Packaging/signing is handled
-# by separate release automation — this workflow never builds installers.
+# all workspaces (`test`), the full unit-test suite split across parallel `unit`
+# jobs (engine packages and app tests; the sheets suite also runs the Rust
+# xlsx-sidecar tests), and the Electron / Markdown browser E2E suites. E2E is
+# skipped only when a push or PR provably touches nothing but documentation
+# (`changes`). Packaging/signing is handled by separate release automation —
+# this workflow never builds installers.
 
 on:
   push:
@@ -20,9 +23,71 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether the E2E jobs need to run. Fails open: E2E is skipped only
+  # when every changed file is provably documentation (root *.md, docs/**,
+  # licence/notice files, issue/PR templates). Nested *.md files are NOT treated
+  # as docs: the in-app help topics, bundled skills and pipeline prompts are
+  # Markdown that the app ships and the E2E suite reads. A manual dispatch, an
+  # unresolvable base, an empty diff or any other changed file runs E2E, and a
+  # failure of this job runs E2E as well (the consumers test for 'false').
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_e2e: ${{ steps.filter.outputs.run_e2e }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect documentation-only changes
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          run_e2e=true
+          base=''
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # the checkout is the PR merge commit; its first parent is the base
+            base=$(git rev-parse --verify --quiet 'HEAD^1^{commit}' || true)
+          elif [ "$EVENT_NAME" = "push" ] && ! printf '%s' "$PUSH_BEFORE" | grep -Eq '^0*$'; then
+            if git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+              base="$PUSH_BEFORE"
+            fi
+          fi
+          if [ -z "$base" ]; then
+            echo "No usable diff base ($EVENT_NAME); running E2E."
+          else
+            changed=$(git -c core.quotepath=false diff --name-only "$base" HEAD) || changed=''
+            if [ -z "$changed" ]; then
+              echo "Empty or failed diff against $base; running E2E."
+            else
+              code=$(printf '%s\n' "$changed" | grep -Ev \
+                -e '^[^/]+\.md$' \
+                -e '^docs/' \
+                -e '^LICENSE[^/]*$' \
+                -e '^NOTICE[^/]*$' \
+                -e '^\.github/ISSUE_TEMPLATE/' \
+                -e '^\.github/pull_request_template\.md$' || true)
+              if [ -z "$code" ]; then
+                run_e2e=false
+                echo "Documentation-only change against $base; skipping E2E:"
+                printf '%s\n' "$changed" | sed 's/^/  /'
+              else
+                echo "Non-documentation files changed against $base; running E2E:"
+                printf '%s\n' "$code" | sed -n '1,20s/^/  /p'
+              fi
+            fi
+          fi
+          echo "run_e2e=$run_e2e" >> "$GITHUB_OUTPUT"
+
+  # Formatting/hygiene gates, lint and typecheck. The unit tests themselves run
+  # in the parallel `unit` jobs below.
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,17 +294,65 @@ jobs:
       - name: Check committed fixtures match the generator
         run: git diff --exit-code -- fixtures/generated
 
+  # The root `test` script, split into parallel groups. The list of workspaces
+  # is read from the root package.json `test` script at run time, so a workspace
+  # added there is always tested: anything not named in a group below falls into
+  # `packages`. A group naming a workspace the script no longer has fails.
+  unit:
+    name: unit (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [docs, sheets, apps, packages]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+        with:
+          toolchain: stable
+
+      - name: Cache cargo (xlsx-sidecar)
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          workspaces: apps/sheets/native/xlsx-engine
+
+      # electron's postinstall downloads its binary from GitHub Releases on every
+      # fresh install; a cache hit skips the download (and its 5xx flakes)
+      - name: Cache electron binaries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/electron
+          key: electron-bin-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: electron-bin-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate test fixtures
+        run: npm run fixtures
+
       # pptx-engine's OOXML schema gate validates saved decks with xmllint
       # (tools/ooxml-validate); the runner image is not guaranteed to have it.
       - name: Install xmllint
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
 
-      # `sheet apply`'s dependent-cache audit lives in the Rust xlsx-sidecar, and
-      # the CLI suite skips its sidecar-backed tests (`it.skipIf(!sidecar)`) when
-      # the binary is missing. Only the sheets package's test script builds it,
-      # and the root `test` script runs @genoffice/cli before @genoffice/sheets —
-      # so build the sidecar up front or CI's pass proves nothing about the
-      # audit. The cargo cache above holds the target dir, so this is cheap.
+      # Every group gets the same prerequisites the single serial job had
+      # (xmllint, the built xlsx-sidecar, the sheets fixtures): suites in several
+      # groups gate tests on them with `it.skipIf(...)`, and a missing
+      # prerequisite would pass green with fewer tests. `sheet apply`'s
+      # dependent-cache audit lives in the sidecar, and the CLI suite skips its
+      # sidecar-backed tests when the binary is missing.
       - name: Build xlsx-sidecar (the CLI audit tests run against it)
         run: |
           npm run native:build -w @genoffice/sheets
@@ -247,27 +360,60 @@ jobs:
           # (gitignored, normally produced by the sheets gate below)
           npm run fixtures -w @genoffice/sheets
 
-      - name: Test
-        run: npm test
+      - name: Test (${{ matrix.group }})
+        env:
+          UNIT_GROUP: ${{ matrix.group }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import { readFileSync } from 'node:fs'
+          import { spawnSync } from 'node:child_process'
+
+          const script = JSON.parse(readFileSync('package.json', 'utf8')).scripts.test
+          const all = [...script.matchAll(/npm run test -w (\S+)/g)].map((m) => m[1])
+          const groups = {
+            docs: ['@genoffice/docs'],
+            sheets: ['@genoffice/cli', '@genoffice/sheets'],
+            apps: [
+              '@genoffice/shell',
+              '@genoffice/slides',
+              '@genoffice/pdf',
+              '@genoffice/markdown',
+              '@genoffice/html',
+            ],
+          }
+          const named = Object.values(groups).flat()
+          const stale = named.filter((w) => !all.includes(w))
+          if (all.length === 0 || stale.length > 0) {
+            console.error(`unit groups out of sync with the root test script: ${stale.join(', ') || 'no workspaces found'}`)
+            process.exit(1)
+          }
+          const group = process.env.UNIT_GROUP
+          const mine = group === 'packages' ? all.filter((w) => !named.includes(w)) : all.filter((w) => groups[group].includes(w))
+          if (mine.length === 0) {
+            console.error(`unit group ${group} has no workspaces`)
+            process.exit(1)
+          }
+          console.log(`unit (${group}): ${mine.join(' ')}`)
+          for (const w of mine) {
+            const r = spawnSync('npm', ['run', 'test', '-w', w], { stdio: 'inherit' })
+            if (r.status !== 0) process.exit(r.status ?? 1)
+          }
+          EOF
 
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).
       - name: Sheets compatibility gate
+        if: matrix.group == 'sheets'
         run: |
           npm run fixtures -w @genoffice/sheets
           npm run compat -w @genoffice/sheets
 
-  e2e:
-    # 22.04, not -latest: 24.04's AppArmor hardening blocks Electron renderer
-    # spawn under xvfb even with --no-sandbox and the userns sysctl lifted
+  markdown-e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.run_e2e != 'false' }}
+    # same runner image and prerequisites as the Electron E2E shards
     runs-on: ubuntu-22.04
-    timeout-minutes: 75
-    # one worker takes about an hour for the whole suite, which with the build
-    # ran into the limit on a slow runner: two halves, each with its own build
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -331,6 +477,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-cjk
 
+      # Chromium for the standalone-browser specs; the install step below still
+      # runs on a hit (a no-op then) so a partial cache cannot break the job.
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
       # CSS layout tests use standalone Chromium in addition to Electron.
       # Keep the pinned document font stack unchanged: --with-deps adds fonts
       # that alter the existing pixel baselines. Electron already supplies the
@@ -339,8 +494,110 @@ jobs:
         run: npx playwright install chromium
 
       - name: Markdown browser tests
-        if: matrix.shard == 1
         run: npx playwright test --config apps/markdown/playwright.config.ts
+
+      - name: Upload Markdown E2E artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: markdown-e2e-artifacts
+          path: test-results/markdown-roundtrip
+          retention-days: 7
+
+  e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.run_e2e != 'false' }}
+    # 22.04, not -latest: 24.04's AppArmor hardening blocks Electron renderer
+    # spawn under xvfb even with --no-sandbox and the userns sysctl lifted
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    # one worker takes about an hour for the whole suite: six shards of ~10
+    # minutes each. Every shard runs its own build:all (~4 min) instead of
+    # downloading a shared build artifact: a separate build job would run in
+    # series before all shards (longer wall-clock), and the build output is
+    # spread over every app's out/dist plus the sidecar binary.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+        with:
+          toolchain: stable
+
+      - name: Cache cargo (xlsx-sidecar)
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          workspaces: apps/sheets/native/xlsx-engine
+
+      # electron's postinstall downloads its binary from GitHub Releases on every
+      # fresh install; a cache hit skips the download (and its 5xx flakes)
+      - name: Cache electron binaries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/electron
+          # own prefix: the build workflows' electron-* entries also hold
+          # ~/.cache/electron-builder, and a saved key is never updated
+          key: electron-bin-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: electron-bin-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build apps
+        run: npm run build:all
+
+      - name: Generate sheets fixtures
+        run: npm run fixtures -w @genoffice/sheets
+
+      # Newer Ubuntu kernels ship an AppArmor policy that blocks unprivileged
+      # user namespaces, which kills the Chromium zygote even with --no-sandbox
+      # (window opens, renderer never loads). The knob only exists on kernels
+      # that enforce the restriction, so skip it where it is absent instead of
+      # failing the job (22.04 runner images vary by kernel).
+      - name: Allow unprivileged user namespaces (Electron)
+        run: |
+          if sysctl kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          else
+            echo "kernel.apparmor_restrict_unprivileged_userns not present — skipping"
+          fi
+
+      # Pixel baselines (docs-visual.spec.ts) depend on the font stack: pin
+      # Calibri/Cambria metric-compatible faces and CJK glyphs so renders are
+      # reproducible across runner images and contributor machines.
+      - name: Install document fonts (visual baselines)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-cjk
+
+      # Chromium for the standalone-browser specs; the install step below still
+      # runs on a hit (a no-op then) so a partial cache cannot break the job.
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      # CSS layout tests use standalone Chromium in addition to Electron.
+      # Keep the pinned document font stack unchanged: --with-deps adds fonts
+      # that alter the existing pixel baselines. Electron already supplies the
+      # required system libraries on this runner.
+      - name: Install Chromium for layout tests
+        run: npx playwright install chromium
 
       # Electron needs a display server on Linux runners. DEBUG=pw:browser
       # forwards the Electron process stdout/stderr into the CI log so launch
@@ -348,7 +605,7 @@ jobs:
       - name: E2E (Electron shell)
         env:
           DEBUG: 'pw:browser'
-        run: xvfb-run --auto-servernum -- npm run test:e2e -- --shard=${{ matrix.shard }}/2
+        run: xvfb-run --auto-servernum -- npm run test:e2e -- --shard=${{ matrix.shard }}/6
 
       - name: Upload E2E artifacts on failure
         if: failure()
