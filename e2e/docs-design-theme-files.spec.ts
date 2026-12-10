@@ -17,8 +17,8 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { launchShell, closeAndSaveVideo, waitForPageWithUrl, type LaunchedApp } from './helpers'
+import { basename, join } from 'node:path'
+import { launchShell, closeAndSaveVideo, type LaunchedApp } from './helpers'
 import { saveFromMenu } from './docs-objects-fixture'
 import { themedDocx } from '../packages/docx-engine/tests/helpers/themed-docx'
 import { OFFICE_THEMES, buildThmx, themeXmlOf } from '../packages/docx-engine/src/index'
@@ -99,6 +99,32 @@ const MINE = {
   bodyFace: 'Trebuchet MS',
 }
 
+/**
+ * The Docs tab showing `docPath`. A relaunch on the same profile restores the
+ * tabs open at quit, so the first Docs page may hold the other document.
+ */
+async function docPage(app: ElectronApplication, docPath: string): Promise<Page> {
+  const name = basename(docPath)
+  let found: Page | undefined
+  await expect
+    .poll(
+      async () => {
+        for (const candidate of app.windows()) {
+          if (!candidate.url().includes('://docs/')) continue
+          const title = await candidate.title().catch(() => '')
+          if (title.includes(name)) {
+            found = candidate
+            return true
+          }
+        }
+        return false
+      },
+      { timeout: 30_000, message: `a Docs tab on ${name}` },
+    )
+    .toBe(true)
+  return found!
+}
+
 async function open(userDataDir: string, docPath: string): Promise<LaunchedApp> {
   const launched = await launchShell({
     onboardingSeen: true,
@@ -106,7 +132,7 @@ async function open(userDataDir: string, docPath: string): Promise<LaunchedApp> 
     openFile: docPath,
     userDataDir,
   })
-  const page = await waitForPageWithUrl(launched.app, '://docs/')
+  const page = await docPage(launched.app, docPath)
   await expect(page.locator('.doc-page :is(h1, p)', { hasText: 'Overview' }).first()).toBeVisible({
     timeout: 30_000,
   })
@@ -161,7 +187,7 @@ test('Design > Themes > Save Current Theme writes a theme file, lists it under C
   let launched = await open(userDataDir, docPath)
   try {
     let { app } = launched
-    let page = await waitForPageWithUrl(app, '://docs/')
+    let page = await docPage(app, docPath)
     await expect.poll(() => look(page)).toMatchObject(OFFICE)
 
     await openThemes(page)
@@ -245,9 +271,10 @@ test('Design > Themes > Save Current Theme writes a theme file, lists it under C
     await closeAndSaveVideo(launched, `${VIDEO_DIR}-save`)
     launched = await open(userDataDir, otherPath)
     app = launched.app
-    page = await waitForPageWithUrl(app, '://docs/')
+    page = await docPage(app, otherPath)
+    // the page shows the default face until the document's styles are in: wait for them
+    await expect.poll(() => look(page)).toMatchObject({ ...OFFICE, bodyFace: 'Aptos' })
     const before = await look(page)
-    expect(before).toMatchObject({ ...OFFICE, bodyFace: 'Aptos' })
     await openThemes(page)
     await gallery(page).getByTestId('theme-custom-Mine').click()
     await expect(gallery(page)).toBeHidden()
@@ -273,7 +300,7 @@ test('Design > Themes > Save Current Theme writes a theme file, lists it under C
     await closeAndSaveVideo(launched, `${VIDEO_DIR}-apply`)
     launched = await open(userDataDir, otherPath)
     app = launched.app
-    page = await waitForPageWithUrl(app, '://docs/')
+    page = await docPage(app, otherPath)
     await expect.poll(() => look(page)).toEqual(live)
 
     // right-click > Delete takes the card and its file away
@@ -314,7 +341,7 @@ test('Design > Themes > Browse for Themes takes the theme of a theme file or a d
   let launched = await open(userDataDir, docPath)
   try {
     let { app } = launched
-    let page = await waitForPageWithUrl(app, '://docs/')
+    let page = await docPage(app, docPath)
     await expect.poll(() => look(page)).toMatchObject(OFFICE)
     const before = await look(page)
     const browse = async (file: string | null) => {
@@ -397,7 +424,7 @@ test('Design > Themes > Browse for Themes takes the theme of a theme file or a d
     await closeAndSaveVideo(launched, `${VIDEO_DIR}-browse`)
     launched = await open(userDataDir, docPath)
     app = launched.app
-    page = await waitForPageWithUrl(app, '://docs/')
+    page = await docPage(app, docPath)
     await expect.poll(() => look(page)).toEqual(live)
     // reopened on Facet, that is now the theme Reset goes back to
     await openThemes(page)

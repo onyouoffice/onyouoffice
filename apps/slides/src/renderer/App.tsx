@@ -4481,16 +4481,27 @@ export function App() {
 
   const _fileName = slide ? path?.split('/').pop() || t('appUntitledPresentation') : undefined
 
-  // genoffice CLI (`open --slide/--el`, `selection`): the shell evaluates this hook
+  // genoffice CLI (`open --slide/--el`, `selection`): the shell evaluates this hook.
+  // A `selection` right after a goto can arrive before React commits it (a slow or
+  // throttled window runs the effect late), so the hook reads a mirror the goto
+  // writes at once instead of this render's values.
+  const controlMirror = useRef({ current, selectedIds })
+  controlMirror.current = { current, selectedIds }
   useEffect(() => {
     ;(window as unknown as Record<string, unknown>).__genofficeControl = (req: ControlRequest) =>
       handleSlidesControl(req, {
         slides,
         path,
-        current,
-        selectedIds,
-        setCurrent,
-        setSelectedIds,
+        current: controlMirror.current.current,
+        selectedIds: controlMirror.current.selectedIds,
+        setCurrent: (index: number) => {
+          controlMirror.current = { ...controlMirror.current, current: index }
+          setCurrent(index)
+        },
+        setSelectedIds: (ids: string[]) => {
+          controlMirror.current = { ...controlMirror.current, selectedIds: ids }
+          setSelectedIds(ids)
+        },
         clearEditing: () => setEditing(null),
       })
   })

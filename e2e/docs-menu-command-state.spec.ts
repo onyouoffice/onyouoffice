@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 import { saveFromMenu, withLanguage } from './docs-objects-fixture'
 import { selectParagraph } from './docs-word-acceptance-kit'
 
@@ -61,7 +62,10 @@ test('View menu check marks follow the document window', async () => {
     // there is one, and a check item ticks itself when clicked, hiding that
     await expect(docs.locator('.status-page')).toContainText(/\d/, { timeout: 30_000 })
 
-    for (const label of ['Dark Mode', 'AI Sidebar', 'Ruler', 'Gridlines']) {
+    // View > AI Sidebar is an editor AI entry: off the menu with EDITOR_AI_ENTRIES_ENABLED off
+    if (!EDITOR_AI_ENTRIES_ENABLED) expect(await viewItem(app, 'AI Sidebar')).toBeNull()
+    const toggles = ['Dark Mode', ...(EDITOR_AI_ENTRIES_ENABLED ? ['AI Sidebar'] : []), 'Ruler']
+    for (const label of [...toggles, 'Gridlines']) {
       const before = (await viewItem(app, label))!
       expect(before.enabled).toBe(true)
       await clickViewItem(app, label)
@@ -972,25 +976,38 @@ test('the Tools items, Add Text and Finish & Merge that held a place now run', a
       }, path)
     const status = page.locator('.status-msg')
 
-    // with nothing selected and the caret in no word, Thesaurus and Translate Selection say what they need
-    await page.keyboard.type('  ')
-    await tools(['Thesaurus…'])
-    await expect(status).toContainText('Select a word or a short phrase first')
-    await tools(['Translate', 'Translate Selection'])
-    await expect(status).toContainText('Select the text to translate first')
-    await page.keyboard.press('Backspace')
-    await page.keyboard.press('Backspace')
+    // Thesaurus and Translate answer in the editor's AI panel: off the Tools menu with
+    // EDITOR_AI_ENTRIES_ENABLED off (the public build)
+    if (EDITOR_AI_ENTRIES_ENABLED) {
+      // with nothing selected and the caret in no word, Thesaurus and Translate Selection say what they need
+      await page.keyboard.type('  ')
+      await tools(['Thesaurus…'])
+      await expect(status).toContainText('Select a word or a short phrase first')
+      await tools(['Translate', 'Translate Selection'])
+      await expect(status).toContainText('Select the text to translate first')
+      await page.keyboard.press('Backspace')
+      await page.keyboard.press('Backspace')
 
-    // the translation language is kept
-    const language = page.locator('.translation-language-dialog')
-    await tools(['Translate', 'Set Document Translation Language…'])
-    await language.locator('select').selectOption('fr')
-    await page.screenshot({ path: test.info().outputPath('translation-language.png') })
-    await language.locator('button.primary').click()
-    await expect(language).toBeHidden()
-    await tools(['Translate', 'Set Document Translation Language…'])
-    await expect(language.locator('select')).toHaveValue('fr')
-    await language.getByRole('button', { name: 'Cancel' }).click()
+      // the translation language is kept
+      const language = page.locator('.translation-language-dialog')
+      await tools(['Translate', 'Set Document Translation Language…'])
+      await language.locator('select').selectOption('fr')
+      await page.screenshot({ path: test.info().outputPath('translation-language.png') })
+      await language.locator('button.primary').click()
+      await expect(language).toBeHidden()
+      await tools(['Translate', 'Set Document Translation Language…'])
+      await expect(language.locator('select')).toHaveValue('fr')
+      await language.getByRole('button', { name: 'Cancel' }).click()
+    } else {
+      const toolLabels = await app.evaluate(
+        ({ Menu }) =>
+          Menu.getApplicationMenu()
+            ?.items.find((item) => item.label === 'Tools')
+            ?.submenu?.items.map((item) => item.label) ?? [],
+      )
+      expect(toolLabels).not.toContain('Thesaurus…')
+      expect(toolLabels).not.toContain('Translate')
+    }
 
     // Customize Keyboard opens its dialog
     const shortcuts = page.locator('.modal-customize-keyboard')

@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultAiSettings, resolveCustomEndpoints } from '@genoffice/ai-provider'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl, newFromQuickStart } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 const POLL = { timeout: 15_000, intervals: [250, 500, 1000] }
 
@@ -89,6 +90,11 @@ test('Synonyms opens a submenu of candidates and a pick replaces the word', asyn
     await menu.waitFor()
     // a right-click alone asks nothing
     expect(asked).toHaveLength(0)
+    // Synonyms answers through the editor AI: off the menu with EDITOR_AI_ENTRIES_ENABLED off
+    if (!EDITOR_AI_ENTRIES_ENABLED) {
+      await expect(menu.locator('.ctx-item', { hasText: 'Synonyms' })).toHaveCount(0)
+      return
+    }
 
     await menu.locator('.ctx-item', { hasText: 'Synonyms' }).hover()
     const sub = menu.locator('.ctx-submenu')

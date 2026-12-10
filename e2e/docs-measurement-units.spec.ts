@@ -87,7 +87,8 @@ test.describe('docs measurement unit preference', () => {
           }
         })
       expect(await openPreferences()).toEqual({
-        label: 'Preferences…',
+        // named for Docs: the suite's own Settings sit beside it
+        label: 'Docs Preferences…',
         onTools: process.platform !== 'darwin',
       })
       await page

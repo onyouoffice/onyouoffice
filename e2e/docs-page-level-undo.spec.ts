@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultAiSettings, resolveCustomEndpoints } from '@genoffice/ai-provider'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 import { docxWith, para, saveFromMenu } from './docs-objects-fixture'
 
 const VIDEO_DIR = 'docs-page-level-undo'
@@ -345,6 +346,8 @@ async function ask(page: Page, prompt: string) {
 }
 
 test('page setup and a watermark made by the AI tools are undo steps in order with typing', async () => {
+  // asks in the editor's own AI panel, never on screen with EDITOR_AI_ENTRIES_ENABLED off
+  test.skip(!EDITOR_AI_ENTRIES_ENABLED, 'editor AI entries are switched off')
   test.setTimeout(300_000)
   const server = await startModelStub([
     { name: 'set_page_setup', input: { orientation: 'landscape' } },

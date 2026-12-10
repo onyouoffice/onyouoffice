@@ -2,8 +2,12 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl, screenshotPath } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 test('AI panel side persists across restart and updates an open Docs tab without losing the draft', async () => {
+  // the side setting and the editor's AI panel are editor AI entries: with
+  // EDITOR_AI_ENTRIES_ENABLED off (the public build) neither is on screen
+  test.skip(!EDITOR_AI_ENTRIES_ENABLED, 'editor AI entries are switched off')
   const fixture = join(__dirname, 'assets/justify-pagegap-fr.docx')
   const launched = await launchShell({ onboardingSeen: true, videoDir: 'ai-panel-side' })
   const { page } = launched

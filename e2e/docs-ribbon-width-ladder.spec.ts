@@ -42,8 +42,20 @@ async function minimalDocx(): Promise<Buffer> {
 
 async function showTab(page: Page, name: string): Promise<void> {
   const tab = page.locator('.ribbon-tab', { hasText: new RegExp(`^${name}$`) }).first()
-  // clicking the active tab collapses the ribbon, so only click an inactive one
-  if (!/\bactive\b/.test((await tab.getAttribute('class')) ?? '')) await tab.click()
+  const cls = (await tab.getAttribute('class')) ?? ''
+  // clicking the active tab collapses the ribbon, so only an inactive one is picked
+  if (/\bactive\b/.test(cls)) {
+    // already showing
+  } else if (/\bribbon-tab-overflowed\b/.test(cls)) {
+    // a narrow window moves whole tabs into the More menu, as Word does
+    const label = ((await tab.textContent()) ?? '').trim()
+    await page.locator('.ribbon-tab-more').click()
+    await page
+      .locator('.ribbon-tab-more-menu [role="menuitem"]', { hasText: new RegExp(`^${label}$`) })
+      .click()
+  } else {
+    await tab.click()
+  }
   await expect(page.locator('[data-ribbon-body] button').first()).toBeVisible()
 }
 
