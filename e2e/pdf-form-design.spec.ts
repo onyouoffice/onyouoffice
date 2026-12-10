@@ -55,9 +55,10 @@ test('Form Design authors text, checkbox and signature fields that Done writes a
     await page.mouse.click(box.x + 300, box.y + 500)
     await expect(layer.locator('.pdf-formdesign-field')).toHaveCount(1)
 
-    // Cancel on a just-placed field removes it again
+    // Cancel on a just-placed field removes it again (clicked clear of the first field, whose
+    // height follows the page zoom: an armed tool on an existing field selects it instead)
     await textTool.click()
-    await page.mouse.click(box.x + 80, box.y + 160)
+    await page.mouse.click(box.x + 80, box.y + 180)
     await expect(layer.locator('.pdf-formdesign-field.is-text')).toHaveCount(2)
     await props.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(layer.locator('.pdf-formdesign-field.is-text')).toHaveCount(1)
@@ -99,7 +100,8 @@ test('Form Design authors text, checkbox and signature fields that Done writes a
     await props.getByRole('button', { name: 'Done', exact: true }).click()
 
     await page.getByRole('button', { name: 'Date field', exact: true }).click()
-    await page.mouse.click(box.x + 300, box.y + 320)
+    // right of the signature field, below the dropdown, at any fit-width zoom
+    await page.mouse.click(box.x + 420, box.y + 320)
     await props.getByLabel('Date format').selectOption('dd/mm/yyyy')
     await props.getByRole('button', { name: 'Done', exact: true }).click()
     await expect(layer.locator('.pdf-formdesign-field.is-existing')).toHaveCount(7)

@@ -3230,7 +3230,9 @@ html.genoffice-popover-open .ribbon-tabs {
 
 .hx-float {
   position: absolute;
-  z-index: 5;
+  /* above the style panel (6): on a narrow stage the bar cannot clear the panel and
+     must not lose its own Style panel toggle under it */
+  z-index: 7;
   display: flex;
   align-items: center;
   gap: 2px;

@@ -2,6 +2,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, expect } from '@playwright/test'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 import {
   launchShell,
   closeAndSaveVideo,
@@ -26,15 +27,21 @@ test.describe('html editor', () => {
       const editorPage = await waitForPageWithUrl(app, '://html/')
       await expect(editorPage.locator('.ribbon-body')).toBeVisible()
       await expect(editorPage.locator('.preview-frame')).toBeVisible()
-      // blank document: the AI panel offers the design / write intent cards and swaps its starters
+      // blank document: the AI panel offers the design / write intent cards and swaps its starters.
+      // Its rail is an editor AI entry: with EDITOR_AI_ENTRIES_ENABLED off there is no way in
       const copilot = editorPage.locator('.copilot')
-      if (!(await copilot.isVisible())) await editorPage.locator('.ai-rail').click()
-      const cards = copilot.getByRole('radio')
-      await expect(cards).toHaveCount(2)
-      await expect(cards.first()).toHaveAttribute('aria-checked', 'true')
-      await cards.nth(1).click()
-      await expect(cards.nth(1)).toHaveAttribute('aria-checked', 'true')
-      await expect(copilot.locator('.ai-starter').first()).toHaveText(/Write an article/)
+      if (EDITOR_AI_ENTRIES_ENABLED) {
+        if (!(await copilot.isVisible())) await editorPage.locator('.ai-rail').click()
+        const cards = copilot.getByRole('radio')
+        await expect(cards).toHaveCount(2)
+        await expect(cards.first()).toHaveAttribute('aria-checked', 'true')
+        await cards.nth(1).click()
+        await expect(cards.nth(1)).toHaveAttribute('aria-checked', 'true')
+        await expect(copilot.locator('.ai-starter').first()).toHaveText(/Write an article/)
+      } else {
+        await expect(editorPage.locator('.ai-rail')).toHaveCount(0)
+        await expect(copilot).toBeHidden()
+      }
       // preview-only by default; the source pane stays mounted but hidden
       await expect(editorPage.locator('.pane-source')).toBeHidden()
       await editorPage.locator('.rb-view', { hasText: /Source/ }).click()
@@ -191,6 +198,9 @@ test.describe('html editor', () => {
   })
 
   test('AI panel toggles from the toolbar and accepts an instruction', async () => {
+    // the AI rail, the ribbon AI toggle and its Theme/Summarize entries are editor AI
+    // entries: off with EDITOR_AI_ENTRIES_ENABLED (the shell's chat column asks instead)
+    test.skip(!EDITOR_AI_ENTRIES_ENABLED, 'editor AI entries are switched off')
     const dir = await mkdtemp(join(tmpdir(), 'genoffice-html-'))
     const htmlPath = join(dir, 'ai.html')
     await writeFile(htmlPath, '<html><body><h1>Topic</h1><p>Body.</p></body></html>\n')
@@ -402,25 +412,30 @@ test.describe('html editor', () => {
       await expect(editorPage.locator('.hx-panel')).toHaveCount(0)
 
       // the floating toolbar's Ask AI (the single canvas entry) opens the element popover;
-      // "Add to queue" parks the instruction in the AI panel
+      // "Add to queue" parks the instruction in the AI panel. Ask AI is an editor AI entry:
+      // with EDITOR_AI_ENTRIES_ENABLED off the toolbar has none
       await frame.locator('h1#title').click()
       await expect(editorPage.locator('.hx-panel-tag')).toHaveText('<h1>')
-      await float.getByRole('button', { name: /Ask AI/ }).click()
-      const askPop = editorPage.locator('.ai-ask-pop')
-      await expect(askPop).toBeVisible()
-      await expect(askPop.locator('.ai-ask-pop-sub')).toContainText('<h1>')
-      await askPop.locator('.ai-ask-pop-input').fill('make it shorter')
-      await askPop.locator('.ai-ask-confirm').click()
-      await expect(askPop).toBeHidden()
-      const queueRow = editorPage.locator('.copilot .ai-queue-row')
-      await expect(queueRow).toHaveCount(1)
-      await expect(queueRow).toContainText('make it shorter')
-      await expect(frame.locator('[data-gx-inspector-pin]')).toHaveText('1')
-      // the pin reopens the instruction for editing; removing it clears the queue
-      await frame.locator('[data-gx-inspector-pin]').click()
-      await expect(askPop.locator('.ai-ask-pop-input')).toHaveValue('make it shorter')
-      await askPop.locator('.ai-ask-cancel').click()
-      await expect(queueRow).toHaveCount(0)
+      if (!EDITOR_AI_ENTRIES_ENABLED) {
+        await expect(float.getByRole('button', { name: /Ask AI/ })).toHaveCount(0)
+      } else {
+        await float.getByRole('button', { name: /Ask AI/ }).click()
+        const askPop = editorPage.locator('.ai-ask-pop')
+        await expect(askPop).toBeVisible()
+        await expect(askPop.locator('.ai-ask-pop-sub')).toContainText('<h1>')
+        await askPop.locator('.ai-ask-pop-input').fill('make it shorter')
+        await askPop.locator('.ai-ask-confirm').click()
+        await expect(askPop).toBeHidden()
+        const queueRow = editorPage.locator('.copilot .ai-queue-row')
+        await expect(queueRow).toHaveCount(1)
+        await expect(queueRow).toContainText('make it shorter')
+        await expect(frame.locator('[data-gx-inspector-pin]')).toHaveText('1')
+        // the pin reopens the instruction for editing; removing it clears the queue
+        await frame.locator('[data-gx-inspector-pin]').click()
+        await expect(askPop.locator('.ai-ask-pop-input')).toHaveValue('make it shorter')
+        await askPop.locator('.ai-ask-cancel').click()
+        await expect(queueRow).toHaveCount(0)
+      }
 
       // Present → In this tab hides the editing chrome and links work; Exit returns to Edit
       await editorPage

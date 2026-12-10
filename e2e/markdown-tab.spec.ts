@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, expect } from '@playwright/test'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 import {
   launchShell,
   closeAndSaveVideo,
@@ -173,6 +174,8 @@ test.describe('markdown editor', () => {
   })
 
   test('ribbon AI preset button opens the panel and sends the instruction', async () => {
+    // the ribbon's AI buttons are editor AI entries: off with EDITOR_AI_ENTRIES_ENABLED
+    test.skip(!EDITOR_AI_ENTRIES_ENABLED, 'editor AI entries are switched off')
     const dir = await mkdtemp(join(tmpdir(), 'genoffice-md-'))
     const mdPath = join(dir, 'summary.md')
     await writeFile(mdPath, '# Topic\n\nSome content worth summarizing.\n')

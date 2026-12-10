@@ -570,6 +570,9 @@ test('Tools: Set Proofing Language, AutoCorrect as you type, and the Thesaurus o
       await expect(modal).toHaveCount(0)
     } else {
       await expect(items.filter({ hasText: /^Translate…$/ })).toHaveCount(0)
+      // no dialog took the menu down: Escape closes it first, the next one ends the edit
+      await page.keyboard.press('Escape')
+      await expect(items).toHaveCount(0)
     }
 
     await page.keyboard.press('Escape')
