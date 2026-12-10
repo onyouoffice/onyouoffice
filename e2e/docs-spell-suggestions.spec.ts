@@ -7,6 +7,7 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl, newFromQuickStart } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 const POLL = { timeout: 15_000, intervals: [250, 500, 1000] }
 
@@ -138,11 +139,14 @@ test('context menu offers spelling suggestions and applies one', async () => {
     await expect(editor.locator('.ctx-menu')).toHaveCount(1)
     await editor.keyboard.press('Escape')
     // positive control for the popup counter: a surface without a React menu
-    // (the AI pane input) still gets the native one
-    const aiInput = editor.locator('textarea').first()
-    await aiInput.click({ button: 'right' })
-    await expect.poll(nativePopups, POLL).toBe(1)
-    await editor.keyboard.press('Escape')
+    // (the AI pane input) still gets the native one. The pane is an editor AI
+    // entry, never on screen with EDITOR_AI_ENTRIES_ENABLED off (the public build)
+    if (EDITOR_AI_ENTRIES_ENABLED) {
+      const aiInput = editor.locator('textarea').first()
+      await aiInput.click({ button: 'right' })
+      await expect.poll(nativePopups, POLL).toBe(1)
+      await editor.keyboard.press('Escape')
+    }
 
     // Add to Dictionary must clear the existing squiggle without the user
     // typing. Done before the replace/undo below: an undo re-renders the

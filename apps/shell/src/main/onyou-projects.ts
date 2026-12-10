@@ -199,20 +199,31 @@ export function resolveProjectFile(realRoot: string, input: string): string {
   // refuse a symlink at any level below the root (lstat each component) …
   let cur = realRoot
   for (const seg of segments) {
-    cur = join(cur, seg)
+    let next = join(cur, seg)
     let st: ReturnType<typeof lstatSync>
     try {
-      st = lstatSync(cur)
+      st = lstatSync(next)
     } catch {
-      throw new Error(`no such project file: ${toRel(realRoot, abs)}`)
+      // a normalization-sensitive volume (Linux, Windows) keeps names byte for
+      // byte: take the stored entry whose NFC form is the one the model sent
+      try {
+        const want = seg.normalize('NFC')
+        const stored = readdirSync(cur).find((name) => name.normalize('NFC') === want)
+        if (stored === undefined) throw new Error('no match')
+        next = join(cur, stored)
+        st = lstatSync(next)
+      } catch {
+        throw new Error(`no such project file: ${toRel(realRoot, abs)}`)
+      }
     }
     if (st.isSymbolicLink()) throw new Error('symlinked paths are not followed')
+    cur = next
   }
   // … then take the realpath as canonical: on case-insensitive or
   // normalization-insensitive volumes (macOS, NFC vs NFD Hangul) the spelling
   // the model sent may differ from the stored name, so the confinement and
   // the excludes run again on the real segments
-  const real = realpathSync.native(abs)
+  const real = realpathSync.native(cur)
   const realRel = relative(realRoot, real)
   if (!realRel || realRel.startsWith('..') || isAbsolute(realRel))
     throw new Error('path is outside the project')

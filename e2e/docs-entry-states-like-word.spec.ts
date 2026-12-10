@@ -11,6 +11,7 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 import { docxWith, para, saveFromMenu } from './docs-objects-fixture'
 import {
   caretAtEnd,
@@ -138,6 +139,12 @@ const STATES: Array<[string[], string]> = [
   [['Edit', 'Find', 'Replace…'], '11111'],
 ]
 
+/** Thesaurus and Translate answer in the editor's AI panel: off the menu bar with
+ *  EDITOR_AI_ENTRIES_ENABLED off (the public build), where enabledOf reads null */
+const AI_ITEMS = new Set(['Thesaurus…', 'Translate Selection'])
+const expectedLive = (path: string[], live: boolean): boolean | null =>
+  !EDITOR_AI_ENTRIES_ENABLED && AI_ITEMS.has(path[path.length - 1]!) ? null : live
+
 test('the menu bar greys what Word greys at a caret, on a selection, in a table, on cells and on a picture', async () => {
   test.setTimeout(180_000)
   const session = await open(VIDEO_DIR, BODY, 'states.docx')
@@ -177,7 +184,7 @@ test('the menu bar greys what Word greys at a caret, on a selection, in a table,
             ),
           { message: name },
         )
-        .toEqual(STATES.map(([, live]) => live[index] === '1'))
+        .toEqual(STATES.map(([path, live]) => expectedLive(path, live[index] === '1')))
     }
 
     // the Home tab's Asian Layout items follow the same rules as the Format menu's
@@ -483,7 +490,9 @@ test('a read-only document keeps Replace… and Thesaurus… live; neither chang
     await expect(async () => {
       await selectWord(page, 'Plain')
       expect(await selectionKind(page)).toBe('text')
-      expect(await enabledOf(app, paths)).toEqual([true, true, false, false, false])
+      expect(await enabledOf(app, paths)).toEqual(
+        [true, true, false, false, false].map((live, i) => expectedLive(paths[i]!, live)),
+      )
     }).toPass({ timeout: 30_000 })
 
     // Replace… opens the Find panel, which has no replacing to offer here
@@ -493,13 +502,14 @@ test('a read-only document keeps Replace… and Thesaurus… live; neither chang
     await expect(find.getByRole('button', { name: /Replace/ })).toHaveCount(0)
     await page.keyboard.press('Escape')
 
-    // Thesaurus… asks about the selected word in the AI panel
-    await expect(async () => {
-      await selectWord(page, 'Plain')
-      await clickMenu(app, ['Tools', 'Thesaurus…'])
-      await expect(page.locator('.ai-dock')).not.toHaveClass(/collapsed/, { timeout: 2_000 })
-      await expect(page.locator('.ai-dock')).toContainText('synonyms', { timeout: 2_000 })
-    }).toPass({ timeout: 30_000 })
+    // Thesaurus… asks about the selected word in the AI panel (an editor AI entry)
+    if (EDITOR_AI_ENTRIES_ENABLED)
+      await expect(async () => {
+        await selectWord(page, 'Plain')
+        await clickMenu(app, ['Tools', 'Thesaurus…'])
+        await expect(page.locator('.ai-dock')).not.toHaveClass(/collapsed/, { timeout: 2_000 })
+        await expect(page.locator('.ai-dock')).toContainText('synonyms', { timeout: 2_000 })
+      }).toPass({ timeout: 30_000 })
     await expect(plain(page)).toHaveText('Plain paragraph here')
     expect(readFileSync(docPath).equals(before)).toBe(true)
   } finally {

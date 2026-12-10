@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl, newFromQuickStart } from './helpers'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 /**
  * Settings → General → "Open the AI panel in new documents" (genoffice#1589), the way the
@@ -28,6 +29,10 @@ async function turnOffOpenInNewDocs(page: import('@playwright/test').Page): Prom
 }
 
 test.describe('#1589 the "open the AI panel in new documents" setting', () => {
+  // the setting and the editor's AI panel are editor AI entries: with
+  // EDITOR_AI_ENTRIES_ENABLED off (the public build) neither is on screen
+  test.skip(!EDITOR_AI_ENTRIES_ENABLED, 'editor AI entries are switched off')
+
   test('a new document from the Home screen opens collapsed after the toggle is turned off', async () => {
     test.setTimeout(300_000)
     const first = await launchShell({ onboardingSeen: true, videoDir: 'ai-panel-1589-on' })

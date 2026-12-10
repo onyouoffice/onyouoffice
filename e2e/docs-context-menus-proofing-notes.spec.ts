@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl, type LaunchedApp } from './helpers'
 import { saveFromMenu } from './docs-objects-fixture'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -544,6 +545,18 @@ test('a tracked change is named at the top of the menu, and Tools > Translate Se
     expect(xml).toContain('inserted words')
     expect(xml).toContain('deleted words')
 
+    // Translate answers in the editor's AI panel: off the Tools menu with
+    // EDITOR_AI_ENTRIES_ENABLED off (the public build)
+    if (!EDITOR_AI_ENTRIES_ENABLED) {
+      const toolLabels = await app.evaluate(
+        ({ Menu }) =>
+          Menu.getApplicationMenu()
+            ?.items.find((item) => item.label === 'Tools')
+            ?.submenu?.items.map((item) => item.label) ?? [],
+      )
+      expect(toolLabels).not.toContain('Translate')
+      return
+    }
     // a bare caret inside a word: the Tools item translates that word, as the right-click one does
     const word = await settledCentreOf(page, 'Last')
     await page.mouse.click(word.x, word.y)

@@ -1403,7 +1403,17 @@ function RibbonInner({
     if (!body || typeof ResizeObserver === 'undefined') return
     const watch = new ResizeObserver(() => fitBodyRef.current(body))
     watch.observe(body)
-    return () => watch.disconnect()
+    // a control that renders itself later (Home's Chat button waits for the chat
+    // column's state) grows the ribbon without re-rendering it: fit again then
+    const grown =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver(() => fitBodyRef.current(body))
+    grown?.observe(body, { childList: true, subtree: true })
+    return () => {
+      watch.disconnect()
+      grown?.disconnect()
+    }
   }, [])
   useEffect(() => {
     if (!fontHighlight || dropdown !== 'fontFamily') return

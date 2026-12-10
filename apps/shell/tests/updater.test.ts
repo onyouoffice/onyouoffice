@@ -733,11 +733,17 @@ describe('manual download fallback', () => {
   it('ignores an inherited non-HTTPS feed URL', async () => {
     Object.defineProperty(process, 'resourcesPath', { value: '/res', configurable: true })
     readFileSyncMock.mockReturnValue('url: http://cdn.example.com/mac\n')
-    const actions = await failTwiceIntoManual(macFiles)
-    actions.onOpenDownload()
-    expect(openExternal).toHaveBeenCalledWith(
-      'https://github.com/onyouoffice/onyouoffice/releases/download/v0.2.0/GenOffice-0.2.0-arm64.dmg',
-    )
+    // pin the arch: the dmg picked follows process.arch (x64 on Linux CI runners)
+    const restoreArch = setArch('arm64')
+    try {
+      const actions = await failTwiceIntoManual(macFiles)
+      actions.onOpenDownload()
+      expect(openExternal).toHaveBeenCalledWith(
+        'https://github.com/onyouoffice/onyouoffice/releases/download/v0.2.0/GenOffice-0.2.0-arm64.dmg',
+      )
+    } finally {
+      restoreArch()
+    }
   })
 
   it('uses the public release when no baked feed is present', async () => {

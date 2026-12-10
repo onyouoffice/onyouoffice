@@ -82,6 +82,8 @@ test('an edit in a document that is one HTML chunk is saved into its content', a
     await page.keyboard.press('End')
     for (let i = 0; i < 'rose'.length; i++) await page.keyboard.press('Backspace')
     await page.keyboard.type('grew')
+    // the save reads the editor state: wait for the edit to land there before saving
+    await expect(page.locator('.doc-page p', { hasText: 'Quarterly revenue grew' })).toBeVisible()
     await saveFromMenu(launched.app)
     await expect
       .poll(() => savedBody(docPath), { timeout: 30_000 })

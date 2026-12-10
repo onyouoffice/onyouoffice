@@ -74,7 +74,15 @@ test('Save As writes a PDF, HTML or Markdown copy and leaves the document on its
     const filters = await app.evaluate(
       () => (globalThis as Record<string, unknown>).__saveAsFilters as { extensions: string[] }[],
     )
-    expect(filters.map((filter) => filter.extensions[0])).toEqual(['docx', 'pdf', 'html', 'md'])
+    // the converted formats (ODT, RTF) sit between the document's own and the exports
+    expect(filters.map((filter) => filter.extensions[0])).toEqual([
+      'docx',
+      'odt',
+      'rtf',
+      'pdf',
+      'html',
+      'md',
+    ])
 
     const html = join(dir, 'copy.html')
     await saveAsTo(html)
