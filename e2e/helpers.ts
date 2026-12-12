@@ -81,6 +81,7 @@ export async function launchShell(options: LaunchOptions): Promise<LaunchedApp> 
   // Switches go before the app path so Chromium is guaranteed to consume them
   // and they never leak into the argv the app parses for documents to open.
   const args: string[] = []
+  if (process.platform === 'darwin') args.push('--use-mock-keychain')
   if (process.platform === 'linux') args.push('--no-sandbox', '--disable-gpu')
   args.push(SHELL_DIR)
   if (options.openFile) args.push(options.openFile)
@@ -227,6 +228,11 @@ export async function closeAndSaveVideo(
   }
 }
 
+// Search shares the sidebar styling but does not navigate to a page.
+export function sidebarPages(page: Page): Locator {
+  return page.locator('.sidebar-nav > .nav-item:not(.sidebar-quick-switcher-btn)')
+}
+
 /**
  * The app opens on Home (greeting, chat composer, Featured templates); Quick
  * start and the recent-files list live under Recent, the second sidebar item.
@@ -234,16 +240,13 @@ export async function closeAndSaveVideo(
  * This one checks the launch view: Home is current and its empty chat shows.
  */
 export async function expectOnHome(page: Page): Promise<void> {
-  await expect(page.locator('.sidebar-nav > .nav-item').first()).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  await expect(sidebarPages(page).first()).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('.home-chat-view .kb-ask-home')).toBeVisible()
 }
 
 /** go to Recent (see the note above), where Quick start and the recent list are */
 export async function gotoRecent(page: Page): Promise<void> {
-  const recent = page.locator('.sidebar-nav > .nav-item').nth(1)
+  const recent = sidebarPages(page).nth(1)
   await recent.click()
   await expect(recent).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('main.content .quick-start')).toBeVisible()

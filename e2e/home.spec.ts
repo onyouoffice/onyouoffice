@@ -1,5 +1,12 @@
 import { test, expect } from '@playwright/test'
-import { launchShell, closeAndSaveVideo, screenshotPath, expectOnHome, gotoRecent } from './helpers'
+import {
+  launchShell,
+  closeAndSaveVideo,
+  screenshotPath,
+  expectOnHome,
+  gotoRecent,
+  sidebarPages,
+} from './helpers'
 import { TEMPLATES_ENABLED } from '../packages/ui/src/features'
 
 test.describe('home screen', () => {
@@ -10,6 +17,7 @@ test.describe('home screen', () => {
       // Home is the launch view: greeting, the chat composer and, with the template
       // gallery on (TEMPLATES_ENABLED), Featured templates
       await expectOnHome(page)
+      await expect(page.getByTestId('home-quick-create')).toBeVisible()
       await expect(page.locator('.home-chat-view .hero-title')).toBeVisible()
       await expect(page.locator('.home-chat-view .kb-ask textarea')).toBeVisible()
       const featured = page.locator('.featured-templates .template-card')
@@ -41,8 +49,8 @@ test.describe('home screen', () => {
     const { page } = launched
     try {
       // the Home item sits above Recent in the Chinese UI too
-      await expect(page.locator('.nav-item .nav-label').first()).toHaveText('主页')
-      await expect(page.locator('.nav-item .nav-label').nth(1)).toHaveText('最近')
+      await expect(sidebarPages(page).locator('.nav-label').first()).toHaveText('主页')
+      await expect(sidebarPages(page).locator('.nav-label').nth(1)).toHaveText('最近')
       await page.screenshot({ path: screenshotPath('home-zh-cn') })
     } finally {
       await closeAndSaveVideo(launched, 'home-zh-cn')
