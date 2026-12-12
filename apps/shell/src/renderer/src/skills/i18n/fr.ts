@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const fr = {
+  slashTitle: 'Compétences',
+  slashEmpty: 'Aucune compétence ne correspond',
+  slashHint: '↑↓ pour choisir · Tab pour insérer · Échap pour fermer',
+  catAll: 'Toutes',
+  catOpenSource: 'Open source',
+  catBuiltIn: 'Intégrées',
+  catPersonal: 'Personnelles',
+  libTitle: 'Bibliothèque de compétences',
+  libDesc:
+    "Tapez / dans la discussion pour lancer une compétence. Les compétences open source suivent l'approche de projets sous licence permissive ; les compétences personnelles sont les vôtres.",
+  libEmpty: "Aucune compétence pour l'instant.",
+  toggle: 'Utiliser {name}',
+  create: 'Nouvelle compétence',
+  edit: 'Modifier',
+  remove: 'Supprimer',
+  removeConfirm: 'Supprimer la compétence « {name} » ? Action irréversible.',
+  importBtn: 'Importer…',
+  exportBtn: 'Exporter…',
+  fieldName: 'Nom',
+  fieldCommand: 'Commande',
+  fieldDescription: 'Description',
+  fieldPrompt: 'Instructions',
+  fieldPromptHint: '{{input}} est remplacé par ce que vous tapez après la commande.',
+  save: 'Enregistrer',
+  cancel: 'Annuler',
+  failed: 'Impossible de terminer : {reason}',
+  importDone: '{n} compétence(s) importée(s).',
+  errCommand: 'Une commande utilise des minuscules, des chiffres et -.',
+  errCommandTaken: '/{cmd} est déjà utilisée par une autre compétence.',
+} satisfies Record<keyof typeof zh, string>

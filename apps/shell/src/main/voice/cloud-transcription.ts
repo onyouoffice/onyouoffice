@@ -83,7 +83,7 @@ export const VOICE_API_PROVIDERS: readonly VoiceApiProvider[] = [
     protocol: 'elevenlabs',
     baseUrl: 'https://api.elevenlabs.io/v1',
     defaultModel: 'scribe_v3',
-    suggestedModels: ['scribe_v3', 'scribe_v2'],
+    suggestedModels: ['scribe_v3', 'scribe_v2', 'scribe_v1'],
     keyPlaceholder: 'sk_...',
   },
   {

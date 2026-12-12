@@ -50,5 +50,51 @@ export function describeExtraRoot(path: string): FolderRoot {
   } catch {
     // a missing, unplugged or unwritable folder keeps whatever was established above
   }
-  return { path, name: basename(path) || path, usable, readable, removable: true }
+  return { path, name: displayNameForExtraRoot(path), usable, readable, removable: true }
+}
+
+/** the Drive root Google Drive for desktop creates inside its CloudStorage folder, by UI language */
+export const GOOGLE_MY_DRIVE_NAMES: readonly string[] = [
+  'My Drive',
+  '내 드라이브',
+  'マイドライブ',
+  '我的云端硬盘',
+  '我的雲端硬碟',
+  'Meine Ablage',
+  'Mon Drive',
+  'Mi unidad',
+  'Meu Drive',
+  'Il mio Drive',
+  'Mijn Drive',
+  'Мой диск',
+]
+
+const CLOUD_STORAGE_LABELS: readonly [RegExp, string][] = [
+  [/^GoogleDrive/i, 'Google Drive'],
+  [/^OneDrive/i, 'OneDrive'],
+  [/^Dropbox/i, 'Dropbox'],
+]
+
+/**
+ * The name a folder root is shown under. A synced cloud folder gets its
+ * drive's name, because its real folder name can carry the account (an email
+ * address) or an internal id (com~apple~CloudDocs); any other folder keeps its
+ * own name.
+ */
+export function displayNameForExtraRoot(path: string): string {
+  const parts = path.split(/[\\/]+/).filter(Boolean)
+  const last = parts[parts.length - 1]
+  const parent = parts[parts.length - 2]
+  if (last === 'com~apple~CloudDocs' && parent === 'Mobile Documents') return 'iCloud Drive'
+  if (last === 'iCloudDrive') return 'iCloud Drive'
+  const cloud = (entry: string | undefined) =>
+    entry === undefined ? undefined : CLOUD_STORAGE_LABELS.find(([match]) => match.test(entry))?.[1]
+  if (parent === 'CloudStorage') {
+    const label = cloud(last)
+    if (label) return label
+  }
+  if (last && parts[parts.length - 3] === 'CloudStorage' && GOOGLE_MY_DRIVE_NAMES.includes(last)) {
+    if (cloud(parent) === 'Google Drive') return 'Google Drive'
+  }
+  return basename(path) || path
 }

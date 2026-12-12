@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const ar = {
+  slashTitle: 'المهارات',
+  slashEmpty: 'لا توجد مهارات مطابقة',
+  slashHint: '↑↓ للاختيار · Tab للإدراج · Esc للإغلاق',
+  catAll: 'الكل',
+  catOpenSource: 'مفتوحة المصدر',
+  catBuiltIn: 'مدمجة',
+  catPersonal: 'شخصية',
+  libTitle: 'مكتبة المهارات',
+  libDesc:
+    'اكتب / في الدردشة لتشغيل مهارة. تتبع المهارات مفتوحة المصدر نهج مشاريع ذات تراخيص متساهلة، والمهارات الشخصية من إنشائك.',
+  libEmpty: 'لا توجد مهارات بعد.',
+  toggle: 'استخدام {name}',
+  create: 'مهارة جديدة',
+  edit: 'تعديل',
+  remove: 'حذف',
+  removeConfirm: 'حذف المهارة "{name}"؟ لا يمكن التراجع عن ذلك.',
+  importBtn: 'استيراد…',
+  exportBtn: 'تصدير…',
+  fieldName: 'الاسم',
+  fieldCommand: 'الأمر',
+  fieldDescription: 'الوصف',
+  fieldPrompt: 'التعليمات',
+  fieldPromptHint: 'يُستبدل {{input}} بما تكتبه بعد الأمر.',
+  save: 'حفظ',
+  cancel: 'إلغاء',
+  failed: 'تعذّر الإكمال: {reason}',
+  importDone: 'تم استيراد {n} مهارة.',
+  errCommand: 'يستخدم الأمر أحرفًا صغيرة وأرقامًا و- فقط.',
+  errCommandTaken: '‏/{cmd} مستخدم بالفعل لمهارة أخرى.',
+} satisfies Record<keyof typeof zh, string>

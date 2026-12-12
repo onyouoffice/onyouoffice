@@ -96,7 +96,7 @@ export interface VoiceModelView {
   readonly name: string
   /** key into VOICE_STRINGS */
   readonly descriptionKey: string
-  /** key into VOICE_STRINGS: Fast, Balanced or Best, shown before the technical name */
+  /** key into VOICE_STRINGS: Fast, Balanced or Best (the picker leads with the name instead) */
   readonly tierKey: string
   readonly sizeMb: number
   /** the model picked for this computer and language (one per list) */
@@ -106,6 +106,40 @@ export interface VoiceModelView {
   readonly downloadProgress: number
   readonly downloadedBytes: number
   readonly totalBytes: number
+  /** picker section: primary models first, lightweight ones folded (inferred when absent) */
+  readonly group?: VoiceModelGroup
+  /** the model's page on Hugging Face (the detail view links there) */
+  readonly hfPageUrl?: string
+  /** e.g. 'Q5', 'Q8', 'FP16' */
+  readonly quantization?: string
+  /** parameter count as shown, e.g. '809M' */
+  readonly params?: string
+  /** memory the model wants while it runs, in GB */
+  readonly minRamGb?: number
+  readonly fileName?: string
+  /** hex SHA-256 the download is checked against */
+  readonly sha256?: string
+  /** exact file size; the size badge prefers it over sizeMb */
+  readonly expectedSizeBytes?: number
+  /** one-line descriptions from main; the picker falls back to descriptionKey */
+  readonly summaryEn?: string
+  readonly summaryKo?: string
+}
+
+export type VoiceModelGroup = 'primary' | 'lightweight'
+
+/** the small and older whisper.cpp models, folded under the primary ones */
+const LIGHTWEIGHT_MODEL_IDS: ReadonlySet<string> = new Set([
+  'tiny',
+  'base',
+  'small',
+  'small-q5',
+  'medium-q5',
+])
+
+/** the model's picker section: its own `group`, else lightweight for the small models */
+export function whisperModelGroup(model: Pick<VoiceModelView, 'id' | 'group'>): VoiceModelGroup {
+  return model.group ?? (LIGHTWEIGHT_MODEL_IDS.has(model.id) ? 'lightweight' : 'primary')
 }
 
 export interface VoiceStatus {

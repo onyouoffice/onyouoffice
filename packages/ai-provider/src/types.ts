@@ -4,7 +4,7 @@ export type AiProviderId =
   | 'genspark'
   | 'onyou'
   | 'codex'
-  | 'claude-plan'
+  | 'antigravity'
   | 'anthropic'
   | 'gemini'
   | 'deepseek'
@@ -277,6 +277,13 @@ export interface AiSearchSettings {
 
 export interface AiSettings {
   provider: AiProviderId
+  /**
+   * The stored provider this build no longer runs, or does not know. While it
+   * is set, `provider` is only a placeholder: nothing is sent until the user
+   * picks a provider again (withProviderPicked), so a request never goes to a
+   * service the user did not choose.
+   */
+  retiredProvider?: string | undefined
   providers: Record<AiProviderId, AiProviderConfig>
   /** every saved custom endpoint; absent on files written before the list existed */
   customEndpoints?: AiCustomEndpoint[] | undefined

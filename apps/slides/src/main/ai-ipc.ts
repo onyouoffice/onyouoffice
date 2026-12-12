@@ -13,7 +13,6 @@ import {
   readFileSync,
   renameSync,
   statSync,
-  writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -41,6 +40,8 @@ import {
   type LegacyAiSettings,
   providerNeedsApiKey,
   providerUsesCli,
+  PROVIDER_SELECTION_NEEDED_ERROR,
+  providerSelectionNeeded,
 } from '@genoffice/ai-provider'
 import { shutdownCodexAppServers } from '@genoffice/ai-provider/codex-app-server'
 import { startAiTrace } from '@genoffice/ai-provider/trace'
@@ -72,7 +73,15 @@ import { coverCropFractions } from '@genoffice/pipelines/slides'
 import type { AiRunFailure } from '../shared/ipc'
 import { EMU_PER_PX_96 } from '@genoffice/pptx-render'
 import { tm } from './i18n-main'
-import { pushHistory, rebuildSlide, scheduleHistoryNotify, sessions } from './session-state'
+import {
+  invalidateSlideVersion,
+  markAiEdit,
+  finishAiEdit,
+  pushHistory,
+  rebuildSlide,
+  scheduleHistoryNotify,
+  sessions,
+} from './session-state'
 
 // ---- AI settings + streaming proxy (the main process does the networking to avoid renderer CORS; implementation shared via @genoffice/ai-provider) ----
 
@@ -214,6 +223,10 @@ export function registerAiIpc(): void {
     config = config ? resolveProfileCredential(config) : config
     const send = (chunk: AiStreamChunk) => {
       if (!event.sender.isDestroyed()) event.sender.send('ai:stream-chunk', chunk)
+    }
+    if (providerSelectionNeeded(settings)) {
+      send({ requestId, type: 'error', error: PROVIDER_SELECTION_NEEDED_ERROR })
+      return
     }
     if (!config || (providerNeedsApiKey(provider) && !config.apiKey)) {
       send({
@@ -446,8 +459,8 @@ export function registerSlidesOnlyAiIpc(): void {
     ) => {
       const session = sessions.get(e.sender.id)
       if (!session) return null
-      const slide = session.opened.deck.slides[op.slideIndex]
-      if (!slide) return null
+      const slidePath = session.opened.deck.slides[op.slideIndex]?.path
+      if (!slidePath) return null
       try {
         let buf: Buffer
         let ext: string
@@ -469,10 +482,14 @@ export function registerSlidesOnlyAiIpc(): void {
           if (!kind) return null
           ext = kind
         }
+        const slideIndex = session.opened.deck.slides.findIndex((slide) => slide.path === slidePath)
+        const slide = session.opened.deck.slides[slideIndex]
+        if (sessions.get(e.sender.id) !== session || !slide || session.readOnly) return null
         const baseWidthPx = session.opened.deck.size.cx / EMU_PER_PX_96
         const scale = op.fitWidthPx / baseWidthPx
         const toEmu = (px: number) => Math.round((px / scale) * EMU_PER_PX_96)
         pushHistory(session)
+        invalidateSlideVersion(slide)
         const el = addPicture(session.opened, slide, {
           bytes: new Uint8Array(buf),
           ext,
@@ -488,6 +505,7 @@ export function registerSlidesOnlyAiIpc(): void {
           scheduleHistoryNotify(session)
           return null
         }
+        markAiEdit(session)
         // The requested frame rarely matches the image's aspect ratio; never
         // stretch — fill the frame and center-crop the overflow (object-fit:
         // cover) so the layout box stays exactly where the model placed it.
@@ -495,7 +513,8 @@ export function registerSlidesOnlyAiIpc(): void {
         const crop = coverCropFractions(natural.width, natural.height, op.wPx, op.hPx)
         if (crop) editPictureSrcRect(slide, el.id, crop)
         session.fitWidthPx = op.fitWidthPx
-        const rebuilt = rebuildSlide(session, op.slideIndex)
+        const rebuilt = rebuildSlide(session, slideIndex)
+        finishAiEdit(session)
         return rebuilt ? { slide: rebuilt, sourceId: el.id } : null
       } catch {
         return null
@@ -521,13 +540,8 @@ export function registerSlidesOnlyAiIpc(): void {
     ) => {
       const session = sessions.get(e.sender.id)
       if (!session) return null
-      const slide = session.opened.deck.slides[op.slideIndex]
-      if (!slide) return null
-      // The AI layer may address the picture by its durable id — translate to the
-      // parse-time id the engine matches
-      const targetId =
-        slide.elements.find((el) => matchesElementRef(el, String(op.sourceId)))?.id ??
-        String(op.sourceId)
+      const slidePath = session.opened.deck.slides[op.slideIndex]?.path
+      if (!slidePath) return null
       try {
         let buf: Buffer
         let ext: string
@@ -543,7 +557,16 @@ export function registerSlidesOnlyAiIpc(): void {
           if (!kind) return null
           ext = kind
         }
+        const slideIndex = session.opened.deck.slides.findIndex((slide) => slide.path === slidePath)
+        const slide = session.opened.deck.slides[slideIndex]
+        if (sessions.get(e.sender.id) !== session || !slide || session.readOnly) return null
+        // The engine expects the current parse-time id. A remote fetch can
+        // finish after the slide was materialized again.
+        const targetId =
+          slide.elements.find((el) => matchesElementRef(el, String(op.sourceId)))?.id ??
+          String(op.sourceId)
         pushHistory(session)
+        invalidateSlideVersion(slide)
         const ok = replacePictureBytes(
           session.opened,
           slide,
@@ -557,6 +580,7 @@ export function registerSlidesOnlyAiIpc(): void {
           scheduleHistoryNotify(session)
           return null
         }
+        markAiEdit(session)
         // A replacement with a different aspect ratio would be stretched into
         // the surviving frame — center-crop it to cover the frame instead.
         if (!op.keepSrcRect) {
@@ -568,14 +592,16 @@ export function registerSlidesOnlyAiIpc(): void {
             if (crop) editPictureSrcRect(slide, targetId, crop)
           }
         }
-        return rebuildSlide(session, op.slideIndex)
+        const rebuilt = rebuildSlide(session, slideIndex)
+        finishAiEdit(session)
+        return rebuilt
       } catch {
         return null
       }
     },
   )
 
-  // ── Style Skill sidecar persistence: write a same-named .styleskill.json next to the draft (fail-open)
+  // Keep generated style data with its pending edit until the reader saves the deck.
   ipcMain.handle(
     'ai:save-sidecar',
     async (
@@ -584,10 +610,8 @@ export function registerSlidesOnlyAiIpc(): void {
     ): Promise<{ ok: boolean }> => {
       try {
         const session = sessions.get(event.sender.id)
-        const draftPath = session?.path
-        if (!draftPath || !draftPath.endsWith('.pptx')) return { ok: false }
-        const sidecarPath = draftPath.replace(/\.pptx$/i, '.styleskill.json')
-        writeFileSync(sidecarPath, JSON.stringify(data, null, 2))
+        if (!session?.pendingReview) return { ok: false }
+        session.pendingReview = { ...session.pendingReview, style: data }
         return { ok: true }
       } catch {
         return { ok: false }
@@ -599,7 +623,9 @@ export function registerSlidesOnlyAiIpc(): void {
     'ai:load-sidecar',
     async (event): Promise<{ topic?: string; styleSkill: string; coreHook?: string } | null> => {
       try {
-        const draftPath = sessions.get(event.sender.id)?.path
+        const session = sessions.get(event.sender.id)
+        if (session?.pendingReview?.style) return session.pendingReview.style
+        const draftPath = session?.path
         if (!draftPath || !/\.pptx$/i.test(draftPath)) return null
         const raw: unknown = JSON.parse(
           readFileSync(draftPath.replace(/\.pptx$/i, '.styleskill.json'), 'utf-8'),

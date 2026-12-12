@@ -22,6 +22,7 @@ import {
   DEFAULT_WHISPER_MODEL,
   WHISPER_MODELS,
   isWhisperModelId,
+  type WhisperModelInfo,
 } from '../src/main/voice/whisper-models'
 import {
   INFERENCE_DECODER_FIELDS,
@@ -109,6 +110,63 @@ describe('speech model registry', () => {
     expect(
       isTrusted({ downloadUrl: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/x.bin' }),
     ).toBe(false)
+  })
+
+  it('lists ten models in a primary and a lightweight group with complete metadata', () => {
+    const ids = Object.keys(WHISPER_MODELS)
+    expect(ids).toHaveLength(10)
+    expect(
+      ids.filter((id) => WHISPER_MODELS[id as keyof typeof WHISPER_MODELS].group === 'primary'),
+    ).toEqual(['turbo-q5', 'turbo-q8', 'turbo', 'large-q5', 'large-v3'])
+    expect(
+      ids.filter((id) => WHISPER_MODELS[id as keyof typeof WHISPER_MODELS].group === 'lightweight'),
+    ).toEqual(['medium-q5', 'small', 'small-q5', 'base', 'tiny'])
+    const fileNames = new Set<string>()
+    for (const [id, model] of Object.entries(WHISPER_MODELS)) {
+      const info: WhisperModelInfo = model
+      expect(info.name, id).toMatch(/^Whisper /)
+      expect(info.hfPageUrl, id).toBe(
+        `https://huggingface.co/ggerganov/whisper.cpp/blob/main/${info.fileName}`,
+      )
+      expect(['Q5_0', 'Q5_1', 'Q8_0', 'FP16'], id).toContain(info.quantization)
+      expect(info.params, id).toMatch(/^\d+(?:\.\d+)?[MB]$/)
+      expect(info.minRamGb, id).toBeGreaterThan(0)
+      expect(info.summaryEn.length, id).toBeGreaterThan(0)
+      expect(info.summaryKo, id).toMatch(/[\uac00-\ud7a3]/)
+      expect(info.sha256, id).toMatch(/^[a-f0-9]{64}$/)
+      expect(Number.isSafeInteger(info.expectedSizeBytes), id).toBe(true)
+      expect(info.sizeMb, id).toBe(Math.round(info.expectedSizeBytes / 1e6))
+      expect(
+        ['modelTiny', 'modelBase', 'modelSmall', 'modelTurboQ5', 'modelLargeQ5', 'modelTurbo'],
+        id,
+      ).toContain(info.descriptionKey)
+      expect(fileNames.has(info.fileName), id).toBe(false)
+      fileNames.add(info.fileName)
+    }
+    expect(Object.values(WHISPER_MODELS).filter((m) => 'recommended' in m)).toHaveLength(1)
+  })
+
+  it('pins the Hugging Face LFS size and hash of the new models', () => {
+    expect(WHISPER_MODELS['turbo-q8']).toMatchObject({
+      fileName: 'ggml-large-v3-turbo-q8_0.bin',
+      expectedSizeBytes: 874188075,
+      sha256: '317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1',
+    })
+    expect(WHISPER_MODELS['large-v3']).toMatchObject({
+      fileName: 'ggml-large-v3.bin',
+      expectedSizeBytes: 3095033483,
+      sha256: '64d182b440b98d5203c4f9bd541544d84c605196c4f7b845dfa11fb23594d1e2',
+    })
+    expect(WHISPER_MODELS['medium-q5']).toMatchObject({
+      fileName: 'ggml-medium-q5_0.bin',
+      expectedSizeBytes: 539212467,
+      sha256: '19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f',
+    })
+    expect(WHISPER_MODELS['small-q5']).toMatchObject({
+      fileName: 'ggml-small-q5_1.bin',
+      expectedSizeBytes: 190085487,
+      sha256: 'ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb',
+    })
   })
 
   it('accepts only registry ids as model names', () => {

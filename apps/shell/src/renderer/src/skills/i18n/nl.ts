@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const nl = {
+  slashTitle: 'Vaardigheden',
+  slashEmpty: 'Geen vaardigheden gevonden',
+  slashHint: '↑↓ kiezen · Tab invoegen · Esc sluiten',
+  catAll: 'Alle',
+  catOpenSource: 'Open source',
+  catBuiltIn: 'Ingebouwd',
+  catPersonal: 'Persoonlijk',
+  libTitle: 'Vaardighedenbibliotheek',
+  libDesc:
+    'Typ / in de chat om een vaardigheid uit te voeren. Open-sourcevaardigheden volgen de aanpak van projecten met een permissieve licentie; persoonlijke vaardigheden zijn van jezelf.',
+  libEmpty: 'Nog geen vaardigheden.',
+  toggle: '{name} gebruiken',
+  create: 'Nieuwe vaardigheid',
+  edit: 'Bewerken',
+  remove: 'Verwijderen',
+  removeConfirm: 'Vaardigheid "{name}" verwijderen? Dit kan niet ongedaan worden gemaakt.',
+  importBtn: 'Importeren…',
+  exportBtn: 'Exporteren…',
+  fieldName: 'Naam',
+  fieldCommand: 'Opdracht',
+  fieldDescription: 'Beschrijving',
+  fieldPrompt: 'Instructies',
+  fieldPromptHint: '{{input}} wordt vervangen door wat je na de opdracht typt.',
+  save: 'Opslaan',
+  cancel: 'Annuleren',
+  failed: 'Kon niet voltooien: {reason}',
+  importDone: '{n} vaardigheid/vaardigheden geïmporteerd.',
+  errCommand: 'Een opdracht bestaat uit kleine letters, cijfers en -.',
+  errCommandTaken: '/{cmd} wordt al door een andere vaardigheid gebruikt.',
+} satisfies Record<keyof typeof zh, string>

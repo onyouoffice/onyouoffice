@@ -2315,14 +2315,8 @@ export const workbookSaveRequestSchema = z
     /// change is the workbook bytes themselves, so the request is valid with
     /// an otherwise empty payload (like an explicit Save As).
     restoreWriteBack: z.boolean().optional(),
-    /// Background save (AutoSave, AI-run autosave): an unsaved new workbook
-    /// then writes its backing file in place instead of asking where to save.
+    /// A new workbook's quiet AutoSave uses its temporary backing file.
     quiet: z.boolean().optional(),
-    /// With quiet: the AI-run first save of an unsaved new workbook. Like
-    /// Docs' silent first save, it writes the suggested file (default folder,
-    /// the shell's or the AI's name) without a dialog; the session becomes an
-    /// ordinary saved workbook there.
-    firstSave: z.boolean().optional(),
     /// Name offered by the Save As dialog in place of the file's own. A stem
     /// the model proposed for a document the reader named by hand: it prefills
     /// the dialog rather than replacing it, so the reader still chooses where
@@ -3233,6 +3227,8 @@ const aiCustomEndpointSchema = z
 export const aiSettingsInputSchema = z
   .object({
     provider: z.string().min(1),
+    // a retired or unknown stored provider: nothing is sent until the user picks one
+    retiredProvider: z.string().max(64).optional(),
     providers: z.record(z.string(), aiProviderConfigSchema),
     customEndpoints: z.array(aiCustomEndpointSchema).optional(),
     customEndpoint: z.string().optional(),
@@ -3737,6 +3733,8 @@ export interface DesktopApi {
   notifyPendingEdits(count: number): void
   /// Main asks the renderer to save before closing; reply via reportCloseSaveResult.
   onCloseSaveRequest(callback: () => void): () => void
+  onDiscardAiReview(callback: () => Promise<boolean>): () => void
+  resetReviewRecovery(sessionId: string): Promise<void>
   reportCloseSaveResult(ok: boolean): void
   /// Main found a newer autosaved recovery copy while opening a workbook; the
   /// renderer shows the styled restore prompt and replies via replyRecoveryPrompt.
@@ -3781,6 +3779,8 @@ export interface DesktopApi {
   onHostedRunCancel?: HostedRunBridge['onHostedRunCancel']
   /** shell only: how the run of one taken instruction ended */
   reportHostedRun?: HostedRunBridge['reportHostedRun']
+  /** shell only: live progress of the direct run in flight */
+  reportHostedRunProgress?: HostedRunBridge['reportHostedRunProgress']
   /** shell only: the shell's chat column hosts this tab's AI (replays the last value) */
   onSetHosted?: HostedRunBridge['onSetHosted']
   /// shell only: switch to Home and open Settings › Integrations (the skills list)

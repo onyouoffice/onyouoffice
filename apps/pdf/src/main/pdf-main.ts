@@ -38,6 +38,7 @@ import {
 } from '@genoffice/electron-utils/print-cups'
 import { DRIVER_OPTION_NAMES, queryPrinterOptions } from '@genoffice/electron-utils/printer-options'
 import { copyFileExclusiveSync } from '@genoffice/electron-utils/copy-file'
+import { writeNewExportFile } from '@genoffice/electron-utils/atomic-write'
 
 /** 1-based file page positions for the lp `-P` page-list: integers within a
  * real document's reach, undefined = the whole document. Anything else is
@@ -1913,11 +1914,13 @@ function registerPdfIpc(): void {
           typeof chunkSize === 'number' ? chunkSize : 1,
         )
         const safeBase = String(baseName || 'split').replace(/[/\\:*?"<>|]/g, '_')
+        let first: string | undefined
         for (const [i, bytes] of parts.entries()) {
-          await writeFile(join(dir, `${safeBase}-${i + 1}.pdf`), bytes)
+          const output = await writeNewExportFile(join(dir, `${safeBase}-${i + 1}.pdf`), bytes)
+          first ??= output
         }
         // Many output files — don't open tabs; reveal them so success is never silent
-        shell.showItemInFolder(join(dir, `${safeBase}-1.pdf`))
+        if (first) shell.showItemInFolder(first)
         return { ok: true, savedDir: dir, count: parts.length }
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : String(err) }
@@ -2129,7 +2132,7 @@ function registerPdfIpc(): void {
       try {
         const outputPaths = buildExportImagePaths(dir, baseName, pageNumbers, ext)
         for (const [i, b64] of images.entries()) {
-          await writeFile(outputPaths[i]!, Buffer.from(b64, 'base64'))
+          outputPaths[i] = await writeNewExportFile(outputPaths[i]!, Buffer.from(b64, 'base64'))
         }
         // Reveal the exported images so success is never silent
         shell.showItemInFolder(outputPaths[0]!)

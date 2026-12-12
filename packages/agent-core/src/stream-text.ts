@@ -1,4 +1,4 @@
-import type { AgentStreamHandle, AgentTransport } from './types'
+import type { AgentStreamHandle, AgentTokenUsage, AgentTransport } from './types'
 
 /**
  * One tool-less streaming request whose reply body IS the artifact (a page, a
@@ -22,6 +22,7 @@ export interface StreamTextOptions {
   extract(raw: string): { text: string; complete?: boolean }
   /** cumulative extracted text; throttle on the caller's side */
   onProgress?(text: string): void
+  onUsage?(usage: AgentTokenUsage): void
 }
 
 export type StreamTextOutcome =
@@ -83,6 +84,9 @@ export function streamText(opts: StreamTextOptions): Promise<StreamTextOutcome> 
     handle = opts.transport.stream(
       { system: opts.system, messages: [{ role: 'user', text: opts.user }], tools: [] },
       {
+        onUsage: (usage) => {
+          if (!settled) opts.onUsage?.(usage)
+        },
         onDelta: (delta) => {
           if (settled) return
           raw += delta

@@ -113,6 +113,7 @@ import {
   convertedCopyPath,
   type DroppedItem,
 } from '../../../../packages/electron-utils/src/lossy-export'
+import { hwpLossDetail } from './hwp-loss'
 import { convertHwpToDocx } from '../../../../packages/hwp2docx/src'
 import {
   AiCreditsError,
@@ -146,9 +147,10 @@ import {
   type AiStreamRequest,
   type GenSparkAccountStatus,
   type LegacyAiSettings,
+  PROVIDER_SELECTION_NEEDED_ERROR,
+  providerSelectionNeeded,
 } from '@genoffice/ai-provider'
 import { listCodexModels, shutdownCodexAppServers } from '@genoffice/ai-provider/codex-app-server'
-import { listClaudePlanModels } from '@genoffice/ai-provider/claude-plan'
 import { startAiTrace } from '@genoffice/ai-provider/trace'
 import { listCustomModelsForIpc } from '@genoffice/ai-provider/custom-models'
 import { registerFreeAiIpc } from './free-ai-ipc'
@@ -228,6 +230,7 @@ import {
   isOpenableDocPath,
 } from '../shared/open-file'
 import { atomicWriteFile, looksLikeZip } from './atomic-write'
+import { UntitledRecovery } from './untitled-recovery'
 import {
   buildThmx,
   readThemeFileXml,
@@ -2086,7 +2089,7 @@ const tMain = createI18n({
     odtImportDetail:
       'GenOffice는 ODF가 아니라 .docx를 편집합니다. 본문, 제목, 목록, 표, 이미지는 변환되지만 각주, 메모, 텍스트 상자는 완전히 유지되지 않습니다. 원본 파일은 변경되지 않으며, 변환된 .docx는 이후 저장이 기록되는 독립적인 사본입니다.',
     hwpImportDetail:
-      'GenOffice는 HWP가 아니라 .docx를 편집합니다. 본문, 표, 그림, 머리말, 꼬리말은 변환되지만 수식, 각주, 삽입 개체는 변환되지 않으며 자동 번호는 일반 텍스트로 바뀝니다. 원본 파일은 변경되지 않으며, 변환된 .docx는 이후 저장이 기록되는 독립적인 사본입니다.',
+      '원본은 그대로 두고 편집용 .docx 사본을 만듭니다. 변환 과정에서 서식이 달라지거나 일부 내용이 빠질 수 있습니다.',
     odtImportConvertBtn: '변환 후 열기',
     importSkipConfirm: '다음부터 묻지 않고 변환',
     docImportMsg: '이 .{ext} 문서를 변환할까요?',
@@ -7179,6 +7182,7 @@ export interface ResultDoc {
   bytes: Buffer
   /** the name the untitled document goes by (a template's title); empty when unnamed */
   name?: string
+  recoveryId?: string
 }
 const pendingResultDocs = new Map<number, ResultDoc>()
 const protectedTemplates = new Map<number, string>()
@@ -7582,6 +7586,7 @@ function releaseSpellIgnores(wcId: number): void {
 }
 
 function dropDocWriter(wcId: number): void {
+  docsRenderers.delete(wcId)
   releaseSpellIgnores(wcId)
   docWritablePaths.delete(wcId)
   pendingDecryptByWc.delete(wcId)
@@ -7658,6 +7663,37 @@ export function teardownDocsRenderer(contents: WebContents): void {
 // ── Crash recovery: dirty renderers push a copy every 30s
 // (docs:write-recovery); a normal save cleans it up; open offers Restore/Discard ──
 const recoveryDir = () => userDataPath('docs-autosave')
+const docsRenderers = new Set<number>()
+const untitled = new UntitledRecovery(() => join(recoveryDir(), 'untitled'))
+let offeredUntitled = false
+
+async function offerUntitledRecovery(contents: WebContents): Promise<void> {
+  if (offeredUntitled || !docsRenderers.has(contents.id) || isHeadlessMode()) return
+  offeredUntitled = true
+  for (const { id, modified } of await untitled.available(MAX_OPEN_BYTES)) {
+    const options = {
+      type: 'question' as const,
+      buttons: [tm('autosaveRestore'), tm('btnCancel'), tm('autosaveDiscard')],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+      message: tm('autosaveFoundTitle'),
+      detail: tm('autosaveFoundBody') + '\n\n' + modified.toLocaleString(),
+    }
+    const parent = hostWindowFor(contents)
+    const { response } = parent
+      ? await dialog.showMessageBox(parent, options)
+      : await dialog.showMessageBox(options)
+    if (response === 2) untitled.discard(id)
+    if (response !== 0) continue
+    const bytes = await untitled.read(id, MAX_OPEN_BYTES).catch(() => null)
+    if (!bytes || !looksLikeZip(bytes)) continue
+    const doc: ResultDoc = { bytes, recoveryId: id }
+    if (shellHooks?.openResultDocTab) shellHooks.openResultDocTab(doc)
+    else queueDocsResultDoc(createDocsWindow().webContents.id, doc)
+  }
+}
+
 const recoveryPathFor = (filePath: string) =>
   join(recoveryDir(), `${createHash('sha1').update(filePath).digest('hex').slice(0, 16)}.docx`)
 
@@ -7813,7 +7849,8 @@ async function prepareDocumentForOpen(
     },
     defaultSaveDir(),
   )
-  if (picked.canceled || !picked.filePath) return null
+  if (picked.canceled || !picked.filePath || extname(picked.filePath).toLowerCase() !== '.docx')
+    return null
   try {
     // Imports are read whole and handed to one converter or another — the
     // rhwp WASM path especially is unauditable — so the same cap as the
@@ -7830,18 +7867,25 @@ async function prepareDocumentForOpen(
       return null
     }
     const source = new Uint8Array(await readFile(filePath))
-    if (rtf) {
-      const converted = await convertRtfToDocx(source)
-      if (!(await confirmLossyOpen(dialog, parent, getUiLang(), converted.dropped))) return null
+    if (rtf || isHwp) {
+      const converted = isHwp ? await convertHwpToDocx(source) : await convertRtfToDocx(source)
+      const lang = getUiLang()
+      if (
+        !(await confirmLossyOpen(
+          dialog,
+          parent,
+          lang,
+          converted.dropped,
+          isHwp ? hwpLossDetail(lang, converted.dropped) : undefined,
+        ))
+      )
+        return null
       await atomicWriteFile(picked.filePath, Buffer.from(converted.docx))
-      convertedOrigins.set(picked.filePath, filePath)
+      if (rtf) convertedOrigins.set(picked.filePath, filePath)
+      else convertedOrigins.delete(picked.filePath)
       return picked.filePath
     }
-    const result = word97
-      ? await convertLegacyDocToDocx(source)
-      : isHwp
-        ? await convertHwpToDocx(source)
-        : await convertOdtToDocx(source)
+    const result = word97 ? await convertLegacyDocToDocx(source) : await convertOdtToDocx(source)
     await atomicWriteFile(picked.filePath, Buffer.from(result.docx))
     // a writable original (ODF) is offered first when this copy is saved as
     const originFormat = saveAsConvertFormat(originSaveAsPath(filePath))
@@ -8242,12 +8286,6 @@ export function registerAiIpc(): void {
     return listCodexModels(sanitizeCliPath(cliPath))
   })
 
-  // same probe for the user's own claude CLI: resolves only when it is installed
-  // and signed in with a subscription
-  ipcMain.handle('ai:claude-plan-models', async (_event, cliPath: unknown) => {
-    return listClaudePlanModels(sanitizeCliPath(cliPath))
-  })
-
   ipcMain.handle('ai:custom-models', (_event, input: unknown) => listCustomModelsForIpc(input))
 
   registerFreeAiIpc({
@@ -8290,6 +8328,10 @@ export function registerAiIpc(): void {
     config = config ? resolveProfileCredential(config) : config
     const send = (chunk: AiStreamChunk) => {
       if (!event.sender.isDestroyed()) event.sender.send('ai:stream-chunk', chunk)
+    }
+    if (providerSelectionNeeded(settings)) {
+      send({ requestId, type: 'error', error: PROVIDER_SELECTION_NEEDED_ERROR })
+      return
     }
     if (!config || (providerNeedsApiKey(provider) && !config.apiKey)) {
       send({
@@ -8516,6 +8558,9 @@ export function registerAiIpc(): void {
     // the renderer's settings copy verbatim
     const settings = sanitizeAiSettings(request.settings)
     if (!settings) return { ok: false, error: 'invalid AI settings payload' }
+    if (providerSelectionNeeded(settings)) {
+      return { ok: false, error: PROVIDER_SELECTION_NEEDED_ERROR }
+    }
     const { system, user } = request
     const provider = settings.provider
     let config = settings.providers?.[provider]
@@ -8945,6 +8990,7 @@ export function registerDocsIpc(): void {
       // only the document this renderer legitimately has open (same grant as saving)
       if (filePath && !canDocWrite(event.sender.id, filePath)) return { ok: false }
       setDocPassword(event.sender.id, filePath, password)
+      if (!filePath && password) untitled.clear(event.sender.id)
       return { ok: true }
     },
   )
@@ -8999,10 +9045,13 @@ export function registerDocsIpc(): void {
 
   ipcMain.handle('docs:consume-pending-open', async (event) => {
     rendererReady = true
+    void offerUntitledRecovery(event.sender).catch(() => {})
     const made = pendingResultDocs.get(event.sender.id)
     if (made) {
       pendingResultDocs.delete(event.sender.id)
+      if (made.recoveryId) untitled.adopt(event.sender.id, made.recoveryId)
       return {
+        recovered: !!made.recoveryId,
         path: '',
         name: made.name ?? '',
         dataUrl: handOffBytes(made.bytes),
@@ -9015,8 +9064,15 @@ export function registerDocsIpc(): void {
     const queued = pendingWindowOpens.get(event.sender.id)
     if (queued) {
       pendingWindowOpens.delete(event.sender.id)
+      const contentsId = event.sender.id
       const prepared = await prepareDocumentForOpen(queued, dialogParent(event))
-      if (!prepared) return null
+      if (!prepared) {
+        // A cancelled import must not stay registered under the original's
+        // path. A subsequent open should offer the conversion again.
+        if (docImportKindForPath(queued))
+          setImmediate(() => shellHooks?.closeCancelledImport?.(contentsId, queued))
+        return null
+      }
       return loadDocx(prepared, event.sender.id)
     }
     const filePath = pendingOpenPath
@@ -9138,39 +9194,65 @@ export function registerDocsIpc(): void {
     },
   )
 
+  ipcMain.on('docs:clear-recovery', (event, path: string | null) => {
+    if (path === null) untitled.clear(event.sender.id)
+    else if (typeof path === 'string' && canDocWrite(event.sender.id, path)) clearRecoveryCopy(path)
+  })
+
   // crash-recovery copy from a dirty renderer; best-effort, never surfaces
-  ipcMain.handle('docs:write-recovery', async (event, filePath: string, data: ArrayBuffer) => {
-    try {
-      if (tornDownWcIds.has(event.sender.id)) return { ok: false }
-      if (typeof filePath !== 'string' || !canDocWrite(event.sender.id, filePath))
-        return { ok: false }
-      // snapshot before any await: a save or discard that clears the recovery
-      // copy while this write is in flight bumps the epoch and invalidates it
-      const epoch = recoveryClearEpochs.get(filePath) ?? 0
-      await mkdir(recoveryDir(), { recursive: true })
-      // Recovery follows the current disk state, never the desired next-save
-      // password. Missing state for an encrypted disk file skips the tick so
-      // plaintext can never be written as its recovery copy.
-      const bytes = prepareRecoveryDocx(event.sender.id, filePath, Buffer.from(data))
-      if (!bytes) return { ok: false }
-      await atomicWriteFile(recoveryPathFor(filePath), bytes)
-      // The tab may have been closed ("Don't Save" clears the copy, teardown
-      // revokes access) or the document saved (docs:save clears the copy) while
-      // the write was in flight. A write that lost either race would offer
-      // discarded or already-saved content as recovery on the next open — undo it.
-      if (
-        tornDownWcIds.has(event.sender.id) ||
-        !canDocWrite(event.sender.id, filePath) ||
-        (recoveryClearEpochs.get(filePath) ?? 0) !== epoch
-      ) {
-        clearRecoveryCopy(filePath)
+  ipcMain.handle(
+    'docs:write-recovery',
+    async (event, filePath: string | null, data: ArrayBuffer) => {
+      try {
+        const owner = event.sender.id
+        if (tornDownWcIds.has(owner)) return { ok: false }
+        if (filePath === null) {
+          if (
+            !docsRenderers.has(owner) ||
+            event.senderFrame !== event.sender.mainFrame ||
+            !(data instanceof ArrayBuffer) ||
+            data.byteLength > MAX_OPEN_BYTES ||
+            snapshotDocPassword(owner, null).password
+          )
+            return { ok: false }
+          const ok = await untitled.write(owner, async () => {
+            const input = Buffer.from(data)
+            if (!looksLikeZip(input)) return null
+            const { bytes } = await materializeLazyDocx(input)
+            return bytes.length <= MAX_OPEN_BYTES ? bytes : null
+          })
+          return { ok }
+        }
+        if (typeof filePath !== 'string' || !canDocWrite(event.sender.id, filePath))
+          return { ok: false }
+        // snapshot before any await: a save or discard that clears the recovery
+        // copy while this write is in flight bumps the epoch and invalidates it
+        const epoch = recoveryClearEpochs.get(filePath) ?? 0
+        await mkdir(recoveryDir(), { recursive: true })
+        // Recovery follows the current disk state, never the desired next-save
+        // password. Missing state for an encrypted disk file skips the tick so
+        // plaintext can never be written as its recovery copy.
+        const bytes = prepareRecoveryDocx(event.sender.id, filePath, Buffer.from(data))
+        if (!bytes) return { ok: false }
+        await atomicWriteFile(recoveryPathFor(filePath), bytes)
+        // The tab may have been closed ("Don't Save" clears the copy, teardown
+        // revokes access) or the document saved (docs:save clears the copy) while
+        // the write was in flight. A write that lost either race would offer
+        // discarded or already-saved content as recovery on the next open — undo it.
+        if (
+          tornDownWcIds.has(event.sender.id) ||
+          !canDocWrite(event.sender.id, filePath) ||
+          (recoveryClearEpochs.get(filePath) ?? 0) !== epoch
+        ) {
+          clearRecoveryCopy(filePath)
+          return { ok: false }
+        }
+        return { ok: true }
+      } catch {
         return { ok: false }
       }
-      return { ok: true }
-    } catch {
-      return { ok: false }
-    }
-  })
+    },
+  )
 
   // The document body draws its own React context menu, but Chromium's
   // misspelling + suggestions for the clicked word only surface in the main
@@ -9332,6 +9414,7 @@ export function registerDocsIpc(): void {
           passwordState,
           result.filePath,
         )
+        untitled.clear(event.sender.id)
         pushRecent(result.filePath)
         // the renderer has no path yet to match a rename notification against,
         // so the reply must carry the path it may save to next
@@ -9378,6 +9461,7 @@ export function registerDocsIpc(): void {
         return { ok: false }
       }
       const passwordIntentPending = commitDocPasswordSave(event.sender.id, passwordState, filePath)
+      untitled.clear(event.sender.id)
       pushRecent(filePath)
       const savedPath = notifyFileSaved(event.sender, filePath)
       return {
@@ -9448,6 +9532,7 @@ export function registerDocsIpc(): void {
           passwordState,
           filePath,
         )
+        untitled.clear(event.sender.id)
         pushRecent(filePath)
         rememberOpenDoc(event.sender.id, filePath)
         notifyFileSaved(event.sender, filePath)
@@ -10518,6 +10603,7 @@ export function registerDocsIpc(): void {
 /** hooks injected by the shell in tab mode; standalone mode leaves these unset
  * and falls back to real multi-BrowserWindow behavior. */
 interface DocsShellHooks {
+  closeCancelledImport?(contentsId: number, path: string): void
   openTab(openPath?: string, options?: { newBlank?: boolean }): void
   /** open a blank docs tab that consumes the queued AI content on boot (create_document) */
   openAiDocTab?(content: AiDocContent): void
@@ -10597,7 +10683,7 @@ export function sanitizeAiDocFileBase(title: string): string {
 /**
  * AI create_document: build a new standalone file in the default folder and
  * open it in a new tab. docx routes through a fresh blank docs tab that
- * inserts the queued content on boot and saves itself (the full-fidelity
+ * inserts the queued content on boot for review and manual save (the full-fidelity
  * HTML → docx conversion lives in the docs renderer); pdf and md are written
  * directly here. Also called by other apps' mains via shell-wired hooks.
  */
@@ -11050,6 +11136,7 @@ export function createDocsWindow(openPath?: string): BrowserWindow {
   }
   // captured up front: webContents is already destroyed inside the 'closed' handler
   const webContentsId = win.webContents.id
+  docsRenderers.add(webContentsId)
   if (openPath) pendingWindowOpens.set(webContentsId, openPath)
 
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -11240,7 +11327,7 @@ export async function docsQueryDirty(contents: WebContents): Promise<boolean> {
 }
 
 /** Ask the renderer to run the full save flow and await the result (failure/timeout = false). */
-function requestRendererSave(contents: WebContents): Promise<boolean> {
+function requestRendererSave(contents: WebContents, automatic = false): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const timer = setTimeout(() => {
       closeSaveWaiters.delete(contents.id)
@@ -11250,7 +11337,7 @@ function requestRendererSave(contents: WebContents): Promise<boolean> {
       clearTimeout(timer)
       resolve(ok)
     })
-    contents.send('docs:close-save-request')
+    contents.send('docs:close-save-request', automatic)
   })
 }
 
@@ -11301,7 +11388,7 @@ async function performDocsClose(
     return response === 0
   }
   // autosave on (and has a path, already checked when the renderer reported): save silently and proceed; only prompt on failure
-  if (state.autoSave && (await requestRendererSave(contents))) return true
+  if (state.autoSave && (await requestRendererSave(contents, true))) return true
   const options = {
     type: 'warning' as const,
     message: tm('closeUnsavedMsg'),
@@ -11319,6 +11406,7 @@ async function performDocsClose(
   if (response === 1) {
     // Explicitly discarded: also drop the recovery copy so the next open doesn't offer it
     if (state.filePath) clearRecoveryCopy(state.filePath)
+    else untitled.clear(contents.id)
     return true
   }
   return requestRendererSave(contents)
@@ -11348,6 +11436,7 @@ export function createDocsView(openPath?: string): WebContentsView {
   void view.webContents.loadURL(rendererUrl(runtime.rendererUrl, 'docs', { mode: 'tab' }))
   // view.webContents becomes undefined after destroy, so grab the id beforehand
   const wcId = view.webContents.id
+  docsRenderers.add(wcId)
   view.webContents.once('destroyed', () => {
     pendingWindowOpens.delete(wcId)
     dropDocWriter(wcId)

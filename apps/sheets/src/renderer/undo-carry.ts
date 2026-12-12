@@ -140,6 +140,17 @@ function undoRedoService(runtime: UniverRuntime): UndoRedoServiceInternals {
   return runtime.univer.__getInjector().get<UndoRedoServiceInternals>(IUndoRedoService)
 }
 
+/** Preserve identity so a later manual command at the same depth is detectable. */
+export function undoHistory(runtime: UniverRuntime): CarriedUndoItem[] | null {
+  try {
+    const unit = runtime.univerAPI.getActiveWorkbook()?.getId()
+    const stacks = undoRedoService(runtime)._undoStacks
+    return unit && stacks ? [...(stacks.get(unit) ?? [])] : null
+  } catch {
+    return null
+  }
+}
+
 export function undoStackDepth(runtime: UniverRuntime | null): number {
   if (!runtime) return 0
   try {

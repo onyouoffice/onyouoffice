@@ -4,8 +4,8 @@ import { chatOpenAiCompatible } from './protocols/openai-compatible'
 import { chatOpenAiResponses } from './protocols/openai-responses'
 import { ResponseBodyTooLargeError } from './protocols/shared'
 import { chatCodexAppServer } from './codex-app-server'
-import { chatClaudePlan } from './claude-plan'
 import { chatOnyouRelay } from './onyou'
+import { AntigravityError } from './antigravity/errors'
 import { getProviderAdapter, type ResolvedEndpoint } from './registry'
 import {
   anthropicThinkingFields,
@@ -24,6 +24,11 @@ export async function chatForProvider(
   user: string,
   signal?: AbortSignal,
 ): Promise<AiChatResponse> {
+  // Google AI plan (agy) serves only turns a person started in chat; one-shot
+  // calls (naming, summaries, connection checks) never reach it.
+  if (provider === 'antigravity') {
+    throw new AntigravityError('chat-only', 'Google AI plan runs interactive chat turns only.')
+  }
   // Resolve the endpoint before the watchdog: a config error (unknown
   // provider, missing base URL) reports as a failed reply, not a rejection,
   // and an endpoint's own idle budget must reach the watchdog before the
@@ -42,10 +47,10 @@ export async function chatForProvider(
     switch (endpoint.protocol) {
       case 'codex-app-server':
         return chatCodexAppServer(config, system, user, wd.signal)
-      case 'claude-plan':
-        return chatClaudePlan(config, system, user, wd.signal)
       case 'onyou-relay':
         return chatOnyouRelay(config, system, user, wd.signal)
+      case 'antigravity-acp':
+        throw new AntigravityError('chat-only', 'Google AI plan runs interactive chat turns only.')
       case 'anthropic':
         return chatAnthropic(wd, config, system, user, endpoint.baseUrl, {
           headers: endpoint.headers,

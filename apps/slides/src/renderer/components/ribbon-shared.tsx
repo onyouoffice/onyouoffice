@@ -390,6 +390,7 @@ export interface Props {
   dirty: boolean
   editing: boolean
   autoSave: boolean
+  savePausedTip?: string | undefined
   onAutoSaveChange: (on: boolean) => void
   onOpen: () => void
   onSave: () => void

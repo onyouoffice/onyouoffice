@@ -4,14 +4,10 @@ export const en = {
   title: 'Agent',
   toggle: 'Agent panel',
   close: 'Close the agent panel',
-  agentClaude: 'Claude agent',
   agentCodex: 'Codex agent',
-  agentLabel: 'Agent',
   chooseFolder: 'Choose a folder…',
   changeFolder: 'Change the folder',
   noFolder: 'Choose the folder the agent works in.',
-  intro:
-    'The {agent} runs on this computer with your own sign-in and works in this folder. It asks before it runs commands or changes files.',
   introCodex:
     'The {agent} runs on this computer with your own sign-in and works in this folder. It can change files in this folder and asks before it runs commands that are not read-only.',
   placeholder: 'Ask the agent to work on the files in this folder',

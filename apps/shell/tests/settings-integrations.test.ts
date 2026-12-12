@@ -156,16 +156,18 @@ describe('Settings → Integrations', () => {
     expect(host.textContent).toContain("not on your terminal's PATH")
     expect(host.querySelector('.set-intg-cli code')?.textContent).toContain('sudo ln -sf')
     expect(host.textContent).toContain('skill 2.1.0')
-    // guidance: hero steps, one-of-three note, npx command shown inline
-    expect(host.querySelectorAll('.set-intg-hero-steps li')).toHaveLength(3)
-    expect(host.textContent).toContain('Pick any one of these three ways')
-    // one "try it" block after both routes: its heading, the three prompt rows
-    // (each copyable) and the closing note that names both routes
-    expect(host.textContent).toContain('Try it')
-    const examples = [...host.querySelectorAll('.set-intg-example')]
-    expect(examples).toHaveLength(3)
-    expect(examples.every((row) => row.querySelector('button'))).toBe(true)
-    expect(host.textContent).toContain('through the command line or MCP')
+    // three quiet groups, no numbered steps, lettered options or prompt examples
+    expect([...host.querySelectorAll('.set-intg-part > h4')].map((h) => h.textContent)).toEqual([
+      'Coding agentsskill 2.1.0',
+      'MCP CLI',
+      'Live editor server',
+    ])
+    expect(
+      host.querySelector('.set-intg-hero, .set-intg-step-no, .set-intg-option-letter'),
+    ).toBeNull()
+    expect(host.querySelectorAll('.set-intg-example')).toHaveLength(0)
+    expect(host.textContent).not.toContain('Try it')
+    expect(host.querySelector('.set-intg-mcp-http .set-mcp-server')).toBeTruthy()
     expect(host.textContent).toContain('npx skills add onyouoffice/onyouoffice')
     // MCP block: the launcher itself while onyouoffice is not on the PATH, as a command and as JSON
     const mcp = [...host.querySelectorAll('.set-intg-mcp code')].map((c) => c.textContent)
@@ -180,7 +182,6 @@ describe('Settings → Integrations', () => {
         },
       },
     })
-    expect(host.textContent).toContain('assistant picks one')
   })
 
   it('shows the copies the shared row replaced and removes them on request', async () => {

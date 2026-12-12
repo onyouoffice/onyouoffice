@@ -61,6 +61,7 @@ import {
 import { registerSlidesIpc } from '../src/main/slides-main'
 import {
   buildAllRenderSlides,
+  invalidateSlideVersion,
   makeMediaResolver,
   rebuildSlide,
   readSlideMedia,
@@ -348,6 +349,155 @@ describe('slide media IPC payload', () => {
     }
   })
 
+  it('rebuilds only the edited slide for transactions, history jumps and peer broadcasts', async () => {
+    const first = session.opened.deck.slides[0]!
+    const el = addElement(first, {
+      kind: 'textbox',
+      offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+      paragraphs: [{ runs: [{ text: 'First slide' }] }],
+    })!
+    duplicateSlide(session.opened, 0)
+    duplicateSlide(session.opened, 1)
+    const untouched = session.opened.deck.slides.slice(1)
+    sessions.set(2, session)
+    const before = buildAllRenderSlides(session.opened, FIT)
+    const edit = (x: number) =>
+      call('slides:apply-txn', {
+        ops: [
+          {
+            op: 'setTransform',
+            target: { slide: 0, el: el.id },
+            box: { x, y: 0, cx: 914400, cy: 914400 },
+          },
+        ],
+      })
+
+    const result = edit(100000)
+    expect(result.applied).toBe(true)
+    expect(result.slides[0]).not.toBe(before[0])
+    expect(result.slides[1]).toBe(before[1])
+    expect(result.slides[2]).toBe(before[2])
+    const savedBefore = session.undoStack.at(-1)!
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    const messages = broadcasts.filter((message) => message.channel === 'slides:deck-changed')
+    expect(messages).toHaveLength(2)
+    for (const { payload } of messages) {
+      expect((payload as { slides: RenderSlide[] }).slides[0]).toBe(result.slides[0])
+      expect((payload as { slides: RenderSlide[] }).slides[1]).toBe(before[1])
+    }
+
+    const undone = call('slides:undo') as RenderSlide[]
+    const savedAfter = session.redoStack.at(-1)!
+    expect(undone[0]).toEqual(before[0])
+    expect(undone[1]).toBe(before[1])
+    expect(call('slides:redo')[0]).toEqual(result.slides[0])
+    expect(edit(200000).applied).toBe(true)
+    expect(savedBefore.slides[0]!.elements[0]!.transform.offset.x).toBe(0)
+    expect(savedAfter.slides[0]!.elements[0]!.transform.offset.x).toBe(100000)
+    expect(session.opened.deck.slides[1]).toBe(untouched[0])
+    expect(session.opened.deck.slides[2]).toBe(untouched[1])
+  })
+
+  it('keeps snapshot versions through insert, reorder and delete with undo and redo', () => {
+    addImage(1024)
+    const original = takeSnapshot(session)
+    const originalPaths = original.slides.map((slide) => slide.path)
+    call('slides:add-blank-slide', { sourceIndex: 0, before: false, fitWidthPx: FIT })
+    const inserted = takeSnapshot(session)
+    const insertedPath = inserted.slides[1]!.path
+    expect(inserted.slides.map((slide) => slide.path)).toEqual([
+      originalPaths[0],
+      insertedPath,
+      originalPaths[1],
+    ])
+    expect(inserted.slides[0]).toBe(original.slides[0])
+    expect(inserted.slides[2]).toBe(original.slides[1])
+
+    call('slides:move-slide', { fromIndex: 2, toIndex: 0 })
+    const moved = takeSnapshot(session)
+    expect(moved.slides).toEqual([inserted.slides[2], inserted.slides[0], inserted.slides[1]])
+    expect(moved.slides[0]).toBe(original.slides[1])
+    call('slides:delete-slide', 2)
+    const deleted = takeSnapshot(session)
+    expect(deleted.slides.map((slide) => slide.path)).toEqual([originalPaths[1], originalPaths[0]])
+    expect(deleted.slides[1]).toBe(original.slides[0])
+
+    for (const expected of [moved, inserted, original]) {
+      call('slides:undo')
+      const restored = takeSnapshot(session)
+      expect(restored.entries).toEqual(expected.entries)
+      for (const [i, slide] of restored.slides.entries()) expect(slide).toBe(expected.slides[i])
+    }
+    for (const expected of [inserted, moved, deleted]) {
+      call('slides:redo')
+      const restored = takeSnapshot(session)
+      expect(restored.entries).toEqual(expected.entries)
+      for (const [i, slide] of restored.slides.entries()) expect(slide).toBe(expected.slides[i])
+    }
+  })
+
+  it('reuses unnumbered renders during a reorder and refreshes slide-number fields', () => {
+    const first = session.opened.deck.slides[0]!
+    const second = duplicateSlide(session.opened, 0)!
+    addElement(first, {
+      kind: 'textbox',
+      offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+      paragraphs: [{ runs: [{ text: '1', field: 'slidenum' }] }],
+    })
+    const before = buildAllRenderSlides(session.opened, FIT)
+    const update = call('slides:move-slide', { fromIndex: 0, toIndex: 1 })
+    expect(update.order).toEqual([second.path, first.path])
+    expect(update.slides.map((slide: RenderSlide) => slide.partPath)).toEqual([first.path])
+    const reordered = buildAllRenderSlides(session.opened, FIT)
+    expect(reordered[0]).toBe(before[1])
+    expect(reordered[1]).not.toEqual(before[0])
+    const undone = call('slides:undo') as RenderSlide[]
+    expect(undone[0]).toEqual(before[0])
+    expect(undone[1]).toBe(before[1])
+  })
+
+  it('rebuilds inherited decorations on a master edit and restores them on undo', () => {
+    duplicateSlide(session.opened, 0)
+    const before = buildAllRenderSlides(session.opened, FIT)
+    expect(call('slides:master-enter', FIT)).toBeTruthy()
+    expect(
+      call('slides:master-add-element', {
+        kind: 'rect',
+        xPx: 40,
+        yPx: 50,
+        wPx: 100,
+        hPx: 80,
+        fitWidthPx: FIT,
+        fillColor: '#FF0000',
+      }),
+    ).toBeTruthy()
+    const changed = call('slides:master-close') as RenderSlide[]
+    for (const [index, rendered] of changed.entries()) {
+      expect(rendered.nodes.filter((node) => node.decoration)).toHaveLength(
+        before[index]!.nodes.filter((node) => node.decoration).length + 1,
+      )
+    }
+    expect(call('slides:undo')).toEqual(before)
+    expect(call('slides:redo')).toEqual(changed)
+  })
+
+  it('refreshes cached media URLs when a shared archive entry changes', () => {
+    addImage(1024)
+    const picture = session.opened.deck.slides[0]!.elements.find(
+      (el) => el.type === 'picture',
+    ) as PictureElement
+    const dataUrl = (rendered: RenderSlide) =>
+      (rendered.nodes.find((node) => node.type === 'picture') as PictureRenderNode).dataUrl
+    const before = buildAllRenderSlides(session.opened, FIT)
+    const snapshot = takeSnapshot(session)
+    const replacement = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1])
+    session.opened.archive.entries.set(picture.mediaRef!, replacement)
+    const changed = buildAllRenderSlides(session.opened, FIT)
+    expect(dataUrl(changed[0]!)).not.toBe(dataUrl(before[0]!))
+    expect(readSlideMedia(dataUrl(changed[0]!)!)?.body).toEqual(replacement)
+    expect(takeSnapshot(session).slides[0]).toBe(snapshot.slides[0])
+  })
+
   it('resyncs when undo shares a broadcast task with an insertion', async () => {
     addImage(1024)
     sessions.set(2, session)
@@ -475,6 +625,7 @@ describe('slide media IPC payload', () => {
     const oldPath = pic.mediaRef!
     session.undoStack.push(takeSnapshot(session))
     const replacement = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1])
+    invalidateSlideVersion(slide)
     expect(replacePictureBytes(session.opened, slide, pic.id, replacement, 'png')).toBe(true)
     const updated = makeMediaResolver(session.opened, slide.path)(pic.mediaRef!)!
     session.opened.archive.entries.delete(oldPath)
@@ -487,15 +638,26 @@ describe('slide media IPC payload', () => {
     expect(readSlideMedia(updated)).not.toBeNull()
   })
 
-  it('gives a replaced image a new URL and restores the original URL on undo', () => {
+  it('gives an AI-replaced image a new URL and restores the original URL on undo', async () => {
     addImage(1024)
     const slide = session.opened.deck.slides[0]!
     const pic = slide.elements.find((el) => el.type === 'picture') as PictureElement
     const original = makeMediaResolver(session.opened, slide.path)(pic.mediaRef!)!
     call('slides:copy-slides', { slideIndexes: [0] })
     call('slides:paste-slide', { afterIndex: 0, fitWidthPx: FIT })
-    const replacement = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1])
-    expect(replacePictureBytes(session.opened, slide, pic.id, replacement, 'png')).toBe(true)
+    const replacement = Buffer.from(
+      'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+      'base64',
+    )
+    expect(
+      await call('ai:replace-picture-url', {
+        slideIndex: 0,
+        sourceId: pic.id,
+        base64: replacement.toString('base64'),
+        ext: 'gif',
+        keepSrcRect: true,
+      }),
+    ).toBeTruthy()
     const updated = makeMediaResolver(session.opened, slide.path)(pic.mediaRef!)!
     expect(updated).not.toBe(original)
     expect(readSlideMedia(updated)?.body.byteLength).toBe(replacement.length)

@@ -13,7 +13,7 @@
 
 思い描くだけで、エージェントが形にします。
 
-![バージョン 0.9.4 ベータ](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![バージョン 0.9.5 ベータ](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![ライセンス AGPL-3.0 または商用](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![対応プラットフォーム macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office は、macOS、Windows、Linux 向けの無料のオープンソー�
 
 **すべてのドキュメントにひとつのチャット。** チャットはホームにあり、作業中の画面の横にも開けます(タブバーの **Show the chat**)。開いているドキュメントを読み取り、その場で編集し、新しいドキュメントも作成します。**Track changes** をオンにすると、Docs の編集は Word と同じ形式の変更履歴として反映されます。Sheets には貼り付けた数値ではなく生きた数式が入り、スライドはすべて編集可能なまま残ります。
 
-**いつものエージェントをそのまま。** パソコンにすでにある Claude Code や Codex を接続して Claude や ChatGPT のプランで使うことも、Claude、OpenAI、Gemini をはじめ多くのサービスの自分のキーを使うこともできます。ローカルのモデルサーバーにも対応しています。逆方向では、`onyouoffice` コマンドラインと MCP サーバーを通じて、Claude Code、Codex、Cursor などのエージェントがあなたのマシン上で本物の Office ファイルを作成・編集できます。
+**いつものエージェントをそのまま。** Claude Code、Codex、Cursor などのエージェントは、`onyouoffice` コマンドラインと MCP サーバーを通じて接続し、あなたのマシン上で本物の Office ファイルを作成・編集できます。アプリ内のチャットは、ご自身の Anthropic API キーまたは Onyou AI(近日公開)で Claude モデルを使うか、パソコンにすでにある Codex を ChatGPT のプランで使うか、OpenAI、Gemini をはじめ多くのサービスの自分のキーで動かせます。ローカルのモデルサーバーにも対応しています。
 
 **本物の Office ファイルを、ローカル優先で。** ファイルを開く、編集する、保存する、変換するといった処理はすべてあなたのマシン上で行われ、アカウントは不要です。保存はバイト単位で元のファイルを保ちます。変更した部分だけを書き換えるので、ドキュメントは Word、Excel、PowerPoint でもそのまま使えます。
 
@@ -159,7 +159,7 @@ Onyou Office のアカウントはなく、利用状況の分析も行いませ�
 
 **AI なしでも使えますか?** はい。どのエディターも AI プロバイダーなしで動作し、チャットのメッセージは設定したプロバイダーにだけ送信されます。
 
-**どの AI プロバイダーが使えますか?** Claude のプランで使う Claude Code、ChatGPT のプランで使う Codex、Ollama や LM Studio 経由のローカルモデル、または Claude、OpenAI、Gemini、DeepSeek、Kimi、GLM、Qwen、Doubao、MiniMax、Grok、Mistral、OpenRouter などの自分のキーが使えます。OpenAI 互換のエンドポイントにも対応しています。
+**どの AI プロバイダーが使えますか?** アプリ内では、ご自身の Anthropic API キーまたは Onyou AI(近日公開)で使う Claude モデル、ChatGPT のプランで使う Codex、Ollama や LM Studio 経由のローカルモデル、または OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter などの自分のキーが使えます。OpenAI 互換のエンドポイントにも対応しています。Claude Code は逆方向で、MCP 経由で接続します(`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`)。
 
 **保存したファイルは Microsoft Office でも使えますか?** はい。保存時に書き換えるのは変更した部分だけで、ファイルのそれ以外の部分はバイト単位でそのままコピーされます。
 

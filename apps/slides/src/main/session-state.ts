@@ -17,6 +17,7 @@ import {
   type DeckGuide,
   type OpenedPptx,
   type PageMasterKind,
+  type PassthroughElement,
   type Slide,
   type SlideElement,
   type SlideSize,
@@ -61,8 +62,26 @@ export function configureSlidesRuntime(paths: RuntimePaths): void {
   runtime.renderObjectPreview = paths.renderObjectPreview
 }
 
-// One session per renderer process (standalone window or shell tab), keyed by webContents.id
+export interface PendingReview {
+  /** A full replacement of an existing deck saves as a new copy on explicit Save. */
+  separateCopy?: boolean
+  deckName?: string
+  style?: { topic: string; styleSkill: string; createdAt: string; coreHook?: string }
+}
+
+/** Editor windows on the same file share this state. */
 export interface Session {
+  /** Original bytes at open or the last successful write, independent of recovery copies. */
+  diskDigest?: string
+  /** Shared by every editor of this deck. Only a successful explicit save accepts it. */
+  pendingReview?: PendingReview
+  /** Only live edits have a trustworthy baseline. Recovered files never infer one. */
+  aiRollback?: {
+    before: HistorySnapshot
+    after?: HistorySnapshot
+    undo: HistorySnapshot[]
+    snapshots?: Map<number, HistorySnapshot>
+  }
   path: string
   opened: OpenedPptx
   fitWidthPx: number
@@ -123,6 +142,70 @@ export interface Session {
 }
 export const sessions = new Map<number, Session>()
 
+// Slide versions are shared until invalidated. Package edits replace entry buffers.
+// Comparing both protects changes such as notes that have no rendered element.
+function sameDeck(a: HistorySnapshot | undefined, b: HistorySnapshot): boolean {
+  if (!a || a.metaDirty !== b.metaDirty || a.entries.size !== b.entries.size) return false
+  if (a.size.cx !== b.size.cx || a.size.cy !== b.size.cy) return false
+  if (a.slides.length !== b.slides.length || a.slides.some((s, i) => s !== b.slides[i])) {
+    return false
+  }
+  for (const [key, bytes] of a.entries) if (b.entries.get(key) !== bytes) return false
+  return true
+}
+
+/** Every AI mutation pushes its own pre-edit snapshot before any batch is collapsed. */
+export function markAiEdit(session: Session): void {
+  const before = session.undoStack.at(-1)
+  if (before && !before.pendingReview) {
+    session.aiRollback = {
+      before,
+      undo: session.undoStack.slice(0, -1),
+      snapshots: session.aiSnapshots && new Map(session.aiSnapshots),
+    }
+  } else if (!before || !sameDeck(session.aiRollback?.after, before)) {
+    // A manual change between two AI calls must survive rejection.
+    session.aiRollback = undefined
+  }
+  if (session.aiRollback) session.aiRollback.after = undefined
+  session.pendingReview = { ...session.pendingReview }
+  scheduleHistoryNotify(session)
+}
+
+/** Capture the final state after layout fixes, reparsing and metadata changes. */
+export function finishAiEdit(session: Session): void {
+  if (session.aiRollback) session.aiRollback.after = takeSnapshot(session)
+}
+
+export function canDiscardAi(session: Session): boolean {
+  return !!(
+    session.pendingReview &&
+    session.aiRollback?.after &&
+    !session.masterEdit &&
+    !session.historyBatch &&
+    !session.transformPreview &&
+    !session.readOnly &&
+    sameDeck(session.aiRollback.after, takeSnapshot(session))
+  )
+}
+
+export function discardAiEdits(session: Session): boolean {
+  const rollback = session.aiRollback
+  if (!rollback || !canDiscardAi(session)) return false
+  restoreSnapshot(session, rollback.before)
+  session.undoStack = rollback.undo
+  session.redoStack = []
+  session.aiSnapshots = rollback.snapshots
+  session.aiRollback = undefined
+  scheduleHistoryNotify(session)
+  scheduleDeckBroadcast(session)
+  return true
+}
+
+export function canAutoSave(session: Session): boolean {
+  return !!session.path && !session.pendingReview && !session.readOnly
+}
+
 /** Flag an archive-only edit (notes/comments) and advance the save-snapshot counter. */
 export function markMetaDirty(session: Session): void {
   session.metaDirty = true
@@ -166,18 +249,73 @@ export function journalOps(
 }
 
 // ── Undo/redo (snapshot-based) ─────────────────────────────────────────
-// The document's source of truth lives in the main process (deck.slides mutated in place +
-// archive.entries surgery), so history lives here too: snapshot both before every edit.
-// slides needs a deep copy (elements are mutated in place); entries only needs a shallow Map
-// copy (byte Buffers are never mutated in place, only replaced wholesale).
+// The engine edits a private working copy of each slide. History shares the
+// detached copy of a slide version until the working copy is edited again.
+// Archive entries are replaced wholesale, so their byte buffers can be shared.
 export interface HistorySnapshot {
-  slides: Slide[]
-  entries: Map<string, Uint8Array>
-  size: { cx: number; cy: number }
+  pendingReview?: PendingReview
+  readonly slides: readonly Slide[]
+  readonly entries: ReadonlyMap<string, Uint8Array>
+  readonly size: Readonly<SlideSize>
   /** archive-only edits (notes, theme) flag the session, so undo must restore that too */
   metaDirty: boolean
 }
 const MAX_HISTORY = 50
+
+interface SlideVersion {
+  snapshot?: Slide
+  render?: CachedRenderSlide
+  // The engine can refresh SmartArt while drawing, copying or saving. It
+  // replaces these diagram objects in place, even outside an edit transaction.
+  diagrams: Array<readonly [PassthroughElement, PassthroughElement['diagram']]>
+  // XML serialization can mint creation IDs and math wrappers without an edit.
+  dirtyElements: Array<readonly [SlideElement, string, boolean | undefined]>
+}
+const slideVersions = new WeakMap<Slide, SlideVersion>()
+
+export function invalidateSlideVersion(slide: Slide): void {
+  slideVersions.delete(slide)
+}
+
+function slideVersion(slide: Slide): SlideVersion {
+  const previous = slideVersions.get(slide)
+  if (
+    previous &&
+    previous.diagrams.every(([el, diagram]) => el.diagram === diagram) &&
+    previous.dirtyElements.every(
+      ([el, xml, mathChoice]) => el.anchor.originalXml === xml && el.mathChoice === mathChoice,
+    )
+  )
+    return previous
+  const version: SlideVersion = { diagrams: [], dirtyElements: [] }
+  for (const el of slide.elements) {
+    if (el.type === 'passthrough' && el.diagram?.layout && !el.diagram.cached)
+      version.diagrams.push([el, el.diagram])
+    if (hasDirtyElementXml(el))
+      version.dirtyElements.push([el, el.anchor.originalXml, el.mathChoice])
+  }
+  slideVersions.set(slide, version)
+  return version
+}
+
+export function hasDirtyElementXml(el: SlideElement): boolean {
+  return !!(
+    el.dirty ||
+    el.dirtyTransform ||
+    el.dirtyFill ||
+    el.dirtyStroke ||
+    el.dirtySrcRect ||
+    el.dirtyPPr
+  )
+}
+
+/** A parsed slide is a graph of records and arrays. Only freeze detached
+ * history copies, keeping the engine's working objects writable. */
+function freezeSlideModel(value: unknown): void {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return
+  Object.freeze(value)
+  for (const child of Object.values(value)) freezeSlideModel(child)
+}
 
 function trimHistory(stack: HistorySnapshot[]): void {
   while (stack.length > MAX_HISTORY) stack.shift()
@@ -185,20 +323,20 @@ function trimHistory(stack: HistorySnapshot[]): void {
 
 export function takeSnapshot(session: Session): HistorySnapshot {
   return {
-    slides: structuredClone(session.opened.deck.slides),
+    slides: Object.freeze(
+      session.opened.deck.slides.map((slide) => {
+        const version = slideVersion(slide)
+        if (!version.snapshot) {
+          version.snapshot = structuredClone(slide)
+          freezeSlideModel(version.snapshot)
+        }
+        return version.snapshot
+      }),
+    ),
     entries: new Map(session.opened.archive.entries),
     size: { ...session.opened.deck.size },
     metaDirty: !!session.metaDirty,
-  }
-}
-
-// slides must be deep-copied: restoreSnapshot hands them to the live deck, which mutates in place
-function cloneSnapshot(snap: HistorySnapshot): HistorySnapshot {
-  return {
-    slides: structuredClone(snap.slides),
-    entries: new Map(snap.entries),
-    size: { ...snap.size },
-    metaDirty: snap.metaDirty,
+    pendingReview: session.pendingReview,
   }
 }
 
@@ -218,6 +356,7 @@ export function scheduleHistoryNotify(session: Session): void {
     // several attached webContents; the undo/redo button states change for all.
     for (const id of attachedIds(session)) {
       webContents.fromId(id)?.send('slides:history-changed', {
+        pendingReview: !!session.pendingReview,
         canUndo: session.undoStack.length > 0,
         canRedo: session.redoStack.length > 0,
       })
@@ -333,6 +472,7 @@ export function carryHistoryForReplacement(
   replacement.redoStack = previous.redoStack
   replacement.historyBatch = previous.historyBatch
   replacement.aiSnapshots = previous.aiSnapshots
+  replacement.aiRollback = previous.aiRollback
   scheduleHistoryNotify(replacement)
 }
 
@@ -343,7 +483,7 @@ let nextAiSnapshotId = 1
 export function registerAiSnapshot(session: Session, snap: HistorySnapshot): number {
   const map = (session.aiSnapshots ??= new Map())
   const id = nextAiSnapshotId++
-  map.set(id, cloneSnapshot(snap))
+  map.set(id, { ...snap, entries: new Map(snap.entries), size: { ...snap.size } })
   while (map.size > MAX_AI_SNAPSHOTS) map.delete(map.keys().next().value as number)
   return id
 }
@@ -359,16 +499,22 @@ export function restoreAiSnapshot(session: Session, id: number): boolean {
 }
 
 export function restoreSnapshot(session: Session, snap: HistorySnapshot): void {
-  // Clone: the live deck mutates elements in place, so handing a snapshot's own
-  // arrays over would let later edits rewrite history still referenced by the
-  // other stack (undo → edit → redo would replay mutated state).
-  const fresh = cloneSnapshot(snap)
-  session.opened.deck.slides = fresh.slides
-  session.opened.deck.size = fresh.size
-  session.metaDirty = fresh.metaDirty
+  // Keep private working copies that already match, even if they moved. Clone
+  // restored versions before giving them to the mutable engine.
+  const liveByPath = new Map(session.opened.deck.slides.map((slide) => [slide.path, slide]))
+  session.opened.deck.slides = snap.slides.map((saved) => {
+    const live = liveByPath.get(saved.path)
+    if (live && slideVersion(live).snapshot === saved) return live
+    const restored = structuredClone(saved)
+    slideVersion(restored).snapshot = saved
+    return restored
+  })
+  session.opened.deck.size = { ...snap.size }
+  session.metaDirty = snap.metaDirty
+  session.pendingReview = snap.pendingReview
   const entries = session.opened.archive.entries
   entries.clear()
-  for (const [k, v] of fresh.entries) entries.set(k, v)
+  for (const [k, v] of snap.entries) entries.set(k, v)
   // The journal cannot express a snapshot jump as ops; mark the divergence so a
   // future consumer knows to full-resync rather than replay across it.
   if (session.opLog?.length) {
@@ -447,6 +593,7 @@ export function dialogParent(): BrowserWindow | undefined {
 
 /** Precise system-font metrics (lazily built, shared process-wide; unmatched fonts fall back to heuristics per run). */
 let fontMetrics: FontMetricsProvider | null = null
+let renderMetricsVersion = 0
 export function getFontMetrics(): FontMetricsProvider {
   if (!fontMetrics) fontMetrics = createSystemFontMetrics()
   return fontMetrics
@@ -458,40 +605,114 @@ export function resetFontMetrics(): void {
   fontMetrics = null
 }
 
+/** Renderer-measured widths can change without replacing the metrics provider. */
+export function refreshRenderMetrics(): void {
+  renderMetricsVersion += 1
+}
+
+interface CachedRenderSlide {
+  opened: OpenedPptx
+  fitWidthPx: number
+  size: SlideSize
+  metrics: FontMetricsProvider
+  metricsVersion: number
+  slideNo?: number
+  second?: number
+  media: Map<string, string | undefined>
+  rendered: RenderSlide
+}
+
+function hasTextField(slide: Slide, matches: (field: string) => boolean): boolean {
+  const hasField = (el: SlideElement): boolean =>
+    el.type === 'group'
+      ? el.children.some(hasField)
+      : !!(el as TextElement).text?.paragraphs.some((p) =>
+          p.runs.some((r) => r.field !== undefined && matches(r.field)),
+        )
+  return slide.elements.some(hasField) || !!slide.decorations?.some(hasField)
+}
+
+const isSlideNumber = (field: string) => field === 'slidenum'
+
+function renderSlideAt(
+  opened: OpenedPptx,
+  slide: Slide,
+  index: number,
+  fitWidthPx: number,
+  now: Date,
+  reuse: boolean,
+): RenderSlide {
+  const version = slideVersion(slide)
+  const cached = version.render
+  const size = opened.deck.size
+  const slideNo = index + 1
+  const second = Math.floor(now.getTime() / 1000)
+  const metrics = getFontMetrics()
+  const resolveMedia = makeMediaResolver(opened, slide.path)
+  if (
+    reuse &&
+    cached?.opened === opened &&
+    cached.fitWidthPx === fitWidthPx &&
+    cached.size.cx === size.cx &&
+    cached.size.cy === size.cy &&
+    cached.metrics === metrics &&
+    cached.metricsVersion === renderMetricsVersion &&
+    (cached.slideNo === undefined || cached.slideNo === slideNo) &&
+    (cached.second === undefined || cached.second === second) &&
+    [...cached.media].every(([ref, url]) => resolveMedia(ref) === url)
+  )
+    return cached.rendered
+
+  const media = new Map<string, string | undefined>()
+  const rendered = buildRenderSlide(slide, size, {
+    fitWidthPx,
+    media: (ref) => {
+      const url = resolveMedia(ref)
+      media.set(ref, url)
+      return url
+    },
+    metrics,
+    slideNo,
+    now,
+  })
+  version.render = {
+    opened,
+    size: { ...size },
+    fitWidthPx,
+    metrics,
+    metricsVersion: renderMetricsVersion,
+    slideNo: hasTextField(slide, isSlideNumber) ? slideNo : undefined,
+    second: hasTextField(slide, (field) => !isSlideNumber(field)) ? second : undefined,
+    media,
+    rendered,
+  }
+  return rendered
+}
+
 export function buildAllRenderSlides(opened: OpenedPptx, fitWidthPx: number): RenderSlide[] {
   // an edit that did not go through the executor may have left a diagram behind its frame
   syncDiagramFrames(opened)
-  return opened.deck.slides.map((s, i) =>
-    buildRenderSlide(s, opened.deck.size, {
-      fitWidthPx,
-      media: makeMediaResolver(opened, s.path),
-      metrics: getFontMetrics(),
-      slideNo: i + 1,
-      now: new Date(),
-    }),
+  const now = new Date()
+  return opened.deck.slides.map((slide, i) =>
+    renderSlideAt(opened, slide, i, fitWidthPx, now, true),
   )
 }
 
 /** Insertions only change new pages and shifted slide-number fields. Order is cheap
  * metadata; unchanged render trees stay in the renderer, keyed by their part path. */
 export function buildSlideUpdate(session: Session, before: string[], changed: number[] = []) {
+  const { opened, fitWidthPx } = session
+  syncDiagramFrames(opened)
+  const now = new Date()
   const previous = new Map(before.map((path, i) => [path, i]))
-  const hasNumber = (el: SlideElement): boolean =>
-    el.type === 'group'
-      ? el.children.some(hasNumber)
-      : !!(el as TextElement).text?.paragraphs.some((p) =>
-          p.runs.some((r) => r.field === 'slidenum'),
-        )
+  const changedIndexes = new Set(changed)
   const update: SlideUpdate = {
-    order: session.opened.deck.slides.map((s) => s.path),
-    slides: session.opened.deck.slides.flatMap((s, i) => {
+    order: opened.deck.slides.map((s) => s.path),
+    slides: opened.deck.slides.flatMap((s, i) => {
       const oldIndex = previous.get(s.path)
-      const renumber =
-        oldIndex !== undefined &&
-        oldIndex !== i &&
-        [...s.elements, ...(s.decorations ?? [])].some(hasNumber)
-      return oldIndex === undefined || changed.includes(i) || renumber
-        ? [rebuildSlide(session, i)!]
+      const renumber = oldIndex !== undefined && oldIndex !== i && hasTextField(s, isSlideNumber)
+      return oldIndex === undefined || changedIndexes.has(i) || renumber
+        ? [renderSlideAt(opened, s, i, fitWidthPx, now, false)]
         : []
     }),
   }
@@ -585,6 +806,7 @@ export function pruneMediaSources(session: Session): void {
     ...(session.previewRedo ?? []),
     ...(session.historyBatch ? [session.historyBatch.before] : []),
     ...(session.aiSnapshots?.values() ?? []),
+    ...(session.aiRollback ? [session.aiRollback.before] : []),
   ]
   const retained = new Set(session.opened.archive.entries.values())
   for (const snapshot of snapshots)
@@ -663,16 +885,11 @@ export function readSlideMedia(url: string): { body: Uint8Array; mime: string } 
 
 /** Rebuild a single page's RenderSlide (sent back to the renderer after an edit). */
 export function rebuildSlide(session: Session, slideIndex: number): RenderSlide | null {
-  const slide = session.opened.deck.slides[slideIndex]
+  const { opened, fitWidthPx } = session
+  const slide = opened.deck.slides[slideIndex]
   if (!slide) return null
-  syncDiagramFrames(session.opened)
-  return buildRenderSlide(slide, session.opened.deck.size, {
-    fitWidthPx: session.fitWidthPx,
-    media: makeMediaResolver(session.opened, slide.path),
-    metrics: getFontMetrics(),
-    slideNo: slideIndex + 1,
-    now: new Date(),
-  })
+  syncDiagramFrames(opened)
+  return renderSlideAt(opened, slide, slideIndex, fitWidthPx, new Date(), false)
 }
 
 /**
@@ -683,11 +900,5 @@ export function rebuildSlide(session: Session, slideIndex: number): RenderSlide 
 export function rebuildSlideWithReparse(session: Session, slideIndex: number): RenderSlide | null {
   const fresh = materializeSlide(session.opened, slideIndex)
   if (!fresh) return null
-  return buildRenderSlide(fresh, session.opened.deck.size, {
-    fitWidthPx: session.fitWidthPx,
-    media: makeMediaResolver(session.opened, fresh.path),
-    metrics: getFontMetrics(),
-    slideNo: slideIndex + 1,
-    now: new Date(),
-  })
+  return renderSlideAt(session.opened, fresh, slideIndex, session.fitWidthPx, new Date(), false)
 }

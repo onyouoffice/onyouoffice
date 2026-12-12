@@ -134,21 +134,6 @@ const LOGOS: Record<AiProviderId, ReactNode> = {
       <path d="M12 0a12 12 0 100 24 12 12 0 000-24zM7.8 4.4Q8.6 8.5 12.7 9.3 8.6 10.1 7.8 14.2 7 10.1 2.9 9.3 7 8.5 7.8 4.4zM16.1 3.8Q16.6 6.4 19.2 6.9 16.6 7.4 16.1 10 15.6 7.4 13 6.9 15.6 6.4 16.1 3.8zm.5 6.8q.3 1.7 2 2-1.7.3-2 2-.3-1.7-2-2 1.7-.3 2-2zM6.1 16.8h11.8a1.1 1.1 0 010 2.2H6.1a1.1 1.1 0 010-2.2z" />
     </svg>
   ),
-  // neutral glyph: this provider is the user's own CLI, not a vendor integration
-  'claude-plan': (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 5.5h16a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5h-7.5L8 21v-3.5H4A1.5 1.5 0 012.5 16V7A1.5 1.5 0 014 5.5z" />
-      <path d="M7.5 10h9M7.5 13.5h5.5" />
-    </svg>
-  ),
   codex: (
     <svg
       viewBox="0 0 24 24"
@@ -352,6 +337,23 @@ const LOGOS: Record<AiProviderId, ReactNode> = {
       <circle cx="13" cy="6.5" r="2" />
       <circle cx="8" cy="12" r="2" />
       <circle cx="16" cy="17.5" r="2" />
+    </svg>
+  ),
+  // Original mark for the Google AI plan (agy): an arch lifting off a baseline
+  antigravity: (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4.5 19 12 5l7.5 14" />
+      <path d="M8.2 14.5h7.6" />
+      <circle cx="12" cy="3.2" r="0.6" fill="currentColor" />
+      <path d="M3 21.5h18" />
     </svg>
   ),
 }

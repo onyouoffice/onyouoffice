@@ -13,7 +13,7 @@
 
 Siz hayal edin. Ajanlarınız yapsın.
 
-![Sürüm 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Sürüm 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Lisans AGPL-3.0 veya ticari](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platformlar macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office; macOS, Windows ve Linux için ücretsiz, açık kaynaklı bir masa
 
 **Tüm belgeler için tek sohbet.** Sohbet Ana Sayfa'da bulunur ve üzerinde çalıştığınız her şeyin yanında açılır (sekme şeridinde **Show the chat**). Açık belgelerinizi okur, onları yerinde düzenler ve yenilerini oluşturur. **Track changes** açıkken Docs'taki düzenlemeler Word tarzı düzeltmeler olarak gelir; Sheets'e yapıştırılmış sayılar değil canlı formüller girilir; slaytlar tamamen düzenlenebilir kalır.
 
-**Zaten kullandığınız ajanları getirin.** Claude veya ChatGPT aboneliğinizle çalışmak için bilgisayarınızda zaten bulunan Claude Code'u ya da Codex'i bağlayın veya Claude, OpenAI, Gemini ve yerel model sunucuları dahil daha birçoğu için kendi anahtarınızı kullanın. Tersi de mümkün: `onyouoffice` komut satırı ve MCP sunucusu; Claude Code, Codex, Cursor ve diğer ajanların bilgisayarınızda gerçek Office dosyaları oluşturup düzenlemesini sağlar.
+**Zaten kullandığınız ajanları getirin.** Claude Code, Codex, Cursor ve diğer ajanlar, `onyouoffice` komut satırı ve MCP sunucusu üzerinden bağlanarak bilgisayarınızda gerçek Office dosyaları oluşturur ve düzenler. Uygulamanın içinde sohbet; kendi Anthropic API anahtarınızla ya da Onyou AI (yakında) üzerinden Claude modellerinde, bilgisayarınızda zaten bulunan Codex'te ChatGPT aboneliğinizle ya da yerel model sunucuları dahil OpenAI, Gemini ve daha birçoğu için kendi anahtarınızla çalışır.
 
 **Gerçek Office dosyaları, önce yerel.** Dosyalar hesap gerekmeden bilgisayarınızda açılır, düzenlenir, kaydedilir ve dönüştürülür. Kaydetme orijinal baytları korur: yalnızca değiştirdiğiniz kısım yeniden yazılır, böylece belgeler Word, Excel ve PowerPoint'te çalışmaya devam eder.
 
@@ -159,7 +159,7 @@ Tam liste [PRIVACY.md](../../PRIVACY.md) dosyasındadır.
 
 **Yapay zekâ olmadan kullanabilir miyim?** Evet. Tüm düzenleyiciler bir yapay zekâ sağlayıcısı olmadan çalışır ve sohbet mesajları yalnızca kurduğunuz sağlayıcıya gider.
 
-**Hangi yapay zekâ sağlayıcıları çalışır?** Claude aboneliğiyle Claude Code, ChatGPT aboneliğiyle Codex, Ollama veya LM Studio üzerinden yerel modeller ya da Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter ve diğerleri için kendi anahtarınız; ayrıca OpenAI uyumlu herhangi bir uç nokta.
+**Hangi yapay zekâ sağlayıcıları çalışır?** Uygulamada: kendi Anthropic API anahtarınızla ya da Onyou AI (yakında) üzerinden Claude modelleri, ChatGPT aboneliğiyle Codex, Ollama veya LM Studio üzerinden yerel modeller ya da OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter ve diğerleri için kendi anahtarınız; ayrıca OpenAI uyumlu herhangi bir uç nokta. Claude Code ters yönden, MCP üzerinden bağlanır (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Dosyalarım Microsoft Office'te çalışmaya devam edecek mi?** Evet. Kaydetme yalnızca değiştirdiğiniz kısmı yeniden yazar; dosyanın diğer tüm kısımları bayt bayt kopyalanır.
 

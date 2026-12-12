@@ -13,6 +13,9 @@
 export interface HostedRunBridgeRequest {
   requestId: string
   instruction: string
+  direct?: boolean
+  /** the chat conversation a direct message was typed in */
+  thread?: string
 }
 
 export interface HostedRunBridgeOutcome {
@@ -22,13 +25,22 @@ export interface HostedRunBridgeOutcome {
   changes: number
   error?: string
   cancelled?: boolean
+  handBack?: boolean
 }
+
+/** live progress of a direct run (hosted-run.ts HostedRunProgressMessage) */
+export type HostedRunBridgeProgress =
+  | { requestId: string; kind: 'delta'; text: string }
+  | { requestId: string; kind: 'phase'; phase: 'thinking' | 'responding' | 'tool' }
+  | { requestId: string; kind: 'toolStart'; name: string }
+  | { requestId: string; kind: 'toolEnd'; name: string; isError: boolean }
 
 export interface HostedRunBridge {
   takeHostedRun(): Promise<HostedRunBridgeRequest | null>
   onHostedRunAvailable(handler: () => void): () => void
   onHostedRunCancel(handler: (requestId: string) => void): () => void
   reportHostedRun(outcome: HostedRunBridgeOutcome): void
+  reportHostedRunProgress(message: HostedRunBridgeProgress): void
   /** called at once with the last value the shell sent, then on every change */
   onSetHosted(handler: (hosted: boolean) => void): () => void
 }
@@ -39,6 +51,8 @@ export const HOSTED_RUN_BRIDGE_CHANNELS = {
   take: 'ai:take-hosted-run',
   result: 'ai:hosted-run-result',
   cancel: 'ai:hosted-run-cancel',
+  /** editor → main (send): live progress of the direct run in flight */
+  progress: 'ai:hosted-run-progress',
   setHosted: 'ai:set-hosted',
 } as const
 
@@ -63,9 +77,21 @@ export function createHostedRunBridge(ipc: HostedRunIpc): HostedRunBridge {
     async takeHostedRun() {
       const raw: unknown = await ipc.invoke(C.take)
       if (!raw || typeof raw !== 'object') return null
-      const r = raw as { requestId?: unknown; instruction?: unknown }
+      const r = raw as {
+        requestId?: unknown
+        instruction?: unknown
+        direct?: unknown
+        thread?: unknown
+      }
       return typeof r.requestId === 'string' && typeof r.instruction === 'string'
-        ? { requestId: r.requestId, instruction: r.instruction }
+        ? {
+            requestId: r.requestId,
+            instruction: r.instruction,
+            ...(r.direct === true ? { direct: true } : {}),
+            ...(r.direct === true && typeof r.thread === 'string' && r.thread
+              ? { thread: r.thread }
+              : {}),
+          }
         : null
     },
     onHostedRunAvailable(handler) {
@@ -92,7 +118,11 @@ export function createHostedRunBridge(ipc: HostedRunIpc): HostedRunBridge {
         ...(outcome.summary !== undefined ? { summary: outcome.summary } : {}),
         ...(outcome.error !== undefined ? { error: outcome.error } : {}),
         ...(outcome.cancelled ? { cancelled: true } : {}),
+        ...(outcome.handBack ? { handBack: true } : {}),
       })
+    },
+    reportHostedRunProgress(message) {
+      ipc.send(C.progress, message)
     },
     onSetHosted(handler) {
       hostedListeners.add(handler)

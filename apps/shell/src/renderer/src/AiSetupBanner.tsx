@@ -30,8 +30,7 @@ function dismissed(): boolean {
 /**
  * Shown on Home while no AI model is usable. It offers a running Ollama / LM
  * Studio and the free sign-in, and a button that looks for a signed-in Codex CLI
- * (ChatGPT plan) or claude CLI (Claude plan): those programs run only after that
- * press. A found plan is offered in one click; the choice is saved through the
+ * (ChatGPT plan): that program runs only after the press. A found plan is offered in one click; the choice is saved through the
  * normal settings path, never switched silently. Otherwise it points to
  * Settings › AI Model. A working configuration hides it, and once dismissed it
  * looks for nothing.
@@ -119,11 +118,7 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
                 : planSearch === 'done'
                   ? fr.setupNone
                   : s.none
-              : plans.length > 1
-                ? s.bothFound
-                : plans[0]!.provider === 'codex'
-                  ? s.planFound
-                  : s.claudeFound
+              : s.planFound
 
   const notNow = () => {
     try {
@@ -166,7 +161,7 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
               className="ai-setup-primary"
               onClick={() => pickPlan(plan)}
             >
-              {plan.provider === 'codex' ? s.usePlan : s.useClaude}
+              {s.usePlan}
             </button>
           ))
         ) : (

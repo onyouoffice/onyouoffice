@@ -73,10 +73,9 @@ sources, or a .xlsx / .pptx result goes through run_genoffice.
   descriptive file name in the user's language. Source files are the knowledge
   base paths from the context; read them with "docs read", "sheet read" or
   "pdf read" (add --full or --range when the preview is not enough).
-- A file inside the output directory may be edited in place ("apply" /
-  "replace" without --out; the original is backed up first). A knowledge-base
-  file anywhere else is read-only: edit it with --out to a new file under the
-  output directory. --force is refused; pick a name that does not exist yet.
+- For "apply" and "replace", always use --out with a new file name under
+  the output directory. Preserve the original even in that directory.
+  --force is refused.
 - "<command> --help" prints a command's flags when the guide does not.
 - Before writing ops or a deck spec, call load_guide for that domain once
   (docs, sheets or slides; a group or op name narrows it). Follow the staged

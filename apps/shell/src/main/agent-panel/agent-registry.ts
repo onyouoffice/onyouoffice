@@ -1,13 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { AgentEvent, AgentKind } from '../../shared/agent-panel-api'
 import type { AgentSession, AgentSessionOptions } from './agent-session'
-import { ClaudeAgentSession } from './claude-agent'
 import { CodexAgentSession } from './codex-agent'
 
 export type AgentSessionFactory = (kind: AgentKind, options: AgentSessionOptions) => AgentSession
 
-export const defaultAgentSessionFactory: AgentSessionFactory = (kind, options) =>
-  kind === 'claude' ? new ClaudeAgentSession(options) : new CodexAgentSession(options)
+export const defaultAgentSessionFactory: AgentSessionFactory = (_kind, options) =>
+  new CodexAgentSession(options)
 
 interface Entry {
   owner: number

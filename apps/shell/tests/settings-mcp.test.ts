@@ -149,6 +149,7 @@ describe('MCP local server section', () => {
     expect(host.textContent).toContain('http://127.0.0.1:3093/health')
     // logging off: the log-file row is hidden
     expect(host.textContent).not.toContain('mcp-log.txt')
+    expect(host.querySelector<HTMLDetailsElement>('details.set-mcp-advanced')?.open).toBe(false)
 
     const bg = host.querySelector<HTMLButtonElement>(
       '.set-switch[aria-label="Background generation"]',
@@ -183,6 +184,8 @@ describe('MCP local server section', () => {
     })
 
     expect(host.textContent).toContain('mcp-log.txt')
+    // an advanced option in use opens the Advanced block on its own
+    expect(host.querySelector<HTMLDetailsElement>('details.set-mcp-advanced')?.open).toBe(true)
     const bg = host.querySelector<HTMLButtonElement>(
       '.set-switch[aria-label="Background generation"]',
     )

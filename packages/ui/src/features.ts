@@ -26,6 +26,16 @@ export const TEMPLATES_ENABLED = false
 export const EDITOR_AI_ENTRIES_ENABLED = false
 
 /**
+ * CHAT_DIRECT_ROUTE_ENABLED lets the chat column hand a typed message straight
+ * to the one document in front, whose own AI runs it as if it had been typed
+ * into that editor, with no chat model turn before or after. Off: every
+ * message goes through the chat's own model, which instructs the editor AI.
+ * Sheets only so far; a request the sheet's AI cannot finish alone is handed
+ * back to the chat's model (agent-core's hand-back skill).
+ */
+export const CHAT_DIRECT_ROUTE_ENABLED = true
+
+/**
  * TAB_DRAG_SPLIT_ENABLED gates docking a torn-off tab as a split half: a tab
  * dragged out of the strip and released over the main window's document area
  * shows beside the document there, and while it hovers the right half that

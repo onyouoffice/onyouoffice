@@ -13,7 +13,7 @@
 
 떠올리기만 하세요. 에이전트가 만듭니다.
 
-![버전 0.9.4 베타](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![버전 0.9.5 베타](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![라이선스 AGPL-3.0 또는 상업용](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![플랫폼 macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -38,11 +38,12 @@ Markdown, HTML을 편집하고, 열려 있는 여러 문서에 걸쳐 작동하�
 Word 방식의 수정 내용으로 들어오고, Sheets에는 붙여 넣은 숫자가 아니라 살아
 있는 수식이 들어가며, 슬라이드는 끝까지 편집할 수 있는 상태로 남습니다.
 
-**이미 쓰는 에이전트를 그대로.** 컴퓨터에 설치된 Claude Code나 Codex를
-연결해 Claude 또는 ChatGPT 요금제로 쓰거나, Claude, OpenAI, Gemini를 비롯한
-여러 서비스의 키를 직접 넣을 수 있으며 로컬 모델 서버도 지원합니다. 반대
-방향으로는 `onyouoffice` 명령줄과 MCP 서버를 통해 Claude Code, Codex, Cursor
-등의 에이전트가 내 컴퓨터에서 실제 Office 파일을 만들고 편집할 수 있습니다.
+**이미 쓰는 에이전트를 그대로.** Claude Code, Codex, Cursor 등의 에이전트는
+`onyouoffice` 명령줄과 MCP 서버를 통해 연결되어 내 컴퓨터에서 실제 Office
+파일을 만들고 편집할 수 있습니다. 앱 안에서는 직접 넣은 Anthropic API 키나
+Onyou AI(곧 제공)로 Claude 모델을 쓰거나, 컴퓨터에 설치된 Codex를 ChatGPT
+요금제로 쓰거나, Antigravity로 Google AI 요금제를 이용할 수 있습니다. OpenAI, Gemini를 비롯한 여러 서비스의 키를 직접 넣어 채팅할
+수 있으며 로컬 모델 서버도 지원합니다.
 
 **실제 Office 파일, 로컬 우선.** 파일 열기, 편집, 저장, 변환이 모두 내
 컴퓨터에서 이루어지며 계정이 필요 없습니다. 저장은 바이트 단위로 원본을
@@ -210,10 +211,12 @@ Onyou Office 계정은 없으며 사용 통계도 수집하지 않습니다. 데
 **AI 없이 쓸 수 있나요?** 네. 모든 편집기는 AI 제공자 없이 작동하며, 채팅
 메시지는 사용자가 설정한 제공자에게만 전송됩니다.
 
-**어떤 AI 제공자를 쓸 수 있나요?** Claude 요금제의 Claude Code, ChatGPT
-요금제의 Codex, Ollama나 LM Studio를 통한 로컬 모델, 또는 Claude, OpenAI,
-Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter
-등의 키를 직접 쓸 수 있으며, OpenAI 호환 엔드포인트도 모두 쓸 수 있습니다.
+**어떤 AI 제공자를 쓸 수 있나요?** 앱 안에서는 직접 넣은 Anthropic API 키나
+Onyou AI(곧 제공)로 쓰는 Claude 모델, ChatGPT 요금제의 Codex, Google AI 요금제의 Antigravity, Ollama나 LM
+Studio를 통한 로컬 모델, 또는 OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen,
+Doubao, MiniMax, Grok, Mistral, OpenRouter 등의 키를 직접 쓸 수 있으며, OpenAI
+호환 엔드포인트도 모두 쓸 수 있습니다. Claude Code는 반대 방향으로, MCP를 통해
+연결합니다(`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **저장한 파일이 Microsoft Office에서도 작동하나요?** 네. 저장할 때는 바꾼
 부분만 다시 쓰고, 파일의 나머지 부분은 바이트 단위로 그대로 복사합니다.

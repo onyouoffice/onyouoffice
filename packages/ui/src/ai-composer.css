@@ -2,7 +2,9 @@
  * own .ai-input-footer look; these rules only decide what gives way when the
  * AI panel is narrow. Order: the session token total hides first, then the
  * Docs track-changes label (its own styles.css) and the empty project label,
- * then the model name truncates at a readable width. Mic and send stay one
+ * then the project name truncates. The model name keeps its full width (a
+ * 440px chat column fits "Claude Sonnet 5.5" or "Google AI plan" whole) and
+ * truncates only when it alone is wider than the footer. Mic and send stay one
  * group at the end; anything still too wide wraps to a second row, except
  * while dictation runs (below): then the footer stays on one line. */
 
@@ -45,6 +47,12 @@
   max-width: 100%;
 }
 
+/* the project chip yields its room before anything else on the row */
+.ai-input-footer .ai-project {
+  flex-shrink: 3;
+  min-width: 28px;
+}
+
 @container ai-footer (max-width: 400px) {
   /* the per-reply chips under each answer still carry the numbers */
   .ai-input-footer .ai-usage-chip {
@@ -58,16 +66,12 @@
   .ai-input-footer .ai-project {
     max-width: 96px;
   }
-
-  .ai-input-footer .ai-model-chip {
-    max-width: 140px;
-  }
 }
 
 /* dictation running: the waveform (fewer bars in a narrow footer, see
  * VoiceDictationButton) or the "Transcribing…" status sits next to the mic.
- * The footer stays on one line: the project label and the model name
- * truncate first instead of the left controls wrapping under the mic. */
+ * The footer stays on one line: the project label truncates first, then the
+ * model name, instead of the left controls wrapping under the mic. */
 .ai-input-footer:has(.ai-voice.recording, .ai-voice-status) {
   flex-wrap: nowrap;
   min-width: 0;
@@ -79,7 +83,7 @@
 }
 
 .ai-input-footer:has(.ai-voice.recording, .ai-voice-status) .ai-project {
-  flex-shrink: 2;
+  flex-shrink: 3;
   min-width: 28px;
 }
 

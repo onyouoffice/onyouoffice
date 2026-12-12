@@ -120,6 +120,11 @@ export interface ToolExecution {
   isError?: boolean
   /** true when the tool changed the underlying artifact (document / sheet / deck) */
   mutated?: boolean
+  /**
+   * true when the tool did something outside the artifact that a hand-back
+   * cannot take back, such as writing a new file
+   */
+  sideEffect?: boolean
   /** short human-readable label for activity UI */
   summary: string
   /**
@@ -151,6 +156,10 @@ export interface AgentStreamRequest {
   system: string
   messages: AgentMessage[]
   tools: AgentToolDef[]
+  /** Started by the loop itself (history compaction), not by a person. Transports
+   * send it without the chat session id, so chat-only providers refuse it and the
+   * loop keeps its local digest. */
+  background?: boolean | undefined
 }
 
 export interface AgentStreamCallbacks {

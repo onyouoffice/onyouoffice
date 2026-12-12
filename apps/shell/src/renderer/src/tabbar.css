@@ -474,3 +474,15 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   padding: 1px 4px;
   outline: none;
 }
+
+/* Native editor views cover the shell below the strip. Mark the target
+   across the bottom of the strip, directly above the destination pane. */
+.tab-pane-hint {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  z-index: 20;
+  background: var(--accent);
+  border-radius: 2px;
+}

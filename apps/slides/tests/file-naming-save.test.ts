@@ -115,26 +115,37 @@ describe('saving never asks the model', () => {
     expect(suggestFileName).not.toHaveBeenCalled()
   })
 
+  it('leaves pending edits dirty on an automatic attempt and allows an explicit save', async () => {
+    const ctx = ctxWith({ path: '/tmp/deck.pptx' })
+    ctx.setDirty = vi.fn()
+    slidesApi.save.mockResolvedValueOnce({ ok: false, deferred: true })
+    expect(await save(() => ctx, true)).toBe(false)
+    expect(ctx.setDirty).not.toHaveBeenCalled()
+    expect(await save(() => ctx)).toBe(true)
+    expect(slidesApi.save.mock.calls).toEqual([[true], [false]])
+    expect(ctx.setDirty).toHaveBeenCalledWith(false)
+  })
+
   it('leaves the untitled name to the main process', async () => {
     await save(() => ctxWith({ path: null }), true)
 
     // No proposed name is passed: the deck keeps the localized "Untitled
     // presentation" the main process produces in pickDraftPath.
-    expect(slidesApi.save).toHaveBeenCalledWith()
+    expect(slidesApi.save).toHaveBeenCalledWith(true)
   })
 
   it('does not call the model for a deck that already has a name', async () => {
     await save(() => ctxWith({ path: '/tmp/deck.pptx' }), true)
 
     expect(suggestFileName).not.toHaveBeenCalled()
-    expect(slidesApi.save).toHaveBeenCalledWith()
+    expect(slidesApi.save).toHaveBeenCalledWith(true)
   })
 
   it('does not call the model for a deck with nothing to name', async () => {
     await save(() => ctxWith({ path: null, slides: [] }), true)
 
     expect(suggestFileName).not.toHaveBeenCalled()
-    expect(slidesApi.save).toHaveBeenCalledWith()
+    expect(slidesApi.save).toHaveBeenCalledWith(true)
   })
 })
 

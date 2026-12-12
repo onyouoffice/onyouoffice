@@ -62,6 +62,7 @@ import { themeEditorView } from './editor-view-background'
 import { AI_SET_HOSTED_CHANNEL } from '../shared/chat-column-api'
 import { CHAT_COLUMN_BRIDGE_CHANNELS } from '@genoffice/ui/chat-column-bridge'
 import {
+  CHAT_COLUMN_DEFAULT_WIDTH,
   chatColumnInset,
   clampChatColumnWidth,
   documentArea,
@@ -108,6 +109,8 @@ interface TabRecord {
   pinned?: boolean
   /** opened or created by Home's chat (its id, '' when unknown): the column comes back beside it */
   chat?: string
+  /** Follow a file link back to its conversation without implying a new AI edit. */
+  linkedChat?: string
   /** renderer destroyed to free memory; `view` is null until the tab is shown again */
   dormant?: boolean
 }
@@ -297,6 +300,20 @@ export class TabManager {
     return this.untitledTitleFor?.(kind) ?? fallback
   }
 
+  /** Reserve the chat even if it is still moving from Home into its column. */
+  hasRoomForChatPair(): boolean {
+    const { width } = this.shellWindow.getContentBounds()
+    const scale = this.uiScale()
+    const right = this.agentPanelOpen ? agentPanelInset(width, scale) : 0
+    const left = chatColumnInset(
+      width,
+      this.chatColumnWidth || CHAT_COLUMN_DEFAULT_WIDTH,
+      right,
+      scale,
+    )
+    return width - left - right >= 1160 * scale
+  }
+
   private contentBounds(): Rectangle {
     const { width, height } = this.shellWindow.getContentBounds()
     if (this.htmlFullScreenId !== null && this.htmlFullScreenId === this.activeId) {
@@ -452,10 +469,18 @@ export class TabManager {
     }
   }
 
+  linkChatDocument(id: string, chatId: string): void {
+    const tab = this.tabs.find((t) => t.id === id)
+    if (!tab || tab.kind === 'home' || tab.linkedChat === chatId) return
+    tab.linkedChat = chatId.slice(0, 200)
+    this.onChanged()
+  }
+
   /** Mark a tab as opened by Home's chat `chatId` (TabSummary.chat). */
-  markChatTab(id: string, chatId: string): void {
+  markChatTab(id: string, chatId: string, provisionalTitle?: string): void {
     const tab = this.tabs.find((t) => t.id === id)
     if (!tab || tab.kind === 'home' || tab.chat === chatId) return
+    if (provisionalTitle && !tab.filePath) tab.title = provisionalTitle
     tab.chat = chatId.slice(0, 200)
     this.onChanged()
   }
@@ -686,7 +711,7 @@ export class TabManager {
    * right. Both must be document tabs (or the manual) that can be shown; the
    * reusable entry point for "open these two side by side".
    */
-  splitPair(leftId: string, rightId: string): boolean {
+  splitPair(leftId: string, rightId: string, focusLeft = false): boolean {
     if (leftId === rightId) return false
     const left = this.tabs.find((t) => t.id === leftId)
     const right = this.tabs.find((t) => t.id === rightId)
@@ -697,7 +722,7 @@ export class TabManager {
     if (!left.view || !right.view) return false
     this.emptySide = null
     this.split = { leftId, rightId }
-    this.activateTab(rightId)
+    this.activateTab(focusLeft ? leftId : rightId)
     return true
   }
 
@@ -950,6 +975,7 @@ export class TabManager {
       ...(t.dormant ? { dormant: true } : {}),
       ...(t.pinned ? { pinned: true } : {}),
       ...(t.chat !== undefined ? { chat: t.chat } : {}),
+      ...(t.linkedChat ? { linkedChat: t.linkedChat } : {}),
       // only the chat's documents are asked: their file is what the chat remembers
       ...(t.chat !== undefined && t.filePath && this.isScratchPath(t.filePath)
         ? { scratch: true }
@@ -967,9 +993,16 @@ export class TabManager {
    * families answer synchronously in the main process, docs has to ask its
    * renderer. Hence the async signature.
    */
-  async openDocuments(): Promise<OpenDocumentTab[]> {
+  async openDocuments(
+    only?: ReadonlySet<string>,
+    mode: 'full' | 'routing' = 'full',
+  ): Promise<OpenDocumentTab[]> {
     const tabs = this.tabs.filter(
-      (tab) => tab.kind !== 'home' && !tab.present && (tab.view || tab.dormant),
+      (tab) =>
+        (!only || only.has(tab.id)) &&
+        tab.kind !== 'home' &&
+        !tab.present &&
+        (tab.view || tab.dormant),
     )
     return Promise.all(
       tabs.map(async (tab) => ({
@@ -978,7 +1011,9 @@ export class TabManager {
         title: tab.title,
         ...(tab.filePath ? { filePath: tab.filePath } : {}),
         active: tab.id === this.activeId,
-        dirty: await this.tabIsDirty(tab),
+        // Routing only needs identity and position. Never wait for background
+        // editors to answer a close-state probe before dispatching a turn.
+        dirty: mode === 'full' && (await this.tabIsDirty(tab)),
       })),
     )
   }
@@ -1463,7 +1498,11 @@ export class TabManager {
     const [removed] = this.tabs.splice(idx, 1)
     if (removed.filePath && !removed.present)
       this.closedListener?.({ kind: removed.kind, filePath: removed.filePath })
-    this.afterTabLeft(id, idx, partner)
+    // Closing the active chat document returns to the conversation. Keep a
+    // split partner visible and leave unrelated background tabs alone.
+    if ((removed.chat || removed.linkedChat) && this.activeId === id && partner === undefined)
+      this.activateTab(HOME_ID)
+    else this.afterTabLeft(id, idx, partner)
     if (removed.view) {
       removed.view.setVisible(false)
       this.shellWindow.contentView.removeChildView(removed.view)

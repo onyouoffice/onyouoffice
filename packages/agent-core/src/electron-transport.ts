@@ -32,8 +32,9 @@ export interface IpcStreamChunk {
 export interface IpcStreamStart<S> {
   requestId: string
   /** Stable for the lifetime of one renderer-side transport. Providers with
-   * native conversations can reuse it across the tool loop and follow-ups. */
-  sessionId: string
+   * native conversations can reuse it across the tool loop and follow-ups.
+   * Absent on background requests (history compaction): no chat session asked for them. */
+  sessionId?: string
   /** the user turn this request belongs to, when the host names one (see IpcTransportOptions.turnId) */
   turnId?: string
   settings: S
@@ -155,7 +156,7 @@ export function createIpcTransport<S>(options: IpcTransportOptions<S>): AgentTra
         Promise.resolve(
           options.start({
             requestId,
-            sessionId,
+            ...(request.background ? {} : { sessionId }),
             ...(turnId ? { turnId } : {}),
             settings: options.getSettings(),
             system: request.system,

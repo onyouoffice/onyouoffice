@@ -35,8 +35,6 @@ export const NPX_INSTALL_COMMAND = `npx skills add ${PRODUCT_REPO_SLUG}`
 export const skillUpdateDue = (s: IntegrationsStatus): boolean =>
   s.agents.some((a) => a.state.older === true)
 
-const EXAMPLE_KEYS = ['intgExample1', 'intgExample2', 'intgExample3'] as const
-
 export { mcpLaunch, type McpLaunch }
 
 const shellWord = (w: string) => (/\s/.test(w) ? `"${w}"` : w)
@@ -201,45 +199,15 @@ export function IntegrationsPane({
   const cliOnPath = status.cli.status === 'present' && !status.cli.pathHint
   const cliFix = status.cli.pathHint ?? status.cli.manual
 
-  const examples = (
-    <div className="set-intg-examples">
-      {EXAMPLE_KEYS.map((key) => (
-        <div key={key} className="set-intg-example">
-          <span className="set-intg-example-text">“{t(key)}”</span>
-          <button className="set-btn" onClick={() => copy(t(key), key)}>
-            {copied === key ? t('intgCopied') : t('intgCopy')}
-          </button>
-        </div>
-      ))}
-    </div>
-  )
-
   return (
     <>
       <h3 className="set-pane-title">{t('setSecIntegrations')}</h3>
 
-      <section className="set-intg-hero">
-        <div className="set-intg-hero-title">{t('intgHeroTitle')}</div>
-        <div className="set-field-desc">{t('intgHeroDesc')}</div>
-        <ol className="set-intg-hero-steps">
-          <li>{t('intgHeroStep1')}</li>
-          <li>{t('intgHeroStep2')}</li>
-          <li>{t('intgHeroStep3')}</li>
-        </ol>
-      </section>
-
       <section className="set-intg-part">
-        <h4 className="set-pane-subtitle set-intg-step">
-          <span className="set-intg-step-no">1</span>
-          {t('intgCliPartTitle')}
+        <h4 className="set-pane-subtitle">
+          {t('intgAgentsTitle')}
           <span className="set-intg-version">{t('intgSkillVersion', { v: bundled })}</span>
         </h4>
-        <div className="set-field-desc set-intg-lead">{t('intgCliPartDesc')}</div>
-
-        <h5 className="set-intg-sub">{t('intgStep1Title')}</h5>
-        <div className="set-field-desc set-intg-lead">
-          {t('intgStep1Desc')} {t('intgStep1Update')}
-        </div>
         {cliTooOld && (
           <div className="set-field-desc set-intg-warn">
             {t('intgCliNeedsUpdate', { v: status.skillNeedsCli })}
@@ -348,10 +316,7 @@ export function IntegrationsPane({
 
         <details className="set-intg-details" open={status.agents.length === 0}>
           <summary>{t('intgOtherToggle')}</summary>
-          <div className="set-field-desc set-intg-lead">{t('intgOtherDesc')}</div>
-
           <div className="set-intg-option">
-            <span className="set-intg-option-letter">A</span>
             <div className="set-field-stack">
               <div className="set-field-label">{t('intgOtherFolderTitle')}</div>
               <div className="set-field-desc">{t('intgOtherFolderDesc')}</div>
@@ -362,7 +327,6 @@ export function IntegrationsPane({
           </div>
 
           <div className="set-intg-option">
-            <span className="set-intg-option-letter">B</span>
             <div className="set-field-stack">
               <div className="set-field-label">{t('intgOtherZipTitle')}</div>
               <div className="set-field-desc">{t('intgOtherZipDesc')}</div>
@@ -373,7 +337,6 @@ export function IntegrationsPane({
           </div>
 
           <div className="set-intg-option">
-            <span className="set-intg-option-letter">C</span>
             <div className="set-field-stack">
               <div className="set-field-label">{t('intgOtherNpxTitle')}</div>
               <div className="set-field-desc">{t('intgOtherNpxDesc')}</div>
@@ -427,71 +390,49 @@ export function IntegrationsPane({
         </details>
       </section>
 
-      <section className="set-intg-part">
-        <h4 className="set-pane-subtitle set-intg-step">
-          <span className="set-intg-step-no">2</span>
-          {t('intgMcpPartTitle')}
-        </h4>
-        <div className="set-field-desc set-intg-lead">{t('intgMcpPartDesc')}</div>
-
-        <div className="set-intg-mcp">
-          <h5 className="set-intg-sub">
-            <span className="set-intg-option-letter">A</span>
-            {t('intgMcpStdioTitle')}
-          </h5>
-          <div className="set-field-desc set-intg-lead">{t('intgMcpStdioDesc')}</div>
-          {status.cli.ephemeral ? (
-            <div className="set-field-desc set-intg-lead">{t('intgCliEphemeral')}</div>
-          ) : (
-            <>
-              <div className="set-intg-option">
-                <div className="set-field-stack">
-                  <div className="set-field-label">{t('intgMcpClaudeTitle')}</div>
-                  <div className="set-field-desc">{t('intgMcpClaudeDesc')}</div>
-                  <div className="set-intg-code">
-                    <code>{mcpClaudeCommand(launch)}</code>
-                    <button
-                      className="set-btn"
-                      onClick={() => copy(mcpClaudeCommand(launch), 'mcp-claude')}
-                    >
-                      {copied === 'mcp-claude' ? t('intgCopied') : t('intgCopy')}
-                    </button>
-                  </div>
+      <section className="set-intg-part set-intg-mcp">
+        <h4 className="set-pane-subtitle">{t('intgMcpCliTitle')}</h4>
+        {status.cli.ephemeral ? (
+          <div className="set-field-desc set-intg-lead">{t('intgCliEphemeral')}</div>
+        ) : (
+          <>
+            <div className="set-intg-option">
+              <div className="set-field-stack">
+                <div className="set-field-label">{t('intgMcpClaudeTitle')}</div>
+                <div className="set-field-desc">{t('intgMcpClaudeDesc')}</div>
+                <div className="set-intg-code">
+                  <code>{mcpClaudeCommand(launch)}</code>
+                  <button
+                    className="set-btn"
+                    onClick={() => copy(mcpClaudeCommand(launch), 'mcp-claude')}
+                  >
+                    {copied === 'mcp-claude' ? t('intgCopied') : t('intgCopy')}
+                  </button>
                 </div>
               </div>
-              <div className="set-intg-option">
-                <div className="set-field-stack">
-                  <div className="set-field-label">{t('intgMcpOtherTitle')}</div>
-                  <div className="set-field-desc">{t('intgMcpOtherDesc')}</div>
-                  <div className="set-intg-code set-intg-code-block">
-                    <code>{mcpConfigJson(launch)}</code>
-                    <button
-                      className="set-btn"
-                      onClick={() => copy(mcpConfigJson(launch), 'mcp-json')}
-                    >
-                      {copied === 'mcp-json' ? t('intgCopied') : t('intgCopy')}
-                    </button>
-                  </div>
+            </div>
+            <div className="set-intg-option">
+              <div className="set-field-stack">
+                <div className="set-field-label">{t('intgMcpOtherTitle')}</div>
+                <div className="set-field-desc">{t('intgMcpOtherDesc')}</div>
+                <div className="set-intg-code set-intg-code-block">
+                  <code>{mcpConfigJson(launch)}</code>
+                  <button
+                    className="set-btn"
+                    onClick={() => copy(mcpConfigJson(launch), 'mcp-json')}
+                  >
+                    {copied === 'mcp-json' ? t('intgCopied') : t('intgCopy')}
+                  </button>
                 </div>
               </div>
-            </>
-          )}
-          <div className="set-field-desc set-intg-lead">{t('intgMcpNote')}</div>
-        </div>
+            </div>
+          </>
+        )}
+      </section>
 
-        <div className="set-intg-mcp-http">
-          <h5 className="set-intg-sub">
-            <span className="set-intg-option-letter">B</span>
-            {t('intgMcpHttpTitle')}
-          </h5>
-          <div className="set-field-desc set-intg-lead">{t('intgMcpHttpDesc')}</div>
-          <McpServerSection t={t} />
-        </div>
-
-        <h5 className="set-intg-sub">{t('intgStep2Title')}</h5>
-        <div className="set-field-desc set-intg-lead">{t('intgStep2Desc')}</div>
-        {examples}
-        <div className="set-field-desc set-intg-lead">{t('intgStep2Note')}</div>
+      <section className="set-intg-part set-intg-mcp-http">
+        <h4 className="set-pane-subtitle">{t('intgLiveServerTitle')}</h4>
+        <McpServerSection t={t} />
       </section>
     </>
   )

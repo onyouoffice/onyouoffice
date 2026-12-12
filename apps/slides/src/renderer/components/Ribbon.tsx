@@ -1260,6 +1260,7 @@ export function Ribbon({
   dirty,
   editing,
   autoSave,
+  savePausedTip,
   onAutoSaveChange,
   onOpen,
   onSave,
@@ -2540,8 +2541,13 @@ export function Ribbon({
         </button>
         <label
           className={`autosave-toggle ${autoSave ? 'on' : ''}`}
-          data-tip={t('ribbonAutoSaveTip')}
+          data-tip={savePausedTip ?? t('ribbonAutoSaveTip')}
         >
+          {savePausedTip && (
+            <span role="img" aria-label={savePausedTip}>
+              ⏸︎
+            </span>
+          )}
           <span className="autosave-knob" />
           <span className="autosave-text">{t('ribbonAutoSave')}</span>
           <input

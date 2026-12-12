@@ -39,6 +39,11 @@ describe('workbookSaveRequestSchema', () => {
     expect(() => workbookSaveRequestSchema.parse(emptyRequest('save-as'))).not.toThrow()
   })
 
+  it('rejects a silent AI first save even for a valid Save As payload', () => {
+    const request = { ...emptyRequest('save-as'), quiet: true, firstSave: true }
+    expect(workbookSaveRequestSchema.safeParse(request).success).toBe(false)
+  })
+
   it('still rejects an empty ordinary save', () => {
     expect(() => workbookSaveRequestSchema.parse(emptyRequest('save'))).toThrow(/at least one edit/)
   })

@@ -149,7 +149,7 @@ const api: DesktopApi = {
   },
   saveDocx: (path: string, data: ArrayBuffer, auto?: boolean) =>
     ipcRenderer.invoke('docs:save', path, data, auto === true),
-  writeRecoveryCopy: (path: string, data: ArrayBuffer) =>
+  writeRecoveryCopy: (path: string | null, data: ArrayBuffer) =>
     ipcRenderer.invoke('docs:write-recovery', path, data),
   onTeardown: (handler) => {
     const listener = () => handler()
@@ -363,6 +363,20 @@ const api: DesktopApi = {
     ipcRenderer.on('docs:paste-plain', listener)
     return () => ipcRenderer.removeListener('docs:paste-plain', listener)
   },
+  onDiscardAi: (handler) => {
+    const listener = (_event: IpcRendererEvent, id: number) => {
+      if (!Number.isSafeInteger(id)) return
+      let ok = false
+      try {
+        ok = handler() === true
+      } finally {
+        ipcRenderer.send('review:discard-ai-result', id, ok)
+      }
+    }
+    ipcRenderer.on('review:discard-ai', listener)
+    return () => ipcRenderer.removeListener('review:discard-ai', listener)
+  },
+  clearDocRecovery: (path) => ipcRenderer.send('docs:clear-recovery', path),
   onCloseCheck: (handler: () => void) => {
     const listener = () => handler()
     ipcRenderer.on('docs:close-check', listener)
@@ -385,8 +399,8 @@ const api: DesktopApi = {
       autoSave: state?.autoSave === true,
       filePath: typeof state?.filePath === 'string' ? state.filePath : null,
     }),
-  onCloseSaveRequest: (handler: () => void) => {
-    const listener = () => handler()
+  onCloseSaveRequest: (handler) => {
+    const listener = (_event: IpcRendererEvent, automatic: boolean) => handler(automatic === true)
     ipcRenderer.on('docs:close-save-request', listener)
     return () => ipcRenderer.removeListener('docs:close-save-request', listener)
   },

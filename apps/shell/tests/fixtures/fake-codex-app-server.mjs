@@ -2,6 +2,7 @@
 // from the CLI's generated protocol types). Behaviour by the turn text:
 //   "run"   -> asks item/commandExecution/requestApproval, reports the decision
 //   "hang"  -> asks for approval and never finishes the turn unless interrupted
+//   "spawn" -> starts a long-lived child process and reports its pid
 //   other   -> streams "echo: <text>"
 import { createInterface } from 'node:readline'
 
@@ -121,6 +122,17 @@ rl.on('line', (line) => {
             cwd: process.cwd(),
             reason: 'list files',
           },
+        })
+        return
+      }
+      if (text === 'spawn') {
+        // a long-lived command of the agent's own, like a dev server started by a tool
+        import('node:child_process').then(({ spawn }) => {
+          const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+            stdio: 'ignore',
+          })
+          delta(`child: ${child.pid}`)
+          complete()
         })
         return
       }

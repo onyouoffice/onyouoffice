@@ -545,3 +545,49 @@ describe('request discipline', () => {
     expect(modelBox()).not.toBeNull() // the abandoned reply folded nothing in
   })
 })
+
+describe('the Advanced row', () => {
+  /** an official provider, optionally carrying an override under Advanced */
+  async function openOfficial(overrides: { baseUrl?: string; maxOutputTokens?: number } = {}) {
+    const settings = storedSettings({ provider: 'anthropic' })
+    settings.providers.anthropic = {
+      apiKey: '',
+      model: 'claude-x',
+      baseUrl: overrides.baseUrl,
+    }
+    if (overrides.maxOutputTokens !== undefined)
+      settings.maxOutputTokens = overrides.maxOutputTokens
+    installApi(settings)
+    const api = window.aiOffice as unknown as { getAiProviders: () => unknown[] }
+    const providers = api.getAiProviders()
+    api.getAiProviders = () => [
+      ...providers,
+      {
+        id: 'anthropic',
+        label: 'Anthropic',
+        models: ['claude-x'],
+        defaultModel: 'claude-x',
+        keyPlaceholder: 'sk-ant-…',
+        defaultBaseUrl: 'https://api.anthropic.com',
+      },
+    ]
+    await openAiPane()
+    return host.querySelector<HTMLDetailsElement>('.set-ai-advanced')!
+  }
+
+  it('keeps the key in view and tucks base URL and output cap away, opening only for overrides', async () => {
+    const advanced = await openOfficial()
+    expect(advanced.open).toBe(false)
+    expect(advanced.contains(field('set-ai-key'))).toBe(false)
+    expect(advanced.contains(field('set-ai-base-url'))).toBe(true)
+    expect(advanced.contains(field('set-ai-max-tokens'))).toBe(true)
+
+    act(() => root.unmount())
+    root = createRoot(host)
+    expect((await openOfficial({ baseUrl: 'https://proxy.example/v1' })).open).toBe(true)
+
+    act(() => root.unmount())
+    root = createRoot(host)
+    expect((await openOfficial({ maxOutputTokens: 9216 })).open).toBe(true)
+  })
+})

@@ -6,7 +6,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { applyCellEditsToXlsx } from '@genoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { handleSave, type SaveContext } from '../src/renderer/save-actions'
+import { closeSaveSucceeded, handleSave, type SaveContext } from '../src/renderer/save-actions'
 import { createEditJournal, recordSetRangeValues } from '../src/renderer/edit-journal'
 import { buildEditFixture } from './fixture-builder'
 
@@ -21,7 +21,12 @@ beforeEach(() => {
   }
 })
 
-function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromRecovery?: boolean }): {
+function ctxWith(opts: {
+  dirty: boolean
+  needsSaveAs?: boolean
+  restoredFromRecovery?: boolean
+  unsavedNew?: boolean
+}): {
   ctx: SaveContext
   messages: string[]
   journal: ReturnType<typeof createEditJournal>
@@ -59,6 +64,7 @@ function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromReco
           file: {
             sessionId: '11111111-1111-4111-8111-111111111111',
             needsSaveAs: !!opts.needsSaveAs,
+            unsavedNew: !!opts.unsavedNew,
             restoredFromRecovery: !!opts.restoredFromRecovery,
           },
         },
@@ -68,6 +74,41 @@ function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromReco
     },
   }
 }
+
+describe('AI review and close', () => {
+  it.each([true, false])('holds quiet saves until review (unsavedNew=%s)', async (unsavedNew) => {
+    const { ctx } = ctxWith({ dirty: true, needsSaveAs: unsavedNew, unsavedNew })
+    ctx.pendingAiReview = true
+    expect((await handleSave(ctx, 'save', true)).ok).toBe(false)
+    expect(saveWorkbookEdits).not.toHaveBeenCalled()
+    expect((await handleSave(ctx, 'recovery')).ok).toBe(true)
+    expect(writeWorkbookRecovery).toHaveBeenCalledTimes(1)
+    expect(saveWorkbookEdits).not.toHaveBeenCalled()
+
+    const cancelled = await handleSave(ctx, 'save')
+    expect(saveWorkbookEdits).toHaveBeenCalledTimes(1)
+    const request = saveWorkbookEdits.mock.calls[0]![0]
+    expect(request.mode).toBe(unsavedNew ? 'save-as' : 'save')
+    expect(request.quiet).toBeUndefined()
+    expect(request.edits).toHaveLength(1)
+    expect(closeSaveSucceeded(cancelled, true)).toBe(false)
+  })
+
+  it('still asks for a path after a quiet save emptied the journal', async () => {
+    const { ctx } = ctxWith({ dirty: false, needsSaveAs: true, unsavedNew: true })
+    const cancelled = await handleSave(ctx, 'save')
+    expect(saveWorkbookEdits).toHaveBeenCalledWith(expect.objectContaining({ mode: 'save-as' }))
+    expect(closeSaveSucceeded(cancelled, false)).toBe(false)
+  })
+
+  it('only closes after the file holds the final edits', () => {
+    expect(closeSaveSucceeded({ ok: true }, true)).toBe(true)
+    expect(closeSaveSucceeded({ ok: true }, false)).toBe(false)
+    expect(closeSaveSucceeded({ ok: false, reason: 'no-edits' }, true)).toBe(true)
+    expect(closeSaveSucceeded({ ok: true, lateEditsLost: true }, true)).toBe(false)
+    expect(closeSaveSucceeded({ ok: true, lateEditsPending: true }, true)).toBe(false)
+  })
+})
 
 describe('handleSave recovery mode', () => {
   it('writes a recovery copy and never the opened file', async () => {

@@ -1,3 +1,4 @@
+import { atomicWriteFile } from '@genoffice/electron-utils/atomic-write'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -156,20 +157,17 @@ export async function exportSlidesPdf({
     tempDir = await mkdtemp(join(tmpdir(), 'genoffice-slides-pdf-'))
     const htmlPath = join(tempDir, 'slides.html')
     await writeFile(htmlPath, buildPdfExportHtml(pages, widthIn, heightIn, links, fontCss), 'utf8')
-    const result = await Promise.race([
-      (async (): Promise<ExportSlidesPdfResult> => {
+    const pdf = await Promise.race([
+      (async (): Promise<Buffer> => {
         await win.loadFile(htmlPath)
         await win.webContents.executeJavaScript(PRINT_READY_SCRIPT, true)
-        const pdf = await win.webContents.printToPDF({
+        return win.webContents.printToPDF({
           landscape: false, // The page size is already landscape (width > height); passing landscape would rotate a second time
           printBackground: true,
           pageSize: { width: widthIn, height: heightIn },
           margins: { top: 0, bottom: 0, left: 0, right: 0 },
           preferCSSPageSize: false,
         })
-        await writeFile(filePath, pdf)
-        openExportedPdf(filePath)
-        return { ok: true, path: filePath }
       })(),
       new Promise<never>((_, reject) => {
         timer = setTimeout(
@@ -178,7 +176,11 @@ export async function exportSlidesPdf({
         )
       }),
     ])
-    return result
+    // Only a print that beat the timeout may commit its output.
+    if (timer) clearTimeout(timer)
+    await atomicWriteFile(filePath, pdf)
+    openExportedPdf(filePath)
+    return { ok: true, path: filePath }
   } catch (err) {
     return { ok: false, error: String(err) }
   } finally {

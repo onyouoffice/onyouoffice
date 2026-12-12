@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const ms = {
+  slashTitle: 'Kemahiran',
+  slashEmpty: 'Tiada kemahiran yang sepadan',
+  slashHint: '↑↓ pilih · Tab sisip · Esc tutup',
+  catAll: 'Semua',
+  catOpenSource: 'Sumber terbuka',
+  catBuiltIn: 'Terbina dalam',
+  catPersonal: 'Peribadi',
+  libTitle: 'Pustaka kemahiran',
+  libDesc:
+    'Taip / dalam sembang untuk menjalankan kemahiran. Kemahiran sumber terbuka mengikut pendekatan projek berlesen permisif; kemahiran peribadi ialah milik anda.',
+  libEmpty: 'Belum ada kemahiran.',
+  toggle: 'Guna {name}',
+  create: 'Kemahiran baharu',
+  edit: 'Edit',
+  remove: 'Padam',
+  removeConfirm: 'Padam kemahiran "{name}"? Tindakan ini tidak boleh dibatalkan.',
+  importBtn: 'Import…',
+  exportBtn: 'Eksport…',
+  fieldName: 'Nama',
+  fieldCommand: 'Arahan',
+  fieldDescription: 'Penerangan',
+  fieldPrompt: 'Panduan',
+  fieldPromptHint: '{{input}} digantikan dengan teks yang anda taip selepas arahan.',
+  save: 'Simpan',
+  cancel: 'Batal',
+  failed: 'Tidak dapat diselesaikan: {reason}',
+  importDone: '{n} kemahiran diimport.',
+  errCommand: 'Arahan menggunakan huruf kecil, digit dan -.',
+  errCommandTaken: '/{cmd} sudah digunakan oleh kemahiran lain.',
+} satisfies Record<keyof typeof zh, string>

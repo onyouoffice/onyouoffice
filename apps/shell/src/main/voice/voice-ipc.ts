@@ -51,8 +51,27 @@ import {
 } from './voice-settings'
 import { WhisperManager } from './whisper-manager'
 import { recommendWhisperModel, type WhisperRecommendation } from './model-recommendation'
-import { getWhisperModelInfo, isWhisperModelId } from './whisper-models'
+import { getWhisperModelInfo, isWhisperModelId, type WhisperModelInfo } from './whisper-models'
 import { WhisperServerManager, whisperServerBinaryName } from './whisper-server'
+
+/**
+ * Catalog fields the model list carries beyond VoiceModelView, for pickers that group the
+ * models and link to their Hugging Face pages.
+ */
+type VoiceModelCatalogView = VoiceModelView &
+  Pick<
+    WhisperModelInfo,
+    | 'group'
+    | 'hfPageUrl'
+    | 'quantization'
+    | 'params'
+    | 'minRamGb'
+    | 'fileName'
+    | 'sha256'
+    | 'expectedSizeBytes'
+    | 'summaryEn'
+    | 'summaryKo'
+  >
 
 /** a loaded model holds hundreds of MB; give it back when dictation pauses */
 const IDLE_STOP_MS = 10 * 60 * 1000
@@ -170,7 +189,7 @@ export function registerVoiceIpc(
 
   const status = async (): Promise<VoiceStatus> => {
     const recommendation = currentRecommendation(lang)
-    const models: VoiceModelView[] = (await manager.listWhisperModels()).map((m) => {
+    const models: VoiceModelCatalogView[] = (await manager.listWhisperModels()).map((m) => {
       const info = getWhisperModelInfo(m.model)
       return {
         id: m.model,
@@ -178,6 +197,16 @@ export function registerVoiceIpc(
         descriptionKey: info.descriptionKey,
         tierKey: info.tierKey,
         sizeMb: info.sizeMb,
+        group: info.group,
+        hfPageUrl: info.hfPageUrl,
+        quantization: info.quantization,
+        params: info.params,
+        minRamGb: info.minRamGb,
+        fileName: info.fileName,
+        sha256: info.sha256,
+        expectedSizeBytes: info.expectedSizeBytes,
+        summaryEn: info.summaryEn,
+        summaryKo: info.summaryKo,
         recommended: m.model === recommendation.model,
         downloaded: m.downloaded,
         isDownloading: m.isDownloading,

@@ -20,6 +20,8 @@ export interface HomeChatsState {
 }
 
 export interface HomeChatsActions {
+  showHome?: (view: 'start' | 'conversation') => void
+  resumeTab?: (chatId: string) => void
   open: (chatId: string) => void
   /**
    * a fresh conversation; `focus` puts the caret in its composer. It shows on

@@ -15,6 +15,7 @@ import {
   VOICE_MAX_WAV_BYTES,
   availableVoiceEngines,
   createVoiceBridge,
+  whisperModelGroup,
   type VoiceStatus,
 } from '../src/voice/voice-bridge'
 import {
@@ -24,7 +25,13 @@ import {
   apiNotReady,
   apiProviderName,
 } from '../src/voice/VoiceEngineSettings'
-import { LocalWhisperPicker } from '../src/voice/LocalWhisperPicker'
+import {
+  LocalWhisperPicker,
+  ModelDetailModal,
+  formatWhisperSize,
+  modelSummary,
+  quantizationLabel,
+} from '../src/voice/LocalWhisperPicker'
 import type { VoiceBridge, VoiceModelView } from '../src/voice/voice-bridge'
 import { encodeWavPcm16 } from '../src/voice/wav-encode'
 
@@ -389,28 +396,179 @@ describe('voice settings popover', () => {
       }),
     )
 
-  it('leads with the recommended model and keeps the others closed', () => {
-    const html = picker([model('base'), model('turbo-q5', { recommended: true }), model('small')])
-    expect(html).toContain('Download (574 MB)')
+  it('leads with the primary models and folds the lightweight ones, closed', () => {
+    const html = picker([
+      model('base'),
+      model('turbo-q5', { name: 'Whisper Large v3 Turbo (Q5)', recommended: true }),
+      model('large-q5'),
+      model('small'),
+    ])
+    expect(html).toContain('Whisper Large v3 Turbo (Q5)')
+    expect(html).toContain('Recommended')
     expect(html).toContain('Picked for Korean on this Mac')
-    expect(html).toMatch(/<details class="voice-other-models"><summary[^>]*>Other models</)
-    expect(html.indexOf('turbo-q5')).toBeLessThan(html.indexOf('<details'))
+    expect(html).not.toMatch(/Best|Balanced|Fast —/)
+    expect(html).toMatch(
+      /<details class="voice-more-models"><summary[^>]*>Lightweight &amp; older models \(2\)</,
+    )
+    const fold = html.indexOf('<details')
+    expect(html.indexOf('data-model="turbo-q5"')).toBeLessThan(
+      html.indexOf('data-model="large-q5"'),
+    )
+    expect(html.indexOf('data-model="large-q5"')).toBeLessThan(fold)
+    expect(html.indexOf('data-model="base"')).toBeGreaterThan(fold)
+    expect(html.indexOf('data-model="small"')).toBeGreaterThan(fold)
   })
 
-  it('shows the recommended model in use, and a model in use among the others', () => {
+  it('opens the fold when a lightweight model is in use or downloaded', () => {
+    const inUse = picker(
+      [model('turbo-q5', { recommended: true }), model('base', { downloaded: true })],
+      'base',
+    )
+    expect(inUse).toMatch(/<details class="voice-more-models" open="">/)
+    expect(inUse).toContain('In use')
+    const downloaded = picker([model('turbo-q5'), model('tiny', { downloaded: true })])
+    expect(downloaded).toMatch(/<details class="voice-more-models" open="">/)
+  })
+
+  it('takes the group from main over the id, and sorts unknown ids into primary', () => {
+    expect(whisperModelGroup({ id: 'base' })).toBe('lightweight')
+    expect(whisperModelGroup({ id: 'medium-q5' })).toBe('lightweight')
+    expect(whisperModelGroup({ id: 'turbo' })).toBe('primary')
+    expect(whisperModelGroup({ id: 'base', group: 'primary' })).toBe('primary')
+    const html = picker([model('turbo-q5'), model('custom', { group: 'lightweight' })])
+    expect(html.indexOf('data-model="custom"')).toBeGreaterThan(html.indexOf('<details'))
+  })
+
+  it('shows the recommended model in use with no download button', () => {
     const inUse = picker([
       model('turbo-q5', { recommended: true, downloaded: true }),
       model('base'),
     ])
     expect(inUse).toContain('In use')
-    expect(inUse).not.toContain('Download (')
-    const other = picker(
-      [
-        model('turbo-q5', { recommended: true }),
-        model('base', { downloaded: true, tierKey: 'tierFast' }),
-      ],
-      'base',
+    expect(inUse.slice(0, inUse.indexOf('<details'))).not.toContain('>Download<')
+  })
+
+  it('makes every row open its details from the mouse or the keyboard', () => {
+    const html = picker([model('turbo-q5', { recommended: true }), model('base')])
+    expect(html.split('role="button" tabindex="0" aria-haspopup="dialog"').length - 1).toBe(2)
+    expect(html.split('voice-model-chevron').length - 1).toBe(2)
+  })
+
+  it('keeps the size in its own non-shrinking badge, in MB or GB', () => {
+    const html = picker([
+      model('turbo-q5', { sizeMb: 574, expectedSizeBytes: 574041195 }),
+      model('large-q5', { sizeMb: 1081, expectedSizeBytes: 1081140203 }),
+      model('turbo', { sizeMb: 1625, expectedSizeBytes: 1624555275 }),
+    ])
+    expect(html).toContain('<span class="voice-size-badge" dir="ltr">574 MB</span>')
+    expect(html).toContain('<span class="voice-size-badge" dir="ltr">1.08 GB</span>')
+    expect(html).toContain('<span class="voice-size-badge" dir="ltr">1.62 GB</span>')
+  })
+
+  it("uses main's summary for English and Korean and the translated key otherwise", () => {
+    const m = model('turbo-q5', { summaryEn: 'Fast in many languages', summaryKo: '빠른 다국어' })
+    expect(modelSummary('en', m)).toBe('Fast in many languages')
+    expect(modelSummary('ko', m)).toBe('빠른 다국어')
+    expect(modelSummary('de', m)).toBe(voiceT('de', 'modelTurbo'))
+    expect(modelSummary('en', model('base'))).toBe(voiceT('en', 'modelTurbo'))
+  })
+})
+
+describe('formatWhisperSize', () => {
+  it('shows whole megabytes under 1000 MB', () => {
+    expect(formatWhisperSize(574)).toBe('574 MB')
+    expect(formatWhisperSize(78, 77691713)).toBe('78 MB')
+    expect(formatWhisperSize(999)).toBe('999 MB')
+  })
+
+  it('shows gigabytes with two decimals from 1000 MB, preferring the exact bytes', () => {
+    expect(formatWhisperSize(1081, 1081140203)).toBe('1.08 GB')
+    expect(formatWhisperSize(1625, 1624555275)).toBe('1.62 GB')
+    expect(formatWhisperSize(3100)).toBe('3.10 GB')
+    expect(formatWhisperSize(1000)).toBe('1.00 GB')
+  })
+})
+
+describe('model detail dialog', () => {
+  const view = (over: Partial<VoiceModelView> = {}): VoiceModelView => ({
+    id: 'turbo-q5',
+    name: 'Whisper Large v3 Turbo (Q5)',
+    descriptionKey: 'modelTurboQ5',
+    tierKey: 'tierBalanced',
+    sizeMb: 574,
+    recommended: true,
+    downloaded: false,
+    isDownloading: false,
+    downloadProgress: 0,
+    downloadedBytes: 0,
+    totalBytes: 0,
+    ...over,
+  })
+  const dialog = (model: VoiceModelView, lang: 'en' | 'ko' = 'en', isSelected = false) =>
+    renderToStaticMarkup(
+      createElement(ModelDetailModal, {
+        lang,
+        model,
+        isSelected,
+        isCancelling: false,
+        onClose: () => {},
+        onSelect: () => {},
+        onDownload: () => {},
+        onCancelDownload: () => {},
+      }),
     )
-    expect(other).toContain('Other models · Fast base in use')
+
+  it('is a labelled modal dialog with the model facts', () => {
+    const html = dialog(
+      view({
+        params: '809M',
+        quantization: 'Q5',
+        minRamGb: 2,
+        fileName: 'ggml-large-v3-turbo-q5_0.bin',
+        sha256: 'abc123',
+        expectedSizeBytes: 574041195,
+      }),
+    )
+    expect(html).toContain('role="dialog"')
+    expect(html).toContain('aria-modal="true"')
+    expect(html).toContain('aria-labelledby="voice-model-detail-turbo-q5"')
+    expect(html).toContain('Whisper Large v3 Turbo (Q5)')
+    expect(html).toContain('OpenAI Whisper · whisper.cpp GGML')
+    expect(html).toContain('809M')
+    expect(html).toContain('5-bit (Q5)')
+    expect(html).toContain('574 MB')
+    expect(html).toContain('2 GB RAM or more')
+    expect(html).toContain('Accurate for Korean')
+    expect(html).toContain('ggml-large-v3-turbo-q5_0.bin')
+    expect(html).toContain('SHA-256 verified')
+    expect(html).toContain('Download (574 MB)')
+  })
+
+  it('links to Hugging Face in a new window, with the default page when main gives none', () => {
+    const fallback = dialog(view())
+    expect(fallback).toContain(
+      '<a class="voice-hf-link" href="https://huggingface.co/ggerganov/whisper.cpp/tree/main" target="_blank" rel="noopener noreferrer">View on Hugging Face ↗</a>',
+    )
+    const own = dialog(view({ hfPageUrl: 'https://huggingface.co/example/model' }), 'ko')
+    expect(own).toContain('href="https://huggingface.co/example/model"')
+    expect(own).toContain('Hugging Face에서 보기 ↗')
+  })
+
+  it('hides facts main did not send, and offers Use for a downloaded model', () => {
+    const html = dialog(view({ downloaded: true }))
+    expect(html).not.toContain('Parameters')
+    expect(html).not.toContain('SHA-256')
+    expect(html).not.toContain('Recommended memory')
+    expect(html).toContain('>Use</button>')
+    expect(dialog(view({ downloaded: true }), 'en', true)).not.toContain('>Use</button>')
+  })
+
+  it('explains each quantization in plain words', () => {
+    expect(quantizationLabel('en', view({ quantization: 'Q8' }))).toContain('8-bit')
+    expect(quantizationLabel('en', view({ fileName: 'ggml-large-v3-turbo.bin' }))).toContain(
+      'Full precision',
+    )
+    expect(quantizationLabel('ko', view({ fileName: 'ggml-large-v3-q5_0.bin' }))).toContain('5비트')
+    expect(quantizationLabel('en', view())).toBeNull()
   })
 })

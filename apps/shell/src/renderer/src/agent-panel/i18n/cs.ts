@@ -4,14 +4,10 @@ export const cs = {
   title: 'Agent',
   toggle: 'Panel agenta',
   close: 'Zavřít panel agenta',
-  agentClaude: 'Agent Claude',
   agentCodex: 'Agent Codex',
-  agentLabel: 'Agent',
   chooseFolder: 'Vybrat složku…',
   changeFolder: 'Změnit složku',
   noFolder: 'Vyberte složku, ve které agent pracuje.',
-  intro:
-    '{agent} běží na tomto počítači pod vaším vlastním přihlášením a pracuje v této složce. Než spustí příkazy nebo změní soubory, zeptá se.',
   introCodex:
     '{agent} běží na tomto počítači pod vaším vlastním přihlášením a pracuje v této složce. Soubory v této složce může měnit sám a než spustí příkazy, které nejsou jen pro čtení, zeptá se.',
   placeholder: 'Požádejte agenta o práci se soubory v této složce',

@@ -191,6 +191,61 @@
   border-bottom: none;
 }
 
+/* Advanced disclosure at the foot of the Models card: base URL / CLI path and
+   the output cap stay mounted but out of the way */
+.set-ai-advanced {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.set-ai-advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 10px 0;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: 6px;
+}
+
+.set-ai-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.set-ai-advanced-summary:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.set-ai-advanced-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.set-ai-advanced-chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.set-ai-advanced[open] > .set-ai-advanced-summary .set-ai-advanced-chevron {
+  transform: rotate(90deg);
+}
+
+.set-ai-advanced[open] > .set-ai-advanced-summary {
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-ai-advanced-chevron {
+    transition: none;
+  }
+}
+
 .set-field-text {
   flex: 1;
   min-width: 0;
@@ -666,67 +721,8 @@
 
 /* ── Integrations pane ── */
 
-.set-intg-hero {
-  margin: 8px 0 4px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--surface-subtle);
-}
-
-.set-intg-hero-title {
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.set-intg-hero-steps {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: intg-step;
-}
-
-.set-intg-hero-steps li {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--text-primary);
-  counter-increment: intg-step;
-}
-
-.set-intg-hero-steps li::before,
-.set-intg-step-no {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-btn-primary);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-btn-primary-text);
-}
-
-.set-intg-hero-steps li::before {
-  content: counter(intg-step);
-}
-
-.set-intg-step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .set-intg-version {
-  margin-left: auto;
+  margin-left: 8px;
   font-size: 12px;
   font-weight: 400;
   color: var(--text-tertiary);
@@ -925,14 +921,6 @@
   flex: 1;
 }
 
-.set-intg-option-letter {
-  flex-shrink: 0;
-  width: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-}
-
 .set-intg-code {
   display: flex;
   align-items: center;
@@ -950,29 +938,6 @@
   color: var(--text);
   user-select: text;
   word-break: break-all;
-}
-
-.set-intg-examples {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.set-intg-example {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 6px 8px 12px;
-  border-radius: 8px;
-  background: var(--surface-subtle);
-}
-
-.set-intg-example-text {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  color: var(--text-primary);
-  user-select: text;
 }
 
 /* the path about to be written, shown before any write happens */

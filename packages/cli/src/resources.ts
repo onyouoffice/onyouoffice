@@ -6,12 +6,24 @@ import { fileURLToPath } from 'node:url'
 
 /**
  * Two layouts: packaged (Resources/cli/onyouoffice.cjs next to Resources/wasm,
- * Resources/native, Resources/ocr — see apps/shell/electron-builder.cjs) and
- * the dev checkout (packages/cli/{src,dist} inside the monorepo).
+ * Resources/native, Resources/ocr), npm (onyouoffice/dist/onyouoffice.cjs),
+ * and the dev checkout (packages/cli/{src,dist} inside the monorepo).
  */
 function scriptDir(): string {
   if (typeof __dirname === 'string') return __dirname
   return dirname(fileURLToPath(import.meta.url))
+}
+
+let cachedNpmPackage: string | null | undefined
+export function npmPackageDir(): string | null {
+  if (cachedNpmPackage !== undefined) return cachedNpmPackage
+  const candidate = resolve(scriptDir(), '..')
+  try {
+    if (JSON.parse(readFileSync(join(candidate, 'package.json'), 'utf8')).name === 'onyouoffice') {
+      return (cachedNpmPackage = candidate)
+    }
+  } catch {}
+  return (cachedNpmPackage = null)
 }
 
 let cachedResources: string | null | undefined
@@ -48,7 +60,7 @@ export function pdfiumWasmPath(): string {
   if (process.env.GENOFFICE_PDFIUM_WASM) return process.env.GENOFFICE_PDFIUM_WASM
   const packaged = packagedResourcesDir()
   if (packaged) return join(packaged, 'wasm', 'pdfium.wasm')
-  const root = repoRoot()
+  const root = npmPackageDir() ?? repoRoot()
   if (root) {
     try {
       return createRequire(join(root, 'package.json')).resolve('@embedpdf/pdfium/pdfium.wasm')
@@ -83,8 +95,10 @@ export function ocrHelperPath(): string | null {
 /** skills/onyouoffice/SKILL.md as shipped beside this bundle (Resources/cli/skills) or in the checkout. */
 export function bundledSkillPath(): string | null {
   const packaged = packagedResourcesDir()
+  const npm = npmPackageDir()
   const candidates = [
     ...(packaged ? [join(packaged, 'cli', 'skills', 'onyouoffice', 'SKILL.md')] : []),
+    ...(npm ? [join(npm, 'skills', 'onyouoffice', 'SKILL.md')] : []),
     ...(repoRoot() ? [join(repoRoot()!, 'skills', 'onyouoffice', 'SKILL.md')] : []),
   ]
   return candidates.find((p) => existsSync(p)) ?? null

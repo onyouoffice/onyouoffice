@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { AgentSkill } from '@genoffice/agent-core'
 import {
   AGENT_SYSTEM_PROMPT,
+  ASSIGNED_DOCUMENT_PROMPT,
   buildDocContext,
   getSelectionScope,
   type AiTrack,
@@ -21,6 +22,9 @@ import {
   type AiDocExtras,
 } from './tools'
 import type { AiNotesAccess } from './note-ops'
+import { beginAiWrite, captureAiBody } from './save-guard'
+import { DRAFT_META } from './doc-writer'
+import type { Transaction } from '@tiptap/pm/state'
 
 const IMAGE_GEN_OFF_NOTE =
   '\n\nNote: generate_image is currently unavailable (no image provider: no media API key in Settings). Do not call or promise it; use image_search for imagery.'
@@ -49,6 +53,7 @@ export function createDocsSkill(
   getNotes?: () => AiNotesAccess | undefined,
   /** same as imageGenAvailable, for analyze_media (seeing pictures that are in the document) */
   mediaAnalysisAvailable?: () => boolean,
+  assignedDocument?: () => boolean,
 ): AgentSkill {
   // Selection frozen per run: tools act on the range the prompt described,
   // not on wherever the user's live selection has wandered mid-run. The doc
@@ -77,10 +82,15 @@ export function createDocsSkill(
         ? redactLabelsOf(editor.getJSON() as unknown as Parameters<typeof redactLabelsOf>[0])
         : []
       const redact = labels.length > 0 ? `\n\n${placeholderInstruction(labels)}` : ''
-      return AGENT_SYSTEM_PROMPT + mediaOffNote() + redact
+      return (
+        (assignedDocument?.() ? ASSIGNED_DOCUMENT_PROMPT : AGENT_SYSTEM_PROMPT) +
+        mediaOffNote() +
+        redact
+      )
     },
     get tools() {
       const hidden = mediaToolsOff()
+      if (assignedDocument?.()) hidden.add('create_document')
       return hidden.size === 0 ? AGENT_TOOLS : AGENT_TOOLS.filter((t) => !hidden.has(t.name))
     },
     buildContext: () => {
@@ -95,20 +105,73 @@ export function createDocsSkill(
         getPageSetup?.()?.list(),
       )
     },
-    executeTool: (call, signal) =>
-      executeTool(
-        getEditor(),
-        call,
-        getNumIds(),
-        getTrack?.(),
-        signal,
-        frozen,
-        getComments?.(),
-        getHf?.(),
-        getWriter?.(),
-        getPageSetup?.(),
-        getExtras?.(),
-        getNotes?.(),
-      ),
+    executeTool: async (call, signal) => {
+      if (assignedDocument?.() && call.name === 'create_document') {
+        return {
+          isError: true,
+          mutated: false,
+          summary: 'Document already open',
+          output: 'Use replace_blocks or write_document in the assigned tab.',
+        }
+      }
+      const editor = getEditor()
+      const snapshot = captureAiBody(editor)
+      const before = snapshot.before
+      // A standalone document owns its own hold. Lookups never pause the
+      // reader's autosave, including while waiting for a network response.
+      const read =
+        /^(?:read_|list_|get_|web_search|image_search|analyze_media|create_document)/.test(
+          call.name,
+        )
+      const finish = read ? undefined : beginAiWrite()
+      // A streamed writer can run alongside typing. Only the final body
+      // transaction belongs to the tool, apart from its temporary drafts.
+      let edits = 0
+      const count = ({ transaction }: { transaction: Transaction }) => {
+        if (transaction.docChanged && !transaction.getMeta(DRAFT_META)) edits++
+      }
+      if (finish) editor.on('transaction', count)
+      let result: Awaited<ReturnType<typeof executeTool>> | undefined
+      try {
+        result = await executeTool(
+          editor,
+          call,
+          getNumIds(),
+          getTrack?.(),
+          signal,
+          frozen,
+          getComments?.(),
+          getHf?.(),
+          getWriter?.(),
+          getPageSetup?.(),
+          getExtras?.(),
+          getNotes?.(),
+        )
+        return result
+      } finally {
+        if (finish) editor.off('transaction', count)
+        const bodyOnly = [
+          'apply_ops',
+          'replace_blocks',
+          'replace_selection',
+          'insert_content',
+          'write_document',
+          'insert_image',
+          'insert_picture',
+          'generate_image',
+        ].includes(call.name)
+        // Header, comment and page settings can change outside ProseMirror.
+        finish?.(
+          !!result?.sideEffect ||
+            !!result?.mutated ||
+            ((!result || result.isError === true) &&
+              !editor.isDestroyed &&
+              !editor.state.doc.eq(before)),
+          bodyOnly && edits === 1 && result?.mutated && !result.sideEffect && !editor.isDestroyed
+            ? { ...snapshot, after: editor.state.doc }
+            : undefined,
+        )
+      }
+    },
   }
 }

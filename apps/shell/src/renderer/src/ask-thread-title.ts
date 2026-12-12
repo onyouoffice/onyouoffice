@@ -19,6 +19,12 @@ const SENTENCE_END = /[!?](?=\s)|\.(?=\s+[\p{Lu}\p{Lo}\d])|[。！？]/u
 export function autoThreadTitle(question: string | undefined): string {
   const line = (question ?? '').replace(MARKDOWN_NOISE, ' ').replace(/\s+/g, ' ').trim()
   if (!line) return ''
+  // Prefer a short subject when the user asks for a named deliverable.
+  const subject =
+    /^(.{1,44}?(?:이력서|자기소개서|계획서|보고서|예산표|제안서|발표 자료|일정표))(?:을|를)?\s*(?:만들고 싶(?:은데|어|어요)|만들어\s*줘|작성해\s*줘)[.!?~]*$/u.exec(
+      line,
+    )
+  if (subject) return subject[1]!.replace(/에\s*지원할\s+(?=이력서|자기소개서)/u, ' 지원용 ')
   const end = SENTENCE_END.exec(line)
   if (end && end.index > 0 && end.index + 1 <= AUTO_TITLE_MAX && end.index + 1 < line.length) {
     const sentence = line.slice(0, end.index + 1).trim()

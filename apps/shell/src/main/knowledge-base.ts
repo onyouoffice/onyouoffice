@@ -5,12 +5,7 @@
 /// and the full-text index (file-index). The handlers are app-agnostic IPC;
 /// docs wires them into its AI panel first, the other apps can follow.
 ///
-/// Why search filters in JS rather than in SQLite: the FTS index's path column
-/// stores tokenized FOLDER names (see store.ts upsert), not real paths, so a
-/// `path IN (...)` cannot express "within the starred set". Starred corpora
-/// are small (a reader's hand-picked files), and the indexed whole is local,
-/// so fetching a bounded page and filtering by real path is the cheap,
-/// correct filter.
+/// Search ranks only starred paths. Check membership again before returning hits.
 
 import { statSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
@@ -28,9 +23,6 @@ export const KB_READ_MAX_BYTES = 50 * 1024 * 1024
 
 /** query cap, same as the home search box */
 const KB_QUERY_MAX_CHARS = 200
-
-/** how many indexed hits to fetch before filtering to the starred set */
-const KB_SEARCH_POOL = 200
 
 /** one corpus entry as the AI (and the panel) sees it */
 export interface KbFile {
@@ -89,6 +81,7 @@ export function searchKnowledgeBase(
   search: (
     q: string,
     limit: number,
+    allowedPaths: ReadonlySet<string>,
   ) => ReadonlyArray<{ path: string; name: string; ext: string; snippetText?: string }>,
   query: string,
   starredPaths: readonly string[],
@@ -97,7 +90,7 @@ export function searchKnowledgeBase(
   const q = query.trim().slice(0, KB_QUERY_MAX_CHARS)
   if (!q) return []
   const starred = new Set(starredPaths)
-  const pool = search(q, KB_SEARCH_POOL)
+  const pool = search(q, limit, starred)
   const seen = new Set<string>()
   const out: KbSearchHit[] = []
   for (const hit of pool) {

@@ -126,6 +126,17 @@ describe('sanitizeAiSettings', () => {
     expect(sanitized!.providers.doubao.cliPath).toBe('codex')
   })
 
+  it('accepts the Google AI plan (antigravity) as a provider and keeps its agy path', () => {
+    const real = existingFilePath()
+    const sanitized = sanitizeAiSettings({
+      ...baseSettings(),
+      provider: 'antigravity',
+      providers: { antigravity: { apiKey: '', model: 'model-beta', cliPath: real } },
+    })
+    expect(sanitized?.provider).toBe('antigravity')
+    expect(sanitized!.providers.antigravity).toMatchObject({ model: 'model-beta', cliPath: real })
+  })
+
   it('keeps non-ASCII home paths (reviewer case: /Users/\u738b/bin/codex)', () => {
     // the old ASCII-only [\w./:\\ -] class dropped these, silently losing the
     // saved Codex CLI path on the next settings save

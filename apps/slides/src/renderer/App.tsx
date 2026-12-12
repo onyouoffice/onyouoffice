@@ -225,6 +225,7 @@ import { CutoutDialog } from './components/CutoutDialog'
 import {
   createWheelPager,
   createZoomWheelClassifier,
+  autoSavePausedTip,
   useAutoSavePref,
   type AiScopeQuoteData,
   type WordArtPreset,
@@ -694,6 +695,8 @@ export function App() {
   const [stageViewportSize, setStageViewportSize] = useState({ w: 0, h: 0 })
   // ── View tab: view mode + display toggles ─────────────────────────────
   const [viewMode, setViewMode] = useState<SlidesViewMode>('normal')
+  /** Reading and Slide Sorter have no AI dock on screen; the panel stays mounted behind it */
+  const aiViewHidden = viewMode === 'reading' || viewMode === 'sorter'
   // Follow slide changes made outside the list (arrow keys, canvas paging); viewMode/showThumbs
   // re-run it because the list remounts at scroll 0 when the normal view returns
   useEffect(() => {
@@ -1120,7 +1123,7 @@ export function App() {
       setSelectedSlides([0])
       setSelectedIds([])
       setEditing(null)
-      setDirty(false)
+      void window.slidesApi.isDirty().then(setDirty)
       setInkTool('select')
       setUngroupedSets([])
       setAiPanelKey((k) => k + 1)
@@ -1200,8 +1203,8 @@ export function App() {
 
   // Close guard (closing tab/window) chose "Save": run the full save flow and report the result
   useEffect(() => {
-    return window.slidesApi.onCloseSaveRequest?.(() => {
-      void save().then(
+    return window.slidesApi.onCloseSaveRequest?.((automatic) => {
+      void save(automatic).then(
         (ok) => window.slidesApi.reportCloseSaveResult(ok),
         () => window.slidesApi.reportCloseSaveResult(false),
       )
@@ -1209,7 +1212,11 @@ export function App() {
   }, [save])
 
   // Undo/redo stack occupancy pushed by the main process: the QAT buttons grey out when empty
-  const [histState, setHistState] = useState({ canUndo: false, canRedo: false })
+  const [histState, setHistState] = useState<{
+    canUndo: boolean
+    canRedo: boolean
+    pendingReview?: boolean
+  }>({ canUndo: false, canRedo: false })
   useEffect(() => window.slidesApi.onHistoryChanged?.(setHistState), [])
 
   // Shared session (a second window on the same file): apply the other window's
@@ -1353,6 +1360,27 @@ export function App() {
     },
     [],
   )
+
+  useEffect(() => {
+    return window.slidesApi.onDiscardAiRequest?.(async () => {
+      // Never queue a discard behind another action. The target can change
+      // while a Save As dialog or an in-place edit is still open.
+      if (
+        fileActions.saveInProgress() ||
+        editingActiveRef.current ||
+        smartArtInline ||
+        notesDraftRef.current ||
+        mouseDownRef.current
+      ) {
+        return false
+      }
+      const { current, slide } = ctxRef.current
+      const restored = await window.slidesApi.discardAi()
+      if (!restored) return false
+      applyHistoryResult(restored, current, slide?.partPath)
+      return true
+    })
+  }, [applyHistoryResult, smartArtInline])
 
   const undo = useCallback(async () => {
     // Preserve native undo while typing. The cleared AI composer explicitly yields to deck undo.
@@ -4530,6 +4558,7 @@ export function App() {
         dirty={dirty}
         editing={!!editing || !!editingCell}
         autoSave={autoSave}
+        savePausedTip={autoSave && histState.pendingReview ? autoSavePausedTip[lang] : undefined}
         onAutoSaveChange={setAutoSave}
         onOpen={() => void openDialog()}
         onSave={() => void save()}
@@ -4998,11 +5027,15 @@ export function App() {
       )}
 
       <div className="app-main">
-        {slide && viewMode !== 'reading' && viewMode !== 'sorter' && (
+        {/* Mounted in every view: Reading and Slide Sorter only hide it. The
+            panel is this tab's hosted-run worker (the app chat's requests run
+            through it), so unmounting it would leave a request waiting on nobody. */}
+        {slide && (
           <div
-            className={`ai-dock${showAi && aiSettings && !aiOffScreen ? '' : ' collapsed'}${
-              (!aiSidebarEnabled && !showAi) || aiOffScreen ? ' ai-dock-off' : ''
+            className={`ai-dock${showAi && aiSettings && !aiOffScreen && !aiViewHidden ? '' : ' collapsed'}${
+              (!aiSidebarEnabled && !showAi) || aiOffScreen || aiViewHidden ? ' ai-dock-off' : ''
             }`}
+            {...(aiViewHidden ? { hidden: true } : {})}
           >
             {/* always mounted once settings load: collapse must not drop state or in-flight runs */}
             {aiSettings ? (
@@ -5018,15 +5051,11 @@ export function App() {
                 fitWidthPx={FIT_WIDTH}
                 settings={aiSettings}
                 preset={aiPreset}
-                open={showAi && !aiOffScreen}
-                hideRail={!aiSidebarEnabled || aiOffScreen}
+                open={showAi && !aiOffScreen && !aiViewHidden}
+                hideRail={!aiSidebarEnabled || aiOffScreen || aiViewHidden}
                 onExpand={toggleAi}
                 onCollapse={toggleAi}
                 onUndo={() => void undo()}
-                onPathChange={(p) => {
-                  setPath(p)
-                  setDirty(false)
-                }}
                 onBeforeRun={flushNotes}
                 currentFilePath={path}
                 editQueue={editQueue}

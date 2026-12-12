@@ -1,16 +1,8 @@
 // IPC for the subscription connection card. The renderer sends a provider id
-// and an action name only; paths and models come from the stored settings,
-// and the install consent is a native dialog consumed by this one job.
-import {
-  app,
-  BrowserWindow,
-  dialog,
-  ipcMain,
-  shell,
-  type IpcMainInvokeEvent,
-  type WebContents,
-} from 'electron'
+// and an action name only; paths and models come from the stored settings.
+import { app, ipcMain, shell, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { defaultAiSettings, resolveAiSettings, sanitizeAiSettings } from '@genoffice/ai-provider'
+import { shutdownAntigravityProcesses } from '@genoffice/ai-provider/antigravity'
 import {
   SUBSCRIPTION_CHANNELS,
   isSubscriptionProvider,
@@ -24,10 +16,6 @@ import { createSubscriptionService } from './subscription-service'
 export interface SubscriptionIpcOptions {
   /** the raw stored ai-settings.json (parsed), `{}` when absent */
   readStoredSettings(): unknown
-  /** the window a dialog for this sender belongs to */
-  parentWindow(sender: WebContents): BrowserWindow | null
-  /** localized text of the install confirmation */
-  installCopy(): { message: string; detail: string; install: string; cancel: string }
   /** open Settings › AI Model on this provider's card */
   openConnect(provider: SubscriptionProvider): void
 }
@@ -54,27 +42,10 @@ export function registerSubscriptionIpc(options: SubscriptionIpcOptions): void {
     }
   }
 
-  /** Native consent, parented to the window that asked; consumed by one connect job. */
-  const confirmInstall = async (event: IpcMainInvokeEvent): Promise<boolean> => {
-    if (!fromMainFrame(event)) return false
-    const window = options.parentWindow(event.sender)
-    if (!window || window.isDestroyed()) return false
-    const copy = options.installCopy()
-    const { response } = await dialog.showMessageBox(window, {
-      type: 'question',
-      message: copy.message,
-      detail: copy.detail,
-      buttons: [copy.cancel, copy.install],
-      defaultId: 1,
-      cancelId: 0,
-      noLink: true,
-    })
-    return response === 1 && !event.sender.isDestroyed()
-  }
   const service = createSubscriptionService({
-    userData: () => app.getPath('userData'),
     stored,
     openExternal: (url) => shell.openExternal(url),
+    clientVersion: app.getVersion(),
   })
 
   const jobs = new Map<SubscriptionProvider, Job>()
@@ -82,6 +53,8 @@ export function registerSubscriptionIpc(options: SubscriptionIpcOptions): void {
   app.once('before-quit', () => {
     shutdown.abort()
     for (const job of jobs.values()) job.controller.abort()
+    // never leave a sign-in, probe or chat agy (or its workers) running after quit
+    shutdownAntigravityProcesses()
   })
   const begin = (provider: SubscriptionProvider, sender: WebContents) => {
     const controller = new AbortController()
@@ -123,7 +96,6 @@ export function registerSubscriptionIpc(options: SubscriptionIpcOptions): void {
       try {
         return await service.connect(provider, {
           signal,
-          confirmInstall: () => confirmInstall(event),
           stage: (stage) => send(event.sender, { provider, stage }),
           browserUrl: (url) => {
             job.browserUrl = url

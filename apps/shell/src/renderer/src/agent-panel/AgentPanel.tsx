@@ -14,19 +14,8 @@ import {
 } from './agent-transcript'
 import './agent-panel.css'
 
-const AGENT_KEY = 'onyou.agentPanel.agent'
-
-function savedAgent(): AgentKind {
-  try {
-    return localStorage.getItem(AGENT_KEY) === 'codex' ? 'codex' : 'claude'
-  } catch {
-    return 'claude'
-  }
-}
-
-function agentName(s: AgentPanelStrings, agent: AgentKind): string {
-  return agent === 'claude' ? s.agentClaude : s.agentCodex
-}
+/** the one agent the panel runs */
+const AGENT: AgentKind = 'codex'
 
 function errorText(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error)
@@ -140,7 +129,6 @@ function AgentPanelBody(): ReactElement {
   const { lang } = useI18n()
   const s = agentPanelStrings(lang)
   const api = window.aiOfficeAgent
-  const [agent, setAgent] = useState<AgentKind>(savedAgent)
   const [folder, setFolder] = useState<AgentFolder | null>(null)
   const [transcript, setTranscript] = useState<TranscriptState>(EMPTY_TRANSCRIPT)
   const [draft, setDraft] = useState('')
@@ -201,17 +189,6 @@ function AgentPanelBody(): ReactElement {
     setTranscript(EMPTY_TRANSCRIPT)
   }
 
-  const chooseAgent = (next: AgentKind) => {
-    if (next === agent) return
-    reset()
-    setAgent(next)
-    try {
-      localStorage.setItem(AGENT_KEY, next)
-    } catch {
-      /* storage unavailable: the choice lasts for this panel */
-    }
-  }
-
   const chooseFolder = async () => {
     const picked = await api?.pickFolder()
     if (!picked) return
@@ -226,7 +203,7 @@ function AgentPanelBody(): ReactElement {
     setTranscript((state) => addUserMessage(state, text))
     try {
       if (!sessionRef.current) {
-        const started = await api.start(agent, folder.path)
+        const started = await api.start(AGENT, folder.path)
         if (!started.ok || !started.sessionId) throw new Error(started.error ?? 'Could not start')
         sessionRef.current = started.sessionId
       }
@@ -250,21 +227,12 @@ function AgentPanelBody(): ReactElement {
   }
 
   const busy = transcript.phase !== 'idle'
-  const name = agentName(s, agent)
+  const name = s.agentCodex
 
   return (
     <aside className="agent-panel" aria-label={s.title}>
       <header className="agent-panel-header">
         <span className="agent-panel-title">{s.title}</span>
-        <select
-          className="agent-select"
-          aria-label={s.agentLabel}
-          value={agent}
-          onChange={(event) => chooseAgent(event.target.value === 'codex' ? 'codex' : 'claude')}
-        >
-          <option value="claude">{s.agentClaude}</option>
-          <option value="codex">{s.agentCodex}</option>
-        </select>
         <button
           type="button"
           className="agent-icon-btn"
@@ -317,9 +285,7 @@ function AgentPanelBody(): ReactElement {
       </button>
       <div className="agent-list" ref={listRef} aria-live="polite">
         {!transcript.items.length && (
-          <p className="agent-intro">
-            {folder ? withAgent(agent === 'codex' ? s.introCodex : s.intro, name) : s.noFolder}
-          </p>
+          <p className="agent-intro">{folder ? withAgent(s.introCodex, name) : s.noFolder}</p>
         )}
         {transcript.items.map((item) => (
           <Item key={`${item.kind}-${item.id}`} item={item} s={s} onAnswer={answer} />

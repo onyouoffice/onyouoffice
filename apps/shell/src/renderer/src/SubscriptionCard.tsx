@@ -1,5 +1,5 @@
-// Settings › AI Model: connect a Claude or ChatGPT plan without a terminal.
-// Install, browser sign-in, sign out and the test all run in the main
+// Settings › AI Model: connect a ChatGPT or Google AI plan without a terminal. Browser
+// sign-in, sign out and the test all run in the main
 // process (main/ai-subscription); this card names the provider and shows the
 // state the tool itself reports. Built like OpenRouterSignIn in
 // FreeAiSettings.tsx: one settings row, a status line and set-btn actions.
@@ -16,10 +16,10 @@ import {
   type SubscriptionStrings,
 } from './strings-subscription'
 
-const BRAND: Record<SubscriptionProvider, string> = { 'claude-plan': 'Claude', codex: 'ChatGPT' }
+const BRAND: Record<SubscriptionProvider, string> = { codex: 'ChatGPT', antigravity: 'Google' }
 
-/** `connect`: started here, no stage yet (install consent may be open); `elsewhere`: a job this card did not start */
-type Busy = null | 'connect' | 'elsewhere' | 'installing' | 'browser' | 'logout' | 'test'
+/** `connect`: started here, no stage yet; `elsewhere`: a job this card did not start */
+type Busy = null | 'connect' | 'elsewhere' | 'browser' | 'logout' | 'test'
 type Note = null | SubscriptionFailure | 'signOutFailed' | 'testOk' | 'testFailed' | 'codexPage'
 
 /** The status line for a state, a running job or the last outcome. */
@@ -31,27 +31,25 @@ export function subscriptionMessage(
   note: Note,
 ): string {
   const name = BRAND[provider]
-  if (busy === 'installing') return s.installing
   if (busy === 'connect') return s.checking
   if (busy === 'browser' || busy === 'elsewhere') return s.waiting
   if (busy === 'test') return s.testing
   if (note === 'testOk') return s.testOk
   if (note === 'testFailed') return s.testFailed
   if (note === 'signOutFailed') return s.signOutFailed
-  if (note === 'install-failed') return s.installFailed
-  if (note === 'unverified') return s.unverified
   if (note === 'sign-in-failed' || note === 'failed') return s.signInFailed
-  if (note === 'codexPage' || (note === 'missing' && provider === 'codex')) return s.codexPageOpened
+  const google = provider === 'antigravity'
+  if (note === 'codexPage' || note === 'missing') {
+    return google ? s.antigravityPageOpened : s.codexPageOpened
+  }
   if (!status) return s.checking
   switch (status.state) {
     case 'missing':
-      return provider === 'codex' ? s.missingCodex : s.missingClaude
+      return google ? s.missingAntigravity : s.missingCodex
     case 'signed-out':
       return withPlaceholders(s.signedOut, { name })
     case 'metered':
-      return withPlaceholders(s.metered, { name })
-    case 'unverified':
-      return s.unverified
+      return google ? s.meteredGoogle : withPlaceholders(s.metered, { name })
     case 'error':
       return s.error
     case 'connected': {
@@ -65,12 +63,15 @@ export function SubscriptionCard({
   provider,
   label,
   onSignInChange,
+  onStatus,
 }: {
   provider: SubscriptionProvider
   /** the provider's name as the settings catalog shows it */
   label: string
   /** after sign-in or sign-out: refresh model lists (the provider choice is left to Save) */
   onSignInChange?: () => void
+  /** every status the tool reports (a connected plan may carry its live model list) */
+  onStatus?: (status: SubscriptionStatus) => void
 }): ReactElement {
   const { lang } = useI18n()
   const s = SUBSCRIPTION_STRINGS[lang] ?? SUBSCRIPTION_STRINGS.en
@@ -80,13 +81,18 @@ export function SubscriptionCard({
   const [note, setNote] = useState<Note>(null)
   const changed = useRef(onSignInChange)
   changed.current = onSignInChange
+  const reported = useRef(onStatus)
+  reported.current = onStatus
 
   const refresh = useCallback(() => {
     setStatus(null)
     void api
       .subscriptionStatus(provider)
-      .then(setStatus)
-      .catch(() => setStatus({ state: 'error' }))
+      .catch((): SubscriptionStatus => ({ state: 'error' }))
+      .then((next) => {
+        setStatus(next)
+        reported.current?.(next)
+      })
   }, [api, provider])
 
   useEffect(() => {
@@ -156,8 +162,7 @@ export function SubscriptionCard({
   }
 
   const state = status?.state
-  const signingIn =
-    busy === 'connect' || busy === 'elsewhere' || busy === 'installing' || busy === 'browser'
+  const signingIn = busy === 'connect' || busy === 'elsewhere' || busy === 'browser'
   return (
     <div className="set-field" data-subscription={provider}>
       <div className="set-field-text">
@@ -171,7 +176,8 @@ export function SubscriptionCard({
       <div className="set-ai-endpoint-row">
         {signingIn ? (
           <>
-            {busy === 'browser' && (
+            {/* agy opens Google's sign-in itself and hands the app no URL to reopen */}
+            {busy === 'browser' && provider !== 'antigravity' && (
               <button
                 className="set-btn"
                 type="button"
@@ -210,7 +216,7 @@ export function SubscriptionCard({
                 {s.signOut}
               </button>
             )}
-            {(state === 'missing' || state === 'unverified' || state === 'error') && (
+            {(state === 'missing' || state === 'error') && (
               <button
                 className="set-btn"
                 type="button"

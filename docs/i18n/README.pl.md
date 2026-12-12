@@ -13,7 +13,7 @@
 
 Wyobraź to sobie. Twoi agenci to zrobią.
 
-![Wersja 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Wersja 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Licencja AGPL-3.0 lub komercyjna](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platformy macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office to darmowy pakiet biurowy o otwartym kodzie źródłowym na kompute
 
 **Jeden czat dla wszystkich dokumentów.** Czat znajduje się na ekranie głównym i otwiera się obok tego, nad czym akurat pracujesz (**Show the chat** na pasku kart). Czyta otwarte dokumenty, edytuje je na miejscu i tworzy nowe. Gdy włączona jest opcja **Track changes**, zmiany w Docs pojawiają się jako poprawki w stylu Worda; Sheets dostaje działające formuły, a nie wklejone liczby; slajdy pozostają w pełni edytowalne.
 
-**Korzystaj z agentów, których już używasz.** Podłącz Claude Code lub Codex, które masz już na komputerze, aby pracować w ramach planu Claude lub ChatGPT, albo użyj własnego klucza do Claude, OpenAI, Gemini i wielu innych, w tym lokalnych serwerów modeli. W drugą stronę wiersz poleceń `onyouoffice` i serwer MCP pozwalają Claude Code, Codex, Cursorowi i innym agentom tworzyć i edytować prawdziwe pliki Office na Twoim komputerze.
+**Korzystaj z agentów, których już używasz.** Claude Code, Codex, Cursor i inni agenci łączą się przez wiersz poleceń `onyouoffice` i serwer MCP, aby tworzyć i edytować prawdziwe pliki Office na Twoim komputerze. W aplikacji czat działa na modelach Claude z własnym kluczem Anthropic API lub przez Onyou AI (wkrótce), na Codex, który masz już na komputerze, w ramach planu ChatGPT, albo na własnym kluczu do OpenAI, Gemini i wielu innych, w tym lokalnych serwerów modeli.
 
 **Prawdziwe pliki Office, przede wszystkim lokalnie.** Pliki są otwierane, edytowane, zapisywane i konwertowane na Twoim komputerze, bez zakładania konta. Zapis zachowuje oryginalne bajty: przepisywane jest tylko to, co zmieniłeś, więc dokumenty nadal działają w Wordzie, Excelu i PowerPoincie.
 
@@ -159,7 +159,7 @@ Nie ma konta Onyou Office ani analityki użytkowania. Dane opuszczają Twój kom
 
 **Czy mogę używać go bez AI?** Tak. Każdy edytor działa bez dostawcy AI, a wiadomości z czatu trafiają tylko do skonfigurowanego przez Ciebie dostawcy.
 
-**Którzy dostawcy AI działają?** Claude Code z planem Claude, Codex z planem ChatGPT, lokalne modele przez Ollama lub LM Studio albo własny klucz do Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter i innych, a także dowolny endpoint zgodny z OpenAI.
+**Którzy dostawcy AI działają?** W aplikacji: modele Claude z własnym kluczem Anthropic API lub przez Onyou AI (wkrótce), Codex z planem ChatGPT, lokalne modele przez Ollama lub LM Studio albo własny klucz do OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter i innych, a także dowolny endpoint zgodny z OpenAI. Claude Code łączy się w drugą stronę, przez MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Czy moje pliki nadal będą działać w Microsoft Office?** Tak. Zapis przepisuje tylko to, co zmieniłeś; każda inna część pliku jest kopiowana bajt w bajt.
 

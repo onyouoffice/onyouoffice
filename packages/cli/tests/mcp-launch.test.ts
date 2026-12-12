@@ -76,6 +76,13 @@ describe('mcp launch entry', () => {
     expect(isGenofficeLauncher(null)).toBe(false)
   })
 
+  it('runs the npm entry point with Node on Windows', () => {
+    const bundle = 'C:\\npm\\node_modules\\onyouoffice\\dist\\onyouoffice.cjs'
+    const launch = mcpLaunchFromLauncher(bundle, { platform: 'win32' })
+    expect(launch).toEqual({ command: 'node', args: [bundle, 'mcp'] })
+    expect(isGenofficeLauncher(launch.command, launch.args)).toBe(true)
+  })
+
   it('carries env in every config format', () => {
     const home = tempDir()
     for (const d of ['.cursor', '.gemini', '.copilot', '.codex', 'opencode'])

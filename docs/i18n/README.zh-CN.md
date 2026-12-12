@@ -13,7 +13,7 @@
 
 只需设想，智能体替你完成。
 
-![版本 0.9.4 测试版](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![版本 0.9.5 测试版](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![许可证 AGPL-3.0 或商业许可](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![平台 macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 
 **一个聊天，贯通所有文档。** 聊天位于主页，也能在你正在处理的内容旁边打开（标签栏中的 **Show the chat**）。它可以读取你已打开的文档，直接在原处编辑，也能新建文档。开启 **Track changes** 后，Docs 中的编辑会以 Word 式修订呈现；Sheets 得到的是实时公式，而不是粘贴进去的数字；幻灯片始终完全可编辑。
 
-**沿用你已经在用的智能体。** 连接电脑上已有的 Claude Code 或 Codex，即可使用你的 Claude 或 ChatGPT 套餐；也可以使用自己的密钥接入 Claude、OpenAI、Gemini 等众多服务，本地模型服务器同样支持。反过来，借助 `onyouoffice` 命令行和 MCP 服务器，Claude Code、Codex、Cursor 等智能体也能在你的电脑上创建和编辑真正的 Office 文件。
+**沿用你已经在用的智能体。** Claude Code、Codex、Cursor 等智能体通过 `onyouoffice` 命令行和 MCP 服务器接入，即可在你的电脑上创建和编辑真正的 Office 文件。在应用内，聊天可以使用你自己的 Anthropic API 密钥或通过 Onyou AI（即将推出）运行 Claude 模型，也可以用你电脑上已有的 Codex 搭配 ChatGPT 套餐，或使用自己的密钥接入 OpenAI、Gemini 等众多服务，本地模型服务器同样支持。
 
 **真正的 Office 文件，本地优先。** 文件的打开、编辑、保存和转换都在你的电脑上完成，无需账户。保存时按字节保留原文件：只重写你改动的部分，因此文档在 Word、Excel 和 PowerPoint 中照常可用。
 
@@ -159,7 +159,7 @@ Onyou Office 没有账户，也不做使用情况分析。只有通过你使用�
 
 **不用 AI 也能用吗？** 可以。所有编辑器都无需 AI 服务提供方即可使用，聊天消息只会发送给你设置的服务提供方。
 
-**支持哪些 AI 服务提供方？** 搭配 Claude 套餐的 Claude Code、搭配 ChatGPT 套餐的 Codex、通过 Ollama 或 LM Studio 运行的本地模型，或者使用你自己的密钥接入 Claude、OpenAI、Gemini、DeepSeek、Kimi、GLM、Qwen、Doubao、MiniMax、Grok、Mistral、OpenRouter 等，以及任何兼容 OpenAI 的接口。
+**支持哪些 AI 服务提供方？** 在应用内：使用你自己的 Anthropic API 密钥或通过 Onyou AI（即将推出）运行的 Claude 模型、搭配 ChatGPT 套餐的 Codex、通过 Ollama 或 LM Studio 运行的本地模型，或者使用你自己的密钥接入 OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter 等，以及任何兼容 OpenAI 的接口。Claude Code 则反向通过 MCP 接入（`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`）。
 
 **我的文件在 Microsoft Office 中还能正常使用吗？** 能。保存时只重写你改动的部分，文件的其余部分逐字节原样复制。
 

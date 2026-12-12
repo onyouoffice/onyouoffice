@@ -697,6 +697,24 @@ const desktopApi: DesktopApi = {
     if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return
     ipcRenderer.send(IPC_CHANNELS.pendingEditsChanged, Math.floor(count))
   },
+  async resetReviewRecovery(sessionId) {
+    if (!isUuid(sessionId)) throw new Error('Invalid workbook session.')
+    await ipcRenderer.invoke(IPC_CHANNELS.resetReviewRecovery, sessionId)
+  },
+  onDiscardAiReview(callback) {
+    const listener = async (_event: unknown, id: unknown): Promise<void> => {
+      if (typeof id !== 'number' || !Number.isSafeInteger(id)) return
+      let ok = false
+      try {
+        ok = (await callback()) === true
+      } catch {
+        // Unknown or stale history leaves the review pending.
+      }
+      ipcRenderer.send('review:discard-ai-result', id, ok)
+    }
+    ipcRenderer.on('review:discard-ai', listener)
+    return () => ipcRenderer.removeListener('review:discard-ai', listener)
+  },
   onCloseSaveRequest(callback) {
     const listener = (): void => callback()
     ipcRenderer.on(IPC_CHANNELS.closeSaveRequest, listener)

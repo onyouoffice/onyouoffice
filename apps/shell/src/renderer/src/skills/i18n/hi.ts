@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const hi = {
+  slashTitle: 'स्किल',
+  slashEmpty: 'कोई मिलता-जुलता स्किल नहीं',
+  slashHint: '↑↓ चुनें · Tab डालें · Esc बंद करें',
+  catAll: 'सभी',
+  catOpenSource: 'ओपन-सोर्स',
+  catBuiltIn: 'बिल्ट-इन',
+  catPersonal: 'निजी',
+  libTitle: 'स्किल लाइब्रेरी',
+  libDesc:
+    'स्किल चलाने के लिए चैट में / टाइप करें। ओपन-सोर्स स्किल अनुमेय लाइसेंस वाले प्रोजेक्ट के तरीके अपनाते हैं; निजी स्किल आपके अपने हैं।',
+  libEmpty: 'अभी कोई स्किल नहीं।',
+  toggle: '{name} इस्तेमाल करें',
+  create: 'नया स्किल',
+  edit: 'संपादित करें',
+  remove: 'हटाएं',
+  removeConfirm: 'स्किल "{name}" हटाएं? इसे पूर्ववत नहीं किया जा सकता।',
+  importBtn: 'आयात करें…',
+  exportBtn: 'निर्यात करें…',
+  fieldName: 'नाम',
+  fieldCommand: 'कमांड',
+  fieldDescription: 'विवरण',
+  fieldPrompt: 'निर्देश',
+  fieldPromptHint: '{{input}} कमांड के बाद टाइप किए गए टेक्स्ट से बदल जाता है।',
+  save: 'सहेजें',
+  cancel: 'रद्द करें',
+  failed: 'पूरा नहीं हो सका: {reason}',
+  importDone: '{n} स्किल आयात किए गए।',
+  errCommand: 'कमांड में केवल छोटे अक्षर, अंक और - हो सकते हैं।',
+  errCommandTaken: '/{cmd} पहले से किसी दूसरे स्किल में है।',
+} satisfies Record<keyof typeof zh, string>

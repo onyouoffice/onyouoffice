@@ -7,6 +7,13 @@ import { loadStoryFace, saveStoryFace, storyFaceRule } from './story-font'
 import { StoryFontPicker } from './components/StoryFontPicker'
 import { carryDocSeen } from './ai/tools'
 import {
+  aiEditRevision,
+  autoSavePaused,
+  bindBodyDirty,
+  onAutoSavePauseChange,
+  onSettledAiEdits,
+} from './ai/save-guard'
+import {
   DOC_CSS_COMMITTED_EVENT,
   WRAP_WIDTHS_COMMITTED_EVENT,
   setKinsokuLevel,
@@ -43,6 +50,7 @@ import {
   useReducer,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import type { CSSProperties, MouseEvent as ReactMouseEvent, SetStateAction } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
@@ -62,6 +70,7 @@ import {
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
   createZoomWheelClassifier,
+  autoSavePausedTip,
   useAutoSavePref,
   useAiSidebarEnabled,
   useAiHosted,
@@ -1022,6 +1031,7 @@ import {
   applyAiDocContent as applyAiDocContentImpl,
   buildDocBytes as buildDocBytesImpl,
   currentDocGeneration,
+  discardAiBody,
   exportPdf as exportPdfImpl,
   exportHtml as exportHtmlImpl,
   exportMarkdown as exportMarkdownImpl,
@@ -2020,6 +2030,7 @@ export function App() {
   const [modifyUnlocked, setModifyUnlocked] = useState(true)
   const [compareDialog, setCompareDialog] = useState<'compare' | 'combine' | null>(null)
   const [autoSave, setAutoSave] = useAutoSavePref('aidocs.autoSave', window.desktop)
+  const savePaused = useSyncExternalStore(onAutoSavePauseChange, autoSavePaused)
   // tab closed but this renderer kept alive (shell freeze workaround): go inert
   const [tornDown, setTornDown] = useState(false)
   const [aiPreset, setAiPreset] = useState<{
@@ -2518,6 +2529,7 @@ export function App() {
   useEffect(() => {
     if (editor) setMathClipboardDocument(editor, fileBlocks)
   }, [editor, fileBlocks])
+  useLayoutEffect(() => (editor ? bindBodyDirty(editor, dirtyRef) : undefined), [editor])
   useEffect(() => {
     saveTrackChangesOptions(tcOptions)
     trackChangesOptionsState.current = tcOptions
@@ -3186,7 +3198,7 @@ export function App() {
       return !!view && view.composing
     }
     let cancelWait = () => {}
-    const timer = window.setInterval(() => {
+    const scheduleCopy = () => {
       cancelWait()
       cancelWait = runWhenInputIdle(
         () => {
@@ -3195,9 +3207,12 @@ export function App() {
         },
         { busy: composingNow },
       )
-    }, 30_000)
+    }
+    const timer = window.setInterval(scheduleCopy, 30_000)
+    const unsubscribe = onSettledAiEdits(scheduleCopy)
     return () => {
       window.clearInterval(timer)
+      unsubscribe()
       cancelWait()
     }
   }, [tornDown])
@@ -8454,22 +8469,28 @@ export function App() {
     const offCheck = window.desktop.onCloseCheck?.(() => {
       window.desktop.reportCloseCheck({
         dirty: !!doc && (anyDirtyRef.current || dirtyRef.current),
-        autoSave: autoSave && !!doc?.filePath,
+        autoSave: autoSave && !!doc?.filePath && !autoSavePaused(),
         filePath: doc?.filePath ?? null,
       })
     })
-    const offSave = window.desktop.onCloseSaveRequest?.(() => {
+    const offSave = window.desktop.onCloseSaveRequest?.((automatic) => {
       // Closing must not report success while edits are still unpersisted, so a
       // save that raced with typing is retried until the file catches up.
       // save(false) never prompts — a pathless first save lands silently in the
       // default folder — so retrying is always safe; reporting "persisted" just
       // because the snapshot had no path yet would close over mid-save edits.
+      // A late tool result needs a fresh decision, even between retries.
+      const revision = aiEditRevision()
       void saveUntilPersisted({
-        save: () => save(false),
+        save: () =>
+          revision === aiEditRevision() ? save(false, automatic) : Promise.resolve(false),
         wasIncomplete: () => saveIncompleteRef.current,
         hasPath: () => true,
       }).then(
-        (ok) => window.desktop.reportCloseSaveResult(ok === true),
+        (ok) =>
+          window.desktop.reportCloseSaveResult(
+            ok === true && revision === aiEditRevision() && !autoSavePaused(),
+          ),
         () => window.desktop.reportCloseSaveResult(false),
       )
     })
@@ -8483,7 +8504,7 @@ export function App() {
   useEffect(() => {
     if (tornDown || !autoSave || !doc || !doc.filePath) return
     const tick = () => {
-      if (!isDocDirty(fileCtxRef.current)) return
+      if (autoSavePaused() || !isDocDirty(fileCtxRef.current)) return
       if (editor?.view.composing) return // don't interrupt IME input
       const active = document.activeElement as HTMLElement | null
       if (active?.closest('td[contenteditable], .doc-textbox')) return // mid in-place edit
@@ -8502,21 +8523,6 @@ export function App() {
       window.removeEventListener('blur', tick)
     }
   }, [tornDown, autoSave, doc, editor, save])
-
-  // After an AI run finishes on a never-saved document, silently save it once: the
-  // first save derives the file name from the first heading (see deriveAutoFileName
-  // in file-actions), which also renames the shell tab — mirrors slides, where AI
-  // generation names and persists the draft deck.
-  useEffect(() => {
-    const handler = () => {
-      const cur = fileCtxRef.current
-      if (!cur.doc || cur.doc.filePath || !anyDirtyRef.current) return
-      if (editor?.view.composing) return
-      void save(false, true)
-    }
-    window.addEventListener('ai-docs-run-done', handler)
-    return () => window.removeEventListener('ai-docs-run-done', handler)
-  }, [editor, save])
 
   // Save runs ahead of the editor keymaps (capture phase): with a non-Latin
   // layout active the keystroke otherwise reaches the editor's own bindings and
@@ -11816,7 +11822,15 @@ export function App() {
         >
           <IconRedo size={16} />
         </button>
-        <label className={`autosave-toggle ${autoSave ? 'on' : ''}`} data-tip={t('appAutoSaveTip')}>
+        <label
+          className={`autosave-toggle ${autoSave ? 'on' : ''}`}
+          data-tip={autoSave && savePaused ? autoSavePausedTip[lang] : t('appAutoSaveTip')}
+        >
+          {autoSave && savePaused && (
+            <span role="img" aria-label={autoSavePausedTip[lang]}>
+              ⏸︎
+            </span>
+          )}
           <span className="autosave-knob" />
           <span className="autosave-text">{t('appAutoSave')}</span>
           <input
@@ -11829,7 +11843,7 @@ export function App() {
       </>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasDoc, hasUnsavedChanges, autoSave, editor, save, lang, histState],
+    [hasDoc, hasUnsavedChanges, autoSave, savePaused, editor, save, lang, histState],
   )
 
   // ---- Multiple Pages: the grid is a function of zoom × pane width ----
@@ -12359,6 +12373,13 @@ export function App() {
             <AiPanel
               key={aiPanelKey}
               editor={editor}
+              onDiscardAi={() =>
+                !tornDown &&
+                !readMode &&
+                !isProtected &&
+                !trackChangesForced &&
+                discardAiBody(fileCtxRef.current)
+              }
               blocks={doc.parsed.blocks}
               settings={settings}
               docEmpty={wordCount === 0}

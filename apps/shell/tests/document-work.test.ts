@@ -5,12 +5,13 @@ import {
   formatCellGrid,
   HostedRunDispatcher,
   parseA1Range,
+  parseHostedRunProgress,
   rangeAddresses,
   readWorkDocument,
   workDocumentsFrom,
   type DocumentReaders,
 } from '../src/main/document-work'
-import { HOSTED_RUN_CHANNELS } from '../src/shared/document-work-api'
+import { HOSTED_RUN_CHANNELS, type WorkProgress } from '../src/shared/document-work-api'
 import type { OpenDocumentTab, TabSummary } from '../src/shared/tabs-api'
 
 const tab = (
@@ -235,6 +236,125 @@ describe('HostedRunDispatcher', () => {
     expect(dispatcher.pending(1)).toBe(0)
   })
 
+  it('cuts a reply for the chat model, and passes a direct run’s reply whole', async () => {
+    const { dispatcher } = makeDispatcher()
+    const long = 'x'.repeat(5_000)
+    const asked = dispatcher.ask(1, 'summarize')
+    const first = dispatcher.take(1)!
+    dispatcher.report(1, { requestId: first.requestId, ok: true, changes: 0, summary: long })
+    expect((await asked).summary).toHaveLength(2_000)
+
+    const direct = dispatcher.ask(1, 'summarize', undefined, 'turn-1', { direct: true })
+    const second = dispatcher.take(1)!
+    dispatcher.report(1, { requestId: second.requestId, ok: true, changes: 0, summary: long })
+    expect((await direct).summary).toHaveLength(5_000)
+    expect(dispatcher.pending(1)).toBe(0)
+  })
+
+  it('tells the editor a run is direct, and passes its hand-back on', async () => {
+    const { dispatcher } = makeDispatcher()
+    const direct = dispatcher.ask(1, 'compare with the notes', undefined, 'turn-1', {
+      direct: true,
+    })
+    const taken = dispatcher.take(1)!
+    expect(taken.direct).toBe(true)
+    // no conversation named: none passed on
+    expect(taken.thread).toBeUndefined()
+    dispatcher.report(1, {
+      requestId: taken.requestId,
+      ok: false,
+      changes: 0,
+      handBack: true,
+      error: 'needs the notes tab',
+    })
+    expect(await direct).toEqual({
+      ok: false,
+      changes: 0,
+      error: 'needs the notes tab',
+      handBack: true,
+    })
+  })
+
+  it('names the conversation of a direct run to the editor, and only of a direct one', async () => {
+    const { dispatcher } = makeDispatcher()
+    const direct = dispatcher.ask(1, 'tidy the dates', undefined, 'turn-1', {
+      direct: true,
+      thread: 'kb-ask-7',
+    })
+    const taken = dispatcher.take(1)!
+    expect(taken).toMatchObject({ direct: true, thread: 'kb-ask-7' })
+    dispatcher.report(1, { requestId: taken.requestId, ok: true, changes: 0 })
+    await direct
+    const asked = dispatcher.ask(1, 'add a row', undefined, 'turn-2', { thread: 'kb-ask-7' })
+    const second = dispatcher.take(1)!
+    expect(second.thread).toBeUndefined()
+    dispatcher.report(1, { requestId: second.requestId, ok: true, changes: 0 })
+    await asked
+  })
+
+  it('passes a direct run’s live progress to its chat, and drops stale or foreign events', async () => {
+    const { dispatcher } = makeDispatcher()
+    const seen: WorkProgress[] = []
+    const direct = dispatcher.ask(1, 'tidy', undefined, 'turn-1', {
+      direct: true,
+      onProgress: (p) => seen.push(p),
+    })
+    const taken = dispatcher.take(1)!
+    dispatcher.progress(1, { requestId: taken.requestId, kind: 'delta', text: 'Tidying' })
+    dispatcher.progress(2, { requestId: taken.requestId, kind: 'delta', text: 'other view' })
+    dispatcher.progress(1, { requestId: 'nope', kind: 'delta', text: 'other request' })
+    dispatcher.progress(1, { requestId: taken.requestId, kind: 'toolStart', name: 'read_range' })
+    dispatcher.progress(1, { requestId: taken.requestId, kind: 'bogus' })
+    dispatcher.report(1, { requestId: taken.requestId, ok: true, changes: 0, summary: 'Done' })
+    await direct
+    // the run ended: a late event goes nowhere
+    dispatcher.progress(1, { requestId: taken.requestId, kind: 'delta', text: 'late' })
+    expect(seen).toEqual([
+      { kind: 'delta', text: 'Tidying' },
+      { kind: 'toolStart', name: 'read_range' },
+    ])
+  })
+
+  it('streams nothing for a run the chat model asked for', async () => {
+    const { dispatcher } = makeDispatcher()
+    const seen: WorkProgress[] = []
+    const asked = dispatcher.ask(1, 'add a row', undefined, 'turn-1', {
+      onProgress: (p) => seen.push(p),
+    })
+    const taken = dispatcher.take(1)!
+    dispatcher.progress(1, { requestId: taken.requestId, kind: 'delta', text: 'x' })
+    dispatcher.report(1, { requestId: taken.requestId, ok: true, changes: 0 })
+    await asked
+    expect(seen).toEqual([])
+  })
+
+  it('checks every progress field', () => {
+    expect(parseHostedRunProgress({ requestId: 'r', kind: 'phase', phase: 'tool' })).toEqual({
+      requestId: 'r',
+      progress: { kind: 'phase', phase: 'tool' },
+    })
+    expect(parseHostedRunProgress({ requestId: 'r', kind: 'phase', phase: 'dance' })).toBeNull()
+    expect(parseHostedRunProgress({ requestId: 'r', kind: 'toolEnd', name: '' })).toBeNull()
+    expect(parseHostedRunProgress({ kind: 'delta', text: 'x' })).toBeNull()
+    expect(
+      parseHostedRunProgress({ requestId: 'r', kind: 'delta', text: 'x'.repeat(50) }, 10),
+    ).toEqual({ requestId: 'r', progress: { kind: 'delta', text: 'x'.repeat(10) } })
+  })
+
+  it('ignores a hand-back from a run the chat model asked for, or one that changed the document', async () => {
+    const { dispatcher } = makeDispatcher()
+    const asked = dispatcher.ask(1, 'add a row')
+    const first = dispatcher.take(1)!
+    expect(first.direct).toBeUndefined()
+    dispatcher.report(1, { requestId: first.requestId, ok: false, changes: 0, handBack: true })
+    expect((await asked).handBack).toBeUndefined()
+
+    const direct = dispatcher.ask(1, 'add a row', undefined, 'turn-2', { direct: true })
+    const second = dispatcher.take(1)!
+    dispatcher.report(1, { requestId: second.requestId, ok: false, changes: 2, handBack: true })
+    expect((await direct).handBack).toBeUndefined()
+  })
+
   it('runs one at a time per view and concurrently across views', async () => {
     const { dispatcher, sent } = makeDispatcher()
     const a1 = dispatcher.ask(1, 'one')
@@ -402,6 +522,33 @@ describe('createDocumentWork', () => {
       [19, 'add a contact section'],
     ])
     expect(results.map((r) => r.ok)).toEqual([true, true])
+  })
+
+  it('preserves long creation briefs and keeps the direct message limit', async () => {
+    const { work, asked } = makeWork()
+    const instruction = '가'.repeat(20000)
+    await work.ask([{ id: 't3', instruction }], undefined, undefined, { creation: true })
+    await work.ask([{ id: 't3', instruction }], undefined, undefined, {
+      creation: true,
+      direct: true,
+    })
+    expect(asked.map(([, text]) => text.length)).toEqual([20000, 8000])
+  })
+  it('reports settled tasks without leaking content or treating errors as edits', async () => {
+    const { work } = makeWork()
+    const events: unknown[] = []
+    await work.ask(
+      [
+        { id: 't3', instruction: 'draft' },
+        { id: 't7', instruction: 'slide' },
+      ],
+      undefined,
+      undefined,
+      { onProgress: (event) => events.push(event) },
+    )
+    expect(events).toHaveLength(2)
+    expect(events).toContainEqual({ kind: 'settled', id: 't3', changed: true })
+    expect(events).toContainEqual({ kind: 'settled', id: 't7', changed: false })
   })
 
   it('refuses unknown ids, duplicates, empty instructions, sleeping tabs and bad shapes', async () => {

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { replaceByRename, writeCsvSafely } from '../src/main/staged-write'
 import { saveAndSwapSession } from '../src/main/save-session-swap'
 
 /// The save handler's session bookkeeping, reduced to what the swap touches:
@@ -127,5 +128,37 @@ describe('saving a workbook swaps its session only once the result opens', () =>
     // long name past the file-system limit
     expect(staged.slice(dir.length + 1).length).toBeLessThan(30)
     expect(existsSync(staged)).toBe(false)
+  })
+})
+
+describe('CSV and recovery replacement', () => {
+  it('retains the last complete copy when the writer fails midway', async () => {
+    await expect(
+      replaceByRename(target, async (file) => {
+        await writeFile(file, 'partial')
+        throw new Error('disk full')
+      }),
+    ).rejects.toThrow('disk full')
+    expect(await readFile(target, 'utf8')).toBe('original bytes')
+    expect(await readdir(dir)).toEqual(['Budget.xlsx'])
+  })
+
+  it('leaves an external change intact if the final digest check fails', async () => {
+    await expect(
+      writeCsvSafely(target, Buffer.from('new'), async () => {
+        await writeFile(target, 'external')
+        throw new Error('disk changed')
+      }),
+    ).rejects.toThrow('disk changed')
+    expect(await readFile(target, 'utf8')).toBe('external')
+    expect(await readdir(dir)).toEqual(['Budget.xlsx'])
+  })
+
+  it('promotes the completed UTF-8 file and removes its staging path', async () => {
+    const csv = join(dir, 'Budget.csv')
+    const bytes = Buffer.from('\uFEFFitem,amount\ncoffee,42')
+    await writeCsvSafely(csv, bytes)
+    expect(await readFile(csv)).toEqual(bytes)
+    expect((await readdir(dir)).sort()).toEqual(['Budget.csv', 'Budget.xlsx'])
   })
 })

@@ -21,7 +21,13 @@ vi.mock('@tiptap/react', async () => {
 
 import { AiPanel, type MarkdownAiDeps } from '../src/renderer/ai/AiPanel'
 
-type Chunk = { requestId: string; type: string; text?: string; error?: string }
+type Chunk = {
+  toolCall?: { id: string; name: string; input: Record<string, unknown> }
+  requestId: string
+  type: string
+  text?: string
+  error?: string
+}
 
 const roots: Array<{ root: Root; container: HTMLElement }> = []
 
@@ -113,6 +119,39 @@ describe('Markdown AiPanel: hosted runs', () => {
     expect(api.reportHostedRun).toHaveBeenCalledWith(
       expect.objectContaining({ requestId: 'hr-1', ok: false }),
     )
+  })
+
+  it('pauses autosave before a write and releases the hold for an invalid plan', async () => {
+    const release = vi.fn()
+    const onWriting = vi.fn(() => release)
+    const write = (requestId: string, emit: (c: Chunk) => void) => {
+      emit({
+        requestId,
+        type: 'tool-call',
+        toolCall: { id: 'write', name: 'write_document', input: { plan: '' } },
+      })
+      emit({ requestId, type: 'done' })
+    }
+    const done = (requestId: string, emit: (c: Chunk) => void) => {
+      emit({ requestId, type: 'delta', text: 'No changes.' })
+      emit({ requestId, type: 'done' })
+    }
+    let first = true
+    installApi((id, emit) => {
+      const fn = first ? write : done
+      first = false
+      fn(id, emit)
+    })
+    mount(
+      createElement(AiPanel, {
+        deps: { ...deps, onWriting },
+        filePath: null,
+        onCollapse: () => {},
+      }),
+    )
+    await settle()
+    expect(onWriting).toHaveBeenCalledOnce()
+    expect(release).toHaveBeenCalledOnce()
   })
 
   it('takes nothing before the note is loaded', async () => {

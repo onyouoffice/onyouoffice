@@ -1,9 +1,14 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+// the CLI's policy check itself (no package export for it; the app never imports it at runtime)
+import { assertAllowed } from '../../../packages/cli/src/fs'
 import {
+  allowedFilesFor,
   allowedRootsFor,
+  validateInternalDrop,
   validateSources,
   HomeCliError,
   homeCliContext,
@@ -134,10 +139,12 @@ describe('runHomeCli', () => {
     expect(await readFile(join(workDir, 'report.md'), 'utf8')).toBe('# Hi')
     expect(runs[0]!.options?.cwd).toBe(workDir)
     const roots = runs[0]!.options?.env?.GENOFFICE_ALLOWED_ROOTS?.split(delimiter) ?? []
-    expect(roots).toEqual([
-      resolve(workDir),
-      resolve(join(root, 'Documents')),
-      resolve(join(root, 'src')),
+    expect(roots).toEqual([resolve(workDir), resolve(join(root, 'Documents'))])
+    // the starred files are granted one by one, never their folder
+    const files = runs[0]!.options?.env?.GENOFFICE_ALLOWED_FILES?.split(delimiter) ?? []
+    expect(files).toEqual([
+      resolve(join(root, 'src', 'a.xlsx')),
+      resolve(join(root, 'src', 'b.xlsx')),
     ])
     expect(runs[0]!.args.at(-1)).toBe(out)
     expect(res.ok).toBe(true)
@@ -155,21 +162,27 @@ describe('runHomeCli', () => {
     expect(recent).toEqual([])
   })
 
-  it('edits a file inside the output directory in place after backing it up', async () => {
+  it('requires a new output even inside the save folder', async () => {
     await mkdir(join(root, 'Documents'), { recursive: true })
     const target = join(root, 'Documents', 'book.xlsx')
     await writeFile(target, 'original')
-    await runHomeCli(deps, 'kb-ask', {
-      args: ['sheet', 'apply', target, '--ops', 'ops.json'],
-      files: [{ name: 'ops.json', content: '[]' }],
-    })
-    expect(runs).toHaveLength(1)
-    const backups = await readdir(join(root, 'work', 'kb-ask', '.backup'))
-    expect(backups).toHaveLength(1)
-    expect(backups[0]).toMatch(/-book\.xlsx$/)
-    expect(await readFile(join(root, 'work', 'kb-ask', '.backup', backups[0]!), 'utf8')).toBe(
-      'original',
-    )
+    for (const flags of [[], ['--out', target], ['--out='], ['--out', './book.xlsx']]) {
+      await expect(
+        runHomeCli(deps, 'kb-ask', {
+          args: [
+            'sheet',
+            'apply',
+            flags.includes('./book.xlsx') ? 'book.xlsx' : target,
+            '--ops',
+            'ops.json',
+            ...flags,
+          ],
+          files: [{ name: 'ops.json', content: '[]' }],
+        }),
+      ).rejects.toThrow(/--out/)
+    }
+    expect(runs).toHaveLength(0)
+    expect(await readFile(target, 'utf8')).toBe('original')
   })
 
   it('refuses an in-place edit of a source outside the output directory', async () => {
@@ -178,18 +191,18 @@ describe('runHomeCli', () => {
         args: ['docs', 'apply', join(root, 'src', 'a.docx'), '--ops', 'ops.json'],
         files: [{ name: 'ops.json', content: '[]' }],
       }),
-    ).rejects.toThrow(/only allowed inside the output directory/)
+    ).rejects.toThrow(/--out/)
     await expect(
       runHomeCli(deps, 'kb-ask', {
         args: ['docs', 'apply', '--ops', 'ops.json', join(root, 'src', 'a.docx')],
         files: [{ name: 'ops.json', content: '[]' }],
       }),
-    ).rejects.toThrow(/only allowed inside the output directory/)
+    ).rejects.toThrow(/--out/)
     await expect(
       runHomeCli(deps, 'kb-ask', {
         args: ['docs', 'apply', join(root, 'Documents', 'missing.docx'), '--ops', 'o'],
       }),
-    ).rejects.toThrow(/does not exist/)
+    ).rejects.toThrow(/--out/)
     expect(runs).toEqual([])
   })
 
@@ -211,26 +224,160 @@ describe('runHomeCli', () => {
     expect(() => homeCliContext(deps, '')).toThrow(HomeCliError)
   })
 
-  it('attached files widen the roots to their folders when they exist', async () => {
+  it('attached files are readable one by one; their folder and siblings are not', async () => {
     const att = join(root, 'Downloads', 'brief.pdf')
+    const sibling = join(root, 'Downloads', 'salary.xlsx')
     await mkdir(dirname(att), { recursive: true })
     await writeFile(att, 'pdf')
+    await writeFile(sibling, 'confidential')
     await runHomeCli(deps, 'kb-ask', {
       args: ['convert', att, '--out', join(root, 'Documents', 'brief.docx')],
       sources: [att, join(root, 'gone', 'x.docx'), 'relative.docx', 42 as unknown as string],
     })
-    const roots = runs[0]!.options?.env?.GENOFFICE_ALLOWED_ROOTS?.split(delimiter) ?? []
-    expect(roots).toContain(resolve(join(root, 'Downloads')))
-    expect(roots).not.toContain(resolve(join(root, 'gone')))
+    const env = runs[0]!.options?.env ?? {}
+    const roots = env.GENOFFICE_ALLOWED_ROOTS?.split(delimiter) ?? []
+    expect(roots).not.toContain(resolve(join(root, 'Downloads')))
+    expect(roots).not.toContain(resolve(join(root, 'src')))
+    const files = env.GENOFFICE_ALLOWED_FILES?.split(delimiter) ?? []
+    expect(files).toContain(await realpath(att))
+    expect(files).not.toContain(resolve(join(root, 'gone', 'x.docx')))
     expect(validateSources([att, join(root, 'Downloads')])).toEqual([att])
+
+    // the CLI's own policy check, with the env the run got
+    expect(assertAllowed(att, env, 'read')).toBe(att)
+    expect(() => assertAllowed(sibling, env, 'read')).toThrow(/outside GENOFFICE_ALLOWED_ROOTS/)
+    expect(() => assertAllowed(join(root, 'Downloads', 'new.docx'), env, 'read')).toThrow()
+    // a granted file is never writable
+    expect(() => assertAllowed(att, env, 'write')).toThrow(/refusing to write/)
+    // the work directory and the save folder stay read-write
+    expect(() => assertAllowed(join(root, 'Documents', 'x.docx'), env, 'write')).not.toThrow()
   })
 
-  it('allowedRootsFor de-duplicates folders', () => {
-    const ctx = { workDir: '/w', outDir: '/o' }
-    expect(allowedRootsFor(ctx, ['/o/a.docx', '/o/b.docx', '/s/c.pdf']).split(delimiter)).toEqual([
+  it('allowedRootsFor holds the work and save folders only', () => {
+    expect(allowedRootsFor({ workDir: '/w', outDir: '/o' }).split(delimiter)).toEqual([
       resolve('/w'),
       resolve('/o'),
-      resolve('/s'),
     ])
+    expect(allowedRootsFor({ workDir: '/o', outDir: '/o' })).toBe(resolve('/o'))
+  })
+
+  it('allowedFilesFor lists exact files, de-duplicated, never folders', () => {
+    expect(
+      allowedFilesFor(['/s/a.pdf', '/s/a.pdf', '/t/b.docx', 'rel.docx']).split(delimiter),
+    ).toEqual([resolve('/s/a.pdf'), resolve('/t/b.docx')])
+    expect(allowedFilesFor([])).toBe('')
+  })
+})
+
+describe('validateInternalDrop', () => {
+  let root: string
+  beforeEach(async () => {
+    root = await realpath(await mkdtemp(join(tmpdir(), 'home-drop-')))
+    await mkdir(join(root, 'Docs', 'sub'), { recursive: true })
+    await mkdir(join(root, 'Docs', '.ssh'), { recursive: true })
+    await mkdir(join(root, 'Elsewhere'), { recursive: true })
+    await writeFile(join(root, 'Docs', 'sub', 'plan.docx'), 'x')
+    await writeFile(join(root, 'Docs', '.env'), 'SECRET=1')
+    await writeFile(join(root, 'Docs', '.ssh', 'notes.txt'), 'x')
+    await writeFile(join(root, 'Docs', 'aws-credentials.json'), 'x')
+    await writeFile(join(root, 'Elsewhere', 'starred.xlsx'), 'x')
+    await writeFile(join(root, 'Elsewhere', 'sibling.xlsx'), 'x')
+    await mkdir(join(root, '.aws'), { recursive: true })
+    await writeFile(join(root, '.aws', 'config.json'), 'x')
+  })
+  afterEach(() => rm(root, { recursive: true, force: true }))
+
+  const scope = () => ({
+    // a recent file inside a dot-folder stays refused even though it is listed
+    recent: [join(root, '.aws', 'config.json')],
+    starred: [join(root, 'Elsewhere', 'starred.xlsx')],
+    roots: [join(root, 'Docs')],
+  })
+
+  it('grants files under a folder root and exact starred / recent files', () => {
+    expect(
+      validateInternalDrop(
+        [join(root, 'Docs', 'sub', 'plan.docx'), join(root, 'Elsewhere', 'starred.xlsx')],
+        scope(),
+      ),
+    ).toEqual([join(root, 'Docs', 'sub', 'plan.docx'), join(root, 'Elsewhere', 'starred.xlsx')])
+  })
+
+  it('refuses siblings, folders, secrets, hidden folders, missing and bad input', () => {
+    expect(
+      validateInternalDrop(
+        [
+          join(root, 'Elsewhere', 'sibling.xlsx'),
+          join(root, 'Docs', 'sub'),
+          join(root, 'Docs', '.env'),
+          join(root, 'Docs', '.ssh', 'notes.txt'),
+          join(root, 'Docs', 'aws-credentials.json'),
+          join(root, 'Docs', 'missing.docx'),
+          join(root, '.aws', 'config.json'),
+          'relative.docx',
+          42,
+        ],
+        scope(),
+      ),
+    ).toEqual([])
+    expect(validateInternalDrop('x', scope())).toEqual([])
+  })
+
+  it('checks the realpath: a link inside a root cannot reach outside it', async () => {
+    const link = join(root, 'Docs', 'link.xlsx')
+    await symlink(join(root, 'Elsewhere', 'sibling.xlsx'), link)
+    expect(validateInternalDrop([link], scope())).toEqual([])
+  })
+})
+
+describe('home-cli starred sources under an active project', () => {
+  const source = readFileSync(join(__dirname, '../src/main/index.ts'), 'utf8')
+  const fn = source.slice(
+    source.indexOf('function homeCliStarredSources('),
+    source.indexOf('\n}\n', source.indexOf('function homeCliStarredSources(')),
+  )
+
+  it('feeds the CLI the project-scoped starred list, not every starred file', () => {
+    expect(source).toMatch(/sourcePaths: homeCliStarredSources,/)
+    expect(source).not.toMatch(/sourcePaths: readStarredFiles/)
+  })
+
+  it('filters by realpath containment in the project realpath and fails closed', () => {
+    expect(fn).toContain('activeProjectEntry()')
+    expect(fn).toContain('projectRealRoot(entry)')
+    expect(fn).toMatch(/isStrictlyInsideReal\(realRoot, realpathSync\.native\(path\)\)/)
+    // no project selected: the starred list as before; unavailable project or settings: none
+    expect(fn).toMatch(/if \(!entry\) return starred/)
+    expect(fn.match(/return \[\]/g)?.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('keeps attached files working when no starred file is in scope', async () => {
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'home-proj-')))
+    try {
+      const att = join(root, 'Downloads', 'brief.pdf')
+      await mkdir(dirname(att), { recursive: true })
+      await writeFile(att, 'pdf')
+      const runs: Array<CliRunOptions | undefined> = []
+      await runHomeCli(
+        {
+          runner: () => ({
+            run: async (_args, options) => {
+              runs.push(options)
+              return { ok: true, code: 0, stdout: '', stderr: '' }
+            },
+          }),
+          workRoot: () => join(root, 'work'),
+          outDir: () => join(root, 'Documents'),
+          // what homeCliStarredSources gives when every starred file is outside the project
+          sourcePaths: () => [],
+          recordRecent: () => {},
+        },
+        'kb-ask',
+        { args: ['info', att], sources: [att] },
+      )
+      expect(runs[0]?.env?.GENOFFICE_ALLOWED_FILES?.split(delimiter)).toEqual([att])
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 })

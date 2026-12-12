@@ -25,8 +25,8 @@ All application windows run with the full Electron renderer lockdown:
   allow mailto). `file:`, `javascript:`, and custom schemes are always rejected.
 - No API keys are hardcoded, and there is no Onyou Office AI proxy or account
   sign-in: AI requests go directly to the provider you configure (your own key,
-  a local model, or the Codex or Claude Code program installed on your
-  computer). User-supplied keys stay in a settings file under the
+  a local model, or the Codex or Antigravity program installed on your computer).
+  User-supplied keys stay in a settings file under the
   app's own userData directory. On macOS and Linux the AI and voice key files
   are written owner-only (0600) so other local accounts cannot read them; on
   Windows they use the system's normal permissions for that folder. (Encrypted-at-rest storage via safeStorage would

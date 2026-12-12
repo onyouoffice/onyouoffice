@@ -1,6 +1,6 @@
 /**
  * One policy for every converted copy the apps write (.odt/.ods/.odp/.rtf/
- * .epub) and for opening an .rtf that converts with losses:
+ * .epub) and for opening an imported file that converts with losses:
  *
  * - Before a lossy copy is written, one confirmation says how much is left out
  *   and, for a password-protected document, that the copy has no password.
@@ -375,13 +375,14 @@ export async function confirmLossyOpen(
   parent: BrowserWindow | null | undefined,
   lang: Lang,
   dropped: readonly DroppedItem[] | undefined,
+  breakdown?: string,
 ): Promise<boolean> {
   const count = droppedTotal(dropped)
   if (count === 0) return true
   const options: MessageBoxOptions = {
     type: 'warning',
     message: t(lang, 'lxOpenTitle'),
-    detail: t(lang, 'lxOpenDropped', { count }),
+    detail: [t(lang, 'lxOpenDropped', { count }), breakdown].filter(Boolean).join('\n\n'),
     buttons: [t(lang, 'lxOpen'), t(lang, 'lxCancel')],
     defaultId: 0,
     cancelId: 1,

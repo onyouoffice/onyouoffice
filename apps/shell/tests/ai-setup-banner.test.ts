@@ -19,9 +19,6 @@ function mockApi() {
   const api = {
     getAiSettings: vi.fn(async () => defaultAiSettings()),
     getCodexModels: vi.fn(async () => ({ defaultModel: 'gpt-5', models: ['gpt-5'] })),
-    getClaudePlanModels: vi.fn(async () => {
-      throw new Error('not signed in')
-    }),
     getLocalModels: vi.fn(async () => ({ servers: [] })),
     onAiSettingsChanged: vi.fn((handler: () => void) => {
       settingsChanged = handler
@@ -76,21 +73,19 @@ afterEach(() => {
 })
 
 describe('Home AI setup banner', () => {
-  it('runs the codex and claude programs only after the button is pressed', async () => {
+  it('runs the codex program only after the button is pressed', async () => {
     const api = mockApi()
     render()
     await flush()
     expect(api.getLocalModels).toHaveBeenCalled()
     expect(api.getCodexModels).not.toHaveBeenCalled()
-    expect(api.getClaudePlanModels).not.toHaveBeenCalled()
 
     // first one quiet line; Connect opens the choices
     expect(host.querySelector('.ai-setup-compact')).toBeTruthy()
     await act(async () => button('Connect').click())
-    await act(async () => button('Find my ChatGPT or Claude plan').click())
+    await act(async () => button('Find my ChatGPT plan').click())
     await flush()
     expect(api.getCodexModels).toHaveBeenCalledTimes(1)
-    expect(api.getClaudePlanModels).toHaveBeenCalledTimes(1)
     expect(button('Use my ChatGPT plan')).toBeTruthy()
   })
 

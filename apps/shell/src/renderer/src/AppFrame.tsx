@@ -33,8 +33,11 @@ export function AppFrame({ initialOnboardingSeen }: AppFrameProps) {
       // the conversation shows on Home there, and in the chat column beside documents
       setChatHomeActive(home)
       // a document the chat opened shows the chat beside it again
-      const chatTab = (tab: { chat?: string; filePath?: string } | undefined): boolean =>
-        !!tab && (tab.chat !== undefined || isChatDocument(tab.filePath))
+      const chatTab = (
+        tab: { chat?: string; linkedChat?: string; filePath?: string } | undefined,
+      ): boolean =>
+        !!tab &&
+        (tab.chat !== undefined || tab.linkedChat !== undefined || isChatDocument(tab.filePath))
       if (!home && (chatTab(active) || tabs.some((tab) => tab.split && chatTab(tab))))
         showChatColumnForChatTab()
     }

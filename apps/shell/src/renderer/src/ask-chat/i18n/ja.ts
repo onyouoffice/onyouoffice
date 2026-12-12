@@ -16,4 +16,13 @@ export const ja = {
   otherDocuments: "This chat's other documents:",
   docsKept: 'ドキュメントにすでに加えた変更はそのまま残ります。',
   missingDocument: "Can't find this chat's document: {name}",
+  phaseThinking: '考えています',
+  phaseTool: 'ツールを使用中',
+  phaseResponding: '回答を書いています',
+  workedSteps: '作業 · {n} ステップ',
+  workedStep: '作業 · 1 ステップ',
+  copyReply: 'コピー',
+  copied: 'コピーしました',
+  jumpToBottom: '最新へ移動',
+  queuedNext: '次',
 } satisfies Record<keyof typeof zh, string>

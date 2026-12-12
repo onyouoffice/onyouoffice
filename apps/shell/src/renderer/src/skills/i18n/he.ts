@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const he = {
+  slashTitle: 'מיומנויות',
+  slashEmpty: 'אין מיומנויות תואמות',
+  slashHint: '↑↓ לבחירה · Tab להוספה · Esc לסגירה',
+  catAll: 'הכול',
+  catOpenSource: 'קוד פתוח',
+  catBuiltIn: 'מובנות',
+  catPersonal: 'אישיות',
+  libTitle: 'ספריית מיומנויות',
+  libDesc:
+    'הקלידו / בצ׳אט כדי להפעיל מיומנות. מיומנויות קוד פתוח פועלות בגישה של פרויקטים ברישיון מתירני; מיומנויות אישיות הן שלכם.',
+  libEmpty: 'אין עדיין מיומנויות.',
+  toggle: 'שימוש ב-{name}',
+  create: 'מיומנות חדשה',
+  edit: 'עריכה',
+  remove: 'מחיקה',
+  removeConfirm: 'למחוק את המיומנות "{name}"? לא ניתן לבטל.',
+  importBtn: 'ייבוא…',
+  exportBtn: 'ייצוא…',
+  fieldName: 'שם',
+  fieldCommand: 'פקודה',
+  fieldDescription: 'תיאור',
+  fieldPrompt: 'הנחיות',
+  fieldPromptHint: '{{input}} מוחלף במה שתקלידו אחרי הפקודה.',
+  save: 'שמירה',
+  cancel: 'ביטול',
+  failed: 'לא ניתן להשלים: {reason}',
+  importDone: 'יובאו {n} מיומנויות.',
+  errCommand: 'פקודה כוללת אותיות לטיניות קטנות, ספרות ו-‎-.',
+  errCommandTaken: '‏/{cmd} כבר בשימוש של מיומנות אחרת.',
+} satisfies Record<keyof typeof zh, string>

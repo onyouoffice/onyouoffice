@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const zhTW = {
+  slashTitle: '技能',
+  slashEmpty: '沒有相符的技能',
+  slashHint: '↑↓ 選擇 · Tab 插入 · Esc 關閉',
+  catAll: '全部',
+  catOpenSource: '開源',
+  catBuiltIn: '內建',
+  catPersonal: '個人',
+  libTitle: '技能庫',
+  libDesc:
+    '在聊天中輸入 / 即可執行技能。開源技能參照採用寬鬆授權的專案做法；個人技能由你自己建立。',
+  libEmpty: '這裡還沒有技能。',
+  toggle: '使用 {name}',
+  create: '新增技能',
+  edit: '編輯',
+  remove: '刪除',
+  removeConfirm: '刪除技能「{name}」？此操作無法復原。',
+  importBtn: '匯入…',
+  exportBtn: '匯出…',
+  fieldName: '名稱',
+  fieldCommand: '指令',
+  fieldDescription: '說明',
+  fieldPrompt: '指示',
+  fieldPromptHint: '{{input}} 會替換為你在指令後輸入的內容。',
+  save: '儲存',
+  cancel: '取消',
+  failed: '無法完成：{reason}',
+  importDone: '已匯入 {n} 個技能。',
+  errCommand: '指令只能包含小寫字母、數字和 -。',
+  errCommandTaken: '/{cmd} 已被其他技能使用。',
+} satisfies Record<keyof typeof zh, string>

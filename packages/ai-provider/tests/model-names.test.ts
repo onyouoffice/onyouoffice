@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { modelDisplayName, modelDisplayNames } from '../src/model-names'
-import { defaultAiSettings, resolveAiSettings } from '../src/providers'
+import {
+  defaultAiSettings,
+  providerSelectionNeeded,
+  resolveAiSettings,
+  withProviderPicked,
+} from '../src/providers'
 import { localEndpointKind } from '../src/local-presets'
+import { mergeStoredAiSettings, sanitizeAiSettings } from '../src/ai-settings-guard'
+import type { AiSettings } from '../src/types'
 
 describe('modelDisplayName', () => {
   it('names Claude ids with family and version', () => {
@@ -46,18 +53,60 @@ describe('modelDisplayNames', () => {
   })
 })
 
-describe('Claude plan alias migration', () => {
-  it.each([
-    ['sonnet', 'claude-sonnet-5-5'],
-    ['opus', 'claude-opus-5-5'],
-    ['haiku', 'claude-haiku-5-5'],
-    ['claude-fable-5-2', 'claude-fable-5-2'],
-  ])('rewrites a saved %s to %s on load', (saved, exact) => {
+describe('a removed Claude plan selection', () => {
+  const legacy = {
+    provider: 'claude-plan',
+    providers: {
+      'claude-plan': { apiKey: '', model: 'sonnet', cliPath: '/usr/local/bin/claude' },
+      anthropic: { apiKey: 'sk-ant-test', model: 'claude-sonnet-5-5' },
+      openrouter: { apiKey: 'sk-or-test', model: 'openrouter/auto' },
+    },
+  }
+
+  /** what an `ai:set-settings` write puts on disk: sanitized, merged over the file */
+  const saved = (file: unknown, settings: AiSettings): unknown =>
+    JSON.parse(JSON.stringify(mergeStoredAiSettings(file, sanitizeAiSettings(settings)!)))
+
+  it('drops the retired config and waits for the user to pick a provider', () => {
+    const resolved = resolveAiSettings(legacy, defaultAiSettings())
+    expect(Object.keys(resolved.providers)).not.toContain('claude-plan')
+    expect(resolved.providers.anthropic).toMatchObject({ apiKey: 'sk-ant-test' })
+    // the configured OpenRouter key is not silently used in its place
+    expect(resolved.retiredProvider).toBe('claude-plan')
+    expect(providerSelectionNeeded(resolved)).toBe(true)
+  })
+
+  it('keeps waiting through an unrelated settings write', () => {
+    const resolved = resolveAiSettings(legacy, defaultAiSettings())
+    // e.g. the output-token cap changed in Settings, provider untouched
+    const file = saved(legacy, { ...resolved, maxOutputTokens: 9_000 })
+    const reread = resolveAiSettings(file, defaultAiSettings())
+    expect(providerSelectionNeeded(reread)).toBe(true)
+    expect(providerSelectionNeeded(sanitizeAiSettings(reread))).toBe(true)
+  })
+
+  it('sends again once the user picks a provider, even the placeholder one', () => {
+    const resolved = resolveAiSettings(legacy, defaultAiSettings())
+    const picked = { ...withProviderPicked(resolved), provider: resolved.provider }
+    expect(providerSelectionNeeded(picked)).toBe(false)
+    const reread = resolveAiSettings(saved(legacy, picked), defaultAiSettings())
+    expect(providerSelectionNeeded(reread)).toBe(false)
+    expect(reread.provider).toBe(resolved.provider)
+  })
+
+  it('treats an id no build knows the same way', () => {
+    const resolved = resolveAiSettings({ provider: 'nope', providers: {} }, defaultAiSettings())
+    expect(resolved.provider).toBe(defaultAiSettings().provider)
+    expect(resolved.retiredProvider).toBe('nope')
+  })
+
+  it('leaves a runnable selection alone', () => {
     const resolved = resolveAiSettings(
-      { provider: 'claude-plan', providers: { 'claude-plan': { apiKey: '', model: saved } } },
+      { provider: 'anthropic', providers: legacy.providers },
       defaultAiSettings(),
     )
-    expect(resolved.providers['claude-plan']?.model).toBe(exact)
+    expect(resolved.provider).toBe('anthropic')
+    expect(providerSelectionNeeded(resolved)).toBe(false)
   })
 })
 

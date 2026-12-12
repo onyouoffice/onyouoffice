@@ -6,24 +6,19 @@ import type { AgentEvent } from '../src/shared/agent-panel-api'
 import { liveAgentProcessCount, stopAllAgentProcesses } from '../src/main/agent-panel/agent-process'
 import type { AgentSession, AgentSessionOptions } from '../src/main/agent-panel/agent-session'
 import { AgentSessionRegistry } from '../src/main/agent-panel/agent-registry'
-import { ClaudeAgentSession, resetClaudeAgentAuthCache } from '../src/main/agent-panel/claude-agent'
 import { CodexAgentSession } from '../src/main/agent-panel/codex-agent'
 
 const FIXTURES = join(__dirname, 'fixtures')
 
-type Kind = 'claude' | 'codex'
-
-function launchFor(kind: Kind) {
+function launchFor() {
   return {
     command: process.execPath,
-    prefixArgs: [
-      join(FIXTURES, kind === 'claude' ? 'fake-claude-agent.mjs' : 'fake-codex-app-server.mjs'),
-    ],
+    prefixArgs: [join(FIXTURES, 'fake-codex-app-server.mjs')],
   }
 }
 
 /** A session on a fake CLI that records every event. */
-function harness(kind: Kind, cwd: string, extra: Partial<AgentSessionOptions> = {}) {
+function harness(cwd: string, extra: Partial<AgentSessionOptions> = {}) {
   const events: AgentEvent[] = []
   const waiters: Array<{
     test: (event: AgentEvent) => boolean
@@ -41,13 +36,12 @@ function harness(kind: Kind, cwd: string, extra: Partial<AgentSessionOptions> = 
   const options: AgentSessionOptions = {
     cwd,
     emit,
-    launch: launchFor(kind),
+    launch: launchFor(),
     stopGraceMs: 300,
     interruptGraceMs: 400,
     ...extra,
   }
-  const session: AgentSession =
-    kind === 'claude' ? new ClaudeAgentSession(options) : new CodexAgentSession(options)
+  const session: AgentSession = new CodexAgentSession(options)
   const next = <T extends AgentEvent['type']>(type: T, from = 0) =>
     new Promise<Extract<AgentEvent, { type: T }>>((resolve, reject) => {
       const found = events.slice(from).find((event) => event.type === type)
@@ -85,7 +79,6 @@ function alive(pid: number | undefined): boolean {
 let cwd: string
 beforeEach(async () => {
   cwd = await mkdtemp(join(tmpdir(), 'agent-panel-test-'))
-  resetClaudeAgentAuthCache()
 })
 afterEach(async () => {
   await stopAllAgentProcesses(100)
@@ -95,13 +88,13 @@ afterEach(async () => {
   delete process.env.FAKE_SIGNED_OUT
 })
 
-describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
-  const trigger = kind === 'claude' ? 'write' : 'run'
-  const allowWord = kind === 'claude' ? 'allow' : 'accept'
-  const denyWord = kind === 'claude' ? 'deny' : 'decline'
+describe('codex agent session', () => {
+  const trigger = 'run'
+  const allowWord = 'accept'
+  const denyWord = 'decline'
 
   it('streams a reply and ends the turn', async () => {
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await h.session.prompt('hello')
     expect((await h.next('turn-end')).stopReason).toBe('end_turn')
     expect(h.text()).toBe('echo: hello')
@@ -110,7 +103,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
   })
 
   it('shows a tool card and a permission card; Allow once reaches the CLI', async () => {
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await h.session.prompt(trigger)
     const request = await h.next('permission-request')
     expect(h.events.some((event) => event.type === 'tool-call')).toBe(true)
@@ -128,7 +121,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
   })
 
   it('Deny reaches the CLI as a refusal', async () => {
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await h.session.prompt(trigger)
     const request = await h.next('permission-request')
     expect(h.session.respondPermission(request.requestId, false)).toBe(true)
@@ -140,7 +133,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
   })
 
   it('Stop while a card waits: the card is dropped and the turn ends cancelled', async () => {
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await h.session.prompt('hang')
     const request = await h.next('permission-request')
     await h.session.cancel()
@@ -162,7 +155,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
 
   it('Stop on a CLI that ignores the interrupt ends the process', async () => {
     process.env.FAKE_IGNORE_INTERRUPT = '1'
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await h.session.prompt('hang')
     await h.next('permission-request')
     const pid = h.session.pid
@@ -176,7 +169,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
 
   it('close ends the process, even one that ignores SIGTERM', async () => {
     process.env.FAKE_IGNORE_TERM = '1'
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await h.session.prompt('hang')
     const request = await h.next('permission-request')
     const pid = h.session.pid
@@ -194,7 +187,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
 
   it('a signed-out CLI is reported, and no session process stays behind', async () => {
     process.env.FAKE_SIGNED_OUT = '1'
-    const h = harness(kind, cwd)
+    const h = harness(cwd)
     await expect(h.session.prompt('hello')).rejects.toThrow(/not signed in/)
     expect(liveAgentProcessCount()).toBe(0)
     await h.session.close()
@@ -202,10 +195,10 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
 
   it('runs in the chosen folder', async () => {
     const file = join(cwd, 'seen.json')
-    const key = kind === 'claude' ? 'FAKE_ARGS_FILE' : 'FAKE_PARAMS_FILE'
+    const key = 'FAKE_PARAMS_FILE'
     process.env[key] = file
     try {
-      const h = harness(kind, cwd)
+      const h = harness(cwd)
       await h.session.prompt('hello')
       await h.next('turn-end')
       const seen = JSON.parse(await readFile(file, 'utf8')) as {
@@ -216,18 +209,11 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
       expect(await import('node:fs/promises').then((fs) => fs.realpath(seen.cwd))).toBe(
         await import('node:fs/promises').then((fs) => fs.realpath(cwd)),
       )
-      if (kind === 'claude') {
-        expect(seen.args).toContain('--permission-prompt-tool')
-        expect(seen.args).toContain('stdio')
-        expect(seen.args).not.toContain('bypassPermissions')
-        expect(seen.args).not.toContain('--dangerously-skip-permissions')
-      } else {
-        expect(seen.params).toMatchObject({
-          cwd,
-          approvalPolicy: 'untrusted',
-          sandbox: 'workspace-write',
-        })
-      }
+      expect(seen.params).toMatchObject({
+        cwd,
+        approvalPolicy: 'untrusted',
+        sandbox: 'workspace-write',
+      })
       await h.session.close()
     } finally {
       delete process.env[key]
@@ -237,7 +223,7 @@ describe.each<Kind>(['claude', 'codex'])('%s agent session', (kind) => {
 
 describe('process cleanup reaches what the agent started', () => {
   it.skipIf(process.platform === 'win32')('close ends a command the CLI left running', async () => {
-    const h = harness('claude', cwd)
+    const h = harness(cwd)
     await h.session.prompt('spawn')
     await h.next('turn-end')
     const childPid = Number(/child: (\d+)/.exec(h.text())?.[1])
@@ -257,7 +243,7 @@ describe('codex thread settings', () => {
     process.env.FAKE_POLICY = policy
     process.env.FAKE_SANDBOX = sandbox
     try {
-      const h = harness('codex', cwd)
+      const h = harness(cwd)
       await expect(h.session.prompt('hello')).rejects.toThrow(message)
       expect(liveAgentProcessCount()).toBe(0)
       await h.session.close()
@@ -270,15 +256,14 @@ describe('codex thread settings', () => {
 
 describe('AgentSessionRegistry', () => {
   it('closing an owner ends its sessions and their processes, and only those', async () => {
-    const registry = new AgentSessionRegistry((kind, options) =>
-      kind === 'claude'
-        ? new ClaudeAgentSession({ ...options, launch: launchFor('claude'), stopGraceMs: 200 })
-        : new CodexAgentSession({ ...options, launch: launchFor('codex'), stopGraceMs: 200 }),
+    const registry = new AgentSessionRegistry(
+      (_kind, options) =>
+        new CodexAgentSession({ ...options, launch: launchFor(), stopGraceMs: 200 }),
     )
     const events: string[] = []
-    const a = registry.create(1, 'claude', cwd, (id, event) => events.push(`${id}:${event.type}`))
+    const a = registry.create(1, 'codex', cwd, (id, event) => events.push(`${id}:${event.type}`))
     const b = registry.create(1, 'codex', cwd, () => undefined)
-    const c = registry.create(2, 'claude', cwd, () => undefined)
+    const c = registry.create(2, 'codex', cwd, () => undefined)
     await registry.get(a, 1)!.prompt('hello')
     await registry.get(b, 1)!.prompt('hello')
     await registry.get(c, 2)!.prompt('hello')

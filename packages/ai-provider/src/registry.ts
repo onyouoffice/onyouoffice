@@ -22,12 +22,12 @@ export type AiProtocol =
   | 'openai-compatible'
   | 'openai-responses'
   | 'codex-app-server'
-  | 'claude-plan'
+  | 'antigravity-acp'
   | 'onyou-relay'
 
 export interface ProviderCapabilities {
   /** How the provider authenticates: app login, user key, or the Codex CLI's existing login. */
-  auth: 'gsk-login' | 'api-key' | 'codex-chatgpt' | 'claude-subscription' | 'onyou-session'
+  auth: 'gsk-login' | 'api-key' | 'codex-chatgpt' | 'antigravity-google' | 'onyou-session'
   /** chat models accept image input (declarative; for custom endpoints it is assumed, not known) */
   vision: boolean
 }
@@ -177,12 +177,12 @@ export const AI_PROVIDER_ADAPTERS: Record<AiProviderId, ProviderAdapter> = {
       return { protocol: 'codex-app-server', baseUrl: '' }
     },
   },
-  'claude-plan': {
-    meta: metaOf('claude-plan'),
-    // images are not passed to the CLI yet (claude-plan.ts rejects them)
-    capabilities: { auth: 'claude-subscription', vision: false },
+  antigravity: {
+    meta: metaOf('antigravity'),
+    // the user's own agy CLI and Google sign-in; interactive chat turns only
+    capabilities: { auth: 'antigravity-google', vision: true },
     resolveEndpoint() {
-      return { protocol: 'claude-plan', baseUrl: '' }
+      return { protocol: 'antigravity-acp', baseUrl: '' }
     },
   },
   anthropic: {

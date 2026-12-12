@@ -142,6 +142,30 @@ describe('HTML AiPanel: hosted runs', () => {
     )
   })
 
+  it('pauses autosave before a write and releases the hold for an invalid plan', async () => {
+    const release = vi.fn()
+    const onWriting = vi.fn(() => release)
+    const write = (requestId: string, emit: (c: Chunk) => void) => {
+      emit({
+        requestId,
+        type: 'tool-call',
+        toolCall: { id: 'write', name: 'write_document', input: { plan: '' } },
+      })
+      emit({ requestId, type: 'done' })
+    }
+    const done = (requestId: string, emit: (c: Chunk) => void) => {
+      emit({ requestId, type: 'delta', text: 'No changes.' })
+      emit({ requestId, type: 'done' })
+    }
+    const onPrompt = vi.fn()
+    installApi([write, done])
+    mount(panel({ deps: { ...makeDeps(), onPrompt, onWriting } }))
+    await settle()
+    expect(onPrompt).not.toHaveBeenCalled()
+    expect(onWriting).toHaveBeenCalledOnce()
+    expect(release).toHaveBeenCalledOnce()
+  })
+
   it('takes nothing before the page is loaded', async () => {
     const api = installApi([])
     mount(panel({ hostedReady: false }))

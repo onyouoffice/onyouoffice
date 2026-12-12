@@ -7,6 +7,7 @@ import {
   defaultAiSettings,
   resolveAiSettings,
   sanitizeAiSettings,
+  withProviderPicked,
   type AiSettings,
 } from '@genoffice/ai-provider'
 import { LOCAL_AI_SERVERS, pickFreeModel, type LocalAiKind } from '@genoffice/ai-provider/browser'
@@ -66,7 +67,8 @@ export function registerFreeAiIpc(deps: FreeAiIpcDeps): void {
       // the key is stored either way; only the one-click free setup changes the
       // provider and model (Settings keeps its own unsaved selection)
       const next = sanitizeAiSettings({
-        ...current,
+        // the one-click setup is the user's own pick of a provider
+        ...(model ? withProviderPicked(current) : current),
         ...(model ? { provider: 'openrouter' as const } : {}),
         providers: {
           ...current.providers,

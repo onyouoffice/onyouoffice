@@ -80,6 +80,8 @@ export function createSkillsSkill(): AgentSkill {
             // document: count it as a mutation so the loop does not treat the
             // repeat as a redundant read, and so the final answer reports it
             mutated: out.ok && typeof json.output_path === 'string',
+            // the command ran: whatever it wrote stays written, even when it failed
+            sideEffect: true,
             summary: t('aiSumRunCli', { args: (args as string[]).join(' ') }),
           }
         }

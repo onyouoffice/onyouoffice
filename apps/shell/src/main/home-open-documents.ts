@@ -36,7 +36,9 @@ export interface OpenDocumentsDeps {
 
 /** what the editor's AI receives: the title first, then the brief, within the hand-off cap */
 export function briefPrompt(item: OpenDocumentItem): string {
-  return `${item.title}\n\n${item.brief}`.slice(0, INITIAL_PROMPT_MAX_CHARS)
+  const prompt = `${item.title}\n\n${item.brief}`
+  // A validated brief already fits. Drop the redundant title before losing any instructions.
+  return prompt.length <= INITIAL_PROMPT_MAX_CHARS ? prompt : item.brief
 }
 
 /** the requested title as a file name without its extension; undefined when it cannot be one */
@@ -59,23 +61,32 @@ export async function openDocuments(
   const anchor = beside ? deps.besideAnchorId() : undefined
   const tabIds: string[] = []
   // one at a time: each new tab takes the focus, so the last one opened is in front
-  for (const item of documents) {
+  const failedIndices: number[] = []
+  for (const [index, item] of documents.entries()) {
     try {
       const tabId = await deps.openWithPrompt(
         item.kind,
         briefPrompt(item),
         titleStem(item.title, item.kind),
       )
-      if (tabId) tabIds.push(tabId)
+      if (tabId) {
+        tabIds.push(tabId)
+        continue
+      }
     } catch (error) {
       console.warn('[home] open document failed:', error)
     }
+    failedIndices.push(index)
   }
   const sideBySide =
-    split && tabIds.length === 2
+    split && tabIds.length >= 2
       ? deps.splitPair(tabIds[0]!, tabIds[1]!)
       : anchor && tabIds.length === 1 && anchor !== tabIds[0]
         ? deps.splitPair(anchor, tabIds[0]!)
         : false
-  return { opened: tabIds.length, split: sideBySide }
+  return {
+    opened: tabIds.length,
+    split: sideBySide,
+    ...(tabIds.length && failedIndices.length ? { failedIndices } : {}),
+  }
 }

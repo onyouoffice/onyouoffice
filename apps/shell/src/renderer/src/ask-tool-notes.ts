@@ -1,3 +1,4 @@
+import { appForPath } from '../../shared/app-routing'
 import {
   ASK_DOCUMENT_AI_TOOL,
   CREATE_DOCUMENT_TOOL,
@@ -32,8 +33,6 @@ export interface ToolNote {
 
 /** the shell's tab ids (t1, t2…): internal, never shown */
 const TAB_ID = /^t\d+$/
-
-const FILE_ARG = /\.(docx|xlsx|pptx|pdf|md|html|csv|json|txt)$/i
 
 function baseName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path
@@ -75,9 +74,9 @@ export function toolNoteDetail(
     const args = Array.isArray(call.input.args)
       ? (call.input.args as unknown[]).filter((a): a is string => typeof a === 'string')
       : []
-    const verb = args.slice(0, 2).filter((a) => !a.startsWith('-') && !FILE_ARG.test(a))
+    const verb = args.slice(0, 2).filter((a) => !a.startsWith('-') && !appForPath(a))
     const at = args.indexOf('--out')
-    const target = at >= 0 ? args[at + 1] : args.find((a) => FILE_ARG.test(a))
+    const target = at >= 0 ? args[at + 1] : args.find((a) => appForPath(a))
     const file = target ? baseName(target) : args.includes('--help') ? '--help' : ''
     return [verb.join(' '), file].filter(Boolean).join(' · ') || undefined
   }

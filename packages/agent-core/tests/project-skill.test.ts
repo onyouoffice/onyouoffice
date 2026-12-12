@@ -86,11 +86,42 @@ describe('project skill', () => {
     const out = await skill.executeTool(call('append_project_memory', { text: 'remember X' }))
     expect(appendMemory).toHaveBeenCalledWith('remember X')
     expect(out.output).toMatch(/declined/)
+    // nothing was written: a direct run may still hand its request back
+    expect(out.sideEffect).toBeUndefined()
     const tooLong = await skill.executeTool(
       call('append_project_memory', { text: 'x'.repeat(5000) }),
     )
     expect(tooLong.isError).toBe(true)
     expect(appendMemory).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a saved memory note as a confirmed write (a hand-back is refused after it)', async () => {
+    const appendMemory = vi.fn(async () => ({ applied: true }))
+    const skill = createProjectSkill(deps({ appendMemory }))
+    const out = await skill.executeTool(call('append_project_memory', { text: 'remember X' }))
+    expect(out.isError).toBeFalsy()
+    expect(out.sideEffect).toBe(true)
+    expect(out.mutated).toBe(true)
+  })
+
+  it('a memory write that failed midway still counts as a side effect', async () => {
+    const appendMemory = vi.fn(async () => {
+      throw new Error('disk full; kept a rescue copy')
+    })
+    const skill = createProjectSkill(deps({ appendMemory }))
+    const out = await skill.executeTool(call('append_project_memory', { text: 'remember X' }))
+    expect(out.isError).toBe(true)
+    expect(out.sideEffect).toBe(true)
+    // a failure before the write (a refused read) is no side effect
+    const read = await createProjectSkill(
+      deps({
+        read: async () => {
+          throw new Error('excluded')
+        },
+      }),
+    ).executeTool(call('read_project_file', { path: '.env' }))
+    expect(read.isError).toBe(true)
+    expect(read.sideEffect).toBeUndefined()
   })
 
   it('turns main-side refusals into tool errors', async () => {

@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const ko = {
+  slashTitle: '스킬',
+  slashEmpty: '일치하는 스킬이 없습니다',
+  slashHint: '↑↓ 선택 · Tab 삽입 · Esc 닫기',
+  catAll: '전체',
+  catOpenSource: '오픈 소스',
+  catBuiltIn: '기본 제공',
+  catPersonal: '개인',
+  libTitle: '스킬 라이브러리',
+  libDesc:
+    '채팅에서 /를 입력하면 스킬을 실행합니다. 오픈 소스 스킬은 허용적 라이선스 프로젝트의 방식을 따르고, 개인 스킬은 직접 만든 것입니다.',
+  libEmpty: '아직 스킬이 없습니다.',
+  toggle: '{name} 사용',
+  create: '새 스킬',
+  edit: '편집',
+  remove: '삭제',
+  removeConfirm: '"{name}" 스킬을 삭제할까요? 되돌릴 수 없습니다.',
+  importBtn: '가져오기…',
+  exportBtn: '내보내기…',
+  fieldName: '이름',
+  fieldCommand: '명령어',
+  fieldDescription: '설명',
+  fieldPrompt: '지침',
+  fieldPromptHint: '{{input}}은 명령어 뒤에 입력한 내용으로 바뀝니다.',
+  save: '저장',
+  cancel: '취소',
+  failed: '완료하지 못했습니다: {reason}',
+  importDone: '스킬 {n}개를 가져왔습니다.',
+  errCommand: '명령어에는 영문 소문자, 숫자, -만 쓸 수 있습니다.',
+  errCommandTaken: '/{cmd}는 이미 다른 스킬이 쓰고 있습니다.',
+} satisfies Record<keyof typeof zh, string>

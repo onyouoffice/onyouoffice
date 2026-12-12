@@ -4,14 +4,10 @@ export const ms = {
   title: 'Ejen',
   toggle: 'Panel ejen',
   close: 'Tutup panel ejen',
-  agentClaude: 'Ejen Claude',
   agentCodex: 'Ejen Codex',
-  agentLabel: 'Ejen',
   chooseFolder: 'Pilih folder…',
   changeFolder: 'Tukar folder',
   noFolder: 'Pilih folder tempat ejen bekerja.',
-  intro:
-    '{agent} berjalan pada komputer ini dengan log masuk anda sendiri dan bekerja dalam folder ini. Ejen akan bertanya dahulu sebelum menjalankan arahan atau mengubah fail.',
   introCodex:
     '{agent} berjalan pada komputer ini dengan log masuk anda sendiri dan bekerja dalam folder ini. Ejen boleh mengubah fail dalam folder ini dan akan bertanya dahulu sebelum menjalankan arahan yang bukan baca sahaja.',
   placeholder: 'Minta ejen membuat kerja pada fail dalam folder ini',

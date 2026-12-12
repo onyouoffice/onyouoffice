@@ -27,6 +27,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import {
   AgentLoop,
   composeSkills,
+  createHandBackSkill,
   withAttachedSkills,
   IPC_STREAM_SILENCE_TIMEOUT_MS,
   type AgentImage,
@@ -52,6 +53,7 @@ import {
 } from '@genoffice/ui'
 import {
   createSlidesSkill,
+  type SlidesSkill,
   type DeckAccess,
   type ClarifyQuestion,
   type DeckProgressEvent,
@@ -85,6 +87,7 @@ import {
 } from './edit-queue'
 import { createFilesSkill } from './files-skill'
 import { createElectronTransport } from './transport'
+import { PANEL_RUN_CONTEXT, directRunContext, runContextSwitchResets } from './run-context'
 import { renderSlidesToPngBase64 } from '../export-render'
 import {
   isQcEnabled,
@@ -223,8 +226,6 @@ interface AiPanelProps {
   onCollapse?: () => void
   /** Visible rollback action; uses the same main-process history as Cmd/Ctrl+Z. */
   onUndo?: () => void
-  /** Callback to update the path after AI generation lands on disk (title bar sync) */
-  onPathChange?: (path: string) => void
   /** Flush pending editor state (e.g. the speaker-notes draft) right before an AI run edits the deck, so a stale draft cannot overwrite what the run writes */
   onBeforeRun?: () => Promise<void> | void
   /** Generation progress callback (for the canvas top progress bar) */
@@ -321,7 +322,6 @@ export function AiPanel({
   hideRail = false,
   onExpand,
   onCollapse,
-  onPathChange,
   onBeforeRun,
   onDeckProgress,
   currentFilePath,
@@ -479,8 +479,6 @@ export function AiPanel({
   applyDeckRef.current = applyDeck
   const onBeforeRunRef = useRef(onBeforeRun)
   onBeforeRunRef.current = onBeforeRun
-  const onPathChangeRef = useRef(onPathChange)
-  onPathChangeRef.current = onPathChange
   const onDeckProgressRef = useRef(onDeckProgress)
   onDeckProgressRef.current = onDeckProgress
   const settingsRef = useRef(settings)
@@ -534,6 +532,9 @@ export function AiPanel({
   const lastScopeRef = useRef<AiScopeQuoteData | undefined>(undefined)
   /** composer attachments plus everything already sent this session (deduped by path) */
   const availableAttachments = (): AttachmentMeta[] => {
+    // a direct turn (the reader's message from the app chat) brings no files:
+    // the panel's own staged and sent attachments belong to the panel's conversation
+    if (runContextRef.current !== PANEL_RUN_CONTEXT) return []
     const seen = new Set<string>()
     return [...sentAttachmentsRef.current, ...attachmentsRef.current].filter((a) =>
       seen.has(a.path) ? false : (seen.add(a.path), true),
@@ -598,8 +599,11 @@ export function AiPanel({
             ...(m.scope ? { scope: m.scope } : {}),
           })),
         )
-        // Restore model context: follow-ups after reopening a file continue the earlier conversation (only when the loop is idle with no history)
-        loopRef.current?.restore(msgs.map((m) => ({ role: m.role, text: m.text })))
+        // Restore model context: follow-ups after reopening a file continue the earlier conversation (only when the loop is idle with no history).
+        // The panel's history belongs to the panel's conversation: never into a direct turn's memory
+        if (runContextRef.current === PANEL_RUN_CONTEXT && !hostedRuns.current?.direct) {
+          loopRef.current?.restore(msgs.map((m) => ({ role: m.role, text: m.text })))
+        }
       })
       .catch(() => {
         /* History load failures are silent */
@@ -700,6 +704,18 @@ export function AiPanel({
 
   /** Synchronous re-entry guard between runWith trigger and loop.run (see the comment inside runWith) */
   const runStartingRef = useRef(false)
+  /** Whose conversation the loop's memory holds: the panel's own (with the
+   * chat's model-written requests), or one shell conversation's direct turns.
+   * Each direct conversation is kept apart from the others and from the panel. */
+  const runContextRef = useRef(PANEL_RUN_CONTEXT)
+  /** Stop for the run being prepared: a stop before loop.run reaches no loop,
+   * so the preparation checks this before it hands the instruction over */
+  const runPrepAbortRef = useRef<AbortController | null>(null)
+  /** Deck commits a tool sent that have not settled yet (slides-skill holdCommit):
+   * the run that sent them stays reserved, busy included, until they do */
+  const pendingCommitsRef = useRef(new Set<Promise<unknown>>())
+  /** the slides skill, whose conversation state is reset with the loop's memory */
+  const slidesSkillRef = useRef<SlidesSkill | null>(null)
   /**
    * Resolves the in-flight queue page run: AgentLoop reports completion through
    * events rather than a promise, so onDone/onError hand the outcome back here.
@@ -746,10 +762,24 @@ export function AiPanel({
     })
   }
 
+  /** every deck commit still in flight has settled (whatever its outcome) */
+  const settleCommits = async (): Promise<void> => {
+    while (pendingCommitsRef.current.size > 0) {
+      await Promise.allSettled([...pendingCommitsRef.current])
+    }
+  }
+
+  /** Close the run's undo batch. Never rejects: the run's end (and the hosted
+   * request it owns) must settle even when the main process is gone. */
   const finishHistoryBatch = async () => {
     if (!historyBatchActiveRef.current) return
     historyBatchActiveRef.current = false
-    const id = await window.slidesApi.endHistoryBatch()
+    let id: number | null | undefined
+    try {
+      id = await window.slidesApi.endHistoryBatch()
+    } catch {
+      return
+    }
     if (typeof id !== 'number') return
     runSnapshotIdRef.current = id
     patchLastAssistant({ snapshotId: id })
@@ -943,6 +973,16 @@ export function AiPanel({
       getSelectedIds: () => (queueRunResolverRef.current ? [] : selectedRef.current),
       applySlide: (i, updated) => applySlideRef.current(i, updated),
       applyDeck: (all, goTo) => applyDeckRef.current(all, goTo),
+      // a direct run that may have changed something keeps its request
+      noteSideEffect: () => hostedRuns.current?.noteSideEffect(),
+      holdCommit: (pending) => {
+        const settled = pending.then(
+          () => undefined,
+          () => undefined,
+        )
+        pendingCommitsRef.current.add(settled)
+        void settled.then(() => pendingCommitsRef.current.delete(settled))
+      },
       landGeneratedPages: async (
         pageMarkers: string[],
         mode?: 'replace' | 'append' | 'insert_at',
@@ -973,8 +1013,6 @@ export function AiPanel({
                 ? res.imageFailures
                 : undefined
             applyDeckRef.current(res.slides, insertedIndex ?? appendedFrom)
-            // When the draft lands successfully, path is the real path; notify App to update the title bar
-            if (res.path) onPathChangeRef.current?.(res.path)
             qcPagesRef.current = mergeQcPages(qcPagesRef.current, mode ?? 'replace', {
               pages: res.slides.length,
               appendedFrom,
@@ -1010,7 +1048,6 @@ export function AiPanel({
           )
           if (res && 'slides' in res && Array.isArray(res.slides)) {
             applyDeckRef.current(res.slides, slideIndex)
-            if (res.path) onPathChangeRef.current?.(res.path)
             qcPagesRef.current = mergeQcPages(qcPagesRef.current, 'replace_at', {
               pages: res.slides.length,
               insertedIndex: slideIndex,
@@ -1276,17 +1313,25 @@ export function AiPanel({
       transport: createElectronTransport(() => settingsRef.current),
       systemSuffix: aiLangDirective,
       skill: composeSkills('slides+files', '', [
-        createSlidesSkill(access),
+        (slidesSkillRef.current = createSlidesSkill(access)),
         createFilesSkill(availableAttachments, (path) => readAttachmentPathsRef.current.add(path)),
         // the composer chip's project; silent while none is picked
         createBridgedProjectSkill(),
+        // the chat column's direct route: the way back to the chat's own model
+        createHandBackSkill({
+          active: () => hostedRuns.current?.direct === true,
+          handBack: (reason) => hostedRuns.current?.handBack(reason) ?? 'unavailable',
+        }),
       ]),
       events: {
         onText: (text) => {
           streamedTextRef.current = text
+          // a direct run's answer streams live in the shell's chat
+          hostedRuns.current?.progress({ kind: 'delta', text })
           patchLastAssistant({ text })
         },
         onToolStart: (call) => {
+          hostedRuns.current?.progress({ kind: 'toolStart', name: call.name })
           // Live "running" chip: replaced in place by onToolExecuted
           const activity: ToolActivity = {
             name: call.name,
@@ -1297,6 +1342,11 @@ export function AiPanel({
         },
         onToolExecuted: ({ call, execution }) => {
           hostedRuns.current?.noteTool(execution)
+          hostedRuns.current?.progress({
+            kind: 'toolEnd',
+            name: call.name,
+            isError: !!execution.isError,
+          })
           const activity: ToolActivity = {
             name: call.name,
             summary: execution.summary,
@@ -1362,24 +1412,32 @@ export function AiPanel({
             }
             return next
           })
-          void finishHistoryBatch().finally(() => {
-            setBusy(false)
-            // Post-generation layout QC: only after a completed run that landed generated pages
-            let qc: Promise<void> = Promise.resolve()
-            if (cancelled) qcPagesRef.current = []
-            else if (qcPagesRef.current.length > 0) qc = runQcPassRef.current()
-            // the shell chat's ask_document_ai, when this run was its request: after the QC pass
-            void qc
-              .catch(() => undefined)
-              .finally(() => hostedRuns.current?.finish({ text: finalText, cancelled }))
-            // After the batch closes, so the next queued page opens a fresh one
-            const resolveQueueRun = queueRunResolverRef.current
-            queueRunResolverRef.current = null
-            resolveQueueRun?.(!cancelled)
-          })
+          // a commit sent before a stop lands first: the next run must not overlap it
+          void settleCommits()
+            .then(finishHistoryBatch)
+            .finally(() => {
+              setBusy(false)
+              // Post-generation layout QC: only after a completed run that landed generated pages
+              let qc: Promise<void> = Promise.resolve()
+              if (cancelled) qcPagesRef.current = []
+              else if (qcPagesRef.current.length > 0) qc = runQcPassRef.current()
+              // the shell chat's ask_document_ai, when this run was its request: after the QC pass
+              void qc
+                .catch(() => undefined)
+                .finally(() => hostedRuns.current?.finish({ text: finalText, cancelled }))
+              // After the batch closes, so the next queued page opens a fresh one
+              const resolveQueueRun = queueRunResolverRef.current
+              queueRunResolverRef.current = null
+              resolveQueueRun?.(!cancelled)
+            })
           // Persist the assistant message (deckProgress not stored; tools store the whole run's full activity) —
           // side effects outside the updater (StrictMode double-invokes updaters, duplicating history writes)
-          if (!cancelled && (finalText || runToolsRef.current.length > 0)) {
+          // a direct turn is stored by the shell's chat, in its own conversation
+          if (
+            !cancelled &&
+            (finalText || runToolsRef.current.length > 0) &&
+            !hostedRuns.current?.direct
+          ) {
             persistMessage('assistant', finalText, runToolsRef.current)
           }
           // A stop with nothing streamed is just the user changing their mind; a stop
@@ -1421,13 +1479,15 @@ export function AiPanel({
               })
             })
             .catch(() => {})
-          void finishHistoryBatch().finally(() => {
-            setBusy(false)
-            hostedRuns.current?.fail(error)
-            const resolveQueueRun = queueRunResolverRef.current
-            queueRunResolverRef.current = null
-            resolveQueueRun?.(false)
-          })
+          void settleCommits()
+            .then(finishHistoryBatch)
+            .finally(() => {
+              setBusy(false)
+              hostedRuns.current?.fail(error)
+              const resolveQueueRun = queueRunResolverRef.current
+              queueRunResolverRef.current = null
+              resolveQueueRun?.(false)
+            })
         },
       },
     })
@@ -1570,6 +1630,30 @@ export function AiPanel({
     }
   }
 
+  /** The run was stopped while it was still being prepared: it never reached
+   * the loop, so nothing ran; close it the way the loop's own stop does. */
+  const endStoppedBeforeStart = (): void => {
+    patchLastAssistant((last) => ({
+      streaming: false,
+      text: tGlobal('aiStoppedNote'),
+      tools: last.tools?.filter((tl) => !tl.running),
+    }))
+    runStartingRef.current = false
+    void finishHistoryBatch().finally(() => {
+      setBusy(false)
+      hostedRuns.current?.finish({ text: '', cancelled: true })
+    })
+  }
+
+  /** one conversation's messages never reach a run of another (run-context.ts) */
+  const enterRunContext = (loop: AgentLoop, context: string): void => {
+    if (runContextSwitchResets(runContextRef.current, context)) {
+      loop.reset()
+      slidesSkillRef.current?.resetConversation()
+    }
+    runContextRef.current = context
+  }
+
   const runWith = (
     instruction: string,
     displayText?: string,
@@ -1581,6 +1665,8 @@ export function AiPanel({
       retry?: boolean
       /** only the composer's own send takes the attached skills along */
       attachSkills?: boolean
+      /** whose conversation memory the run uses (run-context.ts); the panel's by default */
+      runContext?: string
     },
   ) => {
     const loop = loopRef.current
@@ -1588,8 +1674,20 @@ export function AiPanel({
     // so duplicate triggers must be blocked synchronously (e.g. StrictMode double-running the preset autoRun effect),
     // otherwise two sets of bubbles get pushed and the earlier assistant placeholder stays at "thinking" forever.
     // qcRunningRef: the post-generation QC pass edits the deck outside the main loop — no concurrent runs
-    if (!instruction || !loop || loop.busy || runStartingRef.current || qcRunningRef.current) return
+    // pendingCommitsRef: a stopped run's commit still settling owns the deck until it lands
+    if (
+      !instruction ||
+      !loop ||
+      loop.busy ||
+      runStartingRef.current ||
+      qcRunningRef.current ||
+      pendingCommitsRef.current.size > 0
+    )
+      return
     runStartingRef.current = true
+    enterRunContext(loop, opts?.runContext ?? PANEL_RUN_CONTEXT)
+    const prep = new AbortController()
+    runPrepAbortRef.current = prep
     setInput('')
     // The message consumes the composer attachments: they ride along (echoed on the
     // bubble, images multimodal, files via the files skill) and the composer clears.
@@ -1644,7 +1742,9 @@ export function AiPanel({
     runStartedAtRef.current = Date.now()
     setBusy(true)
     // Persist the user message (store display text + attachment metadata; loop.restore rebuilds model context on file reopen)
-    persistMessage('user', shown, undefined, sentAtts, scope)
+    // a direct turn is stored by the shell's chat, in its own conversation: the
+    // deck's chat would replay it into later runs, whoever asks
+    if (!hostedRuns.current?.direct) persistMessage('user', shown, undefined, sentAtts, scope)
     void collectImageAttachments(sentAtts)
       .then(async (images) => {
         // AI Beautify sends the current slide's rendering along, so the model sees what it edits;
@@ -1661,13 +1761,23 @@ export function AiPanel({
             modelInstruction += `\n\n(${NO_SCREENSHOT_NOTE})`
           }
         }
-        // Clear the flag before run: loop.run sets running synchronously, leaving no re-entry window
-        runStartingRef.current = false
+        // The start guard stays up through the preparation: a preset, the
+        // composer or another hosted request arriving meanwhile must not take
+        // the run over (its context, its bubbles, its hosted request)
         await onBeforeRunRef.current?.()
         if (await window.slidesApi.beginHistoryBatch()) historyBatchActiveRef.current = true
+        if (runPrepAbortRef.current === prep) runPrepAbortRef.current = null
+        // stopped while the request was being prepared: nothing may run now
+        if (prep.signal.aborted) {
+          endStoppedBeforeStart()
+          return
+        }
+        // cleared right before run: loop.run sets running synchronously, leaving no re-entry window
+        runStartingRef.current = false
         loop.run(modelInstruction, images)
       })
       .catch(() => {
+        if (runPrepAbortRef.current === prep) runPrepAbortRef.current = null
         runStartingRef.current = false
         hostedRuns.current?.fail('the request could not be started')
         void finishHistoryBatch().finally(() => setBusy(false))
@@ -1686,12 +1796,16 @@ export function AiPanel({
       !loopRef.current.busy &&
       !runStartingRef.current &&
       !qcRunningRef.current &&
-      !busyRef.current,
-    start: (instruction) => {
-      runWith(instruction, instruction, { attachments: [] })
+      !busyRef.current &&
+      pendingCommitsRef.current.size === 0,
+    start: (instruction, request) => {
+      // a direct message runs in its own conversation's memory
+      const runContext = request?.direct ? directRunContext(request.thread) : PANEL_RUN_CONTEXT
+      runWith(instruction, instruction, { attachments: [], runContext })
       return runStartingRef.current
     },
     cancel: () => {
+      runPrepAbortRef.current?.abort()
       qcAbortRef.current?.abort()
       loopRef.current?.cancel()
     },
@@ -1731,6 +1845,7 @@ export function AiPanel({
         return
       }
       runStartingRef.current = true
+      enterRunContext(loop, PANEL_RUN_CONTEXT)
       instructionRef.current = instruction
       lastInstructionRef.current = instruction
       lastDisplayTextRef.current = undefined
@@ -1964,6 +2079,7 @@ export function AiPanel({
     companionRun.noteStop()
     msgQueue.hold()
     dismissClarify()
+    runPrepAbortRef.current?.abort()
     qcAbortRef.current?.abort()
     loopRef.current?.cancel()
   }
@@ -1980,8 +2096,10 @@ export function AiPanel({
   const newChat = () => {
     msgQueue.clear()
     dismissClarify()
+    runPrepAbortRef.current?.abort()
     qcAbortRef.current?.abort()
     loopRef.current?.reset()
+    slidesSkillRef.current?.resetConversation()
     hostedRuns.current?.fail('the work was interrupted')
     setBusy(false)
     setChat([])

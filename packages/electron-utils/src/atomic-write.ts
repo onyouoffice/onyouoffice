@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { open, rename, unlink, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, extname } from 'node:path'
 import { copyFileExclusive, copyFileFresh, copyFileInPlace } from './copy-file'
 import { noteOwnFileWrite } from './own-file-write'
 import { siblingTempPath } from './temp-name'
@@ -110,6 +110,34 @@ function syncFileBestEffortSync(path: string): void {
     if (!TOLERATED_SYNC_CODES.has(errorCode(error))) throw error
   } finally {
     closeSync(descriptor)
+  }
+}
+
+/** A folder picker grants no permission to replace files. Claim each name
+ * exclusively, including when two exports reach the same folder at once. */
+export async function writeNewExportFile(filePath: string, data: Uint8Array): Promise<string> {
+  const ext = extname(filePath)
+  const stem = filePath.slice(0, filePath.length - ext.length)
+  for (let n = 1; ; n++) {
+    const path = n === 1 ? filePath : `${stem} (${n})${ext}`
+    let file
+    try {
+      file = await open(path, 'wx')
+    } catch (error) {
+      if (errorCode(error) === 'EEXIST') continue
+      throw error
+    }
+    try {
+      try {
+        await file.writeFile(data)
+      } finally {
+        await file.close()
+      }
+    } catch (error) {
+      await unlink(path).catch(() => {})
+      throw error
+    }
+    return path
   }
 }
 

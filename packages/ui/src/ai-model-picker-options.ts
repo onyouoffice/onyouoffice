@@ -5,6 +5,7 @@ import {
   customEndpointLabel,
   resolveCustomEndpoints,
   upsertCustomEndpoint,
+  withProviderPicked,
   type AiProviderId,
   type AiSettings,
 } from '@genoffice/ai-provider/browser'
@@ -16,6 +17,19 @@ export interface AiModelPickerGroup {
   readonly label: string
   readonly models: readonly string[]
 }
+
+/** the two plan providers that run the user's own signed-in CLI */
+export type AiModelPickerSubscriptionId = 'codex' | 'antigravity'
+
+/** live state of a plan provider's CLI on this machine: signed in with a plan, and the models it offers */
+export interface AiModelPickerSubscription {
+  readonly ready: boolean
+  readonly models?: readonly string[] | undefined
+}
+
+export type AiModelPickerSubscriptions = Partial<
+  Record<AiModelPickerSubscriptionId, AiModelPickerSubscription>
+>
 
 export interface AiModelPickerSelection {
   readonly provider: AiProviderId
@@ -33,8 +47,11 @@ export function aiModelPickerGroups(
   gskLoggedIn: boolean,
   /** Onyou AI signed in (window.onyouAi state); the provider is listed only then */
   onyouSignedIn = false,
+  /** plan CLIs probed live on this machine (shell only); a signed-in one is listed with its models */
+  liveSubscriptions?: AiModelPickerSubscriptions,
 ): AiModelPickerGroup[] {
   const settings = resolveCustomEndpoints(input)
+  const current = activeProvider(settings)
   const groups: AiModelPickerGroup[] = []
   for (const meta of AI_PROVIDERS) {
     if (meta.id === 'custom') {
@@ -62,19 +79,36 @@ export function aiModelPickerGroups(
     }
     const config = settings.providers?.[meta.id]
     const stored = config?.model?.trim() ?? ''
-    // CLI vendors pass activeProvider unconfigured (the binary auto-discovers);
-    // list them only once the settings page holds a model or a path
+    if (meta.needsCliPath) {
+      // A live status takes precedence over a saved selection. Without a
+      // probe, keep the active plan even when Auto and discovery store nothing.
+      const live = liveSubscriptions?.[meta.id as AiModelPickerSubscriptionId]
+      const configured =
+        current === meta.id ||
+        input.provider === meta.id ||
+        Boolean(stored || config?.cliPath?.trim())
+      if (!(live?.ready ?? configured)) continue
+      // Auto ('') first, so the CLI's own default stays one click away
+      const seen = new Set<string>([''])
+      const models = ['']
+      for (const m of [stored, ...meta.models, ...(live?.models ?? [])]) {
+        const id = m.trim()
+        if (!id || seen.has(id)) continue
+        seen.add(id)
+        models.push(id)
+      }
+      groups.push({ id: meta.id, label: meta.label, models })
+      continue
+    }
     const usable =
       meta.id === 'genspark'
         ? gskLoggedIn
         : meta.id === 'onyou'
           ? onyouSignedIn
-          : meta.needsCliPath
-            ? Boolean(stored || config?.cliPath?.trim())
-            : chatProviderConfigured(meta, config)
+          : chatProviderConfigured(meta, config)
     if (!usable) continue
     const models = stored && !meta.models.includes(stored) ? [stored, ...meta.models] : meta.models
-    if (models.length === 0 && !meta.needsCliPath) continue
+    if (models.length === 0) continue
     groups.push({ id: meta.id, label: meta.label, models })
   }
   return groups
@@ -92,7 +126,8 @@ export function aiModelPickerSelection(input: AiSettings): AiModelPickerSelectio
 }
 
 export function withAiModelSelection(input: AiSettings, pick: AiModelPickerSelection): AiSettings {
-  const settings = resolveCustomEndpoints(input)
+  // a model picked here is the user's own choice of provider
+  const settings = withProviderPicked(resolveCustomEndpoints(input))
   if (pick.provider === 'custom' && pick.endpoint) {
     const ep = settings.customEndpoints?.find((e) => e.id === pick.endpoint)
     if (ep) {

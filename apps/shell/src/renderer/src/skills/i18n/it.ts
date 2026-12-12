@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const it = {
+  slashTitle: 'Competenze',
+  slashEmpty: 'Nessuna competenza corrispondente',
+  slashHint: '↑↓ per scegliere · Tab per inserire · Esc per chiudere',
+  catAll: 'Tutte',
+  catOpenSource: 'Open source',
+  catBuiltIn: 'Integrate',
+  catPersonal: 'Personali',
+  libTitle: 'Libreria di competenze',
+  libDesc:
+    "Digita / nella chat per eseguire una competenza. Quelle open source seguono l'approccio di progetti con licenza permissiva; quelle personali sono tue.",
+  libEmpty: 'Ancora nessuna competenza.',
+  toggle: 'Usa {name}',
+  create: 'Nuova competenza',
+  edit: 'Modifica',
+  remove: 'Elimina',
+  removeConfirm: 'Eliminare la competenza "{name}"? Non è possibile annullare.',
+  importBtn: 'Importa…',
+  exportBtn: 'Esporta…',
+  fieldName: 'Nome',
+  fieldCommand: 'Comando',
+  fieldDescription: 'Descrizione',
+  fieldPrompt: 'Istruzioni',
+  fieldPromptHint: '{{input}} viene sostituito da ciò che scrivi dopo il comando.',
+  save: 'Salva',
+  cancel: 'Annulla',
+  failed: 'Impossibile completare: {reason}',
+  importDone: '{n} competenza/e importata/e.',
+  errCommand: 'Un comando usa lettere minuscole, cifre e -.',
+  errCommandTaken: "/{cmd} è già usato da un'altra competenza.",
+} satisfies Record<keyof typeof zh, string>

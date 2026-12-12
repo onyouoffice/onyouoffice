@@ -64,7 +64,13 @@ import {
   hashSheetPassword,
   type SheetPasswordHash,
 } from '@genoffice/xlsx-gateway/gateway/xlsx-protection-hash'
-import { applyChangePlan, planFromOps, waitForApplies, type OpExecutorContext } from './op-executor'
+import {
+  applyChangePlan,
+  deferCellEditNotifications,
+  planFromOps,
+  waitForApplies,
+  type OpExecutorContext,
+} from './op-executor'
 import { installSheetsMcpBridge, type McpSheetHandlers } from './mcp-bridge'
 import { renameChartRefsForSheet } from './workbook-ops'
 import {
@@ -79,11 +85,13 @@ import {
   workbookFontFamilies,
 } from './cell-font-fallback'
 import { isNumericIdentifierText } from './cell-warning'
+import { AiReview } from './ai-review'
 import { consumePendingUndoCarry, undoStackDepth } from './undo-carry'
 import { APPLY_STALL_MS, createSaveGate, shouldRunSaveTick } from './save-scheduler'
 import { guardInitialPromptSource, sheetsInitialPromptReady } from './initial-prompt-ready'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
+  autoSavePausedTip,
   useAutoSavePref,
   addTokenUsage,
   ImageViewer,
@@ -162,6 +170,7 @@ import {
   AgentLoop,
   COMPLETED_VIA_TOOLS_TEXT,
   composeSkills,
+  createHandBackSkill,
   withAttachedSkills,
   type AgentImage,
 } from '@genoffice/agent-core'
@@ -171,6 +180,7 @@ import {
   type AiSettings,
 } from '@genoffice/ai-provider/browser'
 import { sendRoute } from '../ai/agent-configured'
+import { PANEL_RUN_CONTEXT, directRunContext, runContextSwitchResets } from './ai/run-context'
 import { type WorkbookOperation } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
 import {
   columnLabel,
@@ -530,7 +540,12 @@ import {
 } from './csv-export'
 import { effectivePageBreaks, installPageBreakPreview } from './page-break-preview'
 import { mapProtectedRanges } from './protected-ranges'
-import { handleSave as handleSaveImpl, type SaveContext, type SaveOutcome } from './save-actions'
+import {
+  closeSaveSucceeded,
+  handleSave as handleSaveImpl,
+  type SaveContext,
+  type SaveOutcome,
+} from './save-actions'
 import {
   applyChartEdit as applyChartEditImpl,
   applyShapeEdit as applyShapeEditImpl,
@@ -817,9 +832,22 @@ export function App({
     )
   }, [pendingEdits])
   const [autoSave, setAutoSave] = useAutoSavePref('ai-sheets-auto-save', window.desktopApi)
-  // Ref mirror for callbacks captured when an AI run starts
-  const autoSaveRef = useRef(autoSave)
-  autoSaveRef.current = autoSave
+  // The same journal survives a sidecar restart, even though its session id changes.
+  const pendingAiReview = useRef<LazyWorkbookState['editJournal'] | undefined>(undefined)
+  const reviewRevision = useRef(0)
+  const aiReview = useRef<AiReview | null>(null)
+  const [reviewHeld, setReviewHeld] = useState(false)
+  function holdAiChanges(state: LazyWorkbookState): void {
+    if (state !== lazyWorkbookRef.current) return
+    reviewRevision.current++
+    if (pendingAiReview.current === state.editJournal) return
+    setReviewHeld(true)
+    pendingAiReview.current = state.editJournal
+    // A streamed batch can yield before React renders its final journal count.
+    window.desktopApi?.notifyPendingEdits?.(
+      pendingEditsForClose(Math.max(1, journalSize(state.editJournal)), editingCellRef.current),
+    )
+  }
   const saveGateRef = useRef(createSaveGate())
   // AutoSave tick (docs/slides parity): every 30 s and on window blur, flush
   // pending edits of the open workbook. The journal is read at tick time so
@@ -834,11 +862,12 @@ export function App({
       // backing file quietly instead), and never for CSV sessions —
       // AutoSave would silently flatten the user's file. Never during an AI
       // run either: its next plan would meet the save and be turned away,
-      // and the run saves when it ends (autoSaveCompletedAiRun).
+      // and a partially applied batch must stay available for review.
       if (
         !state ||
         aiBusyRef.current ||
         !shouldRunSaveTick({
+          pendingAiReview: pendingAiReview.current === state.editJournal,
           saveInFlight: saveGateRef.current.busy,
           hasWorkbook: true,
           journalEmpty: journalSize(state.editJournal) === 0,
@@ -847,7 +876,7 @@ export function App({
           needsSaveAsNotUnsavedNew: Boolean(state.file.needsSaveAs) && !state.file.unsavedNew,
           isCsv: state.file.csvPath !== undefined,
           kind: 'save',
-          restoredFromRecovery: false,
+          restoredFromRecovery: state.file.restoredFromRecovery === true,
           automaticRecoveryDisabled: false,
         })
       )
@@ -1117,6 +1146,7 @@ export function App({
   >(() => Promise.resolve({ ok: false }))
   /// Latest MCP bridge handlers (assigned each render; see the install below).
   const mcpSheetHandlersRef = useRef<McpSheetHandlers | null>(null)
+  const discardAiRef = useRef<() => Promise<boolean>>(async () => false)
   const closeSaveRef = useRef<() => Promise<void>>(() => Promise.resolve())
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
@@ -1285,7 +1315,11 @@ export function App({
   }
 
   function saveContext(): SaveContext {
+    const journal = lazyWorkbookRef.current?.editJournal
     return {
+      // Recheck after waiting for applies. A blur tick or link refresh can
+      // have queued before the first AI edit.
+      pendingAiReview: aiBusyRef.current || (!!journal && pendingAiReview.current === journal),
       univerRef,
       lazyWorkbookRef,
       setMessage,
@@ -1373,8 +1407,9 @@ export function App({
   function proposeOperations(
     operations: readonly WorkbookOperation[],
     summary: string,
-  ): { ok: true; plan: ChangePlan } | { ok: false; error: string } {
-    return proposeOperationsImpl(planContext(), operations, summary)
+    signal?: AbortSignal,
+  ): ReturnType<typeof proposeOperationsImpl> {
+    return proposeOperationsImpl(planContext(), operations, summary, signal)
   }
 
   function runDeterministicPlan(instruction: string): { text: string; isError?: boolean } {
@@ -1415,7 +1450,7 @@ export function App({
   /**
    * The shell chat's ask_document_ai: an instruction for this workbook runs
    * through the same send path as a typed request once nothing else runs (the
-   * agent loop, a starting run, the after-run auto-save). It never takes the
+   * agent loop, a starting run, or a pending apply). It never takes the
    * composer's attachments; with no AI provider it fails instead of falling
    * back to the offline planner.
    */
@@ -1429,16 +1464,22 @@ export function App({
       blankSettled,
     }),
     {
-      canStart: () => !aiBusyRef.current && !runStartingRef.current && !agentLoopRef.current?.busy,
-      start: (instruction) => {
+      canStart: () =>
+        !aiBusyRef.current &&
+        !runStartingRef.current &&
+        !appliesSettlingRef.current &&
+        !agentLoopRef.current?.busy,
+      start: (instruction, request) => {
         if (sendRoute(aiSettingsRef.current, instruction) !== 'agent') {
           hostedRuns.current?.fail('no AI model is set up for this spreadsheet')
           return true
         }
+        // a direct message runs in its own conversation's memory (runAgent)
+        nextRunContextRef.current = request?.direct ? directRunContext(request.thread) : null
         handleSend(instruction, [])
         return runStartingRef.current || !!agentLoopRef.current?.busy
       },
-      cancel: () => agentLoopRef.current?.cancel(),
+      cancel: () => stopAgentRun(),
     },
   )
 
@@ -1532,6 +1573,17 @@ export function App({
   /** Synchronous re-entrancy guard between runAgent trigger and loop.run
    * (loop.busy is still false while attachment images load asynchronously) */
   const runStartingRef = useRef(false)
+  /** Stop for the run being prepared: a stop before loop.run reaches no loop,
+   * so the preparation checks this before it hands the instruction over */
+  const runPrepAbortRef = useRef<AbortController | null>(null)
+  /** a new chat left applies of the dropped run committing: no hosted run starts meanwhile */
+  const appliesSettlingRef = useRef(false)
+  /** Whose conversation the loop's memory holds: the panel's own (with the
+   * chat's model-written requests), or one shell conversation's direct turns.
+   * Each direct conversation is kept apart from the others and from the panel. */
+  const runContextRef = useRef(PANEL_RUN_CONTEXT)
+  /** the context of the run being started (set by the hosted runner) */
+  const nextRunContextRef = useRef<string | null>(null)
   /** The shell can repeat its queued-open nudge while the renderer starts.
    * Only one picker/open request may own the workbook session at a time. */
   const workbookOpeningRef = useRef(false)
@@ -1799,7 +1851,7 @@ export function App({
   /** tokens billed across the session (the composer chip) */
   const [sessionUsage, setSessionUsage] = useState<AiTokenUsageView | undefined>(undefined)
   /** AI plans apply asynchronously after propose_operations returns. Run
-   * completion waits for these before doing the run's single auto-save. */
+   * completion waits for them so the reader can review the final grid. */
   const aiApplyPromisesRef = useRef<Promise<boolean>[]>([])
   /** Last non-empty streamed text of the run: a final empty turn falls back to
    * it instead of wiping the model's own summary from the tool-call turn. */
@@ -1822,6 +1874,8 @@ export function App({
           mergePaths: (paths) => {
             const runtime = univerRef.current
             if (!runtime) throw new Error(t('appMergeWorkbooksFailed'))
+            // new sheets land in the workbook: a direct run keeps its request after this
+            hostedRuns.current?.noteSideEffect()
             return mergeAttachedWorkbooks({ runtime, lazyWorkbookRef, setMessage }, paths)
           },
         }),
@@ -1829,10 +1883,17 @@ export function App({
         createImageSkill(() =>
           imageGenerationAvailable(aiSettingsRef.current, gskLoggedInRef.current),
         ),
+        // the chat column's direct route: the way back to the chat's own model
+        createHandBackSkill({
+          active: () => hostedRuns.current?.direct === true,
+          handBack: (reason) => hostedRuns.current?.handBack(reason) ?? 'unavailable',
+        }),
       ]),
       events: {
         onText: (text) => {
           if (text) runLastTextRef.current = text
+          // a direct run's answer streams live in the shell's chat
+          hostedRuns.current?.progress({ kind: 'delta', text })
           // Status bar (and the ribbon-row status span) show a short state only;
           // the full streamed prose lives in the chat panel.
           setMessage(t('appAiThinking'))
@@ -1842,6 +1903,7 @@ export function App({
           patchLastAssistant((entry) => ({ ...entry, text, isError: false }))
         },
         onToolStart: (call) => {
+          hostedRuns.current?.progress({ kind: 'toolStart', name: call.name })
           // Live "running" chip: replaced in place by onToolExecuted
           patchLastAssistant((entry) => ({
             ...entry,
@@ -1858,7 +1920,16 @@ export function App({
         },
         onToolExecuted: ({ call, execution }) => {
           hostedRuns.current?.noteTool(execution)
-          if (execution.mutated) runMutatedRef.current = true
+          hostedRuns.current?.progress({
+            kind: 'toolEnd',
+            name: call.name,
+            isError: !!execution.isError,
+          })
+          if (execution.mutated) {
+            runMutatedRef.current = true
+            const state = lazyWorkbookRef.current
+            if (state && journalSize(state.editJournal) > 0) holdAiChanges(state)
+          }
           const input = safeJsonInput(call.input)
           const output = execution.output
             ? execution.output.slice(0, PERSIST_TOOL_FIELD_MAX)
@@ -1940,11 +2011,12 @@ export function App({
           }))
           // Persist the assistant message (side effect outside the updater;
           // tools stores the run's complete activity)
-          if (!cancelled && finalText) {
+          // a direct turn is stored by the shell's chat, in its own conversation
+          if (!cancelled && finalText && !hostedRuns.current?.direct) {
             persistChatMessage('assistant', finalText, runToolsRef.current)
           }
           setAiRunScope(undefined)
-          void autoSaveCompletedAiRun().finally(() => {
+          void settleAiRun(!cancelled && !turnLimit && !truncated).finally(() => {
             setAiBusy(false)
             // the shell chat's ask_document_ai, when this run was its request
             hostedRuns.current?.finish({ text: finalText, cancelled })
@@ -1994,7 +2066,7 @@ export function App({
             })
             .catch(() => {})
           setAiRunScope(undefined)
-          void autoSaveCompletedAiRun().finally(() => {
+          void settleAiRun(false).finally(() => {
             setAiBusy(false)
             hostedRuns.current?.fail(error)
           })
@@ -2054,6 +2126,12 @@ export function App({
     const loop = agentLoopRef.current
     if (!instruction.trim() || !loop || loop.busy || runStartingRef.current) return
     runStartingRef.current = true
+    const context = nextRunContextRef.current ?? PANEL_RUN_CONTEXT
+    nextRunContextRef.current = null
+    if (runContextSwitchResets(runContextRef.current, context)) loop.reset()
+    runContextRef.current = context
+    const prep = new AbortController()
+    runPrepAbortRef.current = prep
     // Freeze the selection scope for the whole run: users go on clicking around
     // while the AI works, so a live read would retarget "this column" mid-run.
     // Released in onDone/onError, which own the rest of the run teardown.
@@ -2064,20 +2142,45 @@ export function App({
     setAiBusy(true)
     setMessage(t('appAiThinking'))
     appendChat({ role: 'assistant', text: '', tools: [], streaming: true })
+    const start = (modelInstruction: string, images?: AgentImage[]): void => {
+      if (runPrepAbortRef.current === prep) runPrepAbortRef.current = null
+      runStartingRef.current = false
+      if (prep.signal.aborted) {
+        endStoppedBeforeStart()
+        return
+      }
+      loop.run(modelInstruction, images)
+    }
     void collectImageAttachments(sentAttachments)
       .then(async (images) => {
-        const modelInstruction = await withSkillBodies(instruction, sentSkills)
-        runStartingRef.current = false
-        loop.run(modelInstruction, images)
+        start(await withSkillBodies(instruction, sentSkills), images)
       })
       .catch(async () => {
         // an unreadable image must not strand the run, nor drop the skills the user attached
-        const modelInstruction = await withSkillBodies(instruction, sentSkills).catch(
-          () => instruction,
-        )
-        runStartingRef.current = false
-        loop.run(modelInstruction)
+        start(await withSkillBodies(instruction, sentSkills).catch(() => instruction))
       })
+  }
+
+  /** The run was stopped while it was still being prepared: it never reached
+   * the loop, so nothing ran; close it the way the loop's own stop does. */
+  function endStoppedBeforeStart(): void {
+    setMessage(t('appAiStopped'))
+    patchLastAssistant((entry) => ({
+      ...entry,
+      text: t('appAiStopped'),
+      streaming: false,
+      isError: false,
+      tools: entry.tools.filter((tl) => !tl.running),
+    }))
+    setAiRunScope(undefined)
+    setAiBusy(false)
+    hostedRuns.current?.finish({ text: '', cancelled: true })
+  }
+
+  /** Stop: the run in the loop, or the one still being prepared. */
+  function stopAgentRun(): void {
+    runPrepAbortRef.current?.abort()
+    agentLoopRef.current?.cancel()
   }
 
   const mergeAttachments = (result: AttachmentAddResult | null): void => {
@@ -2112,7 +2215,7 @@ export function App({
   }
 
   function handleStopAgent(): void {
-    agentLoopRef.current?.cancel()
+    stopAgentRun()
   }
 
   /// A citation link in an AI answer ([B12](sheetnav://B12)): jump the grid to
@@ -2125,8 +2228,19 @@ export function App({
   }
 
   function handleNewChat(): void {
+    runPrepAbortRef.current?.abort()
     agentLoopRef.current?.reset()
-    hostedRuns.current?.fail('the work was interrupted')
+    // An apply the run started may still be committing: the shell hears the
+    // run ended, and the next request may start, only once it settled.
+    const applies = aiApplyPromisesRef.current
+    const hosted = hostedRuns.current?.active === true
+    if (applies.length > 0 || hosted) {
+      appliesSettlingRef.current = true
+      void Promise.allSettled(applies).then(() => {
+        appliesSettlingRef.current = false
+        if (hosted) hostedRuns.current?.fail('the work was interrupted')
+      })
+    }
     setAiRunScope(undefined)
     setAiBusy(false)
     setChat([])
@@ -2385,6 +2499,8 @@ export function App({
       redactions: () => redactionIndexRef.current ?? NO_REDACTIONS,
       proposeOperations,
       createDocument: (request) => createAiDocument({ univerRef, lazyWorkbookRef }, request),
+      // a direct run that may have changed something keeps its request
+      noteSideEffect: () => hostedRuns.current?.noteSideEffect(),
     }
   }
 
@@ -3590,20 +3706,23 @@ export function App({
                   sharedFormulaResolverFor(runtime, params.subUnitId),
                 )
         if (recorded.length === 0) return
-        setPendingEdits(journalSize(state.editJournal))
-        const contentEdited = recorded.some(
-          (entry) => entry.hasValue || entry.formula !== undefined,
-        )
-        if (contentEdited) {
-          const valueEntries = recorded.filter(
-            (entry) => entry.hasValue || entry.formula !== undefined,
-          )
-          queueChartDataSync(params.subUnitId, {
-            startRow: Math.min(...valueEntries.map((entry) => entry.row)),
-            endRow: Math.max(...valueEntries.map((entry) => entry.row)),
-            startColumn: Math.min(...valueEntries.map((entry) => entry.column)),
-            endColumn: Math.max(...valueEntries.map((entry) => entry.column)),
-          })
+        let contentBounds: CellBounds | null = null
+        for (const { hasValue, formula, row, column } of recorded) {
+          if (!hasValue && formula === undefined) continue
+          if (contentBounds) {
+            contentBounds.startRow = Math.min(contentBounds.startRow, row)
+            contentBounds.endRow = Math.max(contentBounds.endRow, row)
+            contentBounds.startColumn = Math.min(contentBounds.startColumn, column)
+            contentBounds.endColumn = Math.max(contentBounds.endColumn, column)
+          } else {
+            contentBounds = { startRow: row, endRow: row, startColumn: column, endColumn: column }
+          }
+        }
+        if (!deferCellEditNotifications(state, params.subUnitId, contentBounds)) {
+          setPendingEdits(journalSize(state.editJournal))
+          if (contentBounds) queueChartDataSync(params.subUnitId, contentBounds)
+        }
+        if (contentBounds) {
           // Sparkline values read live from the grid — re-render them too.
           if (
             state.editJournal.sparklineAdds.length > 0 ||
@@ -3619,7 +3738,7 @@ export function App({
         }
         if (
           !state.formulaMode &&
-          contentEdited &&
+          contentBounds &&
           formulaClosureStatus(
             state,
             runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId(),
@@ -3994,6 +4113,7 @@ export function App({
       window.desktopApi?.onMenuAction((action) => menuActionRef.current(action)) ??
       (() => undefined)
     // Close guard chose Save: run the journal save and report the outcome.
+    const unsubscribeDiscard = window.desktopApi?.onDiscardAiReview?.(() => discardAiRef.current())
     const unsubscribeCloseSave =
       window.desktopApi?.onCloseSaveRequest?.(() => void closeSaveRef.current()) ??
       (() => undefined)
@@ -4188,6 +4308,7 @@ export function App({
     return () => {
       unsubscribeMenu()
       unsubscribeCloseSave()
+      unsubscribeDiscard?.()
       offThemeChanged?.()
       offDocThemeChanged?.()
       offAuthorChanged?.()
@@ -4337,8 +4458,12 @@ export function App({
         : aiScope && !aiScopeDismissed
           ? { label: scopeLabel(aiScope.a1, aiScope.columns ?? null, t) }
           : undefined
+    // a direct turn is stored by the shell's chat, in its own conversation: the
+    // workbook's chat would replay it into every later run, whoever asks
     const persisted =
-      alreadyPersisted || persistChatMessage('user', instruction, undefined, sentAtts, scope)
+      alreadyPersisted ||
+      hostedRuns.current?.direct === true ||
+      persistChatMessage('user', instruction, undefined, sentAtts, scope)
     appendChat({
       role: 'user',
       text: instruction,
@@ -4453,56 +4578,17 @@ export function App({
     if (runtime) queueDemoVisualInstall(runtime)
   }
 
-  /** Default worksheet names carry no content signal, so they never name the file. */
-  const DEFAULT_SHEET_NAME_RE = /^(sheet|工作表|ワークシート|シート)\s*\d*$/i
-  const firstNamedSheet = (sheets: readonly { name: string }[]): string | undefined =>
-    sheets
-      .map((sheet) => sheet.name.trim())
-      .find((name) => name.length > 0 && !DEFAULT_SHEET_NAME_RE.test(name))
-
-  /** Waits for every plan submitted during one AI run, then persists all
-   * successful writes in one save. A canceled/failed Save As leaves both the
-   * journal and inline undo available. */
-  async function autoSaveCompletedAiRun(): Promise<void> {
+  async function settleAiRun(completed: boolean): Promise<void> {
     const applies = aiApplyPromisesRef.current
     aiApplyPromisesRef.current = []
-    if (applies.length === 0) return
-    const results = await Promise.all(applies)
-    if (!results.some(Boolean)) return
     const state = lazyWorkbookRef.current
-    if (!state || journalSize(state.editJournal) === 0) return
-    // A new workbook the reader has not saved yet is saved once after the AI
-    // run, AutoSave or not (Docs' silent first save): into the default folder
-    // under its suggested name (the name the chat asked for, else the untitled
-    // one the AI-named sheet below replaces), so the new document is a real file.
-    if (state.file.unsavedNew) {
-      await handleSave('save', 'first-save')
-    } else if (!autoSaveRef.current) {
-      // AutoSave off = the user decides when the file is written: the
-      // run's edits stay pending in the journal, so the offered Undo / ⌘Z keeps
-      // working (saving would reopen the session and reset the undo stack).
-      setMessage(t('appAiChangesNotSaved'))
-      return
-    } else {
-      // AutoSave-driven write after an AI run: silent like the interval autosave.
-      await handleSave('save', true)
-    }
-    const after = lazyWorkbookRef.current
-    if (after && journalSize(after.editJournal) === 0) {
-      // Saving reopens the sidecar session and resets Univer's undo stack.
-      patchLastAssistant(({ autoApplied: _autoApplied, ...entry }) => entry)
-      // Sheets' analog of slides' deckName: propose the first AI-named sheet as
-      // the file name. The main process no-ops unless the file still carries the
-      // shell's auto-created untitled name, so user-chosen names are never touched.
-      const candidate = firstNamedSheet(after.file.sheets)
-      if (candidate) {
-        try {
-          await window.desktopApi.autoRenameWorkbook(after.file.sessionId, candidate)
-        } catch {
-          // naming is best-effort; the save itself already succeeded
-        }
-      }
-    }
+    const mutated = runMutatedRef.current
+    const results = await Promise.all(applies)
+    if (!state || state !== lazyWorkbookRef.current || journalSize(state.editJournal) === 0) return
+    if (!mutated && !results.some(Boolean)) return
+    // Keep the current session and its undo stack, including for new workbooks.
+    holdAiChanges(state)
+    if (completed) setMessage(t('appAiChangesNotSaved'))
   }
 
   /**
@@ -4516,7 +4602,20 @@ export function App({
    * — auto-apply never bypasses the "workbook changed since preview" check.
    * When apply fails, the preview card stays up as a manual fallback.
    */
-  async function autoApplySafePlan(plan: ChangePlan): Promise<ApplyOutcome> {
+  function autoApplySafePlan(plan: ChangePlan, signal?: AbortSignal): Promise<ApplyOutcome> {
+    // Registered before the first await: the run's end (and a stop) waits for
+    // this apply from the moment it may start, not from when it got going.
+    const apply = applyPlanNow(plan, signal)
+    aiApplyPromisesRef.current.push(
+      apply.then(
+        (outcome) => outcome.ok,
+        () => false,
+      ),
+    )
+    return apply
+  }
+
+  async function applyPlanNow(plan: ChangePlan, signal?: AbortSignal): Promise<ApplyOutcome> {
     if (!(await commitActiveEditor())) {
       return { ok: false, reason: t('appApplyTxFailed') }
     }
@@ -4525,6 +4624,12 @@ export function App({
     // wait is turned away with a reason instead of failing unexplained.
     const previewBeforeWait = lazyPreviewRef.current
     await saveGateRef.current.idle()
+    // the run was stopped while the apply waited: nothing of it is committed
+    if (signal?.aborted) {
+      lazyPreviewRef.current = null
+      setPreview(null)
+      return { ok: false, reason: t('appAiStopped') }
+    }
     if (lazyPreviewRef.current !== previewBeforeWait) {
       const reason = t('appSaveWindowBlocked')
       setMessage(reason)
@@ -4540,7 +4645,7 @@ export function App({
       const undoDepthBefore = undoStackDepth(univerRef.current)
       // Lazy path reads lazyPreviewRef (a ref, already set by the caller) —
       // safe to invoke synchronously right after propose.
-      const apply = handleLazyApply(state).then((outcome) => {
+      const apply = handleLazyApply(state, signal).then((outcome) => {
         if (outcome.ok) {
           const undoSteps = Math.max(0, undoStackDepth(univerRef.current) - undoDepthBefore)
           // Patch last assistant message with inline undo button.
@@ -4559,7 +4664,6 @@ export function App({
         }
         return outcome
       })
-      aiApplyPromisesRef.current.push(apply.then((outcome) => outcome.ok))
       return apply
     }
     // Non-lazy path: apply the passed plan directly (setPreview is async, so we
@@ -4640,7 +4744,11 @@ export function App({
     }
   }
 
-  async function handleLazyApply(state: LazyWorkbookState): Promise<ApplyOutcome> {
+  async function handleLazyApply(
+    state: LazyWorkbookState,
+    /** the AI run's stop, re-checked in the queued apply up to its commit */
+    signal?: AbortSignal,
+  ): Promise<ApplyOutcome> {
     const stored = lazyPreviewRef.current
     const runtime = univerRef.current
     if (!stored || !runtime) return { ok: false, reason: t('appApplyTxFailed') }
@@ -4671,11 +4779,28 @@ export function App({
             },
       )
     }
+    const batch: { review: AiReview | null; touched: boolean } = { review: null, touched: false }
     let verified: ApplyOutcome | null = null
     const outcome = await applyChangePlan(
       stored.plan,
       opExecutorContext(runtime, workbook, state),
       {
+        ...(signal ? { signal } : {}),
+        beforeCellPass: (emptyBatch) => {
+          if (!emptyBatch || batch.touched) return
+          batch.review = AiReview.begin(
+            runtime,
+            state,
+            stored.plan,
+            aiReview.current,
+            pendingAiReview.current === state.editJournal,
+          )
+        },
+        onFirstMutation: () => {
+          batch.touched = true
+          aiReview.current = null
+          holdAiChanges(state)
+        },
         verifyBeforeApply: () => {
           if (lazyPreviewRef.current !== stored || lazyWorkbookRef.current !== state) {
             verified = { ok: false, reason: t('appApplyTxFailed') }
@@ -4698,10 +4823,14 @@ export function App({
         },
       },
     )
+    if (batch.touched && state === lazyWorkbookRef.current) {
+      aiReview.current = batch.review?.finish(runtime) ?? null
+    }
     if (outcome.ok) {
       lazyPreviewRef.current = null
       setPreview(null)
-    } else if (outcome !== verified && outcome.reason) {
+    } else if (outcome !== verified && outcome.reason && !signal?.aborted) {
+      // a stopped run's apply is not a failure to report in its answer
       reportFailure(outcome.reason)
     }
     return outcome
@@ -5586,6 +5715,9 @@ export function App({
         }
       }
     }
+    aiReview.current = null
+    pendingAiReview.current = undefined
+    setReviewHeld(state.file.restoredFromRecovery === true)
     lazyWorkbookRef.current = state
     if (!progressive) void loadRowOutlines(state, lazyWorkbookRef)
     // The cells the reader withheld, read once per open: every read tool asks
@@ -5987,11 +6119,11 @@ export function App({
 
   async function handleSave(
     mode: 'save' | 'save-as' | 'recovery',
-    quiet: boolean | 'first-save' = false,
+    quiet = false,
     explicitTarget?: { path: string; overwrite: boolean },
     defaultName?: string,
   ): Promise<SaveOutcome> {
-    // Manual and AI saves take the same gate as the timers: a recovery copy
+    // Manual saves take the same gate as the timers: a recovery copy
     // written beside a real save would outlive it as a phantom Restore prompt.
     const gate = saveGateRef.current
     if (mode === 'recovery' && gate.busy) return { ok: false }
@@ -6003,7 +6135,19 @@ export function App({
       // the gate for good; the save then says what may be missing.
       const waited = mode === 'recovery' ? null : await waitForApplies(APPLY_STALL_MS)
       if (!(await commitActiveEditor())) return { ok: false }
+      const journal = lazyWorkbookRef.current?.editJournal
+      const revision = reviewRevision.current
       const outcome = await handleSaveImpl(saveContext(), mode, quiet, explicitTarget, defaultName)
+      if (
+        outcome.ok &&
+        mode !== 'recovery' &&
+        journal &&
+        pendingAiReview.current === journal &&
+        revision === reviewRevision.current
+      ) {
+        setReviewHeld(false)
+        pendingAiReview.current = undefined
+      }
       if (!waited?.abandoned) return outcome
       // Loud even for a quiet save, like any other edit a save could not
       // keep. A batch cut before it changed anything left nothing half done.
@@ -6071,23 +6215,70 @@ export function App({
     if (!stem) return
     await handleSave('save-as', false, undefined, stem)
   }
+  discardAiRef.current = async () => {
+    const state = lazyWorkbookRef.current
+    const runtime = univerRef.current
+    const review = aiReview.current
+    const gate = saveGateRef.current
+    if (
+      !state ||
+      !runtime ||
+      !review ||
+      pendingAiReview.current !== state.editJournal ||
+      aiBusyRef.current ||
+      appliesSettlingRef.current ||
+      runStartingRef.current ||
+      editingCellRef.current ||
+      workbookOpeningRef.current ||
+      gate.busy
+    )
+      return false
+    return gate.run(async () => {
+      if (
+        editingCellRef.current ||
+        !(await review.discard(runtime, () => lazyWorkbookRef.current))
+      ) {
+        return false
+      }
+      aiReview.current = null
+      pendingAiReview.current = undefined
+      setReviewHeld(false)
+      reviewRevision.current++
+      const count = journalSize(state.editJournal)
+      setPendingEdits(count)
+      window.desktopApi.notifyPendingEdits(pendingEditsForClose(count, editingCellRef.current))
+      patchLastAssistant(({ autoApplied: _autoApplied, ...entry }) => entry)
+      setMessage('')
+      // Retain manual edits in recovery, and retire a rejected draft's copy
+      // when the file has returned to its opening state.
+      if (count || redactionsPendingSave()) {
+        await handleSaveImpl(saveContext(), 'recovery')
+      } else {
+        await window.desktopApi.resetReviewRecovery(state.file.sessionId)
+      }
+      return true
+    })
+  }
+
   closeSaveRef.current = async () => {
     if (!(await commitActiveEditor())) {
       window.desktopApi?.reportCloseSaveResult?.(false)
       return
     }
     const state = lazyWorkbookRef.current
-    if (!state || journalSize(state.editJournal) === 0) {
-      window.desktopApi?.reportCloseSaveResult?.(true)
+    if (!state) {
+      window.desktopApi?.reportCloseSaveResult?.(false)
       return
     }
+    // An unnamed workbook can already hold edits in its temporary backing
+    // file. Save must still offer a destination, even with an empty journal.
     const outcome = await handleSave('save')
-    // handleSave swallows errors into the status bar; a drained journal
-    // (fresh state after openLazyWorkbook) is the success signal — unless
-    // edits made during the save could not be kept.
     const after = lazyWorkbookRef.current
     window.desktopApi?.reportCloseSaveResult?.(
-      outcome.lateEditsLost !== true && (after === null || journalSize(after.editJournal) === 0),
+      closeSaveSucceeded(
+        outcome,
+        !!after && !after.file.unsavedNew && journalSize(after.editJournal) === 0,
+      ),
     )
   }
   function sortColumnOptions(): { label: string; colIndex: number }[] {
@@ -6621,13 +6812,20 @@ export function App({
         zoomPercent={zoomPercent}
         statusBarFuncs={statusBarFuncs}
         onToggleStatusBarFunc={toggleStatusBarStat}
-        canSave={pendingEdits > 0 || workbookFile?.unsavedNew === true}
+        canSave={
+          pendingEdits > 0 ||
+          workbookFile?.unsavedNew === true ||
+          workbookFile?.restoredFromRecovery === true
+        }
         onSave={() => void handleSave('save')}
         canSaveAs={workbookFile !== null}
         onSaveAs={() => void handleSave('save-as')}
         onNameWithAi={() => void nameWithAi()}
         onRedo={handleRedo}
         autoSave={autoSave}
+        savePausedTip={
+          autoSave && workbookFile && reviewHeld ? autoSavePausedTip[getLang()] : undefined
+        }
         onAutoSaveChange={setAutoSave}
         selectedChart={selectedChart}
         selectedShape={selectedShape}

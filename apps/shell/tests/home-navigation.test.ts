@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { defaultAiSettings } from '@genoffice/ai-provider'
+import { QUICK_SWITCHER_EMPTY_RECENTS } from '../src/renderer/src/QuickSwitcher'
+import { setChatHomeActive } from '../src/renderer/src/chat-column/chat-column-store'
 import { Home } from '../src/renderer/src/Home'
 import { LocaleProvider } from '../src/renderer/src/locale'
 import type { RecentEntry } from '../src/shared/home-api'
@@ -96,6 +98,24 @@ function selected(): string[] {
 }
 
 describe('Home sidebar navigation', () => {
+  it('refreshes recent files when returning from an editor tab', async () => {
+    const recents = vi.mocked(window.aiOffice.recents)
+    recents.mockClear()
+    await act(async () => setChatHomeActive(false))
+    expect(recents).not.toHaveBeenCalled()
+    await act(async () => setChatHomeActive(true))
+    expect(recents).toHaveBeenCalledWith({ offset: 0, limit: QUICK_SWITCHER_EMPTY_RECENTS })
+  })
+
+  it('keeps the opening line when returning to Home', async () => {
+    const heading = () => container.querySelector('h1.hero-title')?.textContent
+    const first = heading()
+    expect(first).toBe('Start with an idea.')
+    await click(nav('Recent'))
+    await click(nav('Home'))
+    expect(heading()).toBe(first)
+  })
+
   it.each(['Recent'])('shows only Home as selected after leaving %s', async (from) => {
     await click(nav(from))
     expect(selected()).toEqual([from])
@@ -127,8 +147,10 @@ describe('Home sidebar navigation', () => {
     expect(container.querySelector('.filter-pill.active')?.textContent).toBe('Docs')
     expect(container.querySelector('.content')?.textContent).toContain('brief.docx')
     expect(container.querySelector('.content')?.textContent).not.toContain('budget.xlsx')
-    expect(window.aiOffice.recents).toHaveBeenLastCalledWith(
-      expect.objectContaining({ ext: 'docx' }),
-    )
+    // The independent Home strip refreshes without the list's file filter.
+    const listCalls = vi
+      .mocked(window.aiOffice.recents)
+      .mock.calls.filter(([query]) => query?.limit !== QUICK_SWITCHER_EMPTY_RECENTS)
+    expect(listCalls.at(-1)?.[0]).toMatchObject({ ext: 'docx' })
   })
 })

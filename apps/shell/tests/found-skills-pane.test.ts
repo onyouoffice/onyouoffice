@@ -7,7 +7,12 @@ import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IntegrationsApi } from '../src/shared/integrations-api'
 import type { FoundSkill, RecommendedSkill } from '../src/shared/found-skill'
-import { FoundSkills, skillInstructions } from '../src/renderer/src/FoundSkills'
+import {
+  FoundSkills,
+  SKILL_PACKAGES_TITLE,
+  skillInstructions,
+} from '../src/renderer/src/FoundSkills'
+import { LANGS } from '@genoffice/i18n'
 import { LocaleProvider } from '../src/renderer/src/locale'
 import { strings } from '../src/renderer/src/strings'
 
@@ -128,6 +133,30 @@ function withBody(text: string): void {
 }
 
 describe('FoundSkills', () => {
+  it('embedded under the Skill library, shows a sub-heading instead of a second pane title', async () => {
+    mountApi([skill({})])
+    await act(async () => {
+      root.render(
+        createElement(
+          LocaleProvider,
+          { lang: 'en' },
+          createElement(FoundSkills, { t, embedded: true }),
+        ),
+      )
+    })
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(host.querySelector('.set-pane-title')).toBeNull()
+    expect(host.querySelector('h4.set-pane-subtitle')?.textContent).toBe('Installed skill packages')
+    expect(host.textContent).toContain('pptx-builder')
+  })
+
+  it('has the sub-heading in every locale', () => {
+    for (const lang of LANGS) expect(SKILL_PACKAGES_TITLE[lang], lang).toBeTruthy()
+  })
+
   it('renders nothing until the listing answers', async () => {
     mountApi([skill({})])
     let resolve: (v: FoundSkill[]) => void = () => {}

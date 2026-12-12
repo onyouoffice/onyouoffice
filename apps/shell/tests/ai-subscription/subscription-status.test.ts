@@ -16,46 +16,6 @@ vi.mock('node:child_process', async (load) => ({
 }))
 
 describe('subscription status', () => {
-  it('takes Claude plan details from its status command and drops other fields', async () => {
-    const run = vi.fn().mockResolvedValue({
-      code: 0,
-      output: JSON.stringify({
-        loggedIn: true,
-        authMethod: 'claude.ai',
-        apiProvider: 'firstParty',
-        subscriptionType: 'max',
-        email: 'emma.collins@example.test',
-        organization: 'private',
-      }),
-    })
-    await expect(readSubscriptionStatus('claude-plan', '/bin/claude', run)).resolves.toEqual({
-      state: 'connected',
-      plan: 'Claude Max',
-      email: 'emma.collins@example.test',
-    })
-    expect(run).toHaveBeenCalledExactlyOnceWith('/bin/claude', ['auth', 'status', '--json'])
-  })
-
-  it('reports a Claude API key or another provider as not a plan', async () => {
-    const run = vi
-      .fn()
-      .mockResolvedValueOnce({
-        code: 0,
-        output: JSON.stringify({ loggedIn: true, authMethod: 'api_key' }),
-      })
-      .mockResolvedValueOnce({
-        code: 0,
-        output: JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', apiProvider: 'bedrock' }),
-      })
-      .mockResolvedValueOnce({ code: 1, output: JSON.stringify({ loggedIn: false }) })
-      .mockResolvedValueOnce({ code: 1, output: 'unknown command' })
-    for (const expected of ['metered', 'metered', 'signed-out', 'error']) {
-      await expect(readSubscriptionStatus('claude-plan', '/bin/claude', run)).resolves.toEqual({
-        state: expected,
-      })
-    }
-  })
-
   it('distinguishes ChatGPT, signed-out, and pay-as-you-go status', async () => {
     const run = vi
       .fn()
@@ -91,15 +51,15 @@ it('uses a shell-free child process to read status and keeps the raw output insi
   })
   vi.mocked(spawn).mockReturnValueOnce(child as unknown as ReturnType<typeof spawn>)
   const env = { PATH: '/usr/bin' }
-  const result = readSubscriptionStatus('claude-plan', '/bin/claude', (file, args) =>
-    runSubscriptionProcess(file, args, new AbortController().signal, { env, stdoutOnly: true }),
+  const result = readSubscriptionStatus('codex', '/bin/codex', (file, args) =>
+    runSubscriptionProcess(file, args, new AbortController().signal, { env }),
   )
-  child.stdout.write(JSON.stringify({ loggedIn: false, organization: 'private' }))
+  child.stdout.write('Not logged in\n')
   child.emit('close', 1)
   await expect(result).resolves.toEqual({ state: 'signed-out' })
   expect(spawn).toHaveBeenCalledWith(
-    '/bin/claude',
-    ['auth', 'status', '--json'],
+    '/bin/codex',
+    ['login', 'status'],
     expect.objectContaining({ env, stdio: ['ignore', 'pipe', 'pipe'] }),
   )
   expect(vi.mocked(spawn).mock.calls[0]![2]).not.toHaveProperty('shell')

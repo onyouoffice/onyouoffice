@@ -13,7 +13,7 @@
 
 דמיינו את זה. הסוכנים שלכם ייצרו את זה.
 
-![גרסה 0.9.4 בטא](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![גרסה 0.9.5 בטא](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![רישיון AGPL-3.0 או מסחרי](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![פלטפורמות macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -33,7 +33,7 @@ Onyou Office היא חבילה משרדית חינמית בקוד פתוח למ�
 
 **צ'אט אחד לכל המסמכים.** הצ'אט נמצא במסך הבית ונפתח לצד כל מה שאתם עובדים עליו (**Show the chat** בשורת הכרטיסיות). הוא קורא את המסמכים הפתוחים, עורך אותם במקום ויוצר מסמכים חדשים. כש-**Track changes** מופעל, עריכות ב-Docs מגיעות כשינויים מסומנים בסגנון Word; ב-Sheets מתקבלות נוסחאות חיות ולא מספרים מודבקים; והשקפים נשארים ניתנים לעריכה מלאה.
 
-**הביאו את הסוכנים שאתם כבר משתמשים בהם.** חברו את Claude Code או Codex שכבר נמצאים במחשב שלכם כדי לעבוד עם המינוי שלכם ל-Claude או ל-ChatGPT, או השתמשו במפתח משלכם עבור Claude, OpenAI, Gemini ועוד רבים, כולל שרתי מודלים מקומיים. ובכיוון ההפוך, שורת הפקודה `onyouoffice` ושרת ה-MCP מאפשרים ל-Claude Code, Codex, Cursor ולסוכנים אחרים ליצור ולערוך קובצי Office אמיתיים במחשב שלכם.
+**הביאו את הסוכנים שאתם כבר משתמשים בהם.** Claude Code, Codex, Cursor וסוכנים אחרים מתחברים דרך שורת הפקודה `onyouoffice` ושרת ה-MCP כדי ליצור ולערוך קובצי Office אמיתיים במחשב שלכם. בתוך האפליקציה, הצ'אט פועל על מודלי Claude עם מפתח Anthropic API משלכם או דרך Onyou AI (בקרוב), על ה-Codex שכבר נמצא במחשב שלכם עם המינוי שלכם ל-ChatGPT, או עם מפתח משלכם עבור OpenAI, Gemini ועוד רבים, כולל שרתי מודלים מקומיים.
 
 **קובצי Office אמיתיים, מקומי קודם כול.** קבצים נפתחים, נערכים, נשמרים ומומרים במחשב שלכם, בלי חשבון. השמירה משמרת את הבייטים המקוריים: רק מה ששיניתם נכתב מחדש, כך שהמסמכים ממשיכים לעבוד ב-Word, Excel ו-PowerPoint.
 
@@ -161,7 +161,7 @@ onyouoffice open sales.xlsx                          # hand the result to the ed
 
 **אפשר להשתמש בה בלי AI?** כן. כל העורכים עובדים בלי ספק AI, והודעות הצ'אט נשלחות רק לספק שהגדרתם.
 
-**אילו ספקי AI נתמכים?** Claude Code עם מינוי Claude, Codex עם מינוי ChatGPT, מודלים מקומיים דרך Ollama או LM Studio, או מפתח משלכם עבור Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter ואחרים, וכן כל נקודת קצה שתואמת ל-OpenAI.
+**אילו ספקי AI נתמכים?** בתוך האפליקציה: מודלי Claude עם מפתח Anthropic API משלכם או דרך Onyou AI (בקרוב), Codex עם מינוי ChatGPT, מודלים מקומיים דרך Ollama או LM Studio, או מפתח משלכם עבור OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter ואחרים, וכן כל נקודת קצה שתואמת ל-OpenAI. Claude Code מתחבר בכיוון ההפוך, דרך MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **הקבצים שלי ימשיכו לעבוד ב-Microsoft Office?** כן. השמירה כותבת מחדש רק את מה ששיניתם; כל שאר חלקי הקובץ מועתקים בייט אחר בייט.
 

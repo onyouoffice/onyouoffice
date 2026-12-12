@@ -4,14 +4,10 @@ export const vi = {
   title: 'Tác nhân',
   toggle: 'Bảng tác nhân',
   close: 'Đóng bảng tác nhân',
-  agentClaude: 'Tác nhân Claude',
   agentCodex: 'Tác nhân Codex',
-  agentLabel: 'Tác nhân',
   chooseFolder: 'Chọn thư mục…',
   changeFolder: 'Đổi thư mục',
   noFolder: 'Chọn thư mục mà tác nhân sẽ làm việc.',
-  intro:
-    '{agent} chạy trên máy tính này bằng tài khoản đăng nhập của chính bạn và làm việc trong thư mục này. Tác nhân sẽ hỏi trước khi chạy lệnh hoặc thay đổi tệp.',
   introCodex:
     '{agent} chạy trên máy tính này bằng tài khoản đăng nhập của chính bạn và làm việc trong thư mục này. Tác nhân có thể thay đổi tệp trong thư mục này và sẽ hỏi trước khi chạy các lệnh không chỉ đọc.',
   placeholder: 'Yêu cầu tác nhân làm việc với các tệp trong thư mục này',

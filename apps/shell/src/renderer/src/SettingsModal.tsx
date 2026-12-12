@@ -40,6 +40,10 @@ import {
   selectCustomEndpoint,
   upsertCustomEndpoint,
   AI_CUSTOM_PROTOCOLS,
+  PROVIDER_SELECTION_NEEDED_ERROR,
+  providerSelectionNeeded,
+  withProviderPicked,
+  ANTIGRAVITY_TERMS_NOTICE,
 } from '@genoffice/ai-provider/browser'
 import type {
   AiCustomCompat,
@@ -58,10 +62,10 @@ import { useI18n } from './locale'
 import { AI_SETUP_STRINGS } from './strings-ai-setup'
 import { FIRST_RUN_STRINGS } from './strings-first-run'
 import { SubscriptionCard } from './SubscriptionCard'
+import { SUBSCRIPTION_STRINGS } from './strings-subscription'
 import { groupProviders, LOCAL_PROVIDER_OPTION } from './ai-provider-groups'
-import type { SubscriptionProvider } from '../../shared/ai-subscription-api'
+import type { SubscriptionProvider, SubscriptionStatus } from '../../shared/ai-subscription-api'
 import {
-  CLAUDE_PLAN_DEFAULT_MODEL,
   freeModelIds,
   localEndpointKind,
   modelDisplayNames,
@@ -84,7 +88,6 @@ import type {
 } from '../../shared/home-api'
 import { ProviderLogo } from './provider-logos'
 import { IntegrationsPane, skillUpdateDue } from './IntegrationsPane'
-import { FoundSkills } from './FoundSkills'
 import { CountUp, useSlidingIndicator } from './settings-fx'
 import {
   MEASUREMENT_UNITS,
@@ -241,10 +244,17 @@ export type SectionId =
   | 'aiMedia'
   | 'general'
   | 'integrations'
+  // retired: Skills live under the left-sidebar Plugins page; kept so older
+  // callers still type-check and land on AI Model instead
   | 'skills'
   | 'about'
   // only reachable while ONYOU_AI_ENABLED is on
   | 'onyouAi'
+
+/** maps a retired section id onto a live one */
+function liveSection(id: SectionId): SectionId {
+  return id === 'skills' ? 'aiModel' : id
+}
 
 const SECTIONS: readonly { id: SectionId; labelKey: StringKey }[] = [
   ...(UPSTREAM_CLOUD_ENABLED ? [{ id: 'account', labelKey: 'setSecAccount' } as const] : []),
@@ -252,7 +262,6 @@ const SECTIONS: readonly { id: SectionId; labelKey: StringKey }[] = [
   { id: 'aiMedia', labelKey: 'setSecAiMedia' },
   { id: 'general', labelKey: 'setSecGeneral' },
   { id: 'integrations', labelKey: 'setSecIntegrations' },
-  { id: 'skills', labelKey: 'setSecSkills' },
   { id: 'about', labelKey: 'setSecAbout' },
 ]
 
@@ -300,20 +309,6 @@ function SectionIcon({ id }: { id: SectionId }) {
           strokeWidth="1.3"
           strokeLinecap="round"
         />
-      </svg>
-    )
-  }
-  if (id === 'skills') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path
-          d="M3 3.5h6.5l3.5 3.5v5.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-        <path d="M9.5 3.5V7H13" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d="M5 10.5h6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
       </svg>
     )
   }
@@ -402,7 +397,8 @@ function AiModelPane({
   focusSubscription?: SubscriptionProvider | undefined
 }) {
   const { lang } = useI18n()
-  const claudeStrings = AI_SETUP_STRINGS[lang] ?? AI_SETUP_STRINGS.en
+  const setupStrings = AI_SETUP_STRINGS[lang] ?? AI_SETUP_STRINGS.en
+  const subStrings = SUBSCRIPTION_STRINGS[lang] ?? SUBSCRIPTION_STRINGS.en
   const [catalog, setCatalog] = useState<AiCatalogEntry[]>(
     () => window.aiOffice.getAiProviders?.() ?? [],
   )
@@ -413,6 +409,14 @@ function AiModelPane({
   const [testResult, setTestResult] = useState<{ ok: boolean; error?: string } | null>(null)
   /** free-typed value of the output-cap field; committed (and clamped) on blur */
   const [maxTokensDraft, setMaxTokensDraft] = useState<string | null>(null)
+  /**
+   * The Advanced row's open state as the user last left it, per provider. A
+   * provider the user has not toggled opens only when it holds a custom value.
+   */
+  const [advancedToggle, setAdvancedToggle] = useState<{
+    provider: string
+    open: boolean
+  } | null>(null)
 
   /** OpenRouter picker shows only zero-priced models */
   const [freeOnly, setFreeOnly] = useState(false)
@@ -422,25 +426,37 @@ function AiModelPane({
    * endpoint, so a saved local endpoint opens on the local face.
    */
   const [customView, setCustomView] = useState<'local' | 'custom' | null>(null)
-  const refreshCodexModels = useCallback(
-    async (cliPath = '', selectedModel = '', id: 'codex' | 'claude-plan' = 'codex') => {
-      const probe =
-        id === 'codex' ? window.aiOffice.getCodexModels : window.aiOffice.getClaudePlanModels
-      if (!probe) return
-      const live = await probe(cliPath)
-      setCatalog((current) =>
-        current.map((entry) => {
-          if (entry.id !== id) return entry
-          const models =
-            selectedModel && !live.models.includes(selectedModel)
-              ? [selectedModel, ...live.models]
-              : live.models
-          return { ...entry, models, defaultModel: live.defaultModel }
-        }),
-      )
-    },
-    [],
-  )
+  const refreshCodexModels = useCallback(async (cliPath = '', selectedModel = '') => {
+    const probe = window.aiOffice.getCodexModels
+    if (!probe) return
+    const live = await probe(cliPath)
+    setCatalog((current) =>
+      current.map((entry) => {
+        if (entry.id !== 'codex') return entry
+        const models =
+          selectedModel && !live.models.includes(selectedModel)
+            ? [selectedModel, ...live.models]
+            : live.models
+        return { ...entry, models, defaultModel: live.defaultModel }
+      }),
+    )
+  }, [])
+  /**
+   * The Google AI plan's models come with its status (agy's own probe), so the
+   * picker follows the signed-in plan without a separate model request.
+   */
+  const applyAntigravityStatus = useCallback((status: SubscriptionStatus, selectedModel = '') => {
+    if (status.state !== 'connected' || !status.models) return
+    const live = status.models
+    setCatalog((current) =>
+      current.map((entry) => {
+        if (entry.id !== 'antigravity') return entry
+        const models =
+          selectedModel && !live.includes(selectedModel) ? [selectedModel, ...live] : [...live]
+        return { ...entry, models, defaultModel: status.defaultModel ?? live[0] ?? '' }
+      }),
+    )
+  }, [])
 
   // Re-read on every outside write (composer model chip) while the form has no
   // unsaved edits; a dirty form keeps the user's draft and saves it as is.
@@ -468,17 +484,11 @@ function AiModelPane({
         setSettings(s)
         // an outside write picks the face from the saved endpoint again
         setCustomView(null)
-        // the CLIs run only for the provider in use: opening Settings must not
+        // the CLI runs only for the provider in use: opening Settings must not
         // start a program the user never chose
         const codex = s.providers.codex
         if (s.provider === 'codex' && codex) {
           void refreshCodexModels(codex.cliPath ?? '', codex.model).catch(() => undefined)
-        }
-        const claudePlan = s.providers['claude-plan']
-        if (s.provider === 'claude-plan' && claudePlan) {
-          void refreshCodexModels(claudePlan.cliPath ?? '', claudePlan.model, 'claude-plan').catch(
-            () => undefined,
-          )
         }
       })
     }
@@ -587,7 +597,7 @@ function AiModelPane({
   }
   const isGenspark = provider === 'genspark'
   const isCodex = provider === 'codex'
-  const isClaudePlan = provider === 'claude-plan'
+  const isAntigravity = provider === 'antigravity'
   const isOpenRouter = provider === 'openrouter'
   // the free filter reads the probe's pricing facts, else the `:free` suffix
   const pickerModels =
@@ -600,7 +610,11 @@ function AiModelPane({
         ]
       : (meta?.models ?? [])
   /** drives the user's own CLI: a path field instead of an API key */
-  const cliProvider = isCodex ? 'codex' : isClaudePlan ? 'claude-plan' : undefined
+  const cliProvider: SubscriptionProvider | undefined = isCodex
+    ? 'codex'
+    : isAntigravity
+      ? 'antigravity'
+      : undefined
 
   const touch = () => {
     setDirty(true)
@@ -614,7 +628,7 @@ function AiModelPane({
   /** the local face lists a model only once a local endpoint is the active one */
   const localEndpointActive = localView && Boolean(localEndpointKind(endpoint?.baseUrl))
   /** what a person reads for each model id; the id stays the value */
-  const pickerLabels = modelDisplayNames(pickerModels, claudeStrings.modelAuto)
+  const pickerLabels = modelDisplayNames(pickerModels, setupStrings.modelAuto)
   const modelLabel = (m: string, i: number) =>
     // Onyou's tier ids read as the tier names Home shows (Standard / Advanced / Best)
     (provider === 'onyou' && ONYOU_TIER_IDS.includes(m as OnyouViewTier)
@@ -626,11 +640,11 @@ function AiModelPane({
     pickerLabels[i]!
   const providerLabel = (c: { id: string; label: string }) =>
     c.id === 'codex'
-      ? claudeStrings.chatgptPlan
-      : c.id === 'claude-plan'
-        ? claudeStrings.claudePlan
+      ? setupStrings.chatgptPlan
+      : c.id === 'antigravity'
+        ? subStrings.googlePlan
         : c.id === 'openrouter'
-          ? claudeStrings.openrouterFree
+          ? setupStrings.openrouterFree
           : c.label
   const providerOption = (value: string, label: string, logo: string) => ({
     value,
@@ -652,13 +666,13 @@ function AiModelPane({
   const providerOptions = [
     ...(groups.plan.length > 0
       ? [
-          groupHeader('__group-plan', claudeStrings.groupPlan),
+          groupHeader('__group-plan', setupStrings.groupPlan),
           ...groups.plan.map((c) => providerOption(c.id, providerLabel(c), c.id)),
         ]
       : []),
-    groupHeader('__group-free', claudeStrings.groupFree),
+    groupHeader('__group-free', setupStrings.groupFree),
     ...(groups.free.local
-      ? [providerOption(LOCAL_PROVIDER_OPTION, claudeStrings.localProvider, 'custom')]
+      ? [providerOption(LOCAL_PROVIDER_OPTION, setupStrings.localProvider, 'custom')]
       : []),
     ...(groups.free.openrouter
       ? [
@@ -669,14 +683,15 @@ function AiModelPane({
           ),
         ]
       : []),
-    groupHeader('__group-key', claudeStrings.groupKey),
+    groupHeader('__group-key', setupStrings.groupKey),
     ...groups.key.map((c) => providerOption(c.id, providerLabel(c), c.id)),
   ]
   /** "On this computer": the custom provider on its local face, on a saved local endpoint if any */
   const pickLocal = () => {
     setCustomView('local')
     const local = (settings.customEndpoints ?? []).find((e) => localEndpointKind(e.baseUrl))
-    const base = provider === 'custom' ? settings : { ...settings, provider: 'custom' as const }
+    const picked = withProviderPicked(settings)
+    const base = provider === 'custom' ? picked : { ...picked, provider: 'custom' as const }
     setSettings(local ? selectCustomEndpoint(base, local.id) : base)
     // with no local endpoint yet nothing is chosen: "Use" on a detected model saves one
     if (local) touch()
@@ -774,35 +789,22 @@ function AiModelPane({
     touch()
   }
   const selectProvider = (id: AiSettings['provider']) => {
-    // cloud tools cannot be off with genspark (chat runs through gsk anyway)
-    let providers = settings.providers
-    if (id === 'claude-plan') {
-      // a stored model is what lists a CLI provider in the model chip
-      const plan = providers[id] ?? { apiKey: '', model: '', cliPath: '' }
-      if (!plan.model) {
-        providers = { ...providers, [id]: { ...plan, model: CLAUDE_PLAN_DEFAULT_MODEL } }
-      }
-      void refreshCodexModels(
-        plan.cliPath ?? '',
-        plan.model || CLAUDE_PLAN_DEFAULT_MODEL,
-        id,
-      ).catch(() => undefined)
-    }
     if (id === 'codex') {
       // picking the plan is the user's call to run codex: list its live models
-      const codex = providers.codex
+      const codex = settings.providers.codex
       void refreshCodexModels(codex?.cliPath ?? '', codex?.model ?? '').catch(() => undefined)
     }
     setSettings({
-      ...settings,
+      // the user's own pick: a pending choice after a retired provider is resolved
+      ...withProviderPicked(settings),
       provider: id,
-      providers,
+      // cloud tools cannot be off with genspark (chat runs through gsk anyway)
       ...(id === 'genspark' ? { gskToolsEnabled: true } : {}),
     })
     touch()
   }
   selectProviderRef.current = (id) => {
-    if (id !== settings.provider) selectProvider(id)
+    if (id !== settings.provider || providerSelectionNeeded(settings)) selectProvider(id)
   }
   const save = () => {
     let toSave = settings
@@ -839,10 +841,8 @@ function AiModelPane({
       .then((r) => {
         if (seq !== testSeqRef.current) return
         setTestResult(r ?? { ok: false })
-        if (r?.ok && cliProvider) {
-          void refreshCodexModels(config.cliPath ?? '', config.model, cliProvider).catch(
-            () => undefined,
-          )
+        if (r?.ok && isCodex) {
+          void refreshCodexModels(config.cliPath ?? '', config.model).catch(() => undefined)
         }
       })
       .catch((error) => {
@@ -853,6 +853,42 @@ function AiModelPane({
         if (seq === testSeqRef.current) setTesting(false)
       })
   }
+
+  const maxTokensCustom =
+    settings.maxOutputTokens !== undefined && settings.maxOutputTokens !== DEFAULT_MAX_OUTPUT_TOKENS
+  /** a custom endpoint cannot work without an address, so it stays in view */
+  const baseUrlRequired = Boolean(meta?.needsBaseUrl || endpoint)
+  /** the official API's address override, tucked under Advanced */
+  const baseUrlAdvanced = !cliProvider && !isGenspark && !localView && !baseUrlRequired
+  const hasCustomAdvanced =
+    maxTokensCustom ||
+    (cliProvider
+      ? Boolean(config.cliPath?.trim())
+      : baseUrlAdvanced && Boolean(config.baseUrl?.trim()))
+  const advancedOpen =
+    advancedToggle?.provider === provider ? advancedToggle.open : hasCustomAdvanced
+  const advancedLabel = lang === 'ko' ? '고급 설정' : 'Advanced'
+  const baseUrlField = (
+    <div className="set-field">
+      <div className="set-field-text">
+        <div className="set-field-stack">
+          <label className="set-field-label" htmlFor="set-ai-base-url">
+            {t('setAiBaseUrl')}
+          </label>
+          {!meta?.needsBaseUrl && <div className="set-field-desc">{t('setAiBaseUrlHint')}</div>}
+        </div>
+      </div>
+      <input
+        id="set-ai-base-url"
+        className="set-input"
+        type="text"
+        value={config.baseUrl ?? ''}
+        placeholder={meta?.needsBaseUrl ? 'https://…/v1' : meta?.defaultBaseUrl}
+        spellCheck={false}
+        onChange={(e) => updateConfig({ baseUrl: e.target.value.trim() })}
+      />
+    </div>
+  )
 
   return (
     <>
@@ -872,7 +908,13 @@ function AiModelPane({
                     : null
             }
           />
-          <button className="set-btn" disabled={testing} onClick={test}>
+          {/* the pane's test is a one-shot call the Google AI plan refuses; its card tests instead */}
+          <button
+            className="set-btn"
+            disabled={testing || isAntigravity}
+            title={isAntigravity ? subStrings.paneTestHint : undefined}
+            onClick={test}
+          >
             {t('setAiTest')}
           </button>
           <button className="set-btn primary" disabled={!dirty} onClick={save}>
@@ -887,18 +929,20 @@ function AiModelPane({
         </div>
         <Dropdown
           className="set-dd"
-          value={localView ? LOCAL_PROVIDER_OPTION : provider}
+          value={
+            providerSelectionNeeded(settings) ? '' : localView ? LOCAL_PROVIDER_OPTION : provider
+          }
           ariaLabel={t('setAiProvider')}
           options={providerOptions}
           onPick={(v) => {
             if (v === LOCAL_PROVIDER_OPTION) {
-              if (!localView) pickLocal()
+              if (!localView || providerSelectionNeeded(settings)) pickLocal()
               return
             }
             if (v === 'custom') {
               setCustomView('custom')
               // same provider, other face: nothing to save
-              if (provider === 'custom') return
+              if (provider === 'custom' && !providerSelectionNeeded(settings)) return
             } else {
               setCustomView(null)
             }
@@ -907,23 +951,34 @@ function AiModelPane({
         />
       </div>
       <div className="set-field-desc set-ai-note">
-        {isCodex
-          ? t('setAiCodexHint')
-          : isClaudePlan
-            ? claudeStrings.claudeHint
-            : 'Chat uses your selected provider. Set up search and media separately.'}
+        {providerSelectionNeeded(settings)
+          ? PROVIDER_SELECTION_NEEDED_ERROR
+          : isCodex
+            ? t('setAiCodexHint')
+            : isAntigravity
+              ? subStrings.antigravityHint
+              : 'Chat uses your selected provider. Set up search and media separately.'}
       </div>
       {cliProvider && (
         <SubscriptionCard
           key={cliProvider}
           provider={cliProvider}
           label={meta ? providerLabel(meta) : cliProvider}
-          onSignInChange={() =>
-            void refreshCodexModels(config.cliPath ?? '', config.model, cliProvider).catch(
-              () => undefined,
-            )
+          onSignInChange={
+            isCodex
+              ? () =>
+                  void refreshCodexModels(config.cliPath ?? '', config.model).catch(() => undefined)
+              : undefined
+          }
+          onStatus={
+            isAntigravity ? (status) => applyAntigravityStatus(status, config.model) : undefined
           }
         />
+      )}
+      {isAntigravity && (
+        <div className="set-field-desc set-ai-note" data-antigravity-terms="">
+          {ANTIGRAVITY_TERMS_NOTICE}
+        </div>
       )}
       {isOpenRouter && (
         <>
@@ -1052,32 +1107,7 @@ function AiModelPane({
           </select>
         </div>
       ) : null}
-      {cliProvider ? (
-        <div className="set-field">
-          <div className="set-field-text">
-            <div className="set-field-stack">
-              <label className="set-field-label" htmlFor="set-ai-cli-path">
-                {isClaudePlan ? claudeStrings.claudePath : t('setAiCodexPath')}
-              </label>
-              <div className="set-field-desc">{t('setAiCodexPathHint')}</div>
-            </div>
-          </div>
-          <input
-            id="set-ai-cli-path"
-            className="set-input"
-            type="text"
-            value={config.cliPath ?? ''}
-            placeholder={t('setAiCodexAutoPlaceholder')}
-            spellCheck={false}
-            autoComplete="off"
-            onChange={(e) => updateConfig({ cliPath: e.target.value.trim() })}
-            onBlur={(e) => {
-              const cliPath = e.target.value.trim()
-              void refreshCodexModels(cliPath, config.model, cliProvider).catch(() => undefined)
-            }}
-          />
-        </div>
-      ) : !isGenspark && !localView ? (
+      {!cliProvider && !isGenspark && !localView ? (
         <>
           <div className="set-field">
             <div className="set-field-text">
@@ -1099,27 +1129,7 @@ function AiModelPane({
               onChange={(e) => updateConfig({ apiKey: e.target.value.trim() })}
             />
           </div>
-          <div className="set-field">
-            <div className="set-field-text">
-              <div className="set-field-stack">
-                <label className="set-field-label" htmlFor="set-ai-base-url">
-                  {t('setAiBaseUrl')}
-                </label>
-                {!meta?.needsBaseUrl && (
-                  <div className="set-field-desc">{t('setAiBaseUrlHint')}</div>
-                )}
-              </div>
-            </div>
-            <input
-              id="set-ai-base-url"
-              className="set-input"
-              type="text"
-              value={config.baseUrl ?? ''}
-              placeholder={meta?.needsBaseUrl ? 'https://…/v1' : meta?.defaultBaseUrl}
-              spellCheck={false}
-              onChange={(e) => updateConfig({ baseUrl: e.target.value.trim() })}
-            />
-          </div>
+          {baseUrlRequired && baseUrlField}
 
           {endpoint && (
             <>
@@ -1326,27 +1336,6 @@ function AiModelPane({
           )}
         </>
       ) : null}
-      <div className="set-field">
-        <div className="set-field-text">
-          <div className="set-field-stack">
-            <label className="set-field-label" htmlFor="set-ai-max-tokens">
-              {t('setAiMaxTokens')}
-            </label>
-            <div className="set-field-desc">{t('setAiMaxTokensDesc')}</div>
-          </div>
-        </div>
-        <input
-          id="set-ai-max-tokens"
-          className="set-input"
-          type="number"
-          min={MIN_MAX_OUTPUT_TOKENS}
-          max={MAX_MAX_OUTPUT_TOKENS}
-          step={1024}
-          value={maxTokensDraft ?? String(settings.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS)}
-          onChange={(e) => setMaxTokensDraft(e.target.value)}
-          onBlur={commitMaxTokens}
-        />
-      </div>
       {UPSTREAM_CLOUD_ENABLED && (
         <div className="set-field">
           <div className="set-field-text">
@@ -1369,6 +1358,90 @@ function AiModelPane({
           />
         </div>
       )}
+      <details
+        className="set-ai-advanced"
+        key={provider}
+        open={advancedOpen}
+        onToggle={(e) => {
+          const open = (e.currentTarget as HTMLDetailsElement).open
+          if (open !== advancedOpen) setAdvancedToggle({ provider, open })
+        }}
+      >
+        <summary className="set-ai-advanced-summary">
+          <svg
+            className="set-ai-advanced-chevron"
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+          >
+            <path
+              d="M4.5 2.5 8 6l-3.5 3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {advancedLabel}
+        </summary>
+        {cliProvider ? (
+          <div className="set-field">
+            <div className="set-field-text">
+              <div className="set-field-stack">
+                <label className="set-field-label" htmlFor="set-ai-cli-path">
+                  {isAntigravity ? subStrings.agyPath : t('setAiCodexPath')}
+                </label>
+                <div className="set-field-desc">
+                  {isAntigravity ? subStrings.agyPathHint : t('setAiCodexPathHint')}
+                </div>
+              </div>
+            </div>
+            <input
+              id="set-ai-cli-path"
+              className="set-input"
+              type="text"
+              value={config.cliPath ?? ''}
+              placeholder={
+                isAntigravity ? subStrings.agyPathPlaceholder : t('setAiCodexAutoPlaceholder')
+              }
+              spellCheck={false}
+              autoComplete="off"
+              onChange={(e) => updateConfig({ cliPath: e.target.value.trim() })}
+              onBlur={(e) => {
+                // agy's models arrive with the plan card's status check
+                if (!isCodex) return
+                const cliPath = e.target.value.trim()
+                void refreshCodexModels(cliPath, config.model).catch(() => undefined)
+              }}
+            />
+          </div>
+        ) : baseUrlAdvanced ? (
+          baseUrlField
+        ) : null}
+        <div className="set-field">
+          <div className="set-field-text">
+            <div className="set-field-stack">
+              <label className="set-field-label" htmlFor="set-ai-max-tokens">
+                {t('setAiMaxTokens')}
+              </label>
+              <div className="set-field-desc">{t('setAiMaxTokensDesc')}</div>
+            </div>
+          </div>
+          <input
+            id="set-ai-max-tokens"
+            className="set-input"
+            type="number"
+            min={MIN_MAX_OUTPUT_TOKENS}
+            max={MAX_MAX_OUTPUT_TOKENS}
+            step={1024}
+            value={maxTokensDraft ?? String(settings.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS)}
+            onChange={(e) => setMaxTokensDraft(e.target.value)}
+            onBlur={commitMaxTokens}
+          />
+        </div>
+      </details>
     </>
   )
 }
@@ -1419,6 +1492,10 @@ function AiMediaPane({
   onFileSearchChange?: () => void
   focusBlock?: TestedBlock
 }) {
+  const { lang } = useI18n()
+  const advancedLabel = lang === 'ko' ? '고급 설정' : 'Advanced'
+  /** user's open/closed choice per Advanced disclosure; unset = open only when a URL is set */
+  const [advancedToggle, setAdvancedToggle] = useState<Record<string, boolean>>({})
   const [mediaCatalog] = useState<AiMediaProviderMeta[]>(
     () => window.aiOffice.getAiMediaProviders?.() ?? [],
   )
@@ -1759,27 +1836,70 @@ function AiMediaPane({
     meta: AiMediaProviderMeta,
     value: string,
     onChange: (v: string) => void,
-  ) => (
-    <div className="set-field">
-      <div className="set-field-text">
-        <div className="set-field-stack">
-          <label className="set-field-label" htmlFor={id}>
-            {t('setAiBaseUrl')}
-          </label>
-          {!meta.needsBaseUrl && <div className="set-field-desc">{t('setAiBaseUrlHint')}</div>}
+  ) => {
+    const field = (
+      <div className="set-field">
+        <div className="set-field-text">
+          <div className="set-field-stack">
+            <label className="set-field-label" htmlFor={id}>
+              {t('setAiBaseUrl')}
+            </label>
+            {!meta.needsBaseUrl && <div className="set-field-desc">{t('setAiBaseUrlHint')}</div>}
+          </div>
         </div>
+        <input
+          id={id}
+          className="set-input"
+          type="text"
+          value={value}
+          placeholder={meta.needsBaseUrl ? 'https://…/v1' : meta.defaultBaseUrl}
+          spellCheck={false}
+          onChange={(e) => {
+            // keep the disclosure open while the user clears the field
+            if (!meta.needsBaseUrl)
+              setAdvancedToggle((prev) => ({ ...prev, [`${id}:${meta.id}`]: true }))
+            onChange(e.target.value.trim())
+          }}
+        />
       </div>
-      <input
-        id={id}
-        className="set-input"
-        type="text"
-        value={value}
-        placeholder={meta.needsBaseUrl ? 'https://…/v1' : meta.defaultBaseUrl}
-        spellCheck={false}
-        onChange={(e) => onChange(e.target.value.trim())}
-      />
-    </div>
-  )
+    )
+    // a custom endpoint cannot work without its URL; official vendors default it
+    if (meta.needsBaseUrl) return field
+    const toggleKey = `${id}:${meta.id}`
+    const open = advancedToggle[toggleKey] ?? Boolean(value.trim())
+    return (
+      <details
+        className="set-ai-advanced"
+        key={toggleKey}
+        open={open}
+        onToggle={(e) => {
+          const next = (e.currentTarget as HTMLDetailsElement).open
+          if (next !== open) setAdvancedToggle((prev) => ({ ...prev, [toggleKey]: next }))
+        }}
+      >
+        <summary className="set-ai-advanced-summary">
+          <svg
+            className="set-ai-advanced-chevron"
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+          >
+            <path
+              d="M4.5 2.5 8 6l-3.5 3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {advancedLabel}
+        </summary>
+        {field}
+      </details>
+    )
+  }
 
   /** one media block: provider → model → key → base URL (key/base URL shared per vendor) */
   const mediaBlock = (cap: Exclude<Capability, 'search'>) => {
@@ -1862,7 +1982,6 @@ function AiMediaPane({
           </button>
         </div>
       </div>
-      <p className="set-pane-desc">{t('setAiMediaSub')}</p>
       <div className="set-field-desc set-ai-note">{t('setAiSharedKeyHint')}</div>
       <section>
         {subhead('search', t('setAiCapSearch'))}
@@ -2078,12 +2197,12 @@ export function SettingsModal({
   // the shell preload exposes it; absent in web previews and tests
   const [voiceBridge] = useState(getVoiceBridge)
   const [section, setSection] = useState<SectionId>(
-    target?.section ?? (UPSTREAM_CLOUD_ENABLED ? 'account' : 'general'),
+    target?.section ? liveSection(target.section) : UPSTREAM_CLOUD_ENABLED ? 'account' : 'general',
   )
   const navRef = useRef<HTMLElement | null>(null)
   const navPill = useSlidingIndicator(navRef, '.set-nav-item.active', section)
   useEffect(() => {
-    if (target) setSection(target.section)
+    if (target) setSection(liveSection(target.section))
   }, [target])
   const [theme, setTheme] = useState<UiTheme>('system')
   const [docTheme, setDocTheme] = useState<DocTheme>('follow')
@@ -2442,7 +2561,6 @@ export function SettingsModal({
             {section === 'general' && (
               <>
                 <h3 className="set-pane-title">{t('setSecGeneral')}</h3>
-                <p className="set-pane-desc">{t('setGeneralSub')}</p>
                 <h4 className="set-pane-subtitle">{t('setGrpInterface')}</h4>
                 <div className="set-field">
                   <div className="set-field-text">
@@ -2944,12 +3062,10 @@ export function SettingsModal({
             {section === 'integrations' && (
               <IntegrationsPane t={t} onStatus={(st) => onSkillUpdateDue?.(skillUpdateDue(st))} />
             )}
-            {section === 'skills' && <FoundSkills t={t} />}
             {ONYOU_AI_ENABLED && section === 'onyouAi' && <OnyouSettingsPane lang={lang} />}
             {section === 'about' && (
               <>
                 <h3 className="set-pane-title">{t('setSecAbout')}</h3>
-                <p className="set-pane-desc">{t('setAboutSub')}</p>
                 <p className="set-pane-desc">{PRODUCT_CONTACT_EMAIL}</p>
                 <Field label={t('versionLabel')} value={appVersion || '—'} />
                 {updateState && (

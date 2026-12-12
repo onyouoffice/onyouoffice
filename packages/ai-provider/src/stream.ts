@@ -5,8 +5,8 @@ import { streamGemini } from './protocols/gemini'
 import { streamOpenAiCompatible } from './protocols/openai-compatible'
 import { streamOpenAiResponses } from './protocols/openai-responses'
 import { streamCodexAppServer } from './codex-app-server'
-import { streamClaudePlan } from './claude-plan'
 import { streamOnyouRelay } from './onyou'
+import { streamAntigravityStep } from './antigravity/provider-stream'
 import type { StreamCallbacks } from './protocols/shared'
 import { getProviderAdapter, type AiProtocol } from './registry'
 import {
@@ -40,8 +40,9 @@ export async function streamForProvider(
   if (endpoint.protocol === 'codex-app-server') {
     return streamCodexAppServer(config, system, messages, tools, maxTokens, cb)
   }
-  if (endpoint.protocol === 'claude-plan') {
-    return streamClaudePlan(config, system, messages, tools, maxTokens, cb)
+  // one interactive agy turn step; tool calls go back to the caller's AgentLoop
+  if (endpoint.protocol === 'antigravity-acp') {
+    return streamAntigravityStep(config, system, messages, tools, maxTokens, cb)
   }
   // the relay clamps its own output cap; no output-cap retry (a repeat would reuse nothing billed)
   if (endpoint.protocol === 'onyou-relay') {
@@ -50,7 +51,7 @@ export async function streamForProvider(
   // A model the user declared a ceiling for outranks the caller's budget; the
   // endpoint's own 400 would otherwise cost a billed round trip.
   const cap = endpoint.maxTokens !== undefined ? Math.min(maxTokens, endpoint.maxTokens) : maxTokens
-  const protocol: Exclude<AiProtocol, 'codex-app-server' | 'claude-plan' | 'onyou-relay'> =
+  const protocol: Exclude<AiProtocol, 'codex-app-server' | 'antigravity-acp' | 'onyou-relay'> =
     endpoint.protocol
   return withOutputCapFallback(baseUrl, config.model, cap, (tokens) => {
     switch (protocol) {

@@ -41,13 +41,20 @@ function fakeApi(status: SubscriptionStatus) {
   return api
 }
 
-async function render(provider: 'claude-plan' | 'codex' = 'claude-plan') {
+async function render(
+  provider: 'codex' | 'antigravity' = 'codex',
+  onStatus?: (status: SubscriptionStatus) => void,
+) {
   await act(async () => {
     root.render(
       createElement(
         LocaleProvider,
         null,
-        createElement(SubscriptionCard, { provider, label: 'Plan' }),
+        createElement(SubscriptionCard, {
+          provider,
+          label: 'Plan',
+          ...(onStatus ? { onStatus } : {}),
+        }),
       ),
     )
     await Promise.resolve()
@@ -61,7 +68,7 @@ describe('subscription card', () => {
     fakeApi({ state: 'missing' })
     await render()
     expect(buttons()).toEqual(['Install', 'Check again'])
-    expect(host.textContent).toContain('Claude Code is not installed')
+    expect(host.textContent).toContain('Codex is not installed')
   })
 
   it('offers Sign in when signed out, and starts the browser sign-in', async () => {
@@ -79,23 +86,16 @@ describe('subscription card', () => {
     const api = fakeApi({
       state: 'connected',
       email: 'emma.collins@example.test',
-      plan: 'Claude Pro',
+      plan: 'ChatGPT Plus',
     })
     await render()
-    expect(host.textContent).toContain('Signed in as emma.collins@example.test · Claude Pro.')
+    expect(host.textContent).toContain('Signed in as emma.collins@example.test · ChatGPT Plus.')
     expect(buttons()).toEqual(['Test', 'Sign out'])
     await act(async () => {
       host.querySelectorAll('button')[1]!.click()
       await Promise.resolve()
     })
-    expect(api.subscriptionAction).toHaveBeenCalledWith('claude-plan', 'logout')
-  })
-
-  it('offers only Check again for an install that failed verification', async () => {
-    fakeApi({ state: 'unverified' })
-    await render()
-    expect(buttons()).toEqual(['Check again'])
-    expect(host.textContent).toContain('could not be verified')
+    expect(api.subscriptionAction).toHaveBeenCalledWith('codex', 'logout')
   })
 
   it('shows the running sign-in with Cancel when another card started it', async () => {
@@ -107,6 +107,51 @@ describe('subscription card', () => {
       await Promise.resolve()
     })
     expect(host.textContent).toContain('Finish signing in in your browser')
+    expect(buttons()).toEqual(['Cancel'])
+  })
+
+  it('speaks of Google Antigravity on the Google AI plan card', async () => {
+    fakeApi({ state: 'missing' })
+    await render('antigravity')
+    expect(host.textContent).toContain('Google Antigravity is not installed')
+    expect(buttons()).toEqual(['Install', 'Check again'])
+  })
+
+  it('reports a connected Google AI plan with its live models', async () => {
+    const status: SubscriptionStatus = {
+      state: 'connected',
+      plan: 'g1-pro-tier',
+      models: ['model-alpha', 'model-beta'],
+      defaultModel: 'model-beta',
+    }
+    fakeApi(status)
+    const onStatus = vi.fn()
+    await render('antigravity', onStatus)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(onStatus).toHaveBeenCalledWith(status)
+    expect(host.textContent).toContain('Signed in as g1-pro-tier.')
+    expect(buttons()).toEqual(['Test', 'Sign out'])
+  })
+
+  it('offers no reopen-the-page button while agy runs its own Google sign-in', async () => {
+    let emit: (event: { provider: 'antigravity'; stage: 'browser' }) => void = () => {}
+    const api = fakeApi({ state: 'signed-out' })
+    api.onSubscriptionEvent.mockImplementation(((handler: typeof emit) => {
+      emit = handler
+      return () => undefined
+    }) as never)
+    api.connectSubscription.mockImplementation(() => new Promise(() => undefined) as never)
+    await render('antigravity')
+    await act(async () => {
+      host.querySelector('button')!.click()
+      await Promise.resolve()
+    })
+    await act(async () => {
+      emit({ provider: 'antigravity', stage: 'browser' })
+      await Promise.resolve()
+    })
     expect(buttons()).toEqual(['Cancel'])
   })
 

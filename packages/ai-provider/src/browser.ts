@@ -14,6 +14,9 @@ export type {
 export {
   AI_PROVIDERS,
   activeProvider,
+  PROVIDER_SELECTION_NEEDED_ERROR,
+  providerSelectionNeeded,
+  withProviderPicked,
   chatProviderConfigured,
   cloudToolsEnabled,
   DEFAULT_MAX_OUTPUT_TOKENS,
@@ -40,6 +43,8 @@ export {
   resolveCustomProfile,
 } from './custom-profile'
 export type { ResolvedCustomProfile } from './custom-profile'
+/** Pure string module: never import ./antigravity/index (spawns processes) here. */
+export { ANTIGRAVITY_TERMS_NOTICE } from './antigravity/terms'
 export { endpointSupportsVision, getProviderAdapter, modelLacksVision } from './registry'
 export { thinkingShapeFor, type ThinkingEffort, type ThinkingShape } from './thinking-effort'
 export { AI_MEDIA_PROVIDERS, imageGenerationAvailable, mediaAnalysisAvailable } from './media'
@@ -64,10 +69,4 @@ export {
   ONYOU_MODELS,
   onyouTierFor,
 } from './onyou'
-export {
-  CLAUDE_PLAN_DEFAULT_MODEL,
-  CLAUDE_PLAN_MODELS,
-  modelDisplayName,
-  modelDisplayNames,
-  OPENROUTER_AUTO_MODEL,
-} from './model-names'
+export { modelDisplayName, modelDisplayNames, OPENROUTER_AUTO_MODEL } from './model-names'

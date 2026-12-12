@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FoldersSection } from './FoldersSection'
+import { PluginsSection, pluginsText, type PluginsFilter } from './PluginsSection'
 import type {
   DragEvent as ReactDragEvent,
   PointerEvent as ReactPointerEvent,
@@ -20,6 +21,15 @@ import {
   useChatColumn,
 } from './chat-column/chat-column-store'
 import { FileBadge } from './file-badge'
+import { HomeRecentStrip } from './HomeRecentStrip'
+import {
+  QUICK_SWITCHER_EMPTY_RECENTS,
+  QUICK_SWITCHER_MAX_PER_SECTION,
+  QuickSwitcher,
+  type QuickActionItem,
+  type QuickSearchHit,
+} from './QuickSwitcher'
+import { QuickLookModal, shouldTriggerQuickLook, type QuickLookEntry } from './QuickLookModal'
 import { placeFolderMenu } from './folder-menu-position'
 import type {
   AccountStatus,
@@ -56,6 +66,7 @@ import { onFilesChanged } from './file-events'
 import { FeaturedTemplates, TemplatesGallery } from './TemplatesGallery'
 import { HomeChats, SectionChevron, useCollapsedSection } from './HomeChats'
 import { homeChatsActions } from './home-chats-store'
+import { HOME_HEADLINES } from '../../shared/home-headlines'
 import { CHAT_HOME_STRINGS } from './strings-chat-home'
 import './chat-home.css'
 import { TEMPLATES_STRINGS } from './strings-templates'
@@ -78,9 +89,6 @@ declare global {
 
 /** page size of the home list; scrolling to the bottom auto-loads the next page */
 const PAGE_SIZE = 50
-
-/** Home's headline pool (CHAT_HOME_STRINGS.homeHeadlines): one line is picked at random on entry */
-const HOME_HEADLINE_COUNT = CHAT_HOME_STRINGS.en.homeHeadlines?.length ?? 1
 
 /* Formats the open-local card advertises. Too long for the card at any window
    width, so it ellipsizes and a hover ScreenTip carries the full list. Keep in
@@ -232,6 +240,17 @@ function locationLabel(path: string, roots: readonly FolderRoot[]): string {
     return splitPath(dir.slice(root.path.length)).join(' / ')
   }
   return parentDir(path)
+}
+
+/** the Quick Look card for a list row */
+function quickLookEntryOf(entry: RecentEntry): QuickLookEntry {
+  return {
+    path: entry.path,
+    name: entry.name,
+    ext: entry.ext,
+    mtimeMs: entry.mtimeMs,
+    size: entry.sizeBytes,
+  }
 }
 
 /** the folders between root and `dir` (inclusive) */
@@ -1531,6 +1550,13 @@ export function Home() {
   const [templatesMode, setTemplatesMode] = useState(false)
   /** Home › Manage folders: the folder list and which folders chats can read (FoldersSection) */
   const [projectsMode, setProjectsMode] = useState(false)
+  /** Home › Plugins: connectors and skills on one page (PluginsSection) */
+  const [pluginsMode, setPluginsMode] = useState(false)
+  /** the filter Plugins opens on, and a key that remounts it when a link asks for one */
+  const [pluginsEntry, setPluginsEntry] = useState<{ filter: PluginsFilter; seq: number }>({
+    filter: 'all',
+    seq: 0,
+  })
   const [filter, setFilter] = useState('all')
   // ── Starred groups (named buckets the Starred view can filter on) ──
   // groups that currently have at least one starred file (drives the pills)
@@ -1560,7 +1586,8 @@ export function Home() {
   )
   const searchInputRef = useRef<HTMLInputElement>(null)
   // Home's one conversation: shown here, or in the chat column beside documents
-  const chatInColumn = chatPlacement(useChatColumn()) === 'column'
+  const chatLayout = useChatColumn()
+  const chatInColumn = chatPlacement(chatLayout) === 'column'
   const chatSlotRef = useRef<HTMLDivElement>(null)
   useAdoptChatHost(chatSlotRef, !chatInColumn)
   // IME composition: wait for the committed text instead of searching each keystroke
@@ -1575,6 +1602,39 @@ export function Home() {
   // actions cell (… button + menu) of the row whose menu is open — the dismissal guard root
   const rowMenuWrapRef = useRef<HTMLSpanElement>(null)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  /** the latest recent documents for Home's strip and the quick switcher, apart from the paged list */
+  const [homeRecents, setHomeRecents] = useState<RecentEntry[]>([])
+  const loadHomeRecents = useCallback(() => {
+    void window.aiOffice
+      .recents({ offset: 0, limit: QUICK_SWITCHER_EMPTY_RECENTS })
+      .then((page) => setHomeRecents(page.entries.filter((e) => !e.missing)))
+      .catch(() => setHomeRecents([]))
+  }, [])
+  /** the quick switcher's workspace search: the same index as Home's search box */
+  const searchQuickSwitcher = useCallback(async (query: string): Promise<QuickSearchHit[]> => {
+    const page = await window.aiOffice.searchFiles({
+      q: query,
+      limit: QUICK_SWITCHER_MAX_PER_SECTION,
+    })
+    return page.hits
+      .filter((hit) => !hit.missing)
+      .map((hit) => {
+        const snippet = hit.snippet
+          ?.map((part) => part.text)
+          .join('')
+          .trim()
+        return {
+          path: hit.path,
+          name: hit.name,
+          ext: hit.ext,
+          ...(snippet ? { snippet } : {}),
+        }
+      })
+  }, [])
+  /** Cmd+K (Ctrl+K off macOS): the quick switcher over files and commands */
+  const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false)
+  /** Space on a file in Recent or a folder: the Quick Look card for it */
+  const [quickLookEntry, setQuickLookEntry] = useState<QuickLookEntry | null>(null)
   /** the row a Shift-click range starts from: the last row checked or Cmd/Ctrl-clicked */
   const selectAnchorRef = useRef<string | null>(null)
   const [renaming, setRenaming] = useState<{ path: string; value: string } | null>(null)
@@ -1594,9 +1654,6 @@ export function Home() {
     const name = on ? (s?.email ?? '').split('@')[0] : ''
     setAccountName(name ? name[0].toUpperCase() + name.slice(1) : '')
   }, [])
-  // the index, not the line, so a language switch shows the same headline translated
-  const [headlineIndex] = useState(() => Math.floor(Math.random() * HOME_HEADLINE_COUNT))
-
   // ── Folder tree state ──
   // the default save folder first, then the folders the user added; `root` is the default one
   const [roots, setRoots] = useState<FolderRoot[]>([])
@@ -1753,6 +1810,7 @@ export function Home() {
   const refresh = () => {
     reloadRef.current(true)
     loadRoot()
+    loadHomeRecents()
     invalidateFolders([...listings.keys()])
   }
   const refreshRef = useRef(refresh)
@@ -1822,6 +1880,31 @@ export function Home() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing) return
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k') {
+        return
+      }
+      // typing in the chat column beside a document: Home is not on screen
+      if (!chatColumnState().homeActive) return
+      // another modal dialog (settings, a confirm) keeps the keyboard; Quick Look gives way
+      const otherDialog = document.querySelector(
+        '[role="dialog"][aria-modal="true"]:not([data-testid="quick-switcher-modal"]):not([data-testid="quick-look-modal"])',
+      )
+      if (otherDialog) return
+      event.preventDefault()
+      setQuickLookEntry(null)
+      setQuickSwitcherOpen((open) => !open)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  useEffect(() => {
+    if (homeMode && chatLayout.homeActive) loadHomeRecents()
+  }, [homeMode, chatLayout.homeActive, loadHomeRecents])
 
   useEffect(() => {
     const onFocus = () => refreshRef.current()
@@ -1982,28 +2065,116 @@ export function Home() {
   const folderAllSelected =
     folderFiles.length > 0 && folderSelectedPaths.length === folderFiles.length
 
-  /** Home's Templates gallery (TemplatesGallery): its own view, like Ask AI */
-  const openTemplates = () => {
-    setTemplatesMode(true)
-    setProjectsMode(false)
+  // ── Quick Look (Space): the file list on screen, when the content area shows one ──
+  const quickLookList: readonly RecentEntry[] | null =
+    selectedFolder && rootOf(selectedFolder, roots)?.readable
+      ? folderFiles
+      : !homeMode && !templatesMode && !pluginsMode && !projectsMode && !cloudMode && !searchActive
+        ? entries
+        : null
+  const quickLookState = useRef({ list: quickLookList, selected })
+  quickLookState.current = { list: quickLookList, selected }
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.repeat) return
+      // a row's checkbox stands for its row: Space previews instead of toggling it
+      const raw = event.target
+      const target =
+        raw instanceof HTMLInputElement && raw.classList.contains('row-check')
+          ? raw.closest('[data-quick-look-path]')
+          : raw
+      const trigger = shouldTriggerQuickLook({
+        key: event.key,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        target,
+      })
+      if (!trigger) return
+      if (!chatColumnState().homeActive) return
+      const { list, selected: picked } = quickLookState.current
+      if (!list || list.length === 0) return
+      // the focused row first, else the one selected file
+      const focused =
+        target instanceof Element
+          ? target.closest('[data-quick-look-path]')?.getAttribute('data-quick-look-path')
+          : null
+      let file = focused ? list.find((e) => e.path === focused) : undefined
+      if (!file) {
+        const chosen = list.filter((e) => picked.has(e.path))
+        if (chosen.length === 1) file = chosen[0]
+      }
+      if (!file || file.missing) return
+      event.preventDefault()
+      event.stopPropagation()
+      setQuickLookEntry(quickLookEntryOf(file))
+    }
+    // capture: runs before a focused checkbox or row reacts to Space
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [])
+
+  /** ArrowUp / ArrowDown inside Quick Look: the neighbouring file of the list behind it */
+  const stepQuickLook = (delta: -1 | 1) => {
+    const cur = quickLookEntry
+    const files = (quickLookList ?? []).filter((e) => !e.missing)
+    if (!cur || files.length === 0) return
+    const at = files.findIndex((e) => e.path === cur.path)
+    if (at < 0) return
+    const next = files[Math.min(files.length - 1, Math.max(0, at + delta))]
+    if (!next || next.path === cur.path) return
+    setQuickLookEntry(quickLookEntryOf(next))
+    // a single selection follows along, so Space after closing reopens the file last seen
+    if (selected.size === 1 && selected.has(cur.path)) {
+      selectAnchorRef.current = next.path
+      setSelected(new Set([next.path]))
+    }
+  }
+
+  /**
+   * Every view of the content area off, the selection and menus closed: each
+   * way into a view starts here and turns on only its own flag, so two views
+   * are never on at once.
+   */
+  const leaveViews = () => {
     setHomeMode(false)
-    setSelectedFolder(null)
+    setTemplatesMode(false)
+    setProjectsMode(false)
+    setPluginsMode(false)
     setCloudMode(false)
+    setSelectedFolder(null)
     setSelected(new Set())
     setRowMenu(null)
+  }
+
+  /** Home's Templates gallery (TemplatesGallery): its own view, like Ask AI */
+  const openTemplates = () => {
+    leaveViews()
+    setTemplatesMode(true)
   }
   const templatesText = TEMPLATES_STRINGS[lang] ?? TEMPLATES_STRINGS.en
 
   /** Home's Projects view: its own page, like Templates */
   const openProjects = () => {
+    leaveViews()
     setProjectsMode(true)
-    setTemplatesMode(false)
-    setHomeMode(false)
-    setSelectedFolder(null)
-    setCloudMode(false)
-    setSelected(new Set())
-    setRowMenu(null)
   }
+  /** Home › Plugins: connectors and skills; a link may ask for one filter */
+  const openPlugins = (filter?: PluginsFilter) => {
+    leaveViews()
+    setPluginsMode(true)
+    // a link remounts the page on its filter; the nav item opens it on All next time it mounts
+    setPluginsEntry((cur) =>
+      filter
+        ? { filter, seq: cur.seq + 1 }
+        : cur.filter === 'all'
+          ? cur
+          : { ...cur, filter: 'all' },
+    )
+  }
+  const pluginsLabel = pluginsText(lang).title
   const projectsText = PROJECTS_LABELS[lang] ?? PROJECTS_LABELS.en
   const projectsAvailable = projectsBridge() !== null
   const splitText = splitStrings(lang)
@@ -2041,25 +2212,16 @@ export function Home() {
   }
 
   const openHome = () => {
+    leaveViews()
     setHomeMode(true)
-    setTemplatesMode(false)
-    setProjectsMode(false)
-    setSelectedFolder(null)
-    setCloudMode(false)
-    setSelected(new Set())
-    setRowMenu(null)
   }
   const chatHomeText = CHAT_HOME_STRINGS[lang] ?? CHAT_HOME_STRINGS.en
+  const line = HOME_HEADLINES[window.aiOffice.homeHeadlineIndex] ?? HOME_HEADLINES[0]
+  const headline = lang === 'ko' ? line.ko : line.en
 
   const changeView = (next: 'recent' | 'starred') => {
+    leaveViews()
     setView(next)
-    setSelectedFolder(null)
-    setCloudMode(false)
-    setHomeMode(false)
-    setTemplatesMode(false)
-    setProjectsMode(false)
-    setSelected(new Set())
-    setRowMenu(null)
     setGroupFilter(null)
   }
 
@@ -2076,13 +2238,8 @@ export function Home() {
   }
 
   const selectFolder = (dir: string) => {
+    leaveViews()
     setSelectedFolder(dir)
-    setCloudMode(false)
-    setHomeMode(false)
-    setTemplatesMode(false)
-    setProjectsMode(false)
-    setSelected(new Set())
-    setRowMenu(null)
     setFolderMenu(null)
   }
 
@@ -2237,7 +2394,8 @@ export function Home() {
       const rebase = (p: string) =>
         p === pending.path || isUnder(pending.path, p) ? renamed + p.slice(pending.path.length) : p
       setExpanded((prev) => new Set([...prev].map(rebase)))
-      if (selectedFolder) setSelectedFolder(rebase(selectedFolder))
+      // functional: a view opened while the rename ran (cur null) stays open
+      setSelectedFolder((cur) => (cur ? rebase(cur) : cur))
     }
     refresh()
   }
@@ -2247,9 +2405,7 @@ export function Home() {
     setConfirmDeleteFolder(null)
     if (!dir) return
     await window.aiOffice.deleteFolder(dir)
-    if (selectedFolder && (selectedFolder === dir || isUnder(dir, selectedFolder))) {
-      setSelectedFolder(dirOf(dir))
-    }
+    setSelectedFolder((cur) => (cur && (cur === dir || isUnder(dir, cur)) ? dirOf(dir) : cur))
     refresh()
   }
 
@@ -2264,13 +2420,14 @@ export function Home() {
     setConflict(null)
     setSelected(new Set())
     const result = await window.aiOffice.movePaths(paths, targetDir, policy)
-    if (result.moved.length > 0 && selectedFolder) {
-      // a moved folder that held the selection drags the selection along
-      for (const { from, to } of result.moved) {
-        if (selectedFolder === from || isUnder(from, selectedFolder)) {
-          setSelectedFolder(to + selectedFolder.slice(from.length))
-        }
-      }
+    if (result.moved.length > 0) {
+      // a moved folder that held the selection drags the selection along; a
+      // view opened while the move ran (cur null) stays open
+      setSelectedFolder((cur) => {
+        if (!cur) return cur
+        const hit = result.moved.find(({ from }) => cur === from || isUnder(from, cur))
+        return hit ? hit.to + cur.slice(hit.from.length) : cur
+      })
     }
     refresh()
     if (result.failed.length > 0) window.alert(result.failed[0].error)
@@ -2421,6 +2578,73 @@ export function Home() {
     )
   }
 
+  const QUICK_CREATE_ORDER = ['docx', 'xlsx', 'pptx', 'pdf', 'md', 'html']
+
+  // ── Quick switcher (Cmd+K): recent files, workspace search and these commands ──
+  const quickActions: QuickActionItem[] = [
+    ...NEW_ITEMS.map((item) => ({
+      id: `new-${item.ext}`,
+      label: item.title,
+      hint: item.sub,
+      ext: item.ext,
+      onRun: () => void item.action(),
+    })),
+    { id: 'open-file', label: t('openFile'), onRun: () => void window.aiOffice.browse() },
+    { id: 'plugins', label: pluginsLabel, onRun: () => openPlugins() },
+    {
+      id: 'settings',
+      label: t('settings'),
+      onRun: () => setSettingsRequest({ section: 'general' }),
+    },
+  ]
+
+  function renderHomeQuickCreate() {
+    const items = QUICK_CREATE_ORDER.map((ext) => NEW_ITEMS.find((i) => i.ext === ext)).filter(
+      (i): i is (typeof NEW_ITEMS)[number] => i !== undefined,
+    )
+    return (
+      <div className="home-quick-create" data-testid="home-quick-create">
+        <div className="home-quick-head">
+          <span className="home-quick-label">
+            {chatHomeText.quickCreate ?? (lang === 'ko' ? '바로 만들기' : t('secQuickStart'))}
+          </span>
+          <button
+            type="button"
+            className="home-quick-open"
+            data-testid="home-quick-open-file"
+            onClick={() => void window.aiOffice.browse()}
+            data-tip={OPEN_LOCAL_EXTENSIONS}
+          >
+            <FolderIcon size={14} />
+            <span>{t('openFile')}</span>
+          </button>
+        </div>
+        <div className="home-quick-grid">
+          {items.map((item) => (
+            <button
+              key={item.ext}
+              type="button"
+              className="home-quick-tile"
+              data-testid={`home-quick-${item.ext}`}
+              onClick={() => void item.action()}
+            >
+              <FileBadge ext={item.ext} size={26} />
+              <span className="home-quick-tile-title">{item.title}</span>
+            </button>
+          ))}
+        </div>
+        <HomeRecentStrip
+          entries={homeRecents}
+          onOpenPath={(path) => void window.aiOffice.openPath(path)}
+          onSeeAll={() => changeView('recent')}
+          formatTime={(ms) => formatModified(ms, i18n)}
+          locationOf={(path) => locationLabel(path, roots)}
+          lang={lang}
+        />
+      </div>
+    )
+  }
+
   // ── Sidebar folder tree ──
 
   const addFolderRoot = () => {
@@ -2432,7 +2656,7 @@ export function Home() {
   /** the folder leaves the list only; whatever it held on disk stays where it is */
   const removeFolderRoot = (path: string) => {
     setFolderMenu(null)
-    if (selectedFolder && isUnder(path, selectedFolder)) setSelectedFolder(null)
+    setSelectedFolder((cur) => (cur && (cur === path || isUnder(path, cur)) ? null : cur))
     setExpanded((prev) => new Set([...prev].filter((dir) => !isUnder(path, dir))))
     // a folder that is on for chats is turned off first, or it would rejoin the list
     void (async () => {
@@ -2793,6 +3017,7 @@ export function Home() {
           className={`recent-item${entry.missing ? ' missing' : ''}`}
           role="button"
           tabIndex={0}
+          data-quick-look-path={entry.path}
           draggable={!isRenaming && !entry.missing}
           onDragStart={(e) => onRowDragStart(e, dragPathsFor(entry.path, context))}
           onClick={(event) => {
@@ -3466,13 +3691,6 @@ export function Home() {
     )
   }
 
-  /** Home's headline: one line from the pool, picked when Home mounts */
-  function renderGreeting() {
-    const pool = chatHomeText.homeHeadlines ?? CHAT_HOME_STRINGS.en.homeHeadlines ?? []
-    const text = pool[headlineIndex % Math.max(pool.length, 1)] ?? ''
-    return <h1 className="hero-title hero-one">{text}</h1>
-  }
-
   function renderGlobalContent() {
     return (
       <main className="content">
@@ -3634,10 +3852,12 @@ export function Home() {
         ? 'home'
         : templatesMode
           ? 'templates'
-          : projectsMode
-            ? 'projects'
-            : // Starred only is a filter of the Recent list
-              'recent'
+          : pluginsMode
+            ? 'plugins'
+            : projectsMode
+              ? 'projects'
+              : // Starred only is a filter of the Recent list
+                'recent'
       : null
 
   const onSidebarResizeStart = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -3679,6 +3899,29 @@ export function Home() {
           <img className="logo-lockup logo-lockup-dark" src={logoLockupDark} alt={PRODUCT_NAME} />
         </div>
         <nav className="sidebar-nav">
+          <button
+            type="button"
+            className="nav-item sidebar-quick-switcher-btn"
+            data-testid="sidebar-quick-switcher-btn"
+            aria-haspopup="dialog"
+            aria-keyshortcuts={IS_MAC_HOME ? 'Meta+K' : 'Control+K'}
+            onClick={() => {
+              setQuickLookEntry(null)
+              setQuickSwitcherOpen(true)
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.6" stroke="currentColor" strokeWidth="1.3" />
+              <path
+                d="m10.4 10.4 3.4 3.4"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="nav-label">{lang === 'ko' ? '검색' : 'Search'}</span>
+            <kbd className="sidebar-quick-switcher-kbd">{IS_MAC_HOME ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
           <button
             className={`nav-item${activeNav === 'home' ? ' active' : ''}`}
             aria-current={activeNav === 'home' ? 'page' : undefined}
@@ -3736,6 +3979,28 @@ export function Home() {
               <span className="nav-label">{templatesText.nav}</span>
             </button>
           )}
+          <button
+            className={`nav-item${activeNav === 'plugins' ? ' active' : ''}`}
+            aria-current={activeNav === 'plugins' ? 'page' : undefined}
+            onClick={() => openPlugins()}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <g stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
+                <rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1.1" />
+                <rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1.1" />
+                <rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1.1" />
+                <rect
+                  x="9.6"
+                  y="2.6"
+                  width="4"
+                  height="4"
+                  rx="0.9"
+                  transform="rotate(45 11.6 4.6)"
+                />
+              </g>
+            </svg>
+            <span className="nav-label">{pluginsLabel}</span>
+          </button>
           {projectsAvailable && (
             <button
               className={`nav-item${activeNav === 'projects' ? ' active' : ''}`}
@@ -3757,13 +4022,8 @@ export function Home() {
             <button
               className={`nav-item${cloudMode && !selectedFolder ? ' active' : ''}`}
               onClick={() => {
+                leaveViews()
                 setCloudMode(true)
-                setHomeMode(false)
-                setTemplatesMode(false)
-                setProjectsMode(false)
-                setSelectedFolder(null)
-                setSelected(new Set())
-                setRowMenu(null)
               }}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -3824,8 +4084,8 @@ export function Home() {
             column={chatInColumn}
             onThreadTitle={setChatColumnTitle}
             home={{
-              hero: renderGreeting(),
-              suggestions: chatHomeText.suggestions ?? CHAT_HOME_STRINGS.en.suggestions,
+              hero: <h1 className="hero-title hero-one">{headline}</h1>,
+              quickCreate: renderHomeQuickCreate(),
               setup: <AiSetupBanner onSetUp={openAiModelSettings} />,
               below: (
                 <>
@@ -3834,6 +4094,7 @@ export function Home() {
                   )}
                 </>
               ),
+              onShowHome: openHome,
               onSetUpAi: openAiModelSettings,
               // the same conversation goes on beside the documents it opened
               onDocumentsOpened: () => openChatColumn({ focus: true }),
@@ -3846,9 +4107,23 @@ export function Home() {
         renderFolderContent()
       ) : templatesMode ? (
         <TemplatesGallery />
+      ) : pluginsMode ? (
+        <main className="content">
+          <PluginsSection
+            key={pluginsEntry.seq}
+            lang={lang}
+            initialFilter={pluginsEntry.filter}
+            onRootsChanged={loadRoot}
+            onOpenIntegrations={() => setSettingsRequest({ section: 'integrations' })}
+          />
+        </main>
       ) : projectsMode ? (
         <main className="content">
-          <FoldersSection lang={lang} onRootsChanged={loadRoot} />
+          <FoldersSection
+            lang={lang}
+            onRootsChanged={loadRoot}
+            onOpenConnectors={() => openPlugins('connectors')}
+          />
         </main>
       ) : homeMode ? null : cloudMode ? (
         <CloudProjectsView />
@@ -3967,6 +4242,29 @@ export function Home() {
           onPick={(dir) => void doMove(movePicker, dir, 'ask')}
         />
       )}
+
+      <QuickSwitcher
+        open={quickSwitcherOpen}
+        onClose={() => setQuickSwitcherOpen(false)}
+        recentEntries={homeRecents}
+        onOpenPath={(path) => void window.aiOffice.openPath(path)}
+        onSearchFiles={
+          typeof window.aiOffice.searchFiles === 'function' ? searchQuickSwitcher : undefined
+        }
+        quickActions={quickActions}
+        lang={lang}
+      />
+
+      <QuickLookModal
+        entry={quickLookEntry}
+        onClose={() => setQuickLookEntry(null)}
+        onOpenInEditor={(path) => {
+          setQuickLookEntry(null)
+          void window.aiOffice.openPath(path)
+        }}
+        onStep={stepQuickLook}
+        lang={lang}
+      />
 
       {groupPicker && (
         <GroupPicker

@@ -1,5 +1,5 @@
-import { statSync } from 'node:fs'
-import { copyFile, mkdir, writeFile } from 'node:fs/promises'
+import { existsSync, realpathSync, statSync } from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
 import {
   basename,
   delimiter,
@@ -14,6 +14,7 @@ import {
 import { parseArgs, type ParsedArgs } from '@genoffice/cli/args'
 import type { CliRunRequest, CliRunResult, CliStagedFile } from '@genoffice/agent-core'
 import type { CliRunner } from './mcp/cli-runner'
+import { isExcludedName } from './onyou-projects'
 
 /**
  * The home screen's Ask AI running the bundled `genoffice` CLI. The renderer
@@ -21,13 +22,12 @@ import type { CliRunner } from './mcp/cli-runner'
  * may run and where it may touch the disk:
  *
  * - only document commands — no `open`, `mcp`, `skill`, `install-cli`;
- * - no `--force`; `apply` / `replace` without `--out` (an in-place edit) only
- *   for a file inside the output directory, and a copy of the original goes
- *   to the work directory first — a starred source elsewhere is never
- *   rewritten;
+ * - no `--force`; edits require a new output even inside the save folder.
  * - reads and writes confined by GENOFFICE_ALLOWED_ROOTS to the conversation's
- *   work directory, the save folder, and the folders of the starred files and
- *   of the files attached to the conversation;
+ *   work directory and the save folder; the starred files and the files
+ *   attached to the conversation are readable one by one through
+ *   GENOFFICE_ALLOWED_FILES — never their folders, so a sibling file the user
+ *   did not hand over stays out of reach, and never for writing;
  * - staged files land inside the work directory only (relative, no `..`).
  */
 
@@ -106,7 +106,7 @@ const BOOLEAN_FLAGS = new Set([
  * and a flag followed by another flag all read the way the CLI will read them.
  * An apply with no positional at all is refused rather than guessed.
  */
-export function inPlaceTarget(args: readonly string[]): string | null {
+export function inPlaceTarget(args: readonly string[], cwd = process.cwd()): string | null {
   const sub = args[1]
   if (sub !== 'apply' && sub !== 'replace') return null
   let parsed: ParsedArgs
@@ -115,11 +115,14 @@ export function inPlaceTarget(args: readonly string[]): string | null {
   } catch (err) {
     throw new HomeCliError(err instanceof Error ? err.message : String(err))
   }
-  if (parsed.flags.out !== undefined || parsed.flags.help !== undefined) return null
+  if (parsed.flags.help !== undefined) return null
   const target = parsed.positionals[0]
   if (target === undefined) {
     throw new HomeCliError(`${args[0]} ${sub} needs the file to edit as an argument`)
   }
+  const out = parsed.flags.out
+  if (typeof out === 'string' && out.trim() && resolve(cwd, out) !== resolve(cwd, target))
+    return null
   return target
 }
 
@@ -170,13 +173,13 @@ export interface HomeCliDeps {
   workRoot: () => string
   /** finished documents go here */
   outDir: () => string
-  /** the starred files: their folders become readable roots */
+  /** the starred files: each one (not its folder) becomes readable */
   sourcePaths: () => readonly string[]
   recordRecent: (path: string) => void
 }
 
 export interface HomeCliRunRequest extends CliRunRequest {
-  /** files the user attached to the conversation; their folders become readable roots */
+  /** files the user attached to the conversation; each one (not its folder) becomes readable */
   sources?: string[]
 }
 
@@ -204,11 +207,89 @@ export function homeCliContext(deps: HomeCliDeps, sessionId: string): HomeCliCon
   return { workDir: join(deps.workRoot(), validateSessionId(sessionId)), outDir: deps.outDir() }
 }
 
-/** PATH-style GENOFFICE_ALLOWED_ROOTS for one run */
-export function allowedRootsFor(ctx: HomeCliContext, sourcePaths: readonly string[]): string {
-  const roots = new Set<string>([resolve(ctx.workDir), resolve(ctx.outDir)])
-  for (const path of sourcePaths) roots.add(resolve(dirname(path)))
-  return [...roots].join(delimiter)
+/** PATH-style GENOFFICE_ALLOWED_ROOTS for one run: the work directory and the save folder only */
+export function allowedRootsFor(ctx: HomeCliContext): string {
+  return [...new Set<string>([resolve(ctx.workDir), resolve(ctx.outDir)])].join(delimiter)
+}
+
+/** on-disk spelling of an existing path (the CLI's exact-file rule); the resolved spelling when it cannot be read */
+function realOrResolved(path: string): string {
+  try {
+    return realpathSync.native(resolve(path))
+  } catch {
+    return resolve(path)
+  }
+}
+
+/**
+ * PATH-style GENOFFICE_ALLOWED_FILES for one run: the exact files (realpaths,
+ * de-duplicated) the CLI may read on top of the roots. A file's folder is
+ * never granted, so its siblings stay unreadable.
+ */
+export function allowedFilesFor(sourcePaths: readonly string[]): string {
+  const files = new Set<string>()
+  for (const path of sourcePaths) {
+    if (!isAbsolute(path) || path.includes(delimiter)) continue
+    files.add(realOrResolved(path))
+  }
+  return [...files].join(delimiter)
+}
+
+const MAX_DROP_PATHS = 64
+/** a dotfile / dot-folder or a name that looks like a key or a credential (the Projects exclude rules) */
+const isSecretName = (name: string): boolean => isExcludedName(name, false)
+
+export interface InternalDropScope {
+  recent: readonly string[]
+  starred: readonly string[]
+  /** the folder tree's roots (save folder + added folders) */
+  roots: readonly string[]
+}
+
+/**
+ * The paths of an in-app drag (Home's file list / folder tree onto a chat or
+ * an editor) that the dropping view may read: absolute paths of existing
+ * regular files that are a recent or starred file, or that sit inside one of
+ * the folder roots with no hidden or secret-looking segment on the way. The
+ * check runs on the realpath, so a symlink cannot smuggle a file in. Returns
+ * the accepted paths as given (resolved), de-duplicated.
+ */
+export function validateInternalDrop(raw: unknown, scope: InternalDropScope): string[] {
+  if (!Array.isArray(raw)) return []
+  const exact = new Set<string>()
+  for (const p of [...scope.recent, ...scope.starred]) {
+    if (typeof p !== 'string' || !isAbsolute(p)) continue
+    exact.add(resolve(p))
+    exact.add(realOrResolved(p))
+  }
+  const roots = scope.roots
+    .filter((r) => typeof r === 'string' && isAbsolute(r))
+    .map((r) => (existsSync(r) ? realOrResolved(r) : null))
+    .filter((r): r is string => r !== null)
+  const out = new Set<string>()
+  for (const item of raw.slice(0, MAX_DROP_PATHS)) {
+    if (typeof item !== 'string' || !isAbsolute(item) || item.includes('\0')) continue
+    const given = resolve(item)
+    let real: string
+    try {
+      real = realpathSync.native(given)
+      if (!statSync(real).isFile()) continue
+    } catch {
+      continue
+    }
+    if (isSecretName(basename(given)) || isSecretName(basename(real))) continue
+    // a recent or starred file inside a dot-folder (~/.ssh, ~/.aws) is still refused
+    const hidden = (p: string) => p.split(sep).some((seg) => seg.startsWith('.'))
+    if (hidden(given) || hidden(real)) continue
+    const listed = exact.has(given) || exact.has(real)
+    const underRoot = roots.some((root) => {
+      if (!isInside(root, real)) return false
+      const rel = relative(root, real)
+      return rel !== '' && rel.split(sep).every((seg) => !isSecretName(seg))
+    })
+    if (listed || underRoot) out.add(given)
+  }
+  return [...out]
 }
 
 function clip(text: string): string {
@@ -224,6 +305,9 @@ export async function runHomeCli(
 ): Promise<CliRunResult> {
   const ctx = homeCliContext(deps, sessionId)
   const args = validateHomeCliArgs(request.args)
+  if (inPlaceTarget(args, ctx.workDir) !== null) {
+    throw new HomeCliError('Preserve the original file. Use --out with a new file name.')
+  }
   const files = validateStagedFiles(request.files)
   await mkdir(ctx.workDir, { recursive: true })
   for (const file of files) {
@@ -231,24 +315,11 @@ export async function runHomeCli(
     await mkdir(dirname(path), { recursive: true })
     await writeFile(path, file.content, 'utf8')
   }
-  const inPlace = inPlaceTarget(args)
-  if (inPlace) {
-    const target = resolve(ctx.workDir, inPlace)
-    if (!isInside(ctx.outDir, target)) {
-      throw new HomeCliError(
-        `${args[0]} ${args[1]} rewrites ${inPlace} in place; that is only allowed inside the output directory — add --out <path under the output directory>`,
-      )
-    }
-    const backupDir = join(ctx.workDir, '.backup')
-    await mkdir(backupDir, { recursive: true })
-    await copyFile(target, join(backupDir, `${Date.now()}-${basename(target)}`)).catch(() => {
-      throw new HomeCliError(`${inPlace} does not exist`)
-    })
-  }
   const outcome = await deps.runner().run(args, {
     cwd: ctx.workDir,
     env: {
-      GENOFFICE_ALLOWED_ROOTS: allowedRootsFor(ctx, [
+      GENOFFICE_ALLOWED_ROOTS: allowedRootsFor(ctx),
+      GENOFFICE_ALLOWED_FILES: allowedFilesFor([
         ...deps.sourcePaths(),
         ...validateSources(request.sources),
       ]),

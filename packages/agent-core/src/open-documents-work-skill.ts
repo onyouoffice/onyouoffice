@@ -70,6 +70,11 @@ export interface WorkTaskResult {
   /** stopped before it finished (the user stopped the chat, or a timeout) */
   cancelled?: boolean
   timedOut?: boolean
+  /**
+   * Direct runs only: the editor AI handed the request back before changing
+   * anything (it needs more than its own document); `error` holds its reason.
+   */
+  handBack?: boolean
 }
 
 export interface WorkRenameRequest {

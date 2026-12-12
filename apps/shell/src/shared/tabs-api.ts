@@ -6,6 +6,10 @@ export type TabKind = 'home' | 'docs' | 'sheets' | 'slides' | 'pdf' | 'markdown'
 /** a tab that holds a document — every kind except the Home screen and the in-app manual */
 export type DocumentTabKind = Exclude<TabKind, 'home' | 'help'>
 
+export function supportsAiDiscard(kind: TabKind): boolean {
+  return kind === 'docs' || kind === 'sheets' || kind === 'slides'
+}
+
 /** one open tab in the top tab strip; Home is always id 'home' and not closable */
 export interface TabSummary {
   id: string
@@ -23,6 +27,8 @@ export interface TabSummary {
   split?: 'left' | 'right'
   /** opened or created by Home's chat (its conversation id): its column comes back beside the tab */
   chat?: string
+  /** Follow a file link back to its conversation without implying a new AI edit. */
+  linkedChat?: string
   /** a chat tab whose file is a temporary one the user never saved to */
   scratch?: boolean
 }
@@ -44,6 +50,10 @@ export interface OpenDocumentTab {
 
 export interface TabsApi {
   list(): Promise<TabSummary[]>
+  linkEdited(ids: string[], chat: string): Promise<void>
+  reviewDirty(ids: string[]): Promise<string[]>
+  reviewDiscard(id: string): Promise<boolean>
+  reviewSave(id: string): Promise<void>
   activate(id: string): Promise<void>
   close(id: string): Promise<void>
   /**
@@ -142,7 +152,7 @@ export interface TabsApi {
    * Home's chat reopening a past conversation's two documents. False when
    * either cannot be split (Home, a slide show, a closed tab).
    */
-  splitPair?(leftId: string, rightId: string): Promise<boolean>
+  splitPair?(leftId: string, rightId: string, focusLeft?: boolean): Promise<boolean>
   /** close the waiting right half; the document grows back to full width */
   closeEmptySide(): Promise<void>
   /**
@@ -167,6 +177,10 @@ export interface TabsApi {
 
 export const TABS_CHANNELS = {
   list: 'tabs:list',
+  linkEdited: 'tabs:link-edited',
+  reviewDirty: 'tabs:review-dirty',
+  reviewSave: 'tabs:review-save',
+  reviewDiscard: 'tabs:review-discard',
   activate: 'tabs:activate',
   close: 'tabs:close',
   showMenu: 'tabs:show-menu',

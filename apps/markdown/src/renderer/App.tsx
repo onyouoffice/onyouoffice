@@ -11,6 +11,7 @@ import {
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
   useAutoSavePref,
+  autoSavePausedTip,
   useAiSidebarEnabled,
   useInitialPrompt,
   useAiHosted,
@@ -190,6 +191,13 @@ export default function App() {
   const editQueueRef = useRef(editQueue)
   editQueueRef.current = editQueue
   const queueSeqRef = useRef(0)
+  // Blur can run before React commits the first streamed draft.
+  const reviewRef = useRef(false)
+  const [reviewPending, setReviewPending] = useState(false)
+  const requireReview = useCallback((pending: boolean) => {
+    reviewRef.current = pending
+    setReviewPending(pending)
+  }, [])
   const [autoSave, setAutoSave] = useAutoSavePref('mdapp.autoSave', window.markdownApi)
   const [showFind, setShowFind] = useState(false)
   const [findFocus, setFindFocus] = useState<FindFocusRequest>({ field: 'find', nonce: 0 })
@@ -545,55 +553,59 @@ export default function App() {
    * holds it, with the file's own BOM and line endings restored — no markdown
    * serialization, no image extraction, no trailing-newline fixups.
    */
-  const doSaveSource = useCallback(async (mode: SaveMode): Promise<boolean> => {
-    if (statusRef.current !== 'ready' || savingRef.current) return false
-    if (diskNoticeRef.current && !overwriteRef.current) {
-      // the user has not chosen between the two versions yet; autosave must not pick for them
-      setDiskNotice('conflict')
-      return false
-    }
-    savingRef.current = true
-    setSaveState('saving')
-    const textAtSave = sourceTextRef.current
-    try {
-      const written = writeSourceText(textAtSave, sourceFormatRef.current)
-      const result = await window.markdownApi.save({
-        text: written,
-        imageSources: [],
-        mode,
-        overwrite: overwriteRef.current,
-      })
-      if (result.ok && 'path' in result) {
-        diskTextRef.current = written
-        overwriteRef.current = false
-        setDiskNotice(null)
-        // an edit that landed mid-write is still unsaved
-        const unchanged = sourceTextRef.current === textAtSave
-        setFilePath(result.path)
-        if (unchanged) {
-          dirtyRef.current = false
-          setDirty(false)
-          window.markdownApi.setDirty(false)
-          setSaveState('saved')
-        } else {
-          dirtyRef.current = true
-          setDirty(true)
-          window.markdownApi.setDirty(true)
-          setSaveState('idle')
-        }
-        return true
+  const doSaveSource = useCallback(
+    async (mode: SaveMode): Promise<boolean> => {
+      if (statusRef.current !== 'ready' || savingRef.current) return false
+      if (diskNoticeRef.current && !overwriteRef.current) {
+        // the user has not chosen between the two versions yet; autosave must not pick for them
+        setDiskNotice('conflict')
+        return false
       }
-      if (!result.ok && result.conflict) setDiskNotice('conflict')
-      setSaveState(result.ok ? 'idle' : 'failed')
-      return false
-    } catch (err) {
-      console.error('[markdown] save failed:', err)
-      setSaveState('failed')
-      return false
-    } finally {
-      savingRef.current = false
-    }
-  }, [])
+      savingRef.current = true
+      setSaveState('saving')
+      const textAtSave = sourceTextRef.current
+      try {
+        const written = writeSourceText(textAtSave, sourceFormatRef.current)
+        const result = await window.markdownApi.save({
+          text: written,
+          imageSources: [],
+          mode,
+          overwrite: overwriteRef.current,
+        })
+        if (result.ok && 'path' in result) {
+          diskTextRef.current = written
+          overwriteRef.current = false
+          setDiskNotice(null)
+          // an edit that landed mid-write is still unsaved
+          const unchanged = sourceTextRef.current === textAtSave
+          setFilePath(result.path)
+          if (unchanged) {
+            requireReview(false)
+            dirtyRef.current = false
+            setDirty(false)
+            window.markdownApi.setDirty(false)
+            setSaveState('saved')
+          } else {
+            dirtyRef.current = true
+            setDirty(true)
+            window.markdownApi.setDirty(true)
+            setSaveState('idle')
+          }
+          return true
+        }
+        if (!result.ok && result.conflict) setDiskNotice('conflict')
+        setSaveState(result.ok ? 'idle' : 'failed')
+        return false
+      } catch (err) {
+        console.error('[markdown] save failed:', err)
+        setSaveState('failed')
+        return false
+      } finally {
+        savingRef.current = false
+      }
+    },
+    [requireReview],
+  )
 
   /** The exact text a save would write right now; null before the document is ready. */
   const currentFileText = useCallback((): string | null => {
@@ -779,6 +791,7 @@ export default function App() {
           setImageBaseDir(dirOf(result.path))
           setFilePath(result.path)
           if (unchanged) {
+            requireReview(false)
             dirtyRef.current = false
             setDirty(false)
             window.markdownApi.setDirty(false)
@@ -803,7 +816,7 @@ export default function App() {
         savingRef.current = false
       }
     },
-    [flushSource, sourceMode, doSaveSource],
+    [flushSource, sourceMode, doSaveSource, requireReview],
   )
 
   /** another program wrote the file: swap the text in, keep caret and scroll, leave undo history alone */
@@ -831,12 +844,13 @@ export default function App() {
       requestAnimationFrame(() => {
         if (scrollRef.current) scrollRef.current.scrollTop = scrollTop
       })
+      requireReview(false)
       dirtyRef.current = false
       setDirty(false)
       window.markdownApi.setDirty(false)
       setSaveState('idle')
     },
-    [loadFromPath],
+    [loadFromPath, requireReview],
   )
 
   const reloadNow = useCallback(async () => {
@@ -1244,6 +1258,7 @@ export default function App() {
   useEffect(() => {
     if (!autoSave || !filePath) return
     const tick = () => {
+      if (reviewRef.current) return
       if (!dirtyRef.current) return
       if (editorRef.current?.view.composing) return // don't interrupt IME input
       void doSave('save')
@@ -1345,11 +1360,14 @@ export default function App() {
       sourceMapRef.current = buildSourceMap(current, current.state.doc, snapshot.body)
       markDirty()
     },
+    onWriting: () => {
+      if (reviewRef.current) return
+      requireReview(true)
+      return () => requireReview(false)
+    },
     onRunDone: (mutated) => {
-      // AI wrote into a never-saved document → name it from the content and save silently
-      if (!mutated || filePathRef.current || !editorRef.current) return
-      const name = deriveAutoFileName(editorRef.current)
-      if (name) void doSave('save', name)
+      if (!mutated) return
+      requireReview(true)
     },
   }
 
@@ -1397,6 +1415,7 @@ export default function App() {
         onNameWithAi={() => void nameWithAi()}
         onFind={() => openFind(false)}
         autoSave={autoSave}
+        pausedTip={autoSave && reviewPending ? autoSavePausedTip[lang] : undefined}
         onToggleAutoSave={setAutoSave}
         imageEnabled={Boolean(filePath)}
         mdTheme={mdTheme}

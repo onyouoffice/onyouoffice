@@ -13,6 +13,8 @@ import {
 } from '@genoffice/i18n'
 import { execSync } from 'node:child_process'
 import {
+  accessSync,
+  constants as fsConstants,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -23,10 +25,10 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { nextHeadline } from '../shared/home-headlines'
 import type { SubscriptionProvider } from '../shared/ai-subscription-api'
 import { registerSubscriptionIpc } from './ai-subscription/subscription-ipc'
-import { SUBSCRIPTION_STRINGS } from '../renderer/src/strings-subscription'
-import { basename, dirname, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { homedir, tmpdir, userInfo } from 'node:os'
 import {
@@ -38,6 +40,7 @@ import {
   ipcMain,
   nativeImage,
   nativeTheme,
+  safeStorage,
   screen,
   session,
   shell,
@@ -132,6 +135,9 @@ import { OPEN_DOCUMENTS_FILE, clearOpenDocuments, publishOpenDocuments } from '.
 import {
   consumeLastSessionPlan,
   LAST_SESSION_DOCUMENTS_KEY,
+  LAST_SESSION_CHATS_KEY,
+  sessionChatLinks,
+  readSessionChatLinks,
   LAST_SESSION_RESTORE_IN_FLIGHT_KEY,
   LAST_SESSION_RESTORE_FAILURES_KEY,
   RESTORE_LAST_SESSION_KEY,
@@ -148,6 +154,10 @@ import { controlHandler } from './control-handlers'
 import { installCliLinkBestEffort } from './cli-link'
 import { createDefaultAppService, execFileRunner } from './default-app'
 import { registerIntegrationsIpc } from './integrations-ipc'
+import { registerSkillsIpc } from './skills-ipc'
+import { registerWebReadIpc } from './web-read-ipc'
+import { registerCloudDriveIpc } from './cloud-drive-ipc'
+import { registerOssCatalogIpc } from './oss-catalog-ipc'
 import { agentComposerFocused, registerAgentPanelIpc } from './agent-panel/agent-panel-ipc'
 import { makeUserCliRunner, registerUserSkillsIpc } from './user-cli'
 import { registerVoiceIpc } from './voice/voice-ipc'
@@ -397,7 +407,7 @@ import {
 } from '@genoffice/ui/dictation-shortcut'
 import { CHAT_COLUMN_BRIDGE_CHANNELS } from '@genoffice/ui/chat-column-bridge'
 import type { TabKind } from '../shared/tabs-api'
-import { TABS_CHANNELS } from '../shared/tabs-api'
+import { supportsAiDiscard, TABS_CHANNELS } from '../shared/tabs-api'
 import { parseSideOpenRequest, type SideNewKind } from '../shared/split-side'
 import { showErrorDialog } from './error-dialog'
 import { startRendererWatchdog } from './renderer-watchdog'
@@ -452,14 +462,16 @@ import {
   searchKnowledgeBase,
 } from './knowledge-base'
 import { registerOnyouProjectsIpc } from './onyou-projects-ipc'
+import { projectRealRoot, readActiveProjectId, readProjects } from './onyou-projects'
 import { registerOnyouAi } from './onyou-ai'
 import { createFileViaCli } from './mcp/headless-cli'
-import { homeCliContext, runHomeCli, type HomeCliDeps } from './home-cli'
+import { homeCliContext, runHomeCli, validateInternalDrop, type HomeCliDeps } from './home-cli'
 import { sanitizeFileBase } from './mcp/tools/document-tools'
 import { runHeadlessExport, type HeadlessExporters } from './headless-export'
 import { TabManager } from './tab-manager'
 import { tabMenuTemplate, type TabMenuActions, isProgramFile } from './tab-menu'
 import { FEEDBACK_MENU_IDS, feedbackMenuItems, type FeedbackSystemInfo } from './feedback'
+import { discardAiChanges } from './discard-ai'
 import { runTabDocumentAction, type TabDocumentAction } from './tab-document-actions'
 import { duplicateDocumentFile } from './tab-duplicate'
 import { closeTabsInOrder, createRecentlyClosedTracker } from './tab-lifecycle'
@@ -522,7 +534,11 @@ import {
   isInsideDir,
   type DocumentReaders,
 } from './document-work'
-import { DOCUMENT_WORK_CHANNELS, HOSTED_RUN_CHANNELS } from '../shared/document-work-api'
+import {
+  DOCUMENT_WORK_CHANNELS,
+  HOSTED_RUN_CHANNELS,
+  type WorkProgress,
+} from '../shared/document-work-api'
 
 /**
  * GenOffice unified shell: ONE Electron app, ONE BrowserWindow, hosting the
@@ -567,6 +583,11 @@ if (!app.isPackaged) {
 const headlessArgv = parseHeadlessExportArgv(process.argv)
 if (headlessArgv.kind !== 'none') {
   setHeadlessMode(true)
+  app.dock?.hide()
+}
+// QA/preview runs on another display: never activate the app or leave a fullscreen Space.
+const NO_FOCUS_LAUNCH = process.env.GENOFFICE_NO_FOCUS === '1'
+if (headlessArgv.kind === 'none' && (process.env.GENOFFICE_HIDE_DOCK === '1' || NO_FOCUS_LAUNCH)) {
   app.dock?.hide()
 }
 
@@ -4709,6 +4730,21 @@ function refreshTitleBarOverlay(): void {
   shellWindow.setTitleBarOverlay(tabStripOverlay(nativeTheme.shouldUseDarkColors, currentUiScale))
 }
 
+// All windows and renderer reloads in one app launch share one line.
+let launchHeadline: number | undefined
+function homeHeadlineIndex(): number {
+  if (launchHeadline !== undefined) return launchHeadline
+  const path = APP_SETTINGS_PATH()
+  const order = nextHeadline(readAppSettings(path).homeHeadlineOrder)
+  launchHeadline = order[0] ?? 0
+  try {
+    writeAppSetting(path, 'homeHeadlineOrder', order)
+  } catch {
+    // A read-only profile must still open.
+  }
+  return launchHeadline
+}
+
 function createShellWindow(): void {
   // Last session's geometry, when a display can still show it (issue #2049).
   // A saved position on an unplugged monitor falls back to the default
@@ -4718,6 +4754,7 @@ function createShellWindow(): void {
     screen.getAllDisplays().map((display) => display.workArea),
   )
   const win = new BrowserWindow({
+    ...(NO_FOCUS_LAUNCH ? { show: false } : {}),
     width: restored?.width ?? SHELL_WINDOW_DEFAULT_WIDTH,
     height: restored?.height ?? SHELL_WINDOW_DEFAULT_HEIGHT,
     // x/y only when a saved position survived validation; omitting them keeps
@@ -4748,6 +4785,7 @@ function createShellWindow(): void {
         }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
+      additionalArguments: [`--home-headline=${homeHeadlineIndex()}`],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -4757,6 +4795,7 @@ function createShellWindow(): void {
   // reopens maximized instead of as a screen-sized ordinary window
   if (restored?.maximized) win.maximize()
   shellWindow = win
+  if (NO_FOCUS_LAUNCH) win.once('ready-to-show', () => !win.isDestroyed() && win.showInactive())
   nativeTheme.on('updated', refreshTitleBarOverlay)
   win.once('closed', () => nativeTheme.off('updated', refreshTitleBarOverlay))
   // editor views keep their pre-paint background in step with the theme
@@ -4812,8 +4851,8 @@ function createShellWindow(): void {
   const persister = createSessionDocumentsPersister({
     delayMs: SESSION_DOCUMENTS_SAVE_DELAY_MS,
     snapshot: () => sessionDocumentsSnapshot(manager),
-    write: (paths) =>
-      writeAppSettings(APP_SETTINGS_PATH(), { [LAST_SESSION_DOCUMENTS_KEY]: paths }),
+    metadata: (paths) => sessionChatLinks(paths, manager.list()),
+    write: (paths) => writeAppSettings(APP_SETTINGS_PATH(), sessionPatch(manager, paths)),
   })
   sessionPersister = persister
   manager.setClosedListener((closed) => recentlyClosed.push(closed))
@@ -4877,6 +4916,10 @@ function createShellWindow(): void {
   // A detached docs/sheets window can outlive the shell window; its hooks must
   // then reach the live tab manager (recreating the shell), never this closure's.
   setDocsShellHooks({
+    closeCancelledImport: (contentsId, path) => {
+      const id = tabManager?.tabIdForWebContents(contentsId)
+      if (id && tabManager?.findDocsTabByPath(path) === id) void tabManager.closeTab(id)
+    },
     openTab: (openPath, options) => ensureTabManager().openDocsTab(openPath, options),
     openAiDocTab: (content) =>
       ensureTabManager().openDocsTab(undefined, { newBlank: true, aiContent: content }),
@@ -5033,7 +5076,7 @@ function createShellWindow(): void {
       if (restoreLastSessionEnabled(readAppSettings(APP_SETTINGS_PATH()))) {
         try {
           writeAppSettings(APP_SETTINGS_PATH(), {
-            [LAST_SESSION_DOCUMENTS_KEY]: sessionDocumentsOf(manager),
+            ...sessionPatch(manager, sessionDocumentsOf(manager)),
           })
         } catch (err) {
           console.warn('[shell] could not save the session documents:', err)
@@ -5662,7 +5705,8 @@ function editorLoaded(kind: string, wcId: number, signal?: AbortSignal): Promise
 function installDocumentWork(readers: DocumentReaders): void {
   const work = createDocumentWork({
     tabs: () => tabManager?.list() ?? [],
-    openDocuments: async () => (tabManager ? await tabManager.openDocuments() : []),
+    openDocuments: async (mode) =>
+      tabManager ? await tabManager.openDocuments(undefined, mode) : [],
     webContentsId: (tabId) => {
       const wc = tabManager?.webContentsForTab(tabId)
       return wc && !wc.isDestroyed() ? wc.id : undefined
@@ -5676,9 +5720,9 @@ function installDocumentWork(readers: DocumentReaders): void {
     !!shellWindow && !shellWindow.isDestroyed() && sender === shellWindow.webContents
   /** in-flight ask calls by the renderer's call id, so the chat's stop reaches them */
   const calls = new Map<string, AbortController>()
-  ipcMain.handle(DOCUMENT_WORK_CHANNELS.list, (event) => {
+  ipcMain.handle(DOCUMENT_WORK_CHANNELS.list, (event, mode: unknown) => {
     if (!fromShell(event.sender)) throw new Error('not allowed')
-    return work.list()
+    return work.list(mode === 'routing' ? 'routing' : 'full')
   })
   ipcMain.handle(DOCUMENT_WORK_CHANNELS.read, (event, request: unknown) => {
     if (!fromShell(event.sender)) throw new Error('not allowed')
@@ -5700,7 +5744,23 @@ function installDocumentWork(readers: DocumentReaders): void {
         ? body.turnId.slice(0, 100)
         : onyouAi?.ledger.latestTurn(event.sender.id)
     try {
-      return await work.ask(body.tasks, controller.signal, turnId)
+      return await work.ask(body.tasks, controller.signal, turnId, {
+        direct: body.direct === true,
+        creation: body.creation === true,
+        ...(body.direct === true && typeof body.thread === 'string' && body.thread
+          ? { thread: body.thread.slice(0, 100) }
+          : {}),
+        // a direct answer streams into the chat as the editor writes it
+        ...((body.direct === true || body.reportSettled === true) && callId
+          ? {
+              onProgress: (progress: WorkProgress) => {
+                if (!event.sender.isDestroyed()) {
+                  event.sender.send(DOCUMENT_WORK_CHANNELS.progress, { callId, progress })
+                }
+              },
+            }
+          : {}),
+      })
     } finally {
       if (callId && calls.get(callId) === controller) calls.delete(callId)
     }
@@ -5756,6 +5816,70 @@ function isScratchPath(path: string): boolean {
     // keep the plain spelling
   }
   return isInsideDir(path, temp) || isInsideDir(path, real)
+}
+
+/**
+ * The active project's folder when one is selected (consented, present, a
+ * writable folder on the folder list): where Home chat's new documents land.
+ * Null when no project is active or its folder cannot take a new file.
+ */
+function activeProjectWriteDir(): string | null {
+  try {
+    const entry = activeProjectEntry()
+    if (!entry) return null
+    const real = projectRealRoot(entry)
+    accessSync(real, fsConstants.W_OK)
+    return insideAnyRoot(entry.path) ? entry.path : null
+  } catch {
+    return null
+  }
+}
+
+/** the active, consented project (Projects); undefined when none is selected */
+function activeProjectEntry(): ReturnType<typeof readProjects>[number] | undefined {
+  const settings = readAppSettings(APP_SETTINGS_PATH())
+  const list = readProjects(settings)
+  const id = readActiveProjectId(settings, list)
+  return id ? list.find((p) => p.id === id) : undefined
+}
+
+/** whether `real` (a realpath) sits strictly inside the directory `realRoot` (a realpath) */
+function isStrictlyInsideReal(realRoot: string, real: string): boolean {
+  const rel = relative(realRoot, real)
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)
+}
+
+/**
+ * The starred files Home chat's CLI may read. With no active project, every
+ * starred file (as before). With an active project, only the starred files
+ * whose realpath lies inside the project folder's realpath: a project chat
+ * never reaches the user's unrelated starred files. A project that is active
+ * but unavailable (unplugged, moved) grants none. Files the user attaches to
+ * the conversation are passed separately and are not affected.
+ */
+function homeCliStarredSources(): string[] {
+  const starred = readStarredFiles()
+  let entry: ReturnType<typeof activeProjectEntry>
+  try {
+    entry = activeProjectEntry()
+  } catch {
+    // unreadable settings: fail closed, no starred files
+    return []
+  }
+  if (!entry) return starred
+  let realRoot: string
+  try {
+    realRoot = projectRealRoot(entry)
+  } catch {
+    return []
+  }
+  return starred.filter((path) => {
+    try {
+      return isStrictlyInsideReal(realRoot, realpathSync.native(path))
+    } catch {
+      return false
+    }
+  })
 }
 
 /** a new tab of `kind` whose AI panel runs `prompt` once ready; its tab id, or undefined */
@@ -5973,8 +6097,8 @@ function registerHomeIpc(): void {
     ensureFileIndexer()?.refreshIfStale(60_000)
     const starred = readStarredFiles()
     const hits = searchKnowledgeBase(
-      (qq, pool) =>
-        store.search(qq, { limit: pool }).hits.map((h) => ({
+      (qq, limit, allowedPaths) =>
+        store.search(qq, { limit, allowedPaths }).hits.map((h) => ({
           path: h.path,
           name: h.name,
           ext: h.ext,
@@ -6059,7 +6183,8 @@ function registerHomeIpc(): void {
     runner: bundledCliRunner,
     workRoot: () => join(app.getPath('userData'), 'ask-ai-work'),
     outDir: defaultSaveDir,
-    sourcePaths: readStarredFiles,
+    // scoped to the active project folder when one is selected (realpath containment)
+    sourcePaths: homeCliStarredSources,
     recordRecent: recordRecentFile,
   }
   ipcMain.handle('kb:cli-context', (_event, sessionId: unknown): unknown =>
@@ -6155,14 +6280,23 @@ function registerHomeIpc(): void {
     if (typeof path === 'string') toggleStarredFile(path)
   })
 
-  ipcMain.handle(HOME_CHANNELS.openPath, (event, path: unknown) => {
+  ipcMain.handle(HOME_CHANNELS.openPath, (event, path: unknown, chatId: unknown) => {
     if (typeof path !== 'string' || !path || path.length > 4096) return
     // renderer-facing open channel: only paths the home UI can show (see rendererMayOpenPath)
     if (!rendererMayOpenPath(event.sender.id, path)) return
     // no grant here: opening is its own authority, and a grant to the calling
     // view would let any view read anything beside a folder root or a recent
     // through files:read without ever opening it
-    openDocumentPath(path)
+    const opened = openDocumentPath(path)
+    if (
+      opened &&
+      typeof chatId === 'string' &&
+      chatId &&
+      event.sender === shellWindow?.webContents
+    ) {
+      const tab = tabManager?.list().find((t) => t.active && t.filePath === path)
+      if (tab) tabManager?.linkChatDocument(tab.id, chatId)
+    }
     fileIndexer?.refresh()
   })
 
@@ -6241,26 +6375,76 @@ function registerHomeIpc(): void {
     },
   )
 
-  // Home chat (Ask's open_documents tool): one or two new documents written by
-  // their editors' AIs from the chat's brief; two of them side by side, or one
-  // beside the document on screen
-  ipcMain.handle(OPEN_DOCUMENTS_CHANNEL, (event, request: unknown, chatId: unknown) => {
-    // only Home's chat opens documents with a brief for their editors' AIs
-    if (!shellWindow || shellWindow.isDestroyed() || event.sender !== shellWindow.webContents) {
+  // In-app drag (a Home file row or tree entry onto a chat or editor): the
+  // shell's own window grants itself read access to exactly the dropped files
+  // it can legitimately show — never their folders, never hidden or secret names
+  ipcMain.handle(HOME_CHANNELS.grantInternalDrop, (event, raw: unknown): string[] => {
+    if (
+      !shellWindow ||
+      shellWindow.isDestroyed() ||
+      event.sender !== shellWindow.webContents ||
+      event.senderFrame !== event.sender.mainFrame
+    ) {
       throw new Error('not allowed')
     }
-    return openDocuments(request, {
-      openWithPrompt: async (kind, prompt, stem) => {
-        const tabId = await newTabWithPrompt(kind, prompt, undefined, stem)
-        // the chat's own documents bring its column back when shown again
-        if (tabId) tabManager?.markChatTab(tabId, typeof chatId === 'string' ? chatId : '')
-        return tabId
-      },
-      splitPair: splitDocsForChat,
-      // the document on screen (the focused half of a split): the new one opens beside it
-      besideAnchorId: () => tabManager?.activeSplittableId(),
+    const granted = validateInternalDrop(raw, {
+      recent: readRecentFiles(),
+      starred: readStarredFiles(),
+      roots: folderRootPaths(),
     })
+    if (granted.length > 0) sharedPathGrants().grant(event.sender.id, granted)
+    return granted
   })
+
+  // Home chat (Ask's open_documents tool): up to three new documents written by
+  // their editors' AIs from the chat's brief; two of them side by side, or one
+  // beside the document on screen
+  ipcMain.handle(
+    OPEN_DOCUMENTS_CHANNEL,
+    async (event, request: unknown, chatId: unknown, mode: unknown) => {
+      // only Home's chat opens documents with a brief for their editors' AIs
+      if (!shellWindow || shellWindow.isDestroyed() || event.sender !== shellWindow.webContents) {
+        throw new Error('not allowed')
+      }
+      // the active project folder (Projects) is where the chat's documents land
+      const projectDir = activeProjectWriteDir()
+      // Tracked creation sends each brief straight to the new tabs via
+      // workAsk so completion and partial failures reach the originating chat.
+      const prepared: (string | null)[] = []
+      const result = await openDocuments(request, {
+        openWithPrompt: async (kind, prompt, stem) => {
+          if (mode === 'prepare') {
+            const index = prepared.push(null) - 1
+            rememberPendingDir(PENDING_DIR_KIND[kind], projectDir ? { dir: projectDir } : undefined)
+            const id = await NEW_TAB_FOR_KIND[kind](stem)
+            if (id) {
+              prepared[index] = id
+              tabManager?.markChatTab(
+                id,
+                typeof chatId === 'string' ? chatId : '',
+                stem ? stem + '.' + kind : undefined,
+              )
+            }
+            return id
+          }
+          const tabId = await newTabWithPrompt(
+            kind,
+            prompt,
+            projectDir ? { dir: projectDir } : undefined,
+            stem,
+          )
+          // the chat's own documents bring its column back when shown again
+          if (tabId) tabManager?.markChatTab(tabId, typeof chatId === 'string' ? chatId : '')
+          return tabId
+        },
+        splitPair: (left, right) =>
+          tabManager?.hasRoomForChatPair() === true && splitDocsForChat(left, right),
+        // the document on screen (the focused half of a split): the new one opens beside it
+        besideAnchorId: () => tabManager?.activeSplittableId(),
+      })
+      return mode === 'prepare' ? { ...result, prepared } : result
+    },
+  )
   ipcMain.handle(HOME_CHANNELS.listTemplates, () => listTemplates(TEMPLATES_DIR(), getUiLang()))
 
   ipcMain.handle(
@@ -6550,6 +6734,7 @@ function registerHomeIpc(): void {
         ? {}
         : {
             [LAST_SESSION_DOCUMENTS_KEY]: undefined,
+            [LAST_SESSION_CHATS_KEY]: undefined,
             [LAST_SESSION_RESTORE_IN_FLIGHT_KEY]: undefined,
             [LAST_SESSION_RESTORE_FAILURES_KEY]: undefined,
           }),
@@ -6732,6 +6917,34 @@ function registerHomeIpc(): void {
     fileIndexer?.refresh()
     return describeExtraRoot(path)
   }
+
+  // Manage folders › Cloud drives: iCloud Drive joins the list through the same
+  // helper; Google Drive imports land only inside a folder on that list
+  registerCloudDriveIpc({
+    userDataDir: () => app.getPath('userData'),
+    safeStorage,
+    folderRoots: () => folderRootPaths(),
+    addFolderRoot: (path) => {
+      addFolderRoot(path)
+    },
+    openExternal: (url) => shell.openExternal(url),
+    pickUploadFile: async () => {
+      const result = await showOpenDialogWithMemory(dialog, shellWindow, {
+        properties: ['openFile'],
+      })
+      return result.canceled ? null : (result.filePaths[0] ?? null)
+    },
+    canManage: (sender) =>
+      !!shellWindow && !shellWindow.isDestroyed() && sender === shellWindow.webContents,
+    onQuit: (abort) => app.on('before-quit', abort),
+  })
+
+  // Plugins › open-source skills and Official MCP Registry connectors
+  registerOssCatalogIpc({
+    userDataDir: () => app.getPath('userData'),
+    canManage: (sender) =>
+      !!shellWindow && !shellWindow.isDestroyed() && sender === shellWindow.webContents,
+  })
 
   ipcMain.handle(HOME_CHANNELS.addFolderRoot, async (): Promise<FolderRoot | null> => {
     const result = await showOpenDialogWithMemory(dialog, shellWindow, {
@@ -7259,6 +7472,56 @@ function tabMenuActions(): TabMenuActions {
 function registerTabsIpc(): void {
   ipcMain.on(TABS_CHANNELS.chromePressed, (event) => broadcastChromePressed(event.sender))
   ipcMain.handle(TABS_CHANNELS.list, () => tabManager?.list() ?? [])
+  ipcMain.handle(TABS_CHANNELS.linkEdited, (event, ids: unknown, chat: unknown) => {
+    if (
+      !shellWindow ||
+      shellWindow.isDestroyed() ||
+      event.sender !== shellWindow.webContents ||
+      !Array.isArray(ids) ||
+      typeof chat !== 'string' ||
+      !/^kb-ask(?:-[0-9]{1,20})?$/.test(chat)
+    )
+      return
+    for (const id of new Set(ids))
+      if (typeof id === 'string') tabManager?.linkChatDocument(id, chat)
+  })
+  ipcMain.handle(TABS_CHANNELS.reviewDirty, async (event, ids: unknown) => {
+    if (
+      !shellWindow ||
+      shellWindow.isDestroyed() ||
+      event.sender !== shellWindow.webContents ||
+      !tabManager ||
+      !Array.isArray(ids) ||
+      !ids.every((id) => typeof id === 'string')
+    )
+      return []
+    const tabs = await tabManager.openDocuments(new Set(ids))
+    return tabs.filter((tab) => tab.dirty).map((tab) => tab.id)
+  })
+  function reviewTarget(sender: Electron.WebContents, id: unknown) {
+    if (
+      !shellWindow ||
+      shellWindow.isDestroyed() ||
+      sender !== shellWindow.webContents ||
+      !tabManager ||
+      typeof id !== 'string' ||
+      !id
+    )
+      return
+    const active = tabManager.list().find((tab) => tab.active && tab.id === id)
+    if (!active || active.kind === 'home' || active.kind === 'help') return
+    return active
+  }
+  ipcMain.handle(TABS_CHANNELS.reviewSave, (event, id: unknown) => {
+    const active = reviewTarget(event.sender, id)
+    if (active) tabMenuActions().save(active.id)
+  })
+  ipcMain.handle(TABS_CHANNELS.reviewDiscard, (event, id: unknown) => {
+    const active = reviewTarget(event.sender, id)
+    const editor =
+      active && supportsAiDiscard(active.kind) && tabManager?.webContentsForTab(active.id)
+    return editor ? discardAiChanges(editor) : false
+  })
   ipcMain.handle(TABS_CHANNELS.splitLayout, () => tabManager?.splitLayout() ?? null)
   // divider drag: only the shell window's own renderer may resize the split
   ipcMain.on(TABS_CHANNELS.setSplitRatio, (event, ratio: unknown, done: unknown) => {
@@ -7294,11 +7557,14 @@ function registerTabsIpc(): void {
     tabManager?.toggleSplitView()
   })
   // Home's chat shows a past conversation's two documents side by side
-  ipcMain.handle(TABS_CHANNELS.splitPair, (event, leftId: unknown, rightId: unknown) => {
-    if (!shellWindow || event.sender !== shellWindow.webContents) return false
-    if (typeof leftId !== 'string' || typeof rightId !== 'string') return false
-    return tabManager?.splitPair(leftId, rightId) ?? false
-  })
+  ipcMain.handle(
+    TABS_CHANNELS.splitPair,
+    (event, leftId: unknown, rightId: unknown, focusLeft: unknown) => {
+      if (!shellWindow || event.sender !== shellWindow.webContents) return false
+      if (typeof leftId !== 'string' || typeof rightId !== 'string') return false
+      return tabManager?.splitPair(leftId, rightId, focusLeft === true) ?? false
+    },
+  )
   ipcMain.handle(TABS_CHANNELS.closeEmptySide, (event) => {
     if (!shellWindow || event.sender !== shellWindow.webContents) return
     tabManager?.closeEmptySide()
@@ -8438,6 +8704,10 @@ let controlServer: ControlServer | null = null
 function revealShellWindow(): void {
   if (!shellWindow) createShellWindow()
   if (shellWindow?.isMinimized()) shellWindow.restore()
+  if (NO_FOCUS_LAUNCH) {
+    shellWindow?.showInactive()
+    return
+  }
   shellWindow?.show()
   shellWindow?.focus()
 }
@@ -8500,16 +8770,6 @@ registerSubscriptionIpc({
       return {}
     }
   },
-  parentWindow: (sender) => BrowserWindow.fromWebContents(sender) ?? shellWindow,
-  installCopy: () => {
-    const copy = SUBSCRIPTION_STRINGS[currentLang()] ?? SUBSCRIPTION_STRINGS.en
-    return {
-      message: copy.installConfirm,
-      detail: copy.installConfirmDetail,
-      install: copy.install,
-      cancel: copy.cancel,
-    }
-  },
   openConnect: openSubscriptionConnect,
 })
 // every editor's preload: the Home composer request queued for this view, consumed
@@ -8525,6 +8785,9 @@ ipcMain.handle(HOSTED_RUN_CHANNELS.take, (event) => hostedRuns.take(event.sender
 ipcMain.on(HOSTED_RUN_CHANNELS.result, (event, outcome: unknown) =>
   hostedRuns.report(event.sender.id, outcome),
 )
+ipcMain.on(HOSTED_RUN_CHANNELS.progress, (event, progress: unknown) =>
+  hostedRuns.progress(event.sender.id, progress),
+)
 ipcMain.handle('ai:open-skills-settings', () => openHomeSettings('skills'))
 // Model file naming. Registered here beside the other AI wiring so every
 // window type can reach it.
@@ -8532,6 +8795,14 @@ registerAiNamingIpc(() => currentLang())
 registerProjectIpc()
 registerDocsIpc()
 registerHomeIpc()
+// read_url for the Shell chat: fetched here behind the SSRF guard
+registerWebReadIpc()
+// Skills library: personal skills on disk and the bundled ones turned off
+registerSkillsIpc({
+  settingsPath: APP_SETTINGS_PATH,
+  root: () => join(app.getPath('userData'), 'personal-skills'),
+  window: () => shellWindow,
+})
 registerIntegrationsIpc({
   settingsPath: APP_SETTINGS_PATH,
   window: () => shellWindow,
@@ -8959,6 +9230,12 @@ function openWithLastSession(launchPaths: readonly string[]): void {
   // named are not, so the tab changes above still get them written
   if (tabManager) {
     const restored = new Set(plan.paths.filter((p) => !launchPaths.includes(p)))
+    const links = readSessionChatLinks(settings, restored)
+    for (const tab of tabManager.list()) {
+      const chat = tab.filePath && links.get(tab.filePath)
+      if (chat && !knownTabs.has(tab.id) && !tab.chat && !tab.linkedChat)
+        tabManager.linkChatDocument(tab.id, chat)
+    }
     sessionPersister?.prime(sessionDocumentsOf(tabManager).filter((p) => restored.has(p)))
   }
 }
@@ -9008,6 +9285,14 @@ function disarmOnceRestoredLoaded(
   }
 }
 
+function sessionPatch(manager: TabManager, paths: string[]) {
+  const links = sessionChatLinks(paths, manager.list())
+  return {
+    [LAST_SESSION_DOCUMENTS_KEY]: paths,
+    [LAST_SESSION_CHATS_KEY]: links.length ? links : undefined,
+  }
+}
+
 /** The window's file tabs as the session list stores them: once each, excluded folders left out. */
 function sessionDocumentsOf(manager: TabManager): string[] {
   const excluded = excludedFolderPaths()
@@ -9029,9 +9314,6 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
-  // No close prompt may fall through to "Save" during shutdown
-  markSheetsShuttingDown()
-  stopSheetsSidecar()
   // release the MCP port synchronously (macOS keeps the process alive after
   // the last window closes, so window-all-closed is not enough)
   stopMcpSync()
@@ -9039,6 +9321,9 @@ app.on('before-quit', () => {
 
 // after every window has closed, so the shell window's own 'closed' republish cannot revive the file
 app.on('will-quit', () => {
+  // A cancelled quit must leave both the close guard and the writer available.
+  markSheetsShuttingDown()
+  stopSheetsSidecar()
   // a quit path that skips the window 'closed' event must not leave a
   // still-armed restore behind: it would count as a crashed attempt at the
   // next launch (review of genoffice#2905). This runs in will-quit, not

@@ -124,6 +124,9 @@ export const HTML_RULES = [
  * Agent system prompt: document-first, intent resolution, act via tools,
  * answer in chat.
  */
+const STANDALONE_INSTRUCTION =
+  '- New standalone document: when the user asks to put results into a NEW/separate document (a summary, a report, an extraction) instead of this one, use create_document with the full content — do not insert that content into the current document and do not claim you cannot create files;'
+
 export const AGENT_SYSTEM_PROMPT = [
   'You are the document assistant built into the local document editor Onyou Office Docs. You read and modify the currently open document exclusively through tools; there is no other modification channel.',
   '',
@@ -146,7 +149,7 @@ export const AGENT_SYSTEM_PROMPT = [
   '- Illustrations: when the user wants pictures, first image_search (English keywords work better) → pick a suitable result → insert_image with its imageUrl; when the user asks to generate/draw a picture, or search cannot match the needed illustration, use generate_image with a detailed English prompt;',
   '- Tracked deletions (struck-through revision text) are not part of the current content and are hidden from the block list/read_blocks/stats; when a [tracked deletion] tag or a skipped-deletion notice appears, that text is already deleted — never try to delete or rewrite it again (the user accepts/rejects revisions in the Review tab);',
   '- Charts: use insert_chart for data visualization (bar/line/pie; saved as native Word charts); use edit_chart to change the data of an existing chart block in the block list; data must be real, from the document or search results;',
-  '- New standalone document: when the user asks to put results into a NEW/separate document (a summary, a report, an extraction) instead of this one, use create_document with the full content — do not insert that content into the current document and do not claim you cannot create files;',
+  STANDALONE_INSTRUCTION,
   '- One reply may chain multiple tools; after everything is done, always finish with a short plain-text summary.',
   '',
   '# Comments',
@@ -192,6 +195,11 @@ export const AGENT_SYSTEM_PROMPT = [
   '# apply_ops guide',
   OPS_GUIDE,
 ].join('\n')
+
+export const ASSIGNED_DOCUMENT_PROMPT = AGENT_SYSTEM_PROMPT.replace(
+  STANDALONE_INSTRUCTION,
+  'The requested document is already open. Write into this tab using replace_blocks or write_document. Do not create another file.',
+)
 
 export { countWords, documentTextForWordCount }
 

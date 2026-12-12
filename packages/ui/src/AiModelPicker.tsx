@@ -10,6 +10,7 @@ import {
   aiModelPickerSelection,
   withAiModelSelection,
   type AiModelPickerSelection,
+  type AiModelPickerSubscriptions,
 } from './ai-model-picker-options'
 import { tierName } from './onyou-ai/shared'
 import type { OnyouViewTier } from './onyou-ai/view-model'
@@ -29,6 +30,16 @@ export interface AiModelPickerBridge {
   readonly gskLoggedIn?: (() => Promise<boolean>) | undefined
   /** shell: switch to Home and open Settings › AI Model */
   readonly openModelSettings?: (() => Promise<void> | void) | undefined
+  /**
+   * shell: live state of the ChatGPT plan (codex) and Google AI plan
+   * (antigravity) CLIs; a signed-in plan is listed with its models even
+   * before the settings page saved anything for it
+   */
+  readonly getSubscriptionProviders?:
+    | (() => Promise<
+        Partial<Record<'codex' | 'antigravity', { ready: boolean; models?: readonly string[] }>>
+      >)
+    | undefined
 }
 
 /**
@@ -56,7 +67,9 @@ export function AiModelPicker({
   bridge,
   lang,
   onyou,
+  extraOption,
 }: {
+  readonly extraOption?: React.ReactNode
   readonly bridge: AiModelPickerBridge
   readonly lang: Lang
   /** absent everywhere except the shell with Onyou AI on: the picker is unchanged */
@@ -65,6 +78,7 @@ export function AiModelPicker({
   const strings = AI_MODEL_PICKER_STRINGS[lang] ?? AI_MODEL_PICKER_STRINGS.en
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [loggedIn, setLoggedIn] = useState(false)
+  const [subscriptions, setSubscriptions] = useState<AiModelPickerSubscriptions>({})
   const [open, setOpen] = useState(false)
   const [popStyle, setPopStyle] = useState<React.CSSProperties>({})
   const chipRef = useRef<HTMLButtonElement | null>(null)
@@ -78,6 +92,15 @@ export function AiModelPicker({
     Promise.resolve()
       .then(() => bridge.gskLoggedIn?.() ?? false)
       .then(setLoggedIn, () => {})
+    // a failed probe keeps the last answer, so the plan groups do not flicker away
+    Promise.resolve()
+      .then(() => bridge.getSubscriptionProviders?.())
+      .then(
+        (live) => {
+          if (live) setSubscriptions(live)
+        },
+        () => {},
+      )
   }, [bridge])
 
   useEffect(() => {
@@ -101,8 +124,8 @@ export function AiModelPicker({
   })
 
   const groups = useMemo(
-    () => (settings ? aiModelPickerGroups(settings, loggedIn) : []),
-    [settings, loggedIn],
+    () => (settings ? aiModelPickerGroups(settings, loggedIn, false, subscriptions) : []),
+    [settings, loggedIn, subscriptions],
   )
   const current = settings ? aiModelPickerSelection(settings) : null
   const sameGroup = (g: { id: string; endpoint?: string | undefined }) =>
@@ -132,9 +155,9 @@ export function AiModelPicker({
   }
 
   if (!settings) return null
-  /** the two plan providers read in the UI language; ids and models stay as stored */
+  /** the plan provider reads in the UI language; ids and models stay as stored */
   const groupLabel = (label: string, id: string) =>
-    id === 'codex' ? strings.chatgptPlan : id === 'claude-plan' ? strings.claudePlan : label
+    id === 'codex' ? strings.chatgptPlan : id === 'antigravity' ? strings.googlePlan : label
   /** Onyou's tier ids (fast / balanced / best) read as the tier names Home shows */
   const onyouTier = (provider: string, m: string): OnyouViewTier | null =>
     provider === 'onyou' && ONYOU_TIER_IDS.includes(m as OnyouViewTier)
@@ -154,7 +177,11 @@ export function AiModelPicker({
   const needsChoice = Boolean(onyou) && !onyouActive && !currentUsable
 
   const providerList = (
-    <div className="ai-model-pop-list">
+    <div
+      className="ai-model-pop-list"
+      role={extraOption ? 'listbox' : undefined}
+      aria-label={extraOption ? strings.title : undefined}
+    >
       {groups.map((g) => (
         <div key={g.endpoint ? `${g.id}:${g.endpoint}` : g.id} className="ai-model-group">
           <div className="ai-model-group-head">
@@ -167,7 +194,9 @@ export function AiModelPicker({
               ? tierName(lang, tier)
               : m
                 ? modelDisplayNames(list, strings.auto)[i]!
-                : groupLabel(g.label, g.id)
+                : list.length > 1
+                  ? strings.auto
+                  : groupLabel(g.label, g.id)
             const selected = !onyouActive && sameGroup(g) && current?.model === m
             return (
               <button
@@ -215,7 +244,7 @@ export function AiModelPicker({
         type="button"
         className={`ai-model-chip${open ? ' open' : ''}${needsChoice ? ' oy-need' : ''}`}
         onClick={toggle}
-        aria-haspopup="listbox"
+        aria-haspopup={extraOption ? 'dialog' : 'listbox'}
         aria-expanded={open}
         data-tip={`${strings.title}: ${chipText}`}
         aria-label={`${strings.title}: ${chipText}`}
@@ -237,10 +266,11 @@ export function AiModelPicker({
         <div
           ref={popRef}
           className={onyou ? 'ai-model-pop oy-pop' : 'ai-model-pop'}
-          role="listbox"
+          role={extraOption ? 'dialog' : 'listbox'}
           aria-label={strings.title}
           style={popStyle}
         >
+          {extraOption}
           {onyou?.renderSection(close)}
           {onyou ? (
             onyou.renderOwn(providerList, bridge.openModelSettings ? manage : undefined)

@@ -157,9 +157,6 @@ describe.skipIf(COMPANION_ENABLED)('first-run setup on the last step', () => {
     const api = {
       getAiSettings: vi.fn(async () => fresh),
       getCodexModels: vi.fn(async () => ({ defaultModel: 'gpt-5', models: ['gpt-5'] })),
-      getClaudePlanModels: vi.fn(async () => {
-        throw new Error('not signed in')
-      }),
       getLocalModels: vi.fn(async () => ({
         servers: [
           { kind: 'ollama', running: true, baseUrl: 'http://127.0.0.1:11434/v1', models: ['m'] },
@@ -187,28 +184,26 @@ describe.skipIf(COMPANION_ENABLED)('first-run setup on the last step', () => {
     await click('.onb-next')
     const labels = () =>
       [...host.querySelectorAll('.onb-slide.active .onb-choice')].map((b) => b.textContent)
-    // the local app is found on its own; the codex and claude programs wait for the button
+    // the local app is found on its own; the codex program waits for the button
     expect(labels()).toEqual([
       'Use Ollama on this computer',
       'Use free models (OpenRouter)',
-      'Find my ChatGPT or Claude plan',
+      'Find my ChatGPT plan',
       'Set up later',
     ])
     expect(api.getCodexModels).not.toHaveBeenCalled()
-    expect(api.getClaudePlanModels).not.toHaveBeenCalled()
 
     const find = [...host.querySelectorAll<HTMLButtonElement>('.onb-slide.active .onb-choice')][2]!
     await act(async () => find.click())
     await flush()
     expect(api.getCodexModels).toHaveBeenCalledTimes(1)
-    expect(api.getClaudePlanModels).toHaveBeenCalledTimes(1)
     expect(labels()).toEqual([
       'Use ChatGPT plan',
       'Use Ollama on this computer',
       'Use free models (OpenRouter)',
       'Set up later',
     ])
-    expect(host.textContent).not.toContain('Use Claude plan')
+    expect(host.textContent).not.toContain('Claude')
 
     await click('.onb-slide.active .onb-choice-primary')
     await flush()

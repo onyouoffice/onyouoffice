@@ -4,14 +4,10 @@ export const es = {
   title: 'Agente',
   toggle: 'Panel del agente',
   close: 'Cerrar el panel del agente',
-  agentClaude: 'Agente Claude',
   agentCodex: 'Agente Codex',
-  agentLabel: 'Agente',
   chooseFolder: 'Elegir una carpeta…',
   changeFolder: 'Cambiar la carpeta',
   noFolder: 'Elige la carpeta en la que trabaja el agente.',
-  intro:
-    '{agent} se ejecuta en este equipo con tu propio inicio de sesión y trabaja en esta carpeta. Pregunta antes de ejecutar comandos o modificar archivos.',
   introCodex:
     '{agent} se ejecuta en este equipo con tu propio inicio de sesión y trabaja en esta carpeta. Puede modificar los archivos de esta carpeta y pregunta antes de ejecutar comandos que no sean de solo lectura.',
   placeholder: 'Pide al agente que trabaje con los archivos de esta carpeta',

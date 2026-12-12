@@ -4,14 +4,10 @@ export const it = {
   title: 'Agente',
   toggle: 'Pannello dell’agente',
   close: 'Chiudi il pannello dell’agente',
-  agentClaude: 'Agente Claude',
   agentCodex: 'Agente Codex',
-  agentLabel: 'Agente',
   chooseFolder: 'Scegli una cartella…',
   changeFolder: 'Cambia cartella',
   noFolder: 'Scegli la cartella in cui lavora l’agente.',
-  intro:
-    '{agent} viene eseguito su questo computer con il tuo accesso e lavora in questa cartella. Chiede conferma prima di eseguire comandi o modificare file.',
   introCodex:
     '{agent} viene eseguito su questo computer con il tuo accesso e lavora in questa cartella. Può modificare i file di questa cartella e chiede conferma prima di eseguire comandi che non siano di sola lettura.',
   placeholder: 'Chiedi all’agente di lavorare sui file di questa cartella',

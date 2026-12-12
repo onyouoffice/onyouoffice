@@ -303,6 +303,7 @@ export interface DesktopFilesApi {
 
 /** A raw op transaction from the AI batch surface (ops are validated by the registry; coordinates are document-space EMU). */
 export interface ApplyTxnOp {
+  fromAi?: boolean
   ops: unknown[]
   /** atomic (default): all-or-nothing. per_op: independent, failures skip. */
   isolation?: 'atomic' | 'per_op'
@@ -1916,6 +1917,7 @@ export interface EditTableStyleOp {
 
 /** Chart edit (charts created by this app): change type / data / colors. */
 export interface EditChartOp {
+  fromAi?: boolean
   slideIndex: number
   sourceId: string
   /** Change chart type (rebuilds the chart part); undefined = unchanged; 'barH' = horizontal bar */
@@ -2826,7 +2828,13 @@ export interface SlidesApi {
   listPrinters: () => Promise<PrinterInfo[]>
   /** the driver option groups a queue advertises (quality, color, media type); empty when none */
   printerOptions: (queue: string) => Promise<PrinterOption[]>
-  save: () => Promise<{ ok: boolean; path?: string; error?: string; slides?: RenderSlide[] }>
+  save: (automatic?: boolean) => Promise<{
+    ok: boolean
+    deferred?: boolean
+    path?: string
+    error?: string
+    slides?: RenderSlide[]
+  }>
   saveAs: (defaultName: string) => Promise<{
     ok: boolean
     path?: string
@@ -2837,13 +2845,18 @@ export interface SlidesApi {
     savedCopy?: string
   }>
   /** The close guard chose "Save": the main process asks the renderer to run the full save flow */
-  onCloseSaveRequest: (handler: () => void) => () => void
+  onCloseSaveRequest: (handler: (automatic: boolean) => void) => () => void
   /** Undo/redo stack occupancy pushed by the main process (drives the QAT button gray states) */
-  onHistoryChanged: (handler: (state: { canUndo: boolean; canRedo: boolean }) => void) => () => void
+  /** The preload keeps the shell request id isolated from the page. */
+  onDiscardAiRequest: (handler: () => Promise<boolean>) => () => void
+  discardAi: () => Promise<RenderSlide[] | null>
+  onHistoryChanged: (
+    handler: (state: { canUndo: boolean; canRedo: boolean; pendingReview?: boolean }) => void,
+  ) => () => void
   /** Another window attached to the same file changed the deck (shared session): fresh render state to apply */
   onDeckChanged: (handler: (state: DeckChange) => void) => () => void
   reportCloseSaveResult: (ok: boolean) => void
-  /** Mirror the autosave toggle state to the main process: files with it on save silently on close, no dialog */
+  /** Mirror the autosave preference. Pending AI edits still require a close decision. */
   setAutoSavePref: (on: boolean) => void
   isDirty: () => Promise<boolean>
   getRecentFiles: () => Promise<string[]>
@@ -2878,6 +2891,8 @@ export interface SlidesApi {
   onHostedRunCancel?: HostedRunBridge['onHostedRunCancel']
   /** shell only: how the run of one taken instruction ended */
   reportHostedRun?: HostedRunBridge['reportHostedRun']
+  /** shell only: live progress of the direct run in flight */
+  reportHostedRunProgress?: HostedRunBridge['reportHostedRunProgress']
   /** shell only: the shell's chat column hosts this tab's AI (replays the last value) */
   onSetHosted?: HostedRunBridge['onSetHosted']
   /** shell only: switch to Home and open Settings › Integrations (the skills list) */

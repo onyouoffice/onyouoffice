@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { recommendWhisperModel, type VoiceHardware } from '../src/main/voice/model-recommendation'
 import { apiKeyHint } from '../src/main/voice/voice-settings'
-import { isWhisperModelId } from '../src/main/voice/whisper-models'
+import { WHISPER_MODELS, isWhisperModelId } from '../src/main/voice/whisper-models'
 
 const GB = 1024 ** 3
 // os.totalmem() reports a little under the marketed size
@@ -42,6 +42,14 @@ describe('recommended on-device model', () => {
     expect(pick.model).toBe(model)
     expect(isWhisperModelId(pick.model)).toBe(true)
     expect(pick.language).toBe(language)
+  })
+
+  it('recommends a model that fits in the memory of the computer it was picked for', () => {
+    for (const [, machine, language] of cases) {
+      const pick = recommendWhisperModel(language, machine)
+      const ram = machine.totalMemBytes / GB + 0.5
+      expect(WHISPER_MODELS[pick.model].minRamGb).toBeLessThanOrEqual(Math.max(1, ram))
+    }
   })
 
   it('names the kind of computer for the reason line', () => {

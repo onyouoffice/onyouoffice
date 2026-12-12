@@ -16,4 +16,13 @@ export const it = {
   otherDocuments: "This chat's other documents:",
   docsKept: 'Changes already made to documents stay.',
   missingDocument: "Can't find this chat's document: {name}",
+  phaseThinking: 'Thinking',
+  phaseTool: 'Using tools',
+  phaseResponding: 'Writing the answer',
+  workedSteps: 'Worked · {n} steps',
+  workedStep: 'Worked · 1 step',
+  copyReply: 'Copy',
+  copied: 'Copied',
+  jumpToBottom: 'Jump to latest',
+  queuedNext: 'Next',
 } satisfies Record<keyof typeof zh, string>

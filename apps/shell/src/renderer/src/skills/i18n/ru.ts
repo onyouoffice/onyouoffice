@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const ru = {
+  slashTitle: 'Навыки',
+  slashEmpty: 'Нет подходящих навыков',
+  slashHint: '↑↓ выбрать · Tab вставить · Esc закрыть',
+  catAll: 'Все',
+  catOpenSource: 'Открытый код',
+  catBuiltIn: 'Встроенные',
+  catPersonal: 'Личные',
+  libTitle: 'Библиотека навыков',
+  libDesc:
+    'Введите / в чате, чтобы запустить навык. Навыки с открытым кодом следуют подходу проектов со свободной лицензией; личные навыки — ваши собственные.',
+  libEmpty: 'Навыков пока нет.',
+  toggle: 'Использовать {name}',
+  create: 'Новый навык',
+  edit: 'Изменить',
+  remove: 'Удалить',
+  removeConfirm: 'Удалить навык «{name}»? Это действие нельзя отменить.',
+  importBtn: 'Импорт…',
+  exportBtn: 'Экспорт…',
+  fieldName: 'Название',
+  fieldCommand: 'Команда',
+  fieldDescription: 'Описание',
+  fieldPrompt: 'Инструкции',
+  fieldPromptHint: '{{input}} заменяется текстом, который вы вводите после команды.',
+  save: 'Сохранить',
+  cancel: 'Отмена',
+  failed: 'Не удалось выполнить: {reason}',
+  importDone: 'Импортировано навыков: {n}.',
+  errCommand: 'Команда состоит из строчных латинских букв, цифр и -.',
+  errCommandTaken: '/{cmd} уже используется другим навыком.',
+} satisfies Record<keyof typeof zh, string>

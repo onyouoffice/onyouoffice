@@ -60,13 +60,98 @@ describe('selection round trip', () => {
 })
 
 describe('CLI vendors', () => {
-  it('lists Codex only after the settings page stored a path or model', () => {
+  it('lists Codex with Auto once the settings page stored a path', () => {
     const settings = defaultAiSettings()
     expect(aiModelPickerGroups(settings, false)).toEqual([])
     settings.providers.codex = { apiKey: '', model: '', cliPath: '/usr/local/bin/codex' }
     expect(aiModelPickerGroups(settings, false)).toEqual([
-      { id: 'codex', label: 'ChatGPT plan', models: [] },
+      { id: 'codex', label: 'ChatGPT plan', models: [''] },
     ])
+  })
+
+  it('keeps empty default entries for both plans hidden while neither is active or signed in', () => {
+    const settings = defaultAiSettings()
+    settings.providers.codex = { apiKey: '', model: '' }
+    settings.providers.antigravity = { apiKey: '', model: '' }
+    expect(aiModelPickerGroups(settings, false)).toEqual([])
+    expect(
+      aiModelPickerGroups(settings, false, false, {
+        codex: { ready: false },
+        antigravity: { ready: false, models: ['gemini-x'] },
+      }),
+    ).toEqual([])
+  })
+
+  it.each(['codex', 'antigravity'] as const)(
+    'lists %s while it is the active provider with Auto model and no path',
+    (id) => {
+      const settings = defaultAiSettings()
+      settings.provider = id
+      settings.providers[id] = { apiKey: '', model: '', cliPath: '' }
+      const groups = aiModelPickerGroups(settings, false)
+      expect(groups.map((g) => g.id)).toEqual([id])
+      expect(groups[0]!.models).toEqual([''])
+      expect(aiModelPickerSelection(settings)).toEqual({ provider: id, model: '' })
+    },
+  )
+
+  it.each(['codex', 'antigravity'] as const)(
+    'hides a disconnected %s plan even when selected and restores Auto on reconnect',
+    (id) => {
+      const settings = defaultAiSettings()
+      settings.provider = id
+      settings.providers[id] = { apiKey: '', model: '', cliPath: '' }
+      expect(aiModelPickerGroups(settings, false, false, { [id]: { ready: false } })).toEqual([])
+      const groups = aiModelPickerGroups(settings, false, false, { [id]: { ready: true } })
+      expect(groups).toMatchObject([{ id, models: [''] }])
+    },
+  )
+
+  it('hides saved models and CLI paths when the plans are disconnected', () => {
+    const settings = defaultAiSettings()
+    settings.providers.codex = { apiKey: '', model: 'gpt-old' }
+    settings.providers.antigravity = { apiKey: '', model: '', cliPath: '/usr/local/bin/agy' }
+    expect(
+      aiModelPickerGroups(settings, false, false, {
+        codex: { ready: false },
+        antigravity: { ready: false },
+      }),
+    ).toEqual([])
+  })
+
+  it('lists both signed-in plans with Auto first and their live models', () => {
+    const settings = defaultAiSettings()
+    settings.providers.codex = { apiKey: '', model: '' }
+    settings.providers.antigravity = { apiKey: '', model: '' }
+    const groups = aiModelPickerGroups(settings, false, false, {
+      codex: { ready: true, models: ['gpt-a', 'gpt-b'] },
+      antigravity: { ready: true, models: ['gemini-x', '', 'gemini-x', 'gemini-y'] },
+    })
+    expect(groups).toEqual([
+      { id: 'codex', label: 'ChatGPT plan', models: ['', 'gpt-a', 'gpt-b'] },
+      { id: 'antigravity', label: 'Google AI plan', models: ['', 'gemini-x', 'gemini-y'] },
+    ])
+  })
+
+  it('keeps a stored model next to the live list without duplicates', () => {
+    const settings = defaultAiSettings()
+    settings.provider = 'codex'
+    settings.providers.codex = { apiKey: '', model: 'gpt-old' }
+    const groups = aiModelPickerGroups(settings, false, false, {
+      codex: { ready: true, models: ['gpt-a', 'gpt-old'] },
+    })
+    expect(groups).toEqual([
+      { id: 'codex', label: 'ChatGPT plan', models: ['', 'gpt-old', 'gpt-a'] },
+    ])
+  })
+
+  it('lists only the plan that is ready', () => {
+    const settings = defaultAiSettings()
+    const groups = aiModelPickerGroups(settings, false, false, {
+      codex: { ready: false, models: ['gpt-a'] },
+      antigravity: { ready: true },
+    })
+    expect(groups).toEqual([{ id: 'antigravity', label: 'Google AI plan', models: [''] }])
   })
 })
 

@@ -640,7 +640,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'create_document',
     description:
-      'Create a NEW standalone file in the default save folder and open it in a new tab; the current document is not modified. Use when the user asks to put content into a new/separate document instead of this one. ' +
+      'Open a NEW standalone document in a new tab. A DOCX is an unsaved draft for review. Other formats are written to the default save folder. Use when the user asks to put content into a new/separate document instead of this one. ' +
       "type 'docx' (default) and 'pdf' take the same restricted HTML as insert_content in content; type 'md' takes Markdown source; type 'html' takes a complete standalone HTML page (opens in the HTML editor). Images and charts are not supported in the new file's initial content.",
     inputSchema: {
       type: 'object',
@@ -724,6 +724,12 @@ export interface ToolExecution {
   isError?: boolean
   /** true when the tool changed the document */
   mutated: boolean
+  /**
+   * true when the tool changed something a hand-back cannot take back but
+   * that is not the editor's content: a new file, or document state written
+   * on save (header/footer, page setup, styles, watermark, comment state)
+   */
+  sideEffect?: boolean
   /** short human-readable label for the chat activity chip */
   summary: string
   /** UI-only side channel (never enters the LLM context) */
@@ -1035,18 +1041,40 @@ async function executeAsyncTool(
           return fail(t('aiSumCreateDocument'), e instanceof Error ? e.message : String(e))
         }
       }
-      const r = await window.desktop.createDocument({ type, title, content })
-      if (!r.ok) return fail(t('aiSumCreateDocument'), r.error ?? 'creating the document failed')
+      let r: Awaited<ReturnType<typeof window.desktop.createDocument>>
+      try {
+        r = await window.desktop.createDocument({ type, title, content })
+      } catch (e) {
+        // the file may be on disk already: a hand-back is no longer clean
+        return {
+          ...fail(t('aiSumCreateDocument'), e instanceof Error ? e.message : String(e)),
+          sideEffect: true,
+        }
+      }
+      if (!r.ok) {
+        const failed = fail(t('aiSumCreateDocument'), r.error ?? 'creating the document failed')
+        // a failure after the file was written (it could not be opened): the file is there
+        return r.path
+          ? {
+              ...failed,
+              output: `${failed.output} (the file was written at ${r.path})`,
+              mutated: true,
+              sideEffect: true,
+            }
+          : failed
+      }
       const name = `${title}.${type}`
       return {
         output:
           (r.path
             ? `Created the new document at ${r.path} and opened it in a new tab.`
-            : `Created the new document "${name}" in a new tab; it saves itself into the default folder.`) +
+            : `Opened "${name}" as an unsaved draft in a new tab. Ask the reader to review it and choose Save.`) +
           (type === 'docx' || type === 'pdf'
             ? layoutAuditNote(content, DEFAULT_TEXT_WIDTH_TWIPS, type)
             : ''),
-        mutated: false,
+        // a confirmed write (a new file), though this document is unchanged
+        mutated: true,
+        sideEffect: true,
         summary: t('aiSumCreatedDocument', { name }),
       }
     }
@@ -1110,6 +1138,7 @@ async function setPictureWatermark(
   return {
     output: `Picture watermark set (${natural.width}x${natural.height}px source).`,
     mutated: false, // header part state, written on save
+    sideEffect: true,
     summary,
   }
 }
@@ -1840,6 +1869,7 @@ function executeSyncTool(
       return {
         output: `Comment ${rootId} marked as resolved.`,
         mutated: false, // app state only; the document content is untouched
+        sideEffect: true,
         summary: t('aiSumResolveComment'),
       }
     }
@@ -2022,6 +2052,7 @@ function executeSyncTool(
       return {
         output: `Updated the ${kind}${view !== 'default' ? ` (${view}-page variant)` : ''}.`,
         mutated: false, // app state only, saved with the document; not part of the PM doc
+        sideEffect: true,
         summary: summaryOf(),
       }
     }
@@ -2066,6 +2097,7 @@ function executeSyncTool(
       return {
         output: `Page setup updated.\n${lines.join('\n')}`,
         mutated: false, // section settings live beside the document and are written on save
+        sideEffect: true,
         summary,
       }
     }
@@ -2112,6 +2144,7 @@ function executeSyncTool(
       return {
         output: `${resolved.value.existing ? 'Updated' : 'Created'} style ${styleId}; apply it with the applyStyle op { op: "applyStyle", target, styleId: "${styleId}" }.`,
         mutated: false, // styles.xml is written on save; the PM doc is untouched
+        sideEffect: true,
         summary,
       }
     }
@@ -2126,6 +2159,7 @@ function executeSyncTool(
       return {
         output: resolved.spec ? `Watermark set to "${resolved.spec.text}".` : 'Watermark removed.',
         mutated: false, // header part state, written on save
+        sideEffect: true,
         summary,
       }
     }

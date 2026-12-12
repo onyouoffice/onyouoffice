@@ -241,8 +241,26 @@ export function ChatColumn(): ReactElement | null {
         <button
           type="button"
           className="chat-column-close"
-          title={s.close}
-          aria-label={s.close}
+          title={s.expand}
+          aria-label={s.expand}
+          data-testid="expand-chat"
+          onClick={() => homeChatsActions()?.showHome?.('conversation')}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="chat-column-close"
+          title={s.hide}
+          aria-label={s.hide}
           onClick={closeChatColumn}
         >
           {/* Lucide x */}

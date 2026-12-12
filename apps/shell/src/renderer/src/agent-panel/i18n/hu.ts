@@ -4,14 +4,10 @@ export const hu = {
   title: 'Ügynök',
   toggle: 'Ügynökpanel',
   close: 'Ügynökpanel bezárása',
-  agentClaude: 'Claude-ügynök',
   agentCodex: 'Codex-ügynök',
-  agentLabel: 'Ügynök',
   chooseFolder: 'Mappa kiválasztása…',
   changeFolder: 'Mappa módosítása',
   noFolder: 'Válassza ki a mappát, amelyben az ügynök dolgozik.',
-  intro:
-    'A {agent} ezen a számítógépen fut az Ön saját bejelentkezésével, és ebben a mappában dolgozik. Mielőtt parancsot futtatna vagy fájlt módosítana, engedélyt kér.',
   introCodex:
     'A {agent} ezen a számítógépen fut az Ön saját bejelentkezésével, és ebben a mappában dolgozik. A mappában lévő fájlokat módosíthatja, a nem csak olvasó parancsok futtatása előtt pedig engedélyt kér.',
   placeholder: 'Kérje meg az ügynököt, hogy dolgozzon a mappa fájljain',

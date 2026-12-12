@@ -35,9 +35,9 @@ counters on this computer only.
 ## AI chat
 
 AI features need a provider. You can use your own API key, a model running on
-this computer (Ollama or LM Studio), a ChatGPT plan through Codex, or a Claude
-plan through Claude Code. Requests go directly from your computer to that
-provider and are handled under the provider's own terms and privacy policy.
+this computer (Ollama or LM Studio), a ChatGPT plan through Codex, or a
+Google AI plan through Antigravity. Requests go directly from your computer
+to that provider under its own terms and privacy policy.
 Onyou Office does not receive them.
 
 A chat request can contain:
@@ -72,14 +72,20 @@ text. Do not rely on it to keep secrets from the AI.
 **Naming a file with AI** sends up to 4,000 characters of the document, only
 when you ask.
 
-**ChatGPT and Claude plans.** Onyou Office runs the official Codex or Claude
-Code program installed on your computer, and that program handles sign-in.
-Onyou Office never reads its login files or tokens. The app asks the program
-for its status when you press the button to find your plan or open its
-section in Settings, and may show the email address and plan it returns. If
-you install Claude Code from the app, it asks first and then runs the
-official installer from claude.ai; it may read the release checksums from
-downloads.claude.ai.
+**ChatGPT plan.** Onyou Office runs the official Codex program installed on
+your computer, and that program handles sign-in. Onyou Office never reads its
+login files or tokens. The app asks the program for its status when you press
+the button to find your plan or open its section in Settings, and may show the
+email address and plan it returns.
+
+**Google AI plan.** When you connect Antigravity, the installed Google CLI
+handles sign-in and processes your requests under Google's terms. The app
+checks the connection and available models through that CLI.
+
+**Optional OpenRouter summaries and translations.** If you enable this
+option for a supported model, eligible short requests go to Gemini 2.5
+Flash Lite through OpenRouter. These requests contain the text you submit
+without earlier messages, attachments or document tools. API charges may apply.
 
 **OpenRouter sign-in** uses OpenRouter's own sign-in page. The key it returns
 is saved like a key you paste and is used to list available models.

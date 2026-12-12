@@ -73,6 +73,7 @@ interface Props {
   canRedo: boolean
   onUndo: () => void
   onRedo: () => void
+  pausedTip?: string | undefined
   autoSave: boolean
   onToggleAutoSave: (on: boolean) => void
   view: ViewMode
@@ -258,7 +259,15 @@ export function Ribbon(p: Props) {
         >
           <IconSearch size={16} />
         </button>
-        <label className={`autosave-toggle${p.autoSave ? ' on' : ''}`} data-tip={t('autoSaveTip')}>
+        <label
+          className={`autosave-toggle${p.autoSave ? ' on' : ''}`}
+          data-tip={p.pausedTip ?? t('autoSaveTip')}
+        >
+          {p.pausedTip && (
+            <span role="img" aria-label={p.pausedTip}>
+              ⏸︎
+            </span>
+          )}
           <span className="autosave-knob" />
           <span className="autosave-text">{t('autoSave')}</span>
           <input

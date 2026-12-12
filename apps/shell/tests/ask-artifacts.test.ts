@@ -14,6 +14,14 @@ const create = (id: string, title: string, format: string) => ({
 })
 
 describe('ask task card', () => {
+  it.each(
+    'docx doc dot odt ott rtf hwpx hwp xlsx xlsm xls csv tsv ods ots pptx ppt odp otp pdf md markdown txt json html htm'.split(
+      ' ',
+    ),
+  )('recognizes a final .%s file', (ext) => {
+    const path = '/o/Result.' + ext.toUpperCase()
+    expect(artifactTarget(run('1', ['convert', '--out', path]))).toBe(path)
+  })
   it('names the artifact from --out or the create_document title', () => {
     expect(
       artifactTarget(

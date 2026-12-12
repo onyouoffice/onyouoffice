@@ -402,13 +402,20 @@ describe('provider registry', () => {
           ? 'gsk-login'
           : id === 'codex'
             ? 'codex-chatgpt'
-            : id === 'claude-plan'
-              ? 'claude-subscription'
+            : id === 'antigravity'
+              ? 'antigravity-google'
               : id === 'onyou'
                 ? 'onyou-session'
                 : 'api-key',
       )
     }
+  })
+
+  it('routes the Google AI plan to the agy ACP bridge', () => {
+    expect(getProviderAdapter('antigravity').resolveEndpoint({ apiKey: '', model: '' })).toEqual({
+      protocol: 'antigravity-acp',
+      baseUrl: '',
+    })
   })
 
   it('routes Codex to the auto-discovered local process bridge', () => {

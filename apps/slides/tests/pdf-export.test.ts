@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { PNG } from 'pngjs'
@@ -284,5 +284,32 @@ describe('slides PDF export', () => {
     expect(result.ok).toBe(true)
     expect(win.loadedHtml).toContain('@page { size: 13.333in 7.5in; margin: 0; }')
     expect(win.printOptions).toMatchObject({ pageSize: { width: 13.333, height: 7.5 } })
+  })
+
+  it('ignores late print results after timeout even when replacing a file', async () => {
+    const filePath = await outputPath()
+    await writeFile(filePath, 'original')
+    const win = new TestPdfWindow()
+    let release!: (pdf: Buffer) => void
+    const pending = new Promise<Buffer>((resolve) => {
+      release = resolve
+    })
+    win.webContents.printToPDF = async () => pending
+    const opened: string[] = []
+    const result = await exportSlidesPdf({
+      pages: [{ png: 'png' }],
+      widthPx: 1600,
+      heightPx: 900,
+      filePath,
+      createWindow: () => win,
+      openExportedPdf: (path) => opened.push(path),
+      timeoutMs: 60,
+    })
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('timed out') })
+    expect(win.executedScript).toBeTruthy()
+    release(Buffer.from('late'))
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(await readFile(filePath, 'utf8')).toBe('original')
+    expect(opened).toEqual([])
   })
 })

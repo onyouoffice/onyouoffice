@@ -48,6 +48,37 @@ export function allowedRoots(env: NodeJS.ProcessEnv): string[] | null {
     .map((p) => realizedPath(resolve(p)))
 }
 
+/**
+ * GENOFFICE_ALLOWED_FILES: PATH-style list of single files genoffice may READ on
+ * top of GENOFFICE_ALLOWED_ROOTS (a file the user handed over, without its
+ * folder). Exact match after resolving symlinks: a sibling in the same folder
+ * is not covered, and the list never permits a write. It only matters while
+ * GENOFFICE_ALLOWED_ROOTS is set; unset roots stay unrestricted.
+ */
+export function allowedFiles(env: NodeJS.ProcessEnv): string[] {
+  const raw = env.GENOFFICE_ALLOWED_FILES
+  if (raw === undefined || raw.trim() === '') return []
+  return raw
+    .split(delimiter)
+    .map((p) => p.trim())
+    .filter((p) => p && isAbsolute(p))
+    .map((p) => canonicalFile(resolve(p)))
+}
+
+/**
+ * The on-disk spelling of a file for the exact-file match: the native
+ * realpath when it exists, so a name in another Unicode normalization (NFC vs
+ * NFD Hangul) or case on a case-insensitive volume still names the same file.
+ * Falls back to realizedPath for a path that does not exist.
+ */
+function canonicalFile(abs: string): string {
+  try {
+    return realpathSync.native(abs)
+  } catch {
+    return realizedPath(abs)
+  }
+}
+
 /** Real location of a path that may not exist yet: the nearest existing ancestor's realpath plus the rest. */
 export function realizedPath(abs: string): string {
   const tail: string[] = []
@@ -76,18 +107,17 @@ export function assertAllowed(
   const roots = allowedRoots(env)
   if (!roots) return abs
   const real = realizedPath(abs)
-  if (!roots.some((root) => isInside(root, real))) {
-    throw new CliError(
-      EXIT.file,
-      `refusing to ${purpose} outside GENOFFICE_ALLOWED_ROOTS: ${abs}`,
-      { allowed_roots: roots },
-      {
-        reason: 'outside_allowed_roots',
-        suggestion: 'use a path under one of detail.allowed_roots',
-      },
-    )
-  }
-  return abs
+  if (roots.some((root) => isInside(root, real))) return abs
+  if (purpose === 'read' && allowedFiles(env).includes(canonicalFile(abs))) return abs
+  throw new CliError(
+    EXIT.file,
+    `refusing to ${purpose} outside GENOFFICE_ALLOWED_ROOTS: ${abs}`,
+    { allowed_roots: roots },
+    {
+      reason: 'outside_allowed_roots',
+      suggestion: 'use a path under one of detail.allowed_roots',
+    },
+  )
 }
 
 export function resolveInput(path: string | undefined, ctx: PathContext): string {

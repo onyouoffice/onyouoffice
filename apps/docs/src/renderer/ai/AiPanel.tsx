@@ -28,6 +28,7 @@ import type { Block } from '@genoffice/docx-engine'
 import {
   AgentLoop,
   composeSkills,
+  createHandBackSkill,
   withAttachedSkills,
   createKnowledgeBaseSkill,
   streamText,
@@ -100,7 +101,11 @@ import { createFilesSkill } from './files-skill'
 import { createSkillsSkill } from './skills-skill'
 import { boundChatHistory } from './chat-retention'
 import { clearEchoedSummary } from './echoed-summary'
+import { applyExactReplace, parseExactReplace } from './exact-replace'
+import { carryAiBody } from './save-guard'
 import { createElectronTransport } from './transport'
+import { PANEL_RUN_CONTEXT, directRunContext, runContextSwitchResets } from './run-context'
+import { hostedToolEffect } from './hosted-tool-effect'
 import { useI18n, t as tModule, aiLangDirective, type StringKey } from '../i18n/locale'
 import { createFileNav, Markdown } from '@genoffice/ui'
 import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@genoffice/ui'
@@ -268,6 +273,7 @@ export { aiRevisionAuthor }
 
 interface AiPanelProps {
   editor: Editor
+  onDiscardAi?: () => boolean
   blocks: Block[]
   settings: AiSettings
   /** the document has no text yet — the empty-state copy offers drafting instead of editing */
@@ -373,6 +379,7 @@ const appliedSkillPresets = new Set<number>()
 
 export function AiPanel({
   editor,
+  onDiscardAi,
   blocks,
   settings,
   docEmpty,
@@ -621,6 +628,9 @@ export function AiPanel({
   const lastScopeRef = useRef<AiScopeQuoteData | undefined>(undefined)
   /** composer attachments plus everything already sent this session (deduped by path) */
   const availableAttachments = (): AttachmentMeta[] => {
+    // a direct turn (the reader's message from the app chat) brings no files:
+    // the panel's own staged and sent attachments belong to the panel's conversation
+    if (runContextRef.current !== PANEL_RUN_CONTEXT) return []
     const seen = new Set<string>()
     return [...sentAttachmentsRef.current, ...attachmentsRef.current].filter((a) =>
       seen.has(a.path) ? false : (seen.add(a.path), true),
@@ -628,6 +638,8 @@ export function AiPanel({
   }
   const trackChangesRef = useRef(trackChanges)
   trackChangesRef.current = trackChanges
+  const trackChangesLockedRef = useRef(trackChangesLocked)
+  trackChangesLockedRef.current = trackChangesLocked
   const commentsAccessRef = useRef(commentsAccess)
   commentsAccessRef.current = commentsAccess
   const hfAccessRef = useRef(hfAccess)
@@ -652,7 +664,9 @@ export function AiPanel({
     })
     if (silent) tr = tr.setMeta('addToHistory', false)
     if (touched) {
+      const before = view.state.doc
       view.dispatch(tr)
+      carryAiBody(before, view.state.doc)
       // AI-pipeline housekeeping, not a user edit: keep the freshness baseline current
       markDocSeen(editorRef.current)
     }
@@ -662,6 +676,12 @@ export function AiPanel({
   /** document state before the run's first edit — attached to the turn's final
       segment at run end (mid-turn segments never show the action toolbar) */
   const runSnapshotRef = useRef<PmNode | null>(null)
+  /** Whose conversation the loop's memory holds: the panel's own (with the
+   * chat's model-written requests), or one shell conversation's direct turns.
+   * Each direct conversation is kept apart from the others and from the panel. */
+  const runContextRef = useRef(PANEL_RUN_CONTEXT)
+  /** the editor's content when the tool call in flight started (see hostedToolEffect) */
+  const toolDocBeforeRef = useRef<ProseNode | null>(null)
   /** last sent instruction, for one-click retry */
   const lastInstructionRef = useRef('')
   /** Tool activity of the whole run (with args/output, accumulated across turns) — for full
@@ -710,8 +730,11 @@ export function AiPanel({
             ...(m.scope ? { scope: m.scope } : {}),
           })),
         )
-        // restore model context: follow-ups after reopening a file continue the previous conversation (only when the loop is idle with no history)
-        loopRef.current?.restore(msgs.map((m) => ({ role: m.role, text: m.text })))
+        // restore model context: follow-ups after reopening a file continue the previous conversation (only when the loop is idle with no history).
+        // The panel's history belongs to the panel's conversation: never into a direct turn's memory
+        if (runContextRef.current === PANEL_RUN_CONTEXT && !hostedRuns.current?.direct) {
+          loopRef.current?.restore(msgs.map((m) => ({ role: m.role, text: m.text })))
+        }
       })
       .catch(() => {
         /* history load failures are silent */
@@ -869,6 +892,18 @@ export function AiPanel({
   }
 
   const loopRef = useRef<AgentLoop<PmNode> | null>(null)
+  useEffect(
+    () =>
+      window.desktop?.onDiscardAi?.(() => {
+        if (busy || loopRef.current?.busy || pendingSendRef.current || !onDiscardAi?.())
+          return false
+        setChat((previous) =>
+          previous.map((entry) => (entry.snapshot ? { ...entry, snapshot: undefined } : entry)),
+        )
+        return true
+      }),
+    [busy, onDiscardAi],
+  )
   // the active project (composer chip); silent while none is picked
   const projectSkillRef = useRef<ReturnType<typeof createBridgedProjectSkill> | null>(null)
   projectSkillRef.current ??= createBridgedProjectSkill()
@@ -910,14 +945,26 @@ export function AiPanel({
           () => docExtrasRef.current,
           () => notesAccessRef.current,
           () => mediaAnalysisAvailable(settingsRef.current, gskLoggedInRef.current),
+          () => hostedRuns.current?.active === true && !hostedRuns.current.direct,
         ),
         createFilesSkill(availableAttachments),
         createSkillsSkill(),
+        // the chat column's direct route: the way back to the chat's own model
+        createHandBackSkill({
+          active: () => hostedRuns.current?.direct === true,
+          handBack: (reason) => hostedRuns.current?.handBack(reason) ?? 'unavailable',
+        }),
       ]),
       captureSnapshot: () => editorRef.current.getJSON() as PmNode,
       events: {
-        onText: (text) => patchLastAssistant({ text }),
+        onText: (text) => {
+          // a direct run's answer streams live in the shell's chat
+          hostedRuns.current?.progress({ kind: 'delta', text })
+          patchLastAssistant({ text })
+        },
         onToolStart: (call) => {
+          toolDocBeforeRef.current = editorRef.current.state.doc
+          hostedRuns.current?.progress({ kind: 'toolStart', name: call.name })
           // Live "running" chip: replaced in place by onToolExecuted
           patchLastAssistant((last) => ({
             tools: [
@@ -927,9 +974,31 @@ export function AiPanel({
           }))
         },
         onToolExecuted: ({ call, execution, snapshotBefore }) => {
-          hostedRuns.current?.noteTool(execution)
-          // The run's first pre-edit state wins so one roll-back undoes the whole run
-          if (snapshotBefore && !runSnapshotRef.current) runSnapshotRef.current = snapshotBefore
+          // a call that never started (unparseable input) has no start state
+          const docBefore = toolDocBeforeRef.current
+          toolDocBeforeRef.current = null
+          hostedRuns.current?.noteTool(
+            hostedToolEffect(
+              execution,
+              () => !!docBefore && !editorRef.current.state.doc.eq(docBefore),
+            ),
+          )
+          hostedRuns.current?.progress({
+            kind: 'toolEnd',
+            name: call.name,
+            isError: !!execution.isError,
+          })
+          // The run's first pre-edit state wins so one roll-back undoes the whole run.
+          // Only a call that changed this document sets it: a new file or a memory
+          // note is a change of the run too, but there is nothing here to roll back.
+          if (
+            !runSnapshotRef.current &&
+            execution.mutated &&
+            docBefore &&
+            !editorRef.current.state.doc.eq(docBefore)
+          ) {
+            runSnapshotRef.current = snapshotBefore ?? (docBefore.toJSON() as PmNode)
+          }
           if (execution.mutated) {
             // tracking off: accept immediately (same tick, so the yellow never paints);
             // tracking on: revisions stay pending, handled in the Review tab
@@ -997,12 +1066,14 @@ export function AiPanel({
           // a summary the model already wrote beside its edit shows once, after the work row
           setChat((prev) => clearEchoedSummary(prev, text))
           setBusy(false)
-          // App listens: a run that generated content into a never-saved document
-          // triggers a silent first save with a content-derived file name
-          window.dispatchEvent(new Event('ai-docs-run-done'))
           // persist outside the updater (a double-invoked updater would write history twice); tools stores the whole run's full activity.
           // Edits-only runs (tools ran, no text) persist too, or the whole turn vanishes from the restored transcript
-          if (!cancelled && (finalText || runToolsRef.current.length > 0)) {
+          // a direct turn is stored by the shell's chat, in its own conversation
+          if (
+            !cancelled &&
+            (finalText || runToolsRef.current.length > 0) &&
+            !hostedRuns.current?.direct
+          ) {
             persistMessage('assistant', finalText, runToolsRef.current)
           }
           // the shell chat's ask_document_ai, when this run was its request
@@ -1179,9 +1250,14 @@ export function AiPanel({
     retryScope?: AiScopeQuoteData | null,
     /** only the composer's own send takes the attached skills along */
     attachSkills = false,
+    /** whose conversation memory the run uses (run-context.ts); the panel's by default */
+    runContext: string = PANEL_RUN_CONTEXT,
   ) => {
     const loop = loopRef.current
     if (!instruction || !loop || loop.busy || pendingSendRef.current) return
+    // one conversation's messages never reach a run of another
+    if (runContextSwitchResets(runContextRef.current, runContext)) loop.reset()
+    runContextRef.current = runContext
     setInput('')
     // The message consumes the composer attachments: they ride along (echoed on the
     // bubble, images multimodal, files via the files skill) and the composer clears.
@@ -1233,7 +1309,22 @@ export function AiPanel({
     const generation = currentDocGeneration()
     const pending = { aborted: false }
     pendingSendRef.current = pending
-    persistMessage('user', instruction, undefined, sentAtts, scope)
+    // Only the reader's own send or a direct message already through the
+    // shell's permission gate. Never interpret a generated brief as consent.
+    const direct = hostedRuns.current?.direct === true
+    const exact =
+      (attachSkills || direct) &&
+      !scope &&
+      editor.state.selection.empty &&
+      !sentAtts.length &&
+      !sentSkills.length &&
+      !editQueue.length
+        ? parseExactReplace(instruction)
+        : null
+    const before = editor.state.doc
+    // a direct turn is stored by the shell's chat, in its own conversation: the
+    // document's chat would replay it into later runs, whoever asks
+    if (!hostedRuns.current?.direct) persistMessage('user', instruction, undefined, sentAtts, scope)
     // a rejected image read must not strand the run (busy would stay true forever): degrade to a no-image send
     void collectImageAttachments(sentAtts)
       .catch((): AgentImage[] => {
@@ -1243,7 +1334,8 @@ export function AiPanel({
       })
       // a phased open still streaming its tail: the context must describe the whole document
       .then(async (images) => {
-        await Promise.all([waitForFullContent(), refreshKbFiles(), refreshProjects()])
+        if (exact) await waitForFullContent()
+        else await Promise.all([waitForFullContent(), refreshKbFiles(), refreshProjects()])
         // a newer send (after New chat) owns the panel now: leave its state alone
         if (pendingSendRef.current !== pending) return
         pendingSendRef.current = null
@@ -1259,6 +1351,35 @@ export function AiPanel({
           setBusy(false)
           return
         }
+        if (exact) {
+          const { changed, text } = applyExactReplace(
+            editor,
+            exact,
+            before,
+            trackChangesLockedRef.current,
+            trackChangesRef.current,
+          )
+          // Retain this turn for follow-ups in the same conversation. A local
+          // edit neither regenerates through a model nor triggers a first save.
+          const history = loop.messages
+          loop.reset()
+          loop.restore([
+            ...history,
+            { role: 'user', text: instruction },
+            { role: 'assistant', text },
+          ])
+          lastInstructionRef.current = ''
+          patchLastAssistant({
+            streaming: false,
+            text,
+            snapshot: changed ? (before.toJSON() as PmNode) : undefined,
+          })
+          if (!direct) persistMessage('assistant', text)
+          setBusy(false)
+          hostedRuns.current?.noteTool({ mutated: changed })
+          hostedRuns.current?.finish({ text })
+          return
+        }
         return loop.run(await withSkillBodies(instruction, sentSkills), images)
       })
   }
@@ -1271,8 +1392,10 @@ export function AiPanel({
    */
   const hostedRuns = useHostedRuns(window.desktop, hostedReady, {
     canStart: () => !!loopRef.current && !loopRef.current.busy && !pendingSendRef.current,
-    start: (instruction) => {
-      runWith(instruction, instruction, [], null)
+    start: (instruction, request) => {
+      // a direct message runs in its own conversation's memory
+      const context = request?.direct ? directRunContext(request.thread) : PANEL_RUN_CONTEXT
+      runWith(instruction, instruction, [], null, false, context)
       return pendingSendRef.current !== null
     },
     cancel: () => {

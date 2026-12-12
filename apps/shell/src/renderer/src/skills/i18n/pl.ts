@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const pl = {
+  slashTitle: 'Umiejętności',
+  slashEmpty: 'Brak pasujących umiejętności',
+  slashHint: '↑↓ wybierz · Tab wstaw · Esc zamknij',
+  catAll: 'Wszystkie',
+  catOpenSource: 'Open source',
+  catBuiltIn: 'Wbudowane',
+  catPersonal: 'Osobiste',
+  libTitle: 'Biblioteka umiejętności',
+  libDesc:
+    'Wpisz / na czacie, aby uruchomić umiejętność. Umiejętności open source opierają się na podejściu projektów z liberalnymi licencjami; osobiste są Twoje.',
+  libEmpty: 'Brak umiejętności.',
+  toggle: 'Używaj {name}',
+  create: 'Nowa umiejętność',
+  edit: 'Edytuj',
+  remove: 'Usuń',
+  removeConfirm: 'Usunąć umiejętność „{name}”? Tej operacji nie można cofnąć.',
+  importBtn: 'Importuj…',
+  exportBtn: 'Eksportuj…',
+  fieldName: 'Nazwa',
+  fieldCommand: 'Polecenie',
+  fieldDescription: 'Opis',
+  fieldPrompt: 'Instrukcje',
+  fieldPromptHint: '{{input}} zostaje zastąpione tekstem wpisanym po poleceniu.',
+  save: 'Zapisz',
+  cancel: 'Anuluj',
+  failed: 'Nie udało się: {reason}',
+  importDone: 'Zaimportowano umiejętności: {n}.',
+  errCommand: 'Polecenie może zawierać małe litery, cyfry i -.',
+  errCommandTaken: '/{cmd} jest już używane przez inną umiejętność.',
+} satisfies Record<keyof typeof zh, string>

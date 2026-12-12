@@ -117,6 +117,8 @@ import {
   type LegacyAiSettings,
   providerNeedsApiKey,
   providerUsesCli,
+  PROVIDER_SELECTION_NEEDED_ERROR,
+  providerSelectionNeeded,
 } from '@genoffice/ai-provider'
 import { shutdownCodexAppServers } from '@genoffice/ai-provider/codex-app-server'
 import { decodeCsvBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
@@ -227,7 +229,7 @@ import {
   confirmLossyExport,
   convertedCopyPath,
 } from '../../../../packages/electron-utils/src/lossy-export'
-import { closeGuardDecision, ShutdownLatch } from './close-guard'
+import { closeGuardDecision, pendingChangesForClose, ShutdownLatch } from './close-guard'
 import { SaveEditsTransferStore } from './save-edits-transfer'
 import { exportPdf, printWorkbook } from './pdf-export'
 import { allowsAutomaticWorkbookRecovery } from './recovery-policy'
@@ -241,6 +243,7 @@ import {
   cleanupSessionResources,
 } from './temp-files'
 import { saveAndSwapSession } from './save-session-swap'
+import { replaceByRename, writeCsvSafely } from './staged-write'
 import { XlsxSidecarClient } from './xlsx-sidecar-client'
 import { sessionAfterRename } from './session-rename'
 
@@ -1894,6 +1897,8 @@ interface SessionInfo {
   /// import the first Save is a Save As, but AutoSave and the recovery copy
   /// keep running (keyed on suggestSaveAs), and a quiet save writes in place.
   readonly unsavedNew?: boolean
+  /// A quiet save or restored draft already populated the temporary file.
+  readonly pendingFirstSave?: boolean
   /// The converted copy came from a CSV: the Save As dialog explains that
   /// formatting requires .xlsx (CSV keeps values only).
   readonly csvImport?: boolean
@@ -2402,7 +2407,11 @@ const recoveryDir = () => userDataPath('sheets-autosave')
 const recoveryPathFor = (filePath: string) =>
   join(recoveryDir(), `${createHash('sha1').update(filePath).digest('hex').slice(0, 16)}.xlsx`)
 
+// Never retire a recovery written by another open tab.
+const recoveryWriter = new Map<string, string>()
+
 function clearWorkbookRecovery(filePath: string): void {
+  recoveryWriter.delete(filePath)
   try {
     unlinkSync(recoveryPathFor(filePath))
   } catch {
@@ -2423,7 +2432,7 @@ function readUnsavedNewIndex(): string[] {
 function writeUnsavedNewIndex(list: string[]): void {
   try {
     mkdirSync(recoveryDir(), { recursive: true })
-    writeFileSync(unsavedNewIndexPath(), JSON.stringify(list))
+    writeJsonAtomic(unsavedNewIndexPath(), list, 0o600)
   } catch (error) {
     console.warn('[sheets] unsaved-new index write failed:', error)
   }
@@ -2452,6 +2461,8 @@ function retargetUnsavedNewRecovery(from: string, to: string): boolean {
   if (!pendingUnsavedNewRecoveryFor(from)) return true
   try {
     renameSync(recoveryPathFor(from), recoveryPathFor(to))
+    const writer = recoveryWriter.get(from)
+    if (writer) recoveryWriter.set(to, writer)
     rememberUnsavedNewRecovery(to)
     forgetUnsavedNewRecovery(from)
     return true
@@ -2966,7 +2977,10 @@ const closeSaveWaiters = new Map<number, (ok: boolean) => void>()
 const trackedEditSenders = new Set<number>()
 
 export function sheetsPendingEditCount(webContentsId: number): number {
-  return pendingEditCounts.get(webContentsId) ?? 0
+  return pendingChangesForClose(
+    pendingEditCounts.get(webContentsId) ?? 0,
+    sheetsTabs.get(webContentsId)?.sessions.values() ?? [],
+  )
 }
 
 /**
@@ -2976,7 +2990,7 @@ export function sheetsPendingEditCount(webContentsId: number): number {
  * keeps the window open (the renderer already surfaced the error).
  */
 /**
- * The app is shutting down (quit menu, SIGTERM from a restart/installer/killall,
+ * The app is shutting down (SIGTERM from a restart/installer/killall,
  * SIGINT from a terminal). The close guard must not save then: nobody answered the
  * prompt, and a dialog raised during shutdown resolves to its default button, which
  * silently overwrote the user's original file. Unsaved work is covered
@@ -2998,7 +3012,7 @@ export function resetSheetsShuttingDown(): void {
   shutdownLatch.reset()
 }
 
-app.on('before-quit', markSheetsShuttingDown)
+// A normal Quit can be cancelled and must still offer to save.
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
     shutdownLatch.mark()
@@ -3010,15 +3024,7 @@ export async function requestSheetsClose(
   contents: WebContents,
   parent?: BrowserWindow | null,
 ): Promise<boolean> {
-  // A quiet AutoSave leaves an unsaved new workbook's journal empty, but its
-  // work still sits on no user-visible path: closing it is discarding it.
-  const autosavedNew = [...(sheetsTabs.get(contents.id)?.sessions.values() ?? [])].filter(
-    (s) =>
-      s.unsavedNew &&
-      s.suggestSaveAs !== undefined &&
-      pendingUnsavedNewRecoveryFor(s.suggestSaveAs),
-  ).length
-  const count = (pendingEditCounts.get(contents.id) ?? 0) + autosavedNew
+  const count = sheetsPendingEditCount(contents.id)
   const decision = closeGuardDecision({
     pendingEdits: count,
     destroyed: contents.isDestroyed(),
@@ -3031,7 +3037,8 @@ export async function requestSheetsClose(
     message: tm('closeUnsavedMsg', { count }),
     detail: tm('closeUnsavedDetail'),
     buttons: [tm('menuSave'), tm('btnDontSave'), tm('btnCancel')],
-    defaultId: 0,
+    // An interrupted dialog must never count as consent to overwrite.
+    defaultId: 2,
     cancelId: 2,
     noLink: true,
   }
@@ -3984,11 +3991,11 @@ export function registerSheetsIpc(): void {
       Buffer.from([0xef, 0xbb, 0xbf]),
       Buffer.from(request.content, 'utf8'),
     ])
-    await atomicWriteFile(targetPath, csvBytes)
+    await writeCsvSafely(targetPath, csvBytes)
     // An export can land on a CSV session's own source file; refresh the
     // digest so the next Save does not read this write as an external change.
-    const writtenSha = await sha256File(targetPath).catch(() => undefined)
-    if (writtenSha !== undefined) refreshCsvDigest(entry.sessions, targetPath, writtenSha)
+    const writtenSha = createHash('sha256').update(csvBytes).digest('hex')
+    refreshCsvDigest(entry.sessions, targetPath, writtenSha)
     return { canceled: false, path: targetPath }
   })
 
@@ -4095,20 +4102,8 @@ export function registerSheetsIpc(): void {
       if (existsSync(targetPath) && request.overwrite !== true) {
         throw new Error(`file already exists: ${targetPath}`)
       }
-    } else if (
-      request.mode === 'save' &&
-      request.quiet &&
-      request.firstSave &&
-      session.unsavedNew &&
-      session.suggestSaveAs !== undefined
-    ) {
-      // the AI-run first save of a new workbook (Docs' silent first save):
-      // no dialog, the suggested file in the default folder, never over another file
-      targetPath = uniquePathIn(dirname(session.suggestSaveAs), basename(session.suggestSaveAs))
-      // a still-untitled new workbook stays open to the AI-named sheet's rename there
-      if (untitledWorkbookPaths.delete(session.path)) untitledWorkbookPaths.add(targetPath)
     } else if (request.mode === 'save' && request.quiet && session.unsavedNew) {
-      // AutoSave / AI-run autosave of a workbook the user has not named yet:
+      // AutoSave of a workbook the user has not named yet:
       // no dialog mid-flow, the edits land in the backing temp file and the
       // session stays an unsaved new one (Ctrl+S still asks where to save)
       targetPath = session.path
@@ -4197,12 +4192,20 @@ export function registerSheetsIpc(): void {
     }
     // The CSV write-back gets the same external-change guard as restoreTarget;
     // a deleted .csv is fine — the write recreates it.
-    if (csvInPlace && session.csvSourcePath !== undefined) {
-      const csvSha = await sha256File(session.csvSourcePath).catch(() => undefined)
+    const checkCsv = async (): Promise<void> => {
+      if (!csvInPlace || session.csvSourcePath === undefined) return
+      if (request.csvContent === undefined) throw new Error('Missing CSV contents.')
+      const csvSha = await sha256File(session.csvSourcePath).catch(
+        (error: NodeJS.ErrnoException) => {
+          if (error.code === 'ENOENT') return undefined
+          throw error
+        },
+      )
       if (csvSha !== undefined && csvSha !== session.csvSourceSha) {
         throw new Error(tm('errDiskChanged'))
       }
     }
+    await checkCsv()
 
     // The sidecar session still streams the pre-save bytes; the tab moves to a
     // fresh session over the saved file so future reads match the disk state.
@@ -4235,21 +4238,13 @@ export function registerSheetsIpc(): void {
         const csvSourcePath = session.csvSourcePath
         if (!csvInPlace || csvSourcePath === undefined) return
         if (request.csvContent === undefined) return
-        // UTF-8 BOM so Excel decodes the reopened file correctly.
-        await writeFile(
-          csvSourcePath,
-          Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(request.csvContent, 'utf8')]),
-        )
-        // The new session read the .csv digest before this write-back; its
-        // guard must describe the CSV it just wrote.
-        const csvSourceSha = await sha256File(csvSourcePath).catch(() => undefined)
+        // Serialize beside the CSV and recheck the source after the potentially
+        // long workbook save. A failed replacement leaves the original intact.
+        const bytes = Buffer.from(`\uFEFF${request.csvContent}`, 'utf8')
+        await writeCsvSafely(csvSourcePath, bytes, checkCsv)
+        const csvSourceSha = createHash('sha256').update(bytes).digest('hex')
         const info = entry.sessions.get(opened.sessionId)
-        if (info !== undefined) {
-          entry.sessions.set(opened.sessionId, {
-            ...info,
-            ...(csvSourceSha === undefined ? {} : { csvSourceSha }),
-          })
-        }
+        if (info) entry.sessions.set(opened.sessionId, { ...info, csvSourceSha })
       },
       discardNew: async (opened) => {
         const info = entry.sessions.get(opened.sessionId)
@@ -4294,7 +4289,10 @@ export function registerSheetsIpc(): void {
       // is what a crash restores from, so it tracks the saved bytes
       try {
         await mkdir(recoveryDir(), { recursive: true })
-        await copyFile(targetPath, recoveryPathFor(session.suggestSaveAs))
+        await replaceByRename(recoveryPathFor(session.suggestSaveAs), (staged) =>
+          copyFile(targetPath, staged),
+        )
+        recoveryWriter.delete(session.suggestSaveAs)
         rememberUnsavedNewRecovery(session.suggestSaveAs)
       } catch (error) {
         console.warn('[sheets] recovery copy of an unsaved new workbook failed:', error)
@@ -4379,12 +4377,32 @@ export function registerSheetsIpc(): void {
         : session.path
     try {
       await mkdir(recoveryDir(), { recursive: true })
-      await writeWorkbookTo(entry.client, session, request, recoveryPathFor(recoveryKey))
+      await replaceByRename(recoveryPathFor(recoveryKey), async (staged) => {
+        await writeWorkbookTo(entry.client, session, request, staged)
+      })
+      recoveryWriter.set(recoveryKey, request.sessionId)
       if (session.unsavedNew) rememberUnsavedNewRecovery(recoveryKey)
       return { ok: true }
     } catch (error) {
       console.warn('[sheets] recovery copy failed:', error)
       return { ok: false }
+    }
+  })
+
+  ipcMain.handle(IPC_CHANNELS.resetReviewRecovery, async (event, id: unknown) => {
+    const sessionId = z.string().uuid().parse(id)
+    const session = sessionFor(event).sessions.get(sessionId)
+    if (!session) return
+    const key = session.unsavedNew ? session.suggestSaveAs : (session.restoreTarget ?? session.path)
+    if (!key || recoveryWriter.get(key) !== sessionId) return
+    if (session.pendingFirstSave) {
+      // The temporary file may hold manual edits made before this AI run.
+      await replaceByRename(recoveryPathFor(key), (staged) => copyFile(session.path, staged))
+      recoveryWriter.delete(key)
+    } else if (session.unsavedNew) {
+      forgetUnsavedNewRecovery(key)
+    } else {
+      clearWorkbookRecovery(key)
     }
   })
 
@@ -4627,6 +4645,9 @@ export function registerSheetsAiIpc(): void {
   ipcMain.handle(IPC_CHANNELS.aiChat, async (event, input: unknown) => {
     sessionFor(event)
     const request = aiChatRequestSchema.parse(input)
+    if (providerSelectionNeeded(request.settings)) {
+      return { ok: false, error: PROVIDER_SELECTION_NEEDED_ERROR }
+    }
     const provider = request.settings.provider as AiProviderId
     let config = request.settings.providers[provider]
     // set only when the gsk key was injected: a 401 then means that key expired
@@ -4693,6 +4714,10 @@ export function registerSheetsAiIpc(): void {
     config = config ? resolveProfileCredential(config) : config
     const send = (chunk: AiStreamChunk) => {
       if (!event.sender.isDestroyed()) event.sender.send(IPC_CHANNELS.aiStreamChunk, chunk)
+    }
+    if (providerSelectionNeeded(request.settings)) {
+      send({ requestId, type: 'error', error: PROVIDER_SELECTION_NEEDED_ERROR })
+      return
     }
     if (!config || (providerNeedsApiKey(provider) && !config.apiKey)) {
       send({
@@ -5493,7 +5518,15 @@ async function openWorkbookSession(
       ...(restoreTarget === undefined ? {} : { restoreTarget }),
       ...(restoreTargetSha === undefined ? {} : { restoreTargetSha }),
       ...(emptySource ? { emptySource } : {}),
-      ...(unsavedNew ? { unsavedNew } : {}),
+      ...(unsavedNew
+        ? {
+            unsavedNew,
+            // A staged session is a quiet save, even if its recovery copy later fails.
+            pendingFirstSave:
+              sessionPath !== undefined ||
+              (suggestSaveAs !== undefined && !!pendingUnsavedNewRecoveryFor(suggestSaveAs)),
+          }
+        : {}),
     })
     unsavedNewWorkbooks.delete(sessionPath ?? path)
     return workbookFileSchema.parse({
@@ -5912,7 +5945,7 @@ function installApplicationMenu(): void {
   )
 }
 
-/** stop the Rust sidecar (shell calls this from its own before-quit hook) */
+/** stop the Rust sidecar (shell calls this from its own will-quit hook) */
 export function stopSheetsSidecar(): void {
   sidecar?.stop()
   sidecar = null
@@ -5997,7 +6030,7 @@ export function startSheetsStandalone(): void {
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit()
   })
-  app.on('before-quit', () => {
+  app.on('will-quit', () => {
     stopSheetsSidecar()
   })
   app.on('activate', () => {

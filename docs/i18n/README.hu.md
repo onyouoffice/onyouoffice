@@ -13,7 +13,7 @@
 
 Képzelje el. Az ügynökei megcsinálják.
 
-![Verzió 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Verzió 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Licenc: AGPL-3.0 vagy kereskedelmi](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platformok: macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Az Onyou Office ingyenes, nyílt forráskódú asztali irodai programcsomag macO
 
 **Egy csevegés minden dokumentumhoz.** A csevegés a kezdőképernyőn található, és amellett nyílik meg, amin éppen dolgozik (**Show the chat** a lapsávon). Elolvassa a megnyitott dokumentumokat, helyben szerkeszti őket, és újakat készít. Ha a **Track changes** be van kapcsolva, a Docs szerkesztései Word-stílusú módosításként érkeznek; a Sheets élő képleteket kap, nem beillesztett számokat; a diák teljesen szerkeszthetők maradnak.
 
-**Hozza a már használt ügynökeit.** Kapcsolja össze a gépén már meglévő Claude Code-ot vagy Codexet, és dolgozzon a Claude- vagy ChatGPT-előfizetésével, vagy használjon saját kulcsot a Claude-hoz, az OpenAI-hoz, a Geminihez és sok máshoz, a helyi modellszervereket is beleértve. Fordítva is működik: az `onyouoffice` parancssor és az MCP-szerver lehetővé teszi, hogy a Claude Code, a Codex, a Cursor és más ügynökök valódi Office-fájlokat hozzanak létre és szerkesszenek a gépén.
+**Hozza a már használt ügynökeit.** A Claude Code, a Codex, a Cursor és más ügynökök az `onyouoffice` parancssoron és az MCP-szerveren keresztül kapcsolódnak, hogy valódi Office-fájlokat hozzanak létre és szerkesszenek a gépén. Az alkalmazásban a csevegés Claude-modelleken fut a saját Anthropic API-kulccsal vagy az Onyou AI-on keresztül (hamarosan), a gépén már meglévő Codexen a ChatGPT-előfizetésével, vagy saját kulccsal az OpenAI-hoz, a Geminihez és sok máshoz, a helyi modellszervereket is beleértve.
 
 **Valódi Office-fájlok, elsősorban helyben.** A fájlok megnyitása, szerkesztése, mentése és átalakítása az Ön gépén történik, fiók nélkül. A mentés bájtpontosan megőrzi a fájlt: csak az íródik újra, amit módosított, így a dokumentumok továbbra is működnek a Wordben, az Excelben és a PowerPointban.
 
@@ -159,7 +159,7 @@ A teljes lista a [PRIVACY.md](../../PRIVACY.md) fájlban található.
 
 **Használhatom MI nélkül?** Igen. Minden szerkesztő működik MI-szolgáltató nélkül, és a csevegőüzenetek csak az Ön által beállított szolgáltatóhoz kerülnek.
 
-**Mely MI-szolgáltatók működnek?** A Claude Code Claude-előfizetéssel, a Codex ChatGPT-előfizetéssel, helyi modellek az Ollamán vagy az LM Studión keresztül, vagy saját kulcs a Claude, az OpenAI, a Gemini, a DeepSeek, a Kimi, a GLM, a Qwen, a Doubao, a MiniMax, a Grok, a Mistral, az OpenRouter és mások számára, valamint bármely OpenAI-kompatibilis végpont.
+**Mely MI-szolgáltatók működnek?** Az alkalmazásban: Claude-modellek saját Anthropic API-kulccsal vagy az Onyou AI-on keresztül (hamarosan), a Codex ChatGPT-előfizetéssel, helyi modellek az Ollamán vagy az LM Studión keresztül, vagy saját kulcs az OpenAI, a Gemini, a DeepSeek, a Kimi, a GLM, a Qwen, a Doubao, a MiniMax, a Grok, a Mistral, az OpenRouter és mások számára, valamint bármely OpenAI-kompatibilis végpont. A Claude Code fordított irányból, MCP-n keresztül kapcsolódik (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Működni fognak a fájljaim a Microsoft Office-ban?** Igen. A mentés csak azt írja újra, amit módosított; a fájl minden más része bájtról bájtra átmásolódik.
 
