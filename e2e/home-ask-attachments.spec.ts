@@ -138,7 +138,10 @@ test('files dropped on Ask AI reach the model as attachments', async () => {
     await expect(
       panel.locator('.kb-ask-user .kb-ask-attachments-sent .kb-ask-attachment'),
     ).toHaveCount(2)
-    await expect(answer.locator('.kb-ask-tool-note')).toContainText('brief.md')
+    const steps = answer.getByRole('button', { name: 'Worked · 1 step' })
+    await expect(steps).toHaveAttribute('aria-expanded', 'false')
+    await steps.click()
+    await expect(answer.getByRole('listitem')).toContainText('brief.md')
     await page.screenshot({ path: screenshotPath('home-ask-attachments-answer') })
 
     expect(requests.length).toBe(2)
