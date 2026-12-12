@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import type { Page } from '@playwright/test'
-import { launchShell, waitForPageWithUrl } from './helpers'
+import { closeAndSaveVideo, launchShell, waitForPageWithUrl } from './helpers'
 
 /** Minimal single-sheet workbook with three "apple" hits in column A. */
 async function buildWorkbook(): Promise<Buffer> {
@@ -126,6 +126,7 @@ test('sheets: Excel-style Find & Replace panel', async () => {
     await sheets.keyboard.press('Escape')
     await expect(panel).toHaveCount(0, { timeout: 5_000 })
   } finally {
-    await launched.app.close().catch(() => {})
+    // Replace All leaves the workbook dirty. Dismiss the save prompt during teardown.
+    await closeAndSaveVideo(launched, 'sheets-find-replace')
   }
 })
