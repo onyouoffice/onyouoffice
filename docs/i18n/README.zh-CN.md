@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <b>简体中文</b> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.ar.md">العربية</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>本文为译文。如与英文 README 不一致，以英文版为准。</sub>
 
@@ -11,19 +17,22 @@
 
 **Your office. Agents on it.**
 
-只需设想，智能体替你完成。
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![版本 0.9.5 测试版](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![许可证 AGPL-3.0 或商业许可](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![平台 macOS、Windows、Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[下载](#下载) · [CLI](#命令行与-mcp) · [MCP](#命令行与-mcp) · [官网](https://onyouoffice.com) · [隐私](../../PRIVACY.md)
+[下载](#下载) · [观看演示](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [官网](https://onyouoffice.com) · [隐私](../../PRIVACY.md)
 
 </div>
 
+在一次对话中同步修改策划书、预算表和演示文稿里的活动名称，逐个检查并保存文件。
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="一段对话：要求在 Q3 Vendor Review.docx 和 FY27 Operations Budget.xlsx 中把 Summit Freight 的续约目标都改为降价 5%，回答报告预计每年节省 $90,750；旁边是 Docs 中修订后的供应商评审文档" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="在一次对话中同步修改策划书、预算表和演示文稿里的活动名称，逐个检查并保存文件。" width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">观看演示 · 16 s</a> · <sub>使用预设的模型回复</sub></p>
 
 Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Windows 和 Linux。它可以打开和保存真正的 `.docx`、`.xlsx` 和 `.pptx` 文件，编辑 PDF、Markdown 和 HTML，并提供一个可在所有已打开文档之间使用的聊天。
 
@@ -31,36 +40,36 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 
 **一个聊天，贯通所有文档。** 聊天位于主页，也能在你正在处理的内容旁边打开（标签栏中的 **Show the chat**）。它可以读取你已打开的文档，直接在原处编辑，也能新建文档。开启 **Track changes** 后，Docs 中的编辑会以 Word 式修订呈现；Sheets 得到的是实时公式，而不是粘贴进去的数字；幻灯片始终完全可编辑。
 
-**沿用你已经在用的智能体。** Claude Code、Codex、Cursor 等智能体通过 `onyouoffice` 命令行和 MCP 服务器接入，即可在你的电脑上创建和编辑真正的 Office 文件。在应用内，聊天可以使用你自己的 Anthropic API 密钥或通过 Onyou AI（即将推出）运行 Claude 模型，也可以用你电脑上已有的 Codex 搭配 ChatGPT 套餐，或使用自己的密钥接入 OpenAI、Gemini 等众多服务，本地模型服务器同样支持。
+**沿用你已经在用的智能体。** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**真正的 Office 文件，本地优先。** 文件的打开、编辑、保存和转换都在你的电脑上完成，无需账户。保存时按字节保留原文件：只重写你改动的部分，因此文档在 Word、Excel 和 PowerPoint 中照常可用。
+**真正的 Office 文件，本地优先。** 无需账户即可在本机编辑文件。使用云端模型时，任务所需的内容会发送给你选择的服务商。
 
 ## 细看
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="在 Docs 中打开的第三季度供应商评审，包含页眉和供应商评分表，修订跟踪处于关闭状态">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> Word 版式、批注和修订完整往返保留。让聊天帮你修改，再以修订的形式审阅。</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="在 Sheets 中打开的含公式和图表的预算工作簿">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> 真正的 <code>.xlsx</code> 中的实时公式、数据透视表和图表，由原生 Rust 引擎驱动。</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="正在 Slides 中编辑的规划演示文稿">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> 在画布上绘制的真正 <code>.pptx</code> 演示文稿，支持母版、版式和智能参考线。</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="主页，显示提示输入框、快速开始建议，以及侧栏中的 Q4-Planning 文件夹">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>主页.</b> 描述你需要什么，或打开一个工作文件夹。文件搜索会按文档内容查找文档。</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="深色模式下 Markdown 编辑器中的会议纪要">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>浅色、深色或跟随系统.</b> 主题只改变应用，绝不改变你的文档：导出和打印保留文件本身的颜色。</p>
     </td>
   </tr>
@@ -68,8 +77,7 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 
 此外还包括：**PDF**（在页面中直接编辑文本，在设备上将 PDF 转换为 Word、Excel 或 PowerPoint）、**Markdown**（基于普通 `.md` 文件的块编辑器，支持 Wiki 链接和关系图视图）以及 **HTML**（根据描述生成页面，可导出为 PDF 或 Word）。
 
-<details>
-<summary><b>支持的格式</b></summary>
+### 支持的格式
 
 | 格式                                           | 支持情况                                               |
 | ---------------------------------------------- | ------------------------------------------------------ |
@@ -81,19 +89,19 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 以转换后的 `.docx`/`.xlsx`/`.pptx` 副本打开            |
 | `.hwp`, `.hwpx`                                | 以转换后的 `.docx` 副本打开                            |
 
-转换后的副本在你的电脑上生成，原文件绝不会被修改。转换是单向的，源格式中有而 OOXML 中没有的功能可能会丢失；大多数格式会先显示确认提示。
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — 另存为 ODS 副本. 转换可能改变复杂格式，请在目标应用中检查结果。
 
 ## 下载
 
 | 平台                           | 系统要求                                              | 下载                                                                               |
 | ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **macOS** (Apple Silicon / Intel)      | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
 | **Windows** (x64)              | Windows 10 及以上                                     | [最新 `.exe` 安装程序](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新软件包](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
-最初的几个版本尚未进行代码签名。在 macOS 上，先打开一次应用，然后前往 **系统设置 → 隐私与安全性**（System Settings → Privacy & Security），选择 **仍要打开**（Open Anyway）（在 macOS 14 及更早版本上，也可以右键点按应用并选择 **打开**（Open））。在 Windows 上，出现 SmartScreen 时选择 **More info → Run anyway**。每个版本都附带一个 `SHA256SUMS` 文件，用于校验你下载的文件。
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · 下载文件校验清单 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>在 Linux 上安装</b></summary>
@@ -159,9 +167,11 @@ Onyou Office 没有账户，也不做使用情况分析。只有通过你使用�
 
 **不用 AI 也能用吗？** 可以。所有编辑器都无需 AI 服务提供方即可使用，聊天消息只会发送给你设置的服务提供方。
 
-**支持哪些 AI 服务提供方？** 在应用内：使用你自己的 Anthropic API 密钥或通过 Onyou AI（即将推出）运行的 Claude 模型、搭配 ChatGPT 套餐的 Codex、通过 Ollama 或 LM Studio 运行的本地模型，或者使用你自己的密钥接入 OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter 等，以及任何兼容 OpenAI 的接口。Claude Code 则反向通过 MCP 接入（`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`）。
+**支持哪些 AI 服务提供方？** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**我的文件在 Microsoft Office 中还能正常使用吗？** 能。保存时只重写你改动的部分，文件的其余部分逐字节原样复制。
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**我的文件在 Microsoft Office 中还能正常使用吗？** 转换可能改变复杂格式，请在目标应用中检查结果。
 
 **可以把 PDF 转换为 Word 吗？** 可以，在你的电脑上完成；在 macOS 和 Windows 上，扫描页面会使用系统 OCR。
 
@@ -184,6 +194,8 @@ Sheets 的 `.xlsx` 辅助进程需要 Rust 工具链（PATH 中有 `cargo`）。
 
 ## 社区
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office 正处于测试阶段，你的反馈将决定它的走向。可以使用应用中的 **Feedback** 按钮，提交 [GitHub Issue](https://github.com/onyouoffice/onyouoffice/issues)，或发送邮件至 [support@onyouoffice.com](mailto:support@onyouoffice.com)。目前暂不接受 Pull Request，欢迎提交 Issue。
 
 ## 许可证
@@ -194,11 +206,15 @@ Onyou Office 的名称和标志不在软件许可证的范围内；参见 [TRADE
 
 ## 致谢
 
-本项目基于 GenOffice（Apache-2.0）构建，其代码继续适用 [Apache License 2.0](../../LICENSE-APACHE) 条款；参见 [NOTICE](../../NOTICE)，我们修改过的文件列于 [CHANGES.md](../../CHANGES.md)。
+本项目基于 GenOffice（Apache-2.0）构建，其代码继续适用 [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE) 条款；参见 [NOTICE](../../NOTICE)，我们修改过的文件列于 [CHANGES.md](../../CHANGES.md)。
 
 <details>
 <summary><b>我们所依赖的开源项目</b></summary>
 
-Electron、Univer (Apache-2.0)、PDFium (BSD-3-Clause，通过 @embedpdf/pdfium)、pdf.js (Apache-2.0)、pdf-lib (MIT)、Tiptap 和 ProseMirror、CodeMirror (MIT)、Konva、HarfBuzz、calamine 和 IronCalc、libeot (MPL-2.0)、rhwp (MIT)、React (MIT)、Mermaid (MIT)、KaTeX (MIT)、opentype.js (MIT)、JSZip (MIT)、fast-xml-parser (MIT)、Fluent UI System Icons (MIT)、electron-updater (MIT)，以及 Liberation、Carlito、Caladea 和 Noto CJK 字体 (OFL/Apache-2.0)。随附的第三方声明列出了每个组件及其许可证（`npm run notices`）。“한글”“한컴”“HWP”和“HWPX”是 Hancom Inc. 的注册商标；Onyou Office 与 Hancom 没有关联。
+Electron、Univer (Apache-2.0)、PDFium (BSD-3-Clause，通过 @embedpdf/pdfium)、pdf.js (Apache-2.0)、pdf-lib (MIT)、Tiptap 和 ProseMirror、CodeMirror (MIT)、Konva、HarfBuzz、calamine 和 IronCalc、libeot (MPL-2.0)、rhwp (MIT)、React (MIT)、Mermaid (MIT)、KaTeX (MIT)、opentype.js (MIT)、JSZip (MIT)、fast-xml-parser (MIT)、Fluent UI System Icons (MIT)、electron-updater (MIT)，以及 Liberation、Carlito、Caladea 和 Noto CJK 字体 (OFL/Apache-2.0)。随附的第三方声明列出了每个组件及其许可证（`npm run notices`）。
 
 </details>
+
+---
+
+<sub>“한글”“한컴”“HWP”和“HWPX”是 Hancom Inc. 的注册商标；Onyou Office 与 Hancom 没有关联。</sub>

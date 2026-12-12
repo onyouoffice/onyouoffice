@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>Nederlands</b> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>Nederlands</b></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>Dit is een vertaling. Als deze afwijkt van de Engelse README, geldt de Engelse versie.</sub>
 
@@ -11,19 +17,22 @@
 
 **Your office. Agents on it.**
 
-Bedenk het. Je agents maken het.
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![Versie 0.9.5 bèta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![Licentie AGPL-3.0 of commercieel](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![Platforms macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[Downloaden](#downloaden) · [CLI](#opdrachtregel-en-mcp) · [MCP](#opdrachtregel-en-mcp) · [Website](https://onyouoffice.com) · [Privacy](../../PRIVACY.md)
+[Downloaden](#downloaden) · [Demo bekijken](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Website](https://onyouoffice.com) · [Privacy](../../PRIVACY.md)
 
 </div>
 
+Wijzig in één chat de evenementnaam in het plan, de begroting en de presentatie. Controleer en bewaar elk bestand apart.
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="Een chat met het verzoek om het verlengingsdoel voor Summit Freight bij te werken naar een tariefverlaging van 5% in zowel Q3 Vendor Review.docx als FY27 Operations Budget.xlsx, met een antwoord dat $90,750 aan verwachte jaarlijkse besparing meldt, naast de herziene leveranciersbeoordeling in Docs" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Wijzig in één chat de evenementnaam in het plan, de begroting en de presentatie. Controleer en bewaar elk bestand apart." width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">Demo bekijken · 16 s</a> · <sub>Vooraf geschreven modelantwoorden</sub></p>
 
 Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, Windows en Linux. Het opent en bewaart echte `.docx`-, `.xlsx`- en `.pptx`-bestanden, bewerkt PDF, Markdown en HTML, en geeft je één chat die werkt met alle documenten die je open hebt.
 
@@ -31,36 +40,36 @@ Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, 
 
 **Eén chat voor al je documenten.** De chat staat op Start en opent naast waar je ook mee bezig bent (**Show the chat** in de tabbalk). Hij leest de documenten die je open hebt, bewerkt ze ter plekke en maakt nieuwe. Met **Track changes** aan komen bewerkingen in Docs binnen als revisies zoals in Word; Sheets krijgt werkende formules, geen geplakte getallen; dia's blijven volledig bewerkbaar.
 
-**Gebruik de agents die je al hebt.** Claude Code, Codex, Cursor en andere agents verbinden via de opdrachtregel `onyouoffice` en de MCP-server om echte Office-bestanden te maken en te bewerken op je computer. In de app draait de chat op Claude-modellen met je eigen Anthropic API-sleutel of via Onyou AI (binnenkort), op de Codex die al op je computer staat met je ChatGPT-abonnement, of op je eigen sleutel voor OpenAI, Gemini en nog veel meer, lokale modelservers inbegrepen.
+**Gebruik de agents die je al hebt.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**Echte Office-bestanden, lokaal voorop.** Bestanden worden op je eigen computer geopend, bewerkt, bewaard en geconverteerd, zonder account. Bewaren is bytebehoudend: alleen wat je hebt gewijzigd wordt herschreven, zodat documenten blijven werken in Word, Excel en PowerPoint.
+**Echte Office-bestanden, lokaal voorop.** Je kunt bestanden lokaal bewerken zonder account. Bij gebruik van een cloudmodel gaat de benodigde inhoud naar de aanbieder die je kiest.
 
 ## Een nadere blik
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Een leveranciersbeoordeling over het derde kwartaal geopend in Docs, met een koptekst, een tabel met leveranciersscores en Wijzigingen bijhouden uit">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> Word-opmaak, opmerkingen en bijgehouden wijzigingen, zonder verlies heen en terug. Vraag de chat om een bewerking en beoordeel die als revisies.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Een budgetwerkmap met formules en een grafiek in Sheets">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> Werkende formules, draaitabellen en grafieken in een echt <code>.xlsx</code>-bestand, aangedreven door een native engine in Rust.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Een planningspresentatie die in Slides wordt bewerkt">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> Presentaties op het canvas getekend als echte <code>.pptx</code>, met modellen, indelingen en slimme hulplijnen.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Start met het invoervak, suggesties om snel te beginnen en de map Q4-Planning in de zijbalk">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>Start.</b> Beschrijf wat je nodig hebt of open een werkmap. Bestanden zoeken vindt documenten op wat erin staat.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Vergadernotities in de Markdown-editor in donkere modus">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>Licht, donker of systeem.</b> Thema's veranderen de app, nooit je document: exports en afdrukken houden de eigen kleuren van het bestand.</p>
     </td>
   </tr>
@@ -68,8 +77,7 @@ Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, 
 
 Ook inbegrepen: **PDF** (tekst in de pagina bewerken, PDF op het apparaat zelf converteren naar Word, Excel of PowerPoint), **Markdown** (een blokeditor op gewone `.md`-bestanden met wikilinks en een grafiekweergave) en **HTML** (pagina's gemaakt op basis van een beschrijving, te exporteren naar PDF of Word).
 
-<details>
-<summary><b>Ondersteunde formaten</b></summary>
+### Ondersteunde formaten
 
 | Formaat                                        | Ondersteuning                                                                         |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -81,19 +89,19 @@ Ook inbegrepen: **PDF** (tekst in de pagina bewerken, PDF op het apparaat zelf c
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Openen als geconverteerde `.docx`/`.xlsx`/`.pptx`-kopie                               |
 | `.hwp`, `.hwpx`                                | Openen als geconverteerde `.docx`-kopie                                               |
 
-Geconverteerde kopieën worden op je eigen computer gemaakt; het oorspronkelijke bestand wordt nooit gewijzigd. De conversie werkt maar één kant op en kan functies verliezen die het bronformaat wel heeft maar OOXML niet; bij de meeste formaten wordt eerst om bevestiging gevraagd.
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — Kopie opslaan als ODS. Controleer het resultaat in de doelapp. Complexe opmaak kan bij conversie veranderen.
 
 ## Downloaden
 
 | Platform                       | Vereisten                                             | Downloaden                                                                                         |
 | ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Nieuwste `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                      |
+| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [Nieuwste `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                      |
 | **Windows** (x64)              | Windows 10+                                           | [Nieuwste `.exe`-installatieprogramma](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nieuwste pakketten](https://github.com/onyouoffice/onyouoffice/releases/latest)                   |
 
-De eerste versies zijn nog niet ondertekend. Open de app op macOS één keer, ga daarna naar **Systeeminstellingen → Privacy en beveiliging** (System Settings → Privacy & Security) en kies **Open toch** (Open Anyway) (op macOS 14 en eerder werkt ook rechtsklikken op de app en **Open** kiezen). Kies op Windows **More info → Run anyway** als SmartScreen verschijnt. Elke versie bevat een `SHA256SUMS`-bestand om je download te controleren.
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Controleer de download met [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Installeren op Linux</b></summary>
@@ -159,9 +167,13 @@ Er is geen Onyou Office-account en er zijn geen gebruiksstatistieken. Gegevens v
 
 **Kan ik het zonder AI gebruiken?** Ja. Elke editor werkt zonder AI-provider, en chatberichten gaan alleen naar de provider die je instelt.
 
-**Welke AI-providers werken?** In de app: Claude-modellen met je eigen Anthropic API-sleutel of via Onyou AI (binnenkort), Codex met een ChatGPT-abonnement, lokale modellen via Ollama of LM Studio, of je eigen sleutel voor OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter en andere, plus elk OpenAI-compatibel endpoint. Claude Code verbindt andersom, via MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
+**Welke AI-providers werken?** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**Blijven mijn bestanden werken in Microsoft Office?** Ja. Bij het bewaren wordt alleen herschreven wat je hebt gewijzigd; elk ander deel van het bestand wordt byte voor byte gekopieerd.
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**Blijven mijn bestanden werken in Microsoft Office?** Controleer het resultaat in de doelapp. Complexe opmaak kan bij conversie veranderen.
 
 **Kan ik PDF naar Word converteren?** Ja, op je eigen computer, met de OCR van het systeem voor gescande pagina's op macOS en Windows.
 
@@ -184,6 +196,8 @@ Sheets heeft een Rust-toolchain nodig (`cargo` in het PATH) voor het `.xlsx`-hul
 
 ## Community
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office is in bèta en jouw feedback geeft het vorm. Gebruik de knop **Feedback** in de app, open een [GitHub-issue](https://github.com/onyouoffice/onyouoffice/issues) of schrijf naar [support@onyouoffice.com](mailto:support@onyouoffice.com). Pull requests worden voorlopig niet geaccepteerd; issues zijn welkom.
 
 ## Licentie
@@ -194,11 +208,15 @@ De naam en het logo van Onyou Office vallen niet onder de softwarelicenties; zie
 
 ## Dankbetuigingen
 
-Gebouwd op GenOffice (Apache-2.0), waarvan de code onder de voorwaarden van de [Apache License 2.0](../../LICENSE-APACHE) blijft vallen; zie [NOTICE](../../NOTICE), en [CHANGES.md](../../CHANGES.md) voor de bestanden die we hebben aangepast.
+Gebouwd op GenOffice (Apache-2.0), waarvan de code onder de voorwaarden van de [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE) blijft vallen; zie [NOTICE](../../NOTICE), en [CHANGES.md](../../CHANGES.md) voor de bestanden die we hebben aangepast.
 
 <details>
 <summary><b>Opensourceprojecten waarop we bouwen</b></summary>
 
-Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, via @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap en ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine en IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), en de lettertypen Liberation, Carlito, Caladea en Noto CJK (OFL/Apache-2.0). De meegeleverde kennisgevingen van derden vermelden elk onderdeel met zijn licentie (`npm run notices`). "한글", "한컴", "HWP" en "HWPX" zijn geregistreerde handelsmerken van Hancom Inc.; Onyou Office is niet gelieerd aan Hancom.
+Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, via @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap en ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine en IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), en de lettertypen Liberation, Carlito, Caladea en Noto CJK (OFL/Apache-2.0). De meegeleverde kennisgevingen van derden vermelden elk onderdeel met zijn licentie (`npm run notices`).
 
 </details>
+
+---
+
+<sub>"한글", "한컴", "HWP" en "HWPX" zijn geregistreerde handelsmerken van Hancom Inc.; Onyou Office is niet gelieerd aan Hancom.</sub>

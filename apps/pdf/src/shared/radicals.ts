@@ -1,7 +1,7 @@
 /** CJK radical/stroke codepoint -> equivalent unified ideograph, generated from
     Unicode UCD 17.0.0 EquivalentUnifiedIdeograph.txt (2025-08-01):
     https://www.unicode.org/Public/17.0.0/ucd/EquivalentUnifiedIdeograph.txt
-    Licensed under Unicode License v3; see LICENSE-UNICODE.txt.
+    Licensed under Unicode License v3; see third-party/licenses/LICENSE-UNICODE.txt.
     pdf.js sometimes extracts text through a font cmap that yields radical-block
     codepoints (U+2E80-2FDF, and occasionally CJK strokes U+31C0-31E3) where the
     page really draws the unified character - PDFium extracts the real one. NFKC

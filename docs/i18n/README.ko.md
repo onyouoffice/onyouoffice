@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <b>한국어</b> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <b>한국어</b> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.es.md">Español</a></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.ar.md">العربية</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>이 문서는 번역본입니다. 영문 README와 내용이 다르면 영문판이 우선합니다.</sub>
 
@@ -11,71 +17,59 @@
 
 **Your office. Agents on it.**
 
-떠올리기만 하세요. 에이전트가 만듭니다.
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![버전 0.9.5 베타](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![라이선스 AGPL-3.0 또는 상업용](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![플랫폼 macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[다운로드](#다운로드) · [CLI](#명령줄과-mcp) · [MCP](#명령줄과-mcp) · [웹사이트](https://onyouoffice.com) · [개인정보](../../PRIVACY.md)
+[다운로드](#다운로드) · [시연 보기](DEMO.ko.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [웹사이트](https://onyouoffice.com) · [개인정보](../../PRIVACY.md)
 
 </div>
 
+한 번의 대화로 기획서, 예산표, 발표자료의 행사명을 함께 바꾸고 파일별로 검토한 뒤 저장하세요.
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="Q3 Vendor Review.docx와 FY27 Operations Budget.xlsx 두 파일에서 Summit Freight 갱신 목표를 요율 5% 인하로 바꿔 달라는 채팅 요청과, 연간 예상 절감액이 $90,750이라고 알려 주는 답변. 옆에는 Docs에서 수정된 공급업체 검토 문서가 열려 있음" width="900">
+  <a href="DEMO.ko.md"><img src="../assets/readme/hero-chat.webp" alt="한 번의 대화로 기획서, 예산표, 발표자료의 행사명을 함께 바꾸고 파일별로 검토한 뒤 저장하세요." width="960"></a>
 </p>
 
-Onyou Office는 macOS, Windows, Linux용 무료 오픈소스 데스크톱 오피스
-제품군입니다. 실제 `.docx`, `.xlsx`, `.pptx` 파일을 열고 저장하며, PDF,
-Markdown, HTML을 편집하고, 열려 있는 여러 문서에 걸쳐 작동하는 채팅 하나를
-제공합니다.
+<p align="center"><a href="DEMO.ko.md">시연 보기 · 16 s</a> · <sub>데모용으로 준비한 모델 응답 사용</sub></p>
+
+Onyou Office는 macOS, Windows, Linux용 무료 오픈소스 오피스입니다. AI를 연결하지 않아도 워드 문서, 스프레드시트, 발표자료, PDF, Markdown, HTML을 편집할 수 있습니다.
 
 ## 왜 Onyou Office인가
 
-**모든 문서를 아우르는 채팅 하나.** 채팅은 홈에 있고, 작업 중인 화면 옆에도
-열립니다(탭 줄의 **Show the chat**). 열려 있는 문서를 읽고, 그 자리에서
-편집하고, 새 문서를 만듭니다. **Track changes**를 켜 두면 Docs의 편집은
-Word 방식의 수정 내용으로 들어오고, Sheets에는 붙여 넣은 숫자가 아니라 살아
-있는 수식이 들어가며, 슬라이드는 끝까지 편집할 수 있는 상태로 남습니다.
+**파일별로 검토하고 저장하세요.** 작업할 파일을 열고 채팅에서 변경할 내용을 알려 주세요. 저장하지 않은 파일 목록에서 각 파일을 열어 변경을 검토하고, 저장하거나 AI 편집을 취소할 수 있습니다. 탭을 화면 가장자리로 끌면 두 파일을 나란히 비교할 수 있습니다.
 
-**이미 쓰는 에이전트를 그대로.** Claude Code, Codex, Cursor 등의 에이전트는
-`onyouoffice` 명령줄과 MCP 서버를 통해 연결되어 내 컴퓨터에서 실제 Office
-파일을 만들고 편집할 수 있습니다. 앱 안에서는 직접 넣은 Anthropic API 키나
-Onyou AI(곧 제공)로 Claude 모델을 쓰거나, 컴퓨터에 설치된 Codex를 ChatGPT
-요금제로 쓰거나, Antigravity로 Google AI 요금제를 이용할 수 있습니다. OpenAI, Gemini를 비롯한 여러 서비스의 키를 직접 넣어 채팅할
-수 있으며 로컬 모델 서버도 지원합니다.
+**사용하던 도구를 연결하세요.** ChatGPT 요금제의 Codex, Antigravity를 통한 Google AI, 개인 API 키나 로컬 모델을 사용할 수 있습니다. Claude Code와 Cursor 등은 CLI와 MCP를 통해 파일을 다룰 수 있습니다.
 
-**실제 Office 파일, 로컬 우선.** 파일 열기, 편집, 저장, 변환이 모두 내
-컴퓨터에서 이루어지며 계정이 필요 없습니다. 저장은 바이트 단위로 원본을
-보존합니다. 바꾼 부분만 다시 쓰므로 문서는 Word, Excel, PowerPoint에서 그대로
-작동합니다.
+**내 기기에서 작업하세요.** 온유오피스 계정 없이 파일을 열고 편집하고 저장할 수 있습니다. 클라우드 모델을 이용하면 작업에 필요한 내용이 선택한 제공자에게 전송됩니다.
 
 ## 자세히 보기
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs에 열린 3분기 공급업체 검토 문서. 머리글과 공급업체 평가표가 있고 변경 내용 추적은 꺼져 있음">
-      <p><b>Docs.</b> Word 레이아웃, 메모, 변경 내용 추적을 그대로 주고받습니다. 채팅에 편집을 요청하고 수정 내용으로 검토하세요.</p>
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
+      <p><b>Docs.</b> Word 문서를 열고 메모를 남기세요. 변경 내용 추적을 켜면 채팅으로 요청한 수정도 검토할 수 있습니다.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets에 열린, 수식과 차트가 있는 예산 통합 문서">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> 실제 <code>.xlsx</code> 안의 살아 있는 수식, 피벗 테이블, 차트. 네이티브 Rust 엔진으로 동작합니다.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides에서 편집 중인 기획 프레젠테이션">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> 캔버스에 그려지는 실제 <code>.pptx</code> 프레젠테이션. 마스터, 레이아웃, 스마트 가이드를 지원합니다.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="프롬프트 입력란, 빠른 시작 제안, 사이드바의 Q4-Planning 폴더가 보이는 홈 화면">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>홈.</b> 필요한 것을 설명하거나 작업 폴더를 여세요. 파일 검색은 문서에 담긴 내용으로 문서를 찾습니다.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="다크 모드의 Markdown 편집기에 열린 회의록">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>라이트, 다크, 시스템.</b> 테마는 앱만 바꾸고 문서는 바꾸지 않습니다. 내보내기와 인쇄에는 파일 본래의 색이 유지됩니다.</p>
     </td>
   </tr>
@@ -86,12 +80,11 @@ PowerPoint로 기기 안에서 변환), **Markdown**(일반 `.md` 파일 위에�
 블록 편집기, 위키 링크와 그래프 보기 지원), **HTML**(설명으로 만든 페이지를
 PDF나 Word로 내보내기).
 
-<details>
-<summary><b>지원 형식</b></summary>
+### 지원 형식
 
 | 형식                                           | 지원                                                               |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `.docx`, `.xlsx`, `.pptx`                      | 네이티브로 열기, 편집, 저장(바이트 단위 원본 보존)                 |
+| `.docx`, `.xlsx`, `.pptx`                      | 열기, 편집, 저장                 |
 | PDF                                            | 페이지 안에서 텍스트와 이미지 편집, Word, Excel, PowerPoint로 변환 |
 | Markdown (`.md`), HTML                         | 편집, Word와 PDF로 내보내기                                        |
 | `.csv`                                         | Sheets에서 열기, 저장하면 값을 `.csv`에 다시 기록                  |
@@ -99,27 +92,19 @@ PDF나 Word로 내보내기).
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | 변환된 `.docx`/`.xlsx`/`.pptx` 사본으로 열기                       |
 | `.hwp`, `.hwpx`                                | 변환된 `.docx` 사본으로 열기                                       |
 
-변환된 사본은 내 컴퓨터에서 만들어지며, 원본 파일은 바뀌지 않습니다. 변환은
-한 방향이며, 원본 형식에는 있지만 OOXML에는 없는 기능은 빠질 수 있습니다.
-대부분의 형식은 먼저 확인 창을 보여 줍니다.
-
-</details>
+한컴 한글(HWP·HWPX) 파일을 열면 DOCX 사본으로 변환합니다. 편집한 내용을 HWP·HWPX로 다시 저장할 수는 없습니다. 스프레드시트는 **다른 이름으로 저장**에서 ODS 사본을 만들 수 있습니다. 변환 중 복잡한 서식이 달라질 수 있으니 사용할 앱에서 결과를 확인하세요.
 
 ## 다운로드
 
 | 플랫폼                         | 요구 사항                                             | 다운로드                                                                                |
 | ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12 이상                                         | [최신 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| **macOS** (Apple Silicon / Intel)      | macOS 12 이상                                         | [최신 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 | **Windows** (x64)              | Windows 10 이상                                       | [최신 `.exe` 설치 프로그램](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [최신 패키지](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 
-초기 릴리스는 아직 코드 서명이 되어 있지 않습니다. macOS에서는 앱을 한 번
-연 다음 **시스템 설정 → 개인정보 보호 및 보안**(System Settings → Privacy &
-Security)에서 **그래도 열기**(Open Anyway)를 선택하세요(macOS 14 이하에서는
-앱을 오른쪽 클릭한 뒤 **열기**(Open)를 선택해도 됩니다). Windows에서는
-SmartScreen이 나타나면 **추가 정보 → 실행**(More info → Run anyway)을
-선택하세요. 각 릴리스에는 다운로드한 파일을 확인할 수 있는 `SHA256SUMS`
-파일이 들어 있습니다.
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · 다운로드한 파일의 SHA-256 대조 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS 베타는 임시 서명 상태이며 Apple 공증을 받지 않았습니다. Windows 설치 파일은 미서명 상태입니다. 설치 시 경고가 표시될 수 있으니 내려받은 파일의 SHA-256을 먼저 확인하세요.
 
 <details>
 <summary><b>Linux에 설치하기</b></summary>
@@ -211,15 +196,14 @@ Onyou Office 계정은 없으며 사용 통계도 수집하지 않습니다. 데
 **AI 없이 쓸 수 있나요?** 네. 모든 편집기는 AI 제공자 없이 작동하며, 채팅
 메시지는 사용자가 설정한 제공자에게만 전송됩니다.
 
-**어떤 AI 제공자를 쓸 수 있나요?** 앱 안에서는 직접 넣은 Anthropic API 키나
-Onyou AI(곧 제공)로 쓰는 Claude 모델, ChatGPT 요금제의 Codex, Google AI 요금제의 Antigravity, Ollama나 LM
+**어떤 AI 제공자를 쓸 수 있나요?** 앱 안에서는 직접 입력한 Anthropic API 키로
+사용하는 Claude 모델, ChatGPT 요금제의 Codex, Google AI 요금제의 Antigravity, Ollama나 LM
 Studio를 통한 로컬 모델, 또는 OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen,
 Doubao, MiniMax, Grok, Mistral, OpenRouter 등의 키를 직접 쓸 수 있으며, OpenAI
 호환 엔드포인트도 모두 쓸 수 있습니다. Claude Code는 반대 방향으로, MCP를 통해
 연결합니다(`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
-**저장한 파일이 Microsoft Office에서도 작동하나요?** 네. 저장할 때는 바꾼
-부분만 다시 쓰고, 파일의 나머지 부분은 바이트 단위로 그대로 복사합니다.
+**Microsoft Office와 파일을 주고받을 수 있나요?** DOCX, XLSX, PPTX를 열고 저장할 수 있습니다. 변환 중 복잡한 서식이 달라질 수 있으니 사용할 앱에서 결과를 확인하세요.
 
 **PDF를 Word로 변환할 수 있나요?** 네. 내 컴퓨터에서 변환하며, macOS와
 Windows에서는 스캔한 페이지에 시스템 OCR을 사용합니다.
@@ -247,11 +231,9 @@ Sheets는 `.xlsx` 사이드카를 위해 Rust 툴체인(PATH에 `cargo`)이 필�
 
 ## 커뮤니티
 
-Onyou Office는 베타 단계이며, 여러분의 피드백으로 만들어집니다. 앱의
-**Feedback** 버튼을 쓰거나,
-[GitHub 이슈](https://github.com/onyouoffice/onyouoffice/issues)를 열거나,
-[support@onyouoffice.com](mailto:support@onyouoffice.com)으로 메일을 보내
-주세요. 풀 리퀘스트는 당분간 받지 않으며, 이슈는 환영합니다.
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
+질문과 활용 사례는 Discussions에서 나눠 주세요. 오류는 앱의 피드백 버튼이나 [오류 신고](https://github.com/onyouoffice/onyouoffice/issues/new/choose)를 이용해 주세요. 첨부할 예시에서 개인정보와 기밀을 지워 주세요. 비공개 문의는 [지원 메일](mailto:support@onyouoffice.com)로 받습니다. 현재는 풀 리퀘스트 없이 이슈로만 제안을 받고 있습니다.
 
 ## 라이선스
 
@@ -270,7 +252,7 @@ Onyou Office 이름과 로고는 소프트웨어 라이선스의 적용을 받�
 ## 감사의 말
 
 GenOffice(Apache-2.0)를 기반으로 만들었으며, 그 코드는
-[Apache License 2.0](../../LICENSE-APACHE) 조건을 그대로 따릅니다.
+[Apache License 2.0](../../third-party/licenses/LICENSE-APACHE) 조건을 그대로 따릅니다.
 [NOTICE](../../NOTICE)를 참고하시고, 수정한 파일은
 [CHANGES.md](../../CHANGES.md)에서 확인하세요.
 
@@ -284,7 +266,10 @@ Konva, HarfBuzz, calamine과 IronCalc, libeot (MPL-2.0), rhwp (MIT), React
 fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT),
 그리고 Liberation, Carlito, Caladea, Noto CJK 글꼴(OFL/Apache-2.0). 번들된
 서드파티 고지문에 모든 구성 요소와 라이선스가 나와 있습니다
-(`npm run notices`). "한글", "한컴", "HWP", "HWPX"는 Hancom Inc.의 등록
-상표이며, Onyou Office는 Hancom과 관련이 없습니다.
+(`npm run notices`).
 
 </details>
+
+---
+
+<sub>"한글", "한컴", "HWP", "HWPX"는 Hancom Inc.의 등록 상표이며, Onyou Office는 Hancom과 관련이 없습니다.</sub>

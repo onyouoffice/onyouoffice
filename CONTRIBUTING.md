@@ -4,10 +4,12 @@ Thanks for your interest in Onyou Office.
 
 ## Issues are welcome, pull requests are not accepted for now
 
-Bug reports, questions and feature ideas are welcome as
-[GitHub issues](https://github.com/onyouoffice/onyouoffice/issues). Please use
-the issue templates. For a suspected security issue, do **not** open a public
-issue; follow [SECURITY.md](SECURITY.md).
+[Ask a question](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a)
+or [discuss an idea](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas).
+For a reproducible bug or a specific feature request, use the
+[issue templates](https://github.com/onyouoffice/onyouoffice/issues/new/choose).
+Please remove confidential text, personal details and credentials before sharing examples.
+Report suspected security issues privately as described in [SECURITY.md](SECURITY.md).
 
 Pull requests are not accepted for now. A pull request will be closed without
 review, so please open an issue that describes the change instead. When pull
@@ -206,6 +208,6 @@ All community spaces follow the
 
 Onyou Office is licensed under the [GNU Affero General Public License v3.0
 only](LICENSE). It includes open-source components under their own licenses,
-including the [Apache License 2.0](LICENSE-APACHE). [LICENSING.md](LICENSING.md)
+including the [Apache License 2.0](third-party/licenses/LICENSE-APACHE). [LICENSING.md](LICENSING.md)
 explains which license covers what and how commercial licensing works. The
 name and logo are covered by [TRADEMARK.md](TRADEMARK.md).

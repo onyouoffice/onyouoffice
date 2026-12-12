@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <b>العربية</b> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>العربية</b></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>هذه ترجمة. إذا اختلفت عن ملف README باللغة الإنجليزية، فالنسخة الإنجليزية هي المعتمدة.</sub>
 
@@ -11,21 +17,24 @@
 
 **Your office. Agents on it.**
 
-تخيّله، وسيصنعه وكلاؤك.
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![الإصدار 0.9.5 تجريبي](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![الترخيص AGPL-3.0 أو تجاري](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![المنصات macOS وWindows وLinux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[التنزيل](#التنزيل) · [CLI](#سطر-الأوامر-وmcp) · [MCP](#سطر-الأوامر-وmcp) · [الموقع الإلكتروني](https://onyouoffice.com) · [الخصوصية](../../PRIVACY.md)
+[التنزيل](#التنزيل) · [شاهد العرض](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [الموقع الإلكتروني](https://onyouoffice.com) · [الخصوصية](../../PRIVACY.md)
 
 </div>
 
 <div dir="rtl">
 
+غيّر اسم الفعالية في الخطة والميزانية والعرض التقديمي ضمن محادثة واحدة. راجع كل ملف واحفظه على حدة.
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="محادثة تطلب تحديث هدف تجديد عقد Summit Freight إلى خفض في السعر بنسبة 5% في كلٍّ من Q3 Vendor Review.docx وFY27 Operations Budget.xlsx، مع إجابة تذكر وفورات سنوية متوقعة قدرها $90,750، بجانب مراجعة الموردين المعدّلة في Docs" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="غيّر اسم الفعالية في الخطة والميزانية والعرض التقديمي ضمن محادثة واحدة. راجع كل ملف واحفظه على حدة." width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">شاهد العرض · 16 s</a> · <sub>ردود النموذج معدّة مسبقًا</sub></p>
 
 Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لسطح المكتب تعمل على macOS وWindows وLinux. تفتح ملفات `.docx` و`.xlsx` و`.pptx` الحقيقية وتحفظها، وتحرّر ملفات PDF وMarkdown وHTML، وتمنحك محادثة واحدة تعمل عبر كل المستندات المفتوحة لديك.
 
@@ -33,36 +42,36 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 
 **محادثة واحدة لكل المستندات.** توجد المحادثة في الصفحة الرئيسية وتُفتح بجانب أي شيء تعمل عليه (**Show the chat** في شريط علامات التبويب). تقرأ المستندات المفتوحة لديك، وتعدّلها في مكانها، وتنشئ مستندات جديدة. عند تفعيل **Track changes**، تصل تعديلات Docs على هيئة مراجعات بأسلوب Word؛ ويحصل Sheets على صيغ حيّة لا أرقام ملصقة؛ وتبقى الشرائح قابلة للتحرير بالكامل.
 
-**استخدم الوكلاء الذين تعتمد عليهم بالفعل.** يتصل Claude Code وCodex وCursor ووكلاء آخرون عبر سطر الأوامر `onyouoffice` وخادم MCP لإنشاء ملفات Office حقيقية وتحريرها على جهازك. داخل التطبيق، تعمل الدردشة على نماذج Claude بمفتاح Anthropic API الخاص بك أو عبر Onyou AI (قريبًا)، أو على Codex الموجود على حاسوبك باشتراكك في ChatGPT، أو بمفتاحك الخاص لـ OpenAI وGemini وغيرها الكثير، بما فيها خوادم النماذج المحلية.
+**استخدم الوكلاء الذين تعتمد عليهم بالفعل.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**ملفات Office حقيقية، محليًا أولًا.** تُفتح الملفات وتُحرَّر وتُحفظ وتُحوَّل على جهازك، دون حساب. الحفظ يحافظ على البايتات الأصلية: لا يُعاد كتابة إلا ما غيّرته، لذا تظل المستندات تعمل في Word وExcel وPowerPoint.
+**ملفات Office حقيقية، محليًا أولًا.** يمكنك تعديل الملفات محليًا دون حساب. عند استخدام نموذج سحابي، يُرسل المحتوى اللازم إلى مزوّد الخدمة الذي تختاره.
 
 ## نظرة أقرب
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="مراجعة موردين للربع الثالث مفتوحة في Docs، مع ترويسة وجدول تقييم للموردين وتتبّع التغييرات معطّل">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> تخطيط Word والتعليقات والتغييرات المتعقَّبة، محفوظة دون فقد عند الفتح والحفظ. اطلب تعديلًا من المحادثة وراجعه على هيئة مراجعات.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="مصنف ميزانية يحتوي على صيغ ومخطط في Sheets">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> صيغ حيّة وجداول محورية ومخططات في ملف <code>.xlsx</code> حقيقي، يدعمها محرك أصلي مكتوب بلغة Rust.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="عرض تقديمي للتخطيط قيد التحرير في Slides">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> عروض تقديمية تُرسم على اللوحة كملفات <code>.pptx</code> حقيقية، مع الشرائح الرئيسية والتخطيطات والأدلة الذكية.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="الصفحة الرئيسية مع مربع الطلب واقتراحات البدء السريع ومجلد Q4-Planning في الشريط الجانبي">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>الصفحة الرئيسية.</b> صِف ما تحتاجه، أو افتح مجلد عمل. يعثر البحث في الملفات على المستندات حسب ما تحتويه.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="ملاحظات اجتماع في محرر Markdown بالوضع الداكن">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>فاتح أو داكن أو حسب النظام.</b> تغيّر السمات مظهر التطبيق، لا مستندك أبدًا: تحتفظ عمليات التصدير والطباعة بألوان الملف نفسه.</p>
     </td>
   </tr>
@@ -70,8 +79,7 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 
 ويتضمن أيضًا: **PDF** (تحرير النص داخل الصفحة، وتحويل PDF إلى Word أو Excel أو PowerPoint على الجهاز)، و**Markdown** (محرر كتل فوق ملفات `.md` النصية العادية مع روابط ويكي وعرض بياني)، و**HTML** (صفحات تُبنى من وصف، وتُصدَّر إلى PDF أو Word).
 
-<details>
-<summary><b>التنسيقات المدعومة</b></summary>
+### التنسيقات المدعومة
 
 | التنسيق                                        | الدعم                                                              |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
@@ -83,19 +91,19 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | فتح كنسخة محوّلة بصيغة `.docx`/`.xlsx`/`.pptx`                     |
 | `.hwp`, `.hwpx`                                | فتح كنسخة محوّلة بصيغة `.docx`                                     |
 
-تُنشأ النسخ المحوّلة على جهازك؛ ولا يتغيّر الملف الأصلي أبدًا. التحويل في اتجاه واحد وقد يُسقط ميزات يدعمها التنسيق المصدر ولا يدعمها OOXML؛ ومعظم التنسيقات تطلب التأكيد أولًا.
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — حفظ نسخة بتنسيق ODS. تحقق من النتيجة في التطبيق المستهدف. قد يتغير التنسيق عند التحويل.
 
 ## التنزيل
 
 | المنصة                         | المتطلبات                                             | التنزيل                                                                         |
 | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [أحدث ملف `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
+| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [أحدث ملف `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
 | **Windows** (x64)              | Windows 10+                                           | [أحدث مثبّت `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [أحدث الحزم](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
 
-الإصدارات الأولى غير موقّعة رقميًا بعد. على macOS، افتح التطبيق مرة واحدة، ثم انتقل إلى **System Settings → Privacy & Security** واختر **Open Anyway** (على macOS 14 والإصدارات الأقدم، يمكنك أيضًا النقر بزر الماوس الأيمن على التطبيق واختيار **Open**). على Windows، اختر **More info → Run anyway** عند ظهور SmartScreen. يتضمن كل إصدار ملف `SHA256SUMS` للتحقق من التنزيل.
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · تحقق من التنزيل باستخدام [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>التثبيت على Linux</b></summary>
@@ -161,9 +169,11 @@ onyouoffice open sales.xlsx                          # hand the result to the ed
 
 **هل يمكنني استخدامه دون ذكاء اصطناعي؟** نعم. يعمل كل محرر دون مزوّد ذكاء اصطناعي، ولا تذهب رسائل المحادثة إلا إلى المزوّد الذي تُعدّه.
 
-**ما مزوّدو الذكاء الاصطناعي المدعومون؟** داخل التطبيق: نماذج Claude بمفتاح Anthropic API الخاص بك أو عبر Onyou AI (قريبًا)، وCodex مع اشتراك ChatGPT، ونماذج محلية عبر Ollama أو LM Studio، أو مفتاحك الخاص لـ OpenAI وGemini وDeepSeek وKimi وGLM وQwen وDoubao وMiniMax وGrok وMistral وOpenRouter وغيرها، إضافة إلى أي نقطة نهاية متوافقة مع OpenAI. ويتصل Claude Code في الاتجاه المعاكس عبر MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
+**ما مزوّدو الذكاء الاصطناعي المدعومون؟** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**هل ستظل ملفاتي تعمل في Microsoft Office؟** نعم. الحفظ يعيد كتابة ما غيّرته فقط؛ ويُنسخ كل جزء آخر من الملف بايتًا ببايت.
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**هل ستظل ملفاتي تعمل في Microsoft Office؟** تحقق من النتيجة في التطبيق المستهدف. قد يتغير التنسيق عند التحويل.
 
 **هل يمكنني تحويل PDF إلى Word؟** نعم، على جهازك، مع التعرّف الضوئي على الحروف (OCR) المدمج في النظام للصفحات الممسوحة ضوئيًا على macOS وWindows.
 
@@ -186,6 +196,8 @@ npm run dist:mac     # package a macOS dmg (also dist:win, dist:linux)
 
 ## المجتمع
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office في مرحلة تجريبية، وملاحظاتك هي ما يشكّله. استخدم زر **Feedback** في التطبيق، أو افتح [بلاغًا على GitHub](https://github.com/onyouoffice/onyouoffice/issues)، أو اكتب إلى [support@onyouoffice.com](mailto:support@onyouoffice.com). لا تُقبل طلبات الدمج (pull requests) حاليًا؛ والبلاغات مرحّب بها.
 
 ## الترخيص
@@ -196,13 +208,15 @@ Onyou Office مفتوح المصدر بموجب [GNU Affero General Public Licen
 
 ## شكر وتقدير
 
-مبني على GenOffice (Apache-2.0)، وتحتفظ شيفرته بشروط [Apache License 2.0](../../LICENSE-APACHE)؛ راجع [NOTICE](../../NOTICE)، و[CHANGES.md](../../CHANGES.md) لمعرفة الملفات التي عدّلناها.
+مبني على GenOffice (Apache-2.0)، وتحتفظ شيفرته بشروط [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE)؛ راجع [NOTICE](../../NOTICE)، و[CHANGES.md](../../CHANGES.md) لمعرفة الملفات التي عدّلناها.
 
 <details>
 <summary><b>مشاريع مفتوحة المصدر نعتمد عليها</b></summary>
 
-Electron، وUniver (Apache-2.0)، وPDFium (BSD-3-Clause، عبر @embedpdf/pdfium)، وpdf.js (Apache-2.0)، وpdf-lib (MIT)، وTiptap وProseMirror، وCodeMirror (MIT)، وKonva، وHarfBuzz، وcalamine وIronCalc، وlibeot (MPL-2.0)، وrhwp (MIT)، وReact (MIT)، وMermaid (MIT)، وKaTeX (MIT)، وopentype.js (MIT)، وJSZip (MIT)، وfast-xml-parser (MIT)، وFluent UI System Icons (MIT)، وelectron-updater (MIT)، والخطوط Liberation وCarlito وCaladea وNoto CJK (OFL/Apache-2.0). تسرد إشعارات الأطراف الثالثة المرفقة كل مكوّن مع ترخيصه (`npm run notices`). «한글» و«한컴» و«HWP» و«HWPX» علامات تجارية مسجّلة لشركة Hancom Inc.؛ وOnyou Office غير تابع لـ Hancom.
+Electron، وUniver (Apache-2.0)، وPDFium (BSD-3-Clause، عبر @embedpdf/pdfium)، وpdf.js (Apache-2.0)، وpdf-lib (MIT)، وTiptap وProseMirror، وCodeMirror (MIT)، وKonva، وHarfBuzz، وcalamine وIronCalc، وlibeot (MPL-2.0)، وrhwp (MIT)، وReact (MIT)، وMermaid (MIT)، وKaTeX (MIT)، وopentype.js (MIT)، وJSZip (MIT)، وfast-xml-parser (MIT)، وFluent UI System Icons (MIT)، وelectron-updater (MIT)، والخطوط Liberation وCarlito وCaladea وNoto CJK (OFL/Apache-2.0). تسرد إشعارات الأطراف الثالثة المرفقة كل مكوّن مع ترخيصه (`npm run notices`).
 
 </details>
+
+<sub>«한글» و«한컴» و«HWP» و«HWPX» علامات تجارية مسجّلة لشركة Hancom Inc.؛ وOnyou Office غير تابع لـ Hancom.</sub>
 
 </div>

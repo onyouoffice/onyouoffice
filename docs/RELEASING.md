@@ -76,10 +76,10 @@ from section 7.
 project, as the Apache License requires. Update it when a release modifies
 another upstream file.
 
-`LICENSE` is the AGPL-3.0 text and `LICENSE-APACHE` is the upstream Apache-2.0
+`LICENSE` is the AGPL-3.0 text and `third-party/licenses/LICENSE-APACHE` is the upstream Apache-2.0
 text (see `LICENSING.md`). When a GenOffice update changes the upstream
-`LICENSE`, apply that change to `LICENSE-APACHE` and keep `LICENSE` as the
-AGPL-3.0 text. Check that the upstream `LICENSE` and `LICENSE-APACHE` match
+`LICENSE`, apply that change to `third-party/licenses/LICENSE-APACHE` and keep `LICENSE` as the
+AGPL-3.0 text. Check that the upstream `LICENSE` and `third-party/licenses/LICENSE-APACHE` match
 after every update.
 
 ## 3. Run the checks locally

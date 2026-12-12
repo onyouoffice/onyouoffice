@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <b>हिन्दी</b> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>हिन्दी</b></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>यह एक अनुवाद है। अगर यह अंग्रेज़ी README से अलग हो, तो अंग्रेज़ी संस्करण ही मान्य होगा।</sub>
 
@@ -11,19 +17,22 @@
 
 **Your office. Agents on it.**
 
-कल्पना कीजिए। आपके एजेंट उसे बना देंगे।
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![संस्करण 0.9.5 बीटा](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![लाइसेंस AGPL-3.0 या व्यावसायिक](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![प्लेटफ़ॉर्म macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[डाउनलोड](#डाउनलोड) · [CLI](#कमांड-लाइन-और-mcp) · [MCP](#कमांड-लाइन-और-mcp) · [वेबसाइट](https://onyouoffice.com) · [गोपनीयता](../../PRIVACY.md)
+[डाउनलोड](#डाउनलोड) · [डेमो देखें](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [वेबसाइट](https://onyouoffice.com) · [गोपनीयता](../../PRIVACY.md)
 
 </div>
 
+एक ही चैट में योजना, बजट और प्रस्तुति में कार्यक्रम का नाम बदलें। हर फ़ाइल को अलग से जाँचें और सहेजें।
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="एक चैट जिसमें Q3 Vendor Review.docx और FY27 Operations Budget.xlsx दोनों में Summit Freight के नवीनीकरण लक्ष्य को 5% दर कटौती पर अपडेट करने को कहा गया है, और जवाब में $90,750 की अनुमानित सालाना बचत बताई गई है, साथ में Docs में संशोधित वेंडर समीक्षा" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="एक ही चैट में योजना, बजट और प्रस्तुति में कार्यक्रम का नाम बदलें। हर फ़ाइल को अलग से जाँचें और सहेजें।" width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">डेमो देखें · 16 s</a> · <sub>मॉडल के जवाब पहले से तैयार किए गए हैं</sub></p>
 
 Onyou Office macOS, Windows और Linux के लिए एक मुफ़्त, ओपन-सोर्स डेस्कटॉप ऑफ़िस सूट है। यह असली `.docx`, `.xlsx` और `.pptx` फ़ाइलें खोलता और सहेजता है, PDF, Markdown और HTML संपादित करता है, और आपको एक ही चैट देता है जो आपके खुले सभी दस्तावेज़ों पर काम करती है।
 
@@ -31,36 +40,36 @@ Onyou Office macOS, Windows और Linux के लिए एक मुफ़्
 
 **हर दस्तावेज़ के लिए एक चैट।** चैट होम पर रहती है और आप जिस पर भी काम कर रहे हों, उसके बगल में खुलती है (टैब पट्टी में **Show the chat**)। यह आपके खुले दस्तावेज़ पढ़ती है, उन्हें वहीं संपादित करती है और नए दस्तावेज़ बनाती है। **Track changes** चालू होने पर Docs के संपादन Word जैसे संशोधनों के रूप में आते हैं; Sheets में चिपकाए गए आंकड़े नहीं, बल्कि लाइव फ़ॉर्मूले आते हैं; स्लाइड पूरी तरह संपादन योग्य रहती हैं।
 
-**वही एजेंट लाएँ जो आप पहले से इस्तेमाल करते हैं।** Claude Code, Codex, Cursor और अन्य एजेंट `onyouoffice` कमांड लाइन और MCP सर्वर के ज़रिए जुड़कर आपकी मशीन पर असली Office फ़ाइलें बनाते और संपादित करते हैं। ऐप के अंदर चैट Claude मॉडलों पर चलती है, आपकी अपनी Anthropic API कुंजी के साथ या Onyou AI (जल्द आ रहा है) के ज़रिए; आपके कंप्यूटर पर पहले से मौजूद Codex पर, आपके ChatGPT प्लान के साथ; या OpenAI, Gemini और कई अन्य के लिए आपकी अपनी कुंजी पर, जिनमें लोकल मॉडल सर्वर भी शामिल हैं।
+**वही एजेंट लाएँ जो आप पहले से इस्तेमाल करते हैं।** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**असली Office फ़ाइलें, लोकल फ़र्स्ट।** फ़ाइलें आपकी मशीन पर ही खुलती, संपादित होतीं, सहेजी जातीं और कन्वर्ट होती हैं, किसी अकाउंट के बिना। सहेजना बाइट-संरक्षित है: केवल वही दोबारा लिखा जाता है जो आपने बदला है, इसलिए दस्तावेज़ Word, Excel और PowerPoint में काम करते रहते हैं।
+**असली Office फ़ाइलें, लोकल फ़र्स्ट।** आप बिना खाते के अपने डिवाइस पर फ़ाइलें संपादित कर सकते हैं। क्लाउड मॉडल इस्तेमाल करने पर ज़रूरी सामग्री आपके चुने हुए प्रदाता को भेजी जाती है।
 
 ## क़रीब से एक नज़र
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs में खुली Q3 वेंडर समीक्षा, जिसमें हेडर और वेंडर स्कोरकार्ड तालिका है, और Track Changes बंद है">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> Word लेआउट, टिप्पणियाँ और ट्रैक किए गए बदलाव, खोलने और सहेजने पर बिना बदले सुरक्षित। चैट से कोई संपादन माँगें और उसे संशोधनों के रूप में देखें।</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets में फ़ॉर्मूलों और एक चार्ट वाली बजट वर्कबुक">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> असली <code>.xlsx</code> में लाइव फ़ॉर्मूले, पिवट टेबल और चार्ट, जिनके पीछे एक नेटिव Rust इंजन है।</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides में संपादित हो रहा एक प्लानिंग डेक">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> कैनवास पर असली <code>.pptx</code> के रूप में बने डेक, मास्टर, लेआउट और स्मार्ट गाइड के साथ।</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="होम, जिसमें प्रॉम्प्ट बॉक्स, क्विक-स्टार्ट सुझाव और साइडबार में Q4-Planning फ़ोल्डर है">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>होम।</b> बताएँ कि आपको क्या चाहिए, या कोई वर्क फ़ोल्डर खोलें। फ़ाइल खोज दस्तावेज़ों को उनकी सामग्री के आधार पर ढूँढती है।</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="डार्क मोड में Markdown एडिटर में खुले मीटिंग नोट्स">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>लाइट, डार्क या सिस्टम।</b> थीम ऐप को बदलती हैं, आपके दस्तावेज़ को कभी नहीं: एक्सपोर्ट और प्रिंट फ़ाइल के अपने रंग बनाए रखते हैं।</p>
     </td>
   </tr>
@@ -68,8 +77,7 @@ Onyou Office macOS, Windows और Linux के लिए एक मुफ़्
 
 इसके अलावा शामिल हैं: **PDF** (पेज में ही टेक्स्ट संपादित करें, PDF को डिवाइस पर ही Word, Excel या PowerPoint में बदलें), **Markdown** (सादे `.md` पर एक ब्लॉक एडिटर, विकी लिंक और ग्राफ़ व्यू के साथ) और **HTML** (विवरण से बनाए गए पेज, जिन्हें PDF या Word में एक्सपोर्ट किया जा सकता है)।
 
-<details>
-<summary><b>समर्थित फ़ॉर्मेट</b></summary>
+### समर्थित फ़ॉर्मेट
 
 | फ़ॉर्मेट                                       | समर्थन                                                                  |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
@@ -81,19 +89,19 @@ Onyou Office macOS, Windows और Linux के लिए एक मुफ़्
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | कन्वर्ट की गई `.docx`/`.xlsx`/`.pptx` कॉपी के रूप में खोलें             |
 | `.hwp`, `.hwpx`                                | कन्वर्ट की गई `.docx` कॉपी के रूप में खोलें                             |
 
-कन्वर्ट की गई कॉपियाँ आपकी मशीन पर बनती हैं; मूल फ़ाइल कभी नहीं बदलती। कन्वर्ज़न एकतरफ़ा है और उन सुविधाओं को छोड़ सकता है जो स्रोत फ़ॉर्मेट में हैं पर OOXML में नहीं; ज़्यादातर फ़ॉर्मेट पहले पुष्टि माँगते हैं।
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — ODS के रूप में एक प्रति सहेजें. परिवर्तन से फ़ॉर्मैट बदल सकता है। परिणाम उस ऐप में जाँचें जिसमें फ़ाइल का उपयोग करेंगे।
 
 ## डाउनलोड
 
 | प्लेटफ़ॉर्म                    | आवश्यकताएँ                                            | डाउनलोड                                                                              |
 | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [नवीनतम `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [नवीनतम `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
 | **Windows** (x64)              | Windows 10+                                           | [नवीनतम `.exe` इंस्टॉलर](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [नवीनतम पैकेज](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
-शुरुआती रिलीज़ अभी कोड-साइन नहीं हैं। macOS पर, ऐप को एक बार खोलें, फिर **System Settings → Privacy & Security** में जाएँ और **Open Anyway** चुनें (macOS 14 और उससे पहले के संस्करणों में, ऐप पर राइट-क्लिक करके **Open** चुनना भी काम करता है)। Windows पर, SmartScreen दिखने पर **More info → Run anyway** चुनें। हर रिलीज़ में आपके डाउनलोड की जाँच के लिए एक `SHA256SUMS` फ़ाइल होती है।
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · डाउनलोड की जाँच के लिए [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Linux पर इंस्टॉल करना</b></summary>
@@ -159,9 +167,13 @@ onyouoffice open sales.xlsx                          # hand the result to the ed
 
 **क्या मैं इसे AI के बिना इस्तेमाल कर सकता हूँ?** हाँ। हर एडिटर AI प्रोवाइडर के बिना काम करता है, और चैट संदेश केवल उसी प्रोवाइडर को जाते हैं जिसे आपने सेट किया है।
 
-**कौन-से AI प्रोवाइडर काम करते हैं?** ऐप में: आपकी अपनी Anthropic API कुंजी के साथ या Onyou AI (जल्द आ रहा है) के ज़रिए Claude मॉडल, ChatGPT प्लान के साथ Codex, Ollama या LM Studio के ज़रिए लोकल मॉडल, या OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter और अन्य के लिए आपकी अपनी कुंजी, साथ ही कोई भी OpenAI-संगत एंडपॉइंट। Claude Code उल्टी दिशा से, MCP के ज़रिए जुड़ता है (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`)।
+**कौन-से AI प्रोवाइडर काम करते हैं?** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**क्या मेरी फ़ाइलें Microsoft Office में भी काम करती रहेंगी?** हाँ। सहेजने पर केवल वही दोबारा लिखा जाता है जो आपने बदला है; फ़ाइल का बाकी हर हिस्सा बाइट-दर-बाइट कॉपी होता है।
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**क्या मेरी फ़ाइलें Microsoft Office में भी काम करती रहेंगी?** परिवर्तन से फ़ॉर्मैट बदल सकता है। परिणाम उस ऐप में जाँचें जिसमें फ़ाइल का उपयोग करेंगे।
 
 **क्या मैं PDF को Word में बदल सकता हूँ?** हाँ, आपकी मशीन पर ही, और macOS व Windows पर स्कैन किए गए पेजों के लिए सिस्टम OCR के साथ।
 
@@ -184,6 +196,8 @@ Sheets को अपने `.xlsx` साइडकार के लिए Rust �
 
 ## समुदाय
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office बीटा में है और आपका फ़ीडबैक इसे आकार देता है। ऐप में **Feedback** बटन का उपयोग करें, [GitHub issue](https://github.com/onyouoffice/onyouoffice/issues) खोलें या [support@onyouoffice.com](mailto:support@onyouoffice.com) पर लिखें। फ़िलहाल पुल रिक्वेस्ट स्वीकार नहीं किए जाते; issues का स्वागत है।
 
 ## लाइसेंस
@@ -194,11 +208,15 @@ Onyou Office का नाम और लोगो सॉफ़्टवेयर
 
 ## आभार
 
-GenOffice (Apache-2.0) पर आधारित, जिसका कोड अपनी [Apache License 2.0](../../LICENSE-APACHE) शर्तों के अधीन रहता है; देखें [NOTICE](../../NOTICE), और हमारे द्वारा बदली गई फ़ाइलों के लिए [CHANGES.md](../../CHANGES.md)।
+GenOffice (Apache-2.0) पर आधारित, जिसका कोड अपनी [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE) शर्तों के अधीन रहता है; देखें [NOTICE](../../NOTICE), और हमारे द्वारा बदली गई फ़ाइलों के लिए [CHANGES.md](../../CHANGES.md)।
 
 <details>
 <summary><b>ओपन-सोर्स प्रोजेक्ट जिन पर हम आधारित हैं</b></summary>
 
-Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, @embedpdf/pdfium के ज़रिए), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap और ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine और IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), और Liberation, Carlito, Caladea और Noto CJK फ़ॉन्ट (OFL/Apache-2.0)। बंडल किए गए थर्ड-पार्टी नोटिस हर घटक को उसके लाइसेंस के साथ सूचीबद्ध करते हैं (`npm run notices`)। "한글", "한컴", "HWP" और "HWPX" Hancom Inc. के पंजीकृत ट्रेडमार्क हैं; Onyou Office का Hancom से कोई संबंध नहीं है।
+Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, @embedpdf/pdfium के ज़रिए), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap और ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine और IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), और Liberation, Carlito, Caladea और Noto CJK फ़ॉन्ट (OFL/Apache-2.0)। बंडल किए गए थर्ड-पार्टी नोटिस हर घटक को उसके लाइसेंस के साथ सूचीबद्ध करते हैं (`npm run notices`)।
 
 </details>
+
+---
+
+<sub>"한글", "한컴", "HWP" और "HWPX" Hancom Inc. के पंजीकृत ट्रेडमार्क हैं; Onyou Office का Hancom से कोई संबंध नहीं है।</sub>

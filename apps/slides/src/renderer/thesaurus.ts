@@ -1,6 +1,6 @@
 /**
  * Tools > Thesaurus…: synonyms from a word list on this machine (English;
- * WordNet's synonym sets, see LICENSE-WORDNET.txt). Nothing is sent anywhere.
+ * WordNet's synonym sets, see third-party/licenses/LICENSE-WORDNET.txt). Nothing is sent anywhere.
  */
 export type PartOfSpeech = 'n' | 'v' | 'a' | 'r'
 

@@ -1,6 +1,6 @@
 # Onyou Office Privacy
 
-Last updated: December 2, 2026
+Last updated: December 13, 2026
 
 You can open, edit and save documents with Onyou Office on your own computer,
 offline and without an account. There is no Onyou Office server that receives
@@ -9,10 +9,10 @@ and each one goes to a service you chose or that is named here.
 
 ## Who we are
 
-Onyou Office is developed and published by Dodam LLC, Republic of Korea.
-Dodam LLC is responsible for the personal data described in this policy that
-it receives itself: support emails and crash reports. Privacy contact,
-including our privacy officer: support@onyouoffice.com.
+The [publisher of Onyou Office](https://onyouoffice.com/en/privacy/#publisher)
+is responsible for the support emails and crash reports it receives.
+For privacy questions or to reach the privacy officer, contact
+support@onyouoffice.com.
 
 ## Summary
 

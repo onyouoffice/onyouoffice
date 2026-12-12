@@ -426,7 +426,7 @@ Unicode Character Database 17.0.0, EquivalentUnifiedIdeograph.txt
 https://www.unicode.org/Public/17.0.0/ucd/EquivalentUnifiedIdeograph.txt
 
 `
-out += readFileSync(join(ROOT, 'LICENSE-UNICODE.txt'), 'utf8').trim() + '\n'
+out += readFileSync(join(ROOT, 'third-party/licenses/LICENSE-UNICODE.txt'), 'utf8').trim() + '\n'
 
 out += hr('5. Adapted source code and bundled binaries (voice dictation)')
 out += '\n' + readFileSync(join(ROOT, 'tools/notices/openwhispr.txt'), 'utf8').trim() + '\n'

@@ -5,7 +5,7 @@ and share it for free. This page explains which license covers which part of
 the repository and when you need a separate commercial license.
 
 This page is a plain-English summary. The license texts themselves are what
-apply: [LICENSE](LICENSE) (AGPL-3.0) and [LICENSE-APACHE](LICENSE-APACHE)
+apply: [LICENSE](LICENSE) (AGPL-3.0) and [LICENSE-APACHE](third-party/licenses/LICENSE-APACHE)
 (Apache-2.0).
 
 ## Which license covers what
@@ -14,7 +14,7 @@ apply: [LICENSE](LICENSE) (AGPL-3.0) and [LICENSE-APACHE](LICENSE-APACHE)
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Onyou Office as a whole (the combined application and installers)                         | [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`)                   |
 | Changes and additions made by the Onyou Office Authors                                    | `AGPL-3.0-only`                                                                            |
-| Code that comes from GenOffice, including the `@genoffice/*` packages, as it was upstream | [Apache License 2.0](LICENSE-APACHE), Copyright 2026 Mainfunc, Inc. (see [NOTICE](NOTICE)) |
+| Code that comes from GenOffice, including the `@genoffice/*` packages, as it was upstream | [Apache License 2.0](third-party/licenses/LICENSE-APACHE), Copyright 2026 Mainfunc, Inc. (see [NOTICE](NOTICE)) |
 | Bundled third-party components, fonts and data                                            | Their own licenses, listed in [NOTICE](NOTICE) and in `THIRD-PARTY-NOTICES.txt`            |
 | The Onyou Office name and logo                                                            | Not licensed under any of the above. See [TRADEMARK.md](TRADEMARK.md)                      |
 

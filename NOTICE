@@ -34,6 +34,10 @@ Each downloaded file is verified against the sha256 recorded in the catalogue
 before it is installed, and the catalogue states each family's size so an app
 can ask before fetching tens of megabytes.
 
+The source tree keeps the Apache, Unicode and WordNet license texts in
+third-party/licenses/. The app and CLI also include copies with the same
+filenames alongside this notice.
+
 Unicode Character Database
 
 apps/pdf/src/shared/radicals.ts contains a generated mapping derived from

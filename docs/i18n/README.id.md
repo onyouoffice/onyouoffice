@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <b>Bahasa Indonesia</b> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>Bahasa Indonesia</b></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>Ini adalah terjemahan. Jika berbeda dari README bahasa Inggris, versi bahasa Inggris yang berlaku.</sub>
 
@@ -11,19 +17,22 @@
 
 **Your office. Agents on it.**
 
-Bayangkan saja. Agen Anda yang akan membuatnya.
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![Versi 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![Lisensi AGPL-3.0 atau komersial](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![Platform macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[Unduh](#unduh) · [CLI](#baris-perintah-dan-mcp) · [MCP](#baris-perintah-dan-mcp) · [Situs web](https://onyouoffice.com) · [Privasi](../../PRIVACY.md)
+[Unduh](#unduh) · [Lihat demo](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Situs web](https://onyouoffice.com) · [Privasi](../../PRIVACY.md)
 
 </div>
 
+Ubah nama acara di rencana, anggaran, dan presentasi dalam satu obrolan. Tinjau dan simpan setiap berkas secara terpisah.
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="Chat yang meminta target perpanjangan kontrak Summit Freight diubah menjadi penurunan tarif 5% di Q3 Vendor Review.docx dan FY27 Operations Budget.xlsx, dengan jawaban yang melaporkan proyeksi penghematan tahunan $90,750, di samping tinjauan vendor yang telah direvisi di Docs" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Ubah nama acara di rencana, anggaran, dan presentasi dalam satu obrolan. Tinjau dan simpan setiap berkas secara terpisah." width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">Lihat demo · 16 s</a> · <sub>Respons model disiapkan sebelumnya</sub></p>
 
 Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka untuk macOS, Windows, dan Linux. Aplikasi ini membuka dan menyimpan file `.docx`, `.xlsx`, dan `.pptx` asli, mengedit PDF, Markdown, dan HTML, serta memberi Anda satu chat yang bekerja di semua dokumen yang sedang Anda buka.
 
@@ -31,36 +40,36 @@ Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka
 
 **Satu chat untuk semua dokumen.** Chat ada di Beranda dan terbuka di samping apa pun yang sedang Anda kerjakan (**Show the chat** di bilah tab). Chat membaca dokumen yang Anda buka, mengeditnya langsung di tempat, dan membuat dokumen baru. Saat **Track changes** aktif, editan di Docs masuk sebagai revisi ala Word; Sheets mendapat rumus yang hidup, bukan angka yang ditempel; slide tetap bisa diedit sepenuhnya.
 
-**Gunakan agen yang sudah Anda pakai.** Claude Code, Codex, Cursor, dan agen lain terhubung melalui baris perintah `onyouoffice` dan server MCP untuk membuat serta mengedit file Office asli di komputer Anda. Di dalam aplikasi, obrolan berjalan pada model Claude dengan kunci Anthropic API Anda sendiri atau melalui Onyou AI (segera hadir), pada Codex yang sudah ada di komputer Anda dengan paket ChatGPT Anda, atau dengan kunci Anda sendiri untuk OpenAI, Gemini, dan banyak lagi, termasuk server model lokal.
+**Gunakan agen yang sudah Anda pakai.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**File Office asli, lokal lebih dulu.** File dibuka, diedit, disimpan, dan dikonversi di komputer Anda, tanpa akun. Penyimpanan mempertahankan byte asli: hanya bagian yang Anda ubah yang ditulis ulang, sehingga dokumen tetap berfungsi di Word, Excel, dan PowerPoint.
+**File Office asli, lokal lebih dulu.** Anda dapat menyunting file secara lokal tanpa akun. Jika menggunakan model cloud, konten yang diperlukan dikirim ke penyedia pilihan Anda.
 
 ## Lihat lebih dekat
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Tinjauan vendor Q3 yang terbuka di Docs, dengan header, tabel penilaian vendor, dan Track Changes nonaktif">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> Tata letak Word, komentar, dan perubahan terlacak tetap utuh saat dibuka dan disimpan kembali. Minta chat melakukan editan, lalu tinjau sebagai revisi.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Buku kerja anggaran dengan rumus dan diagram di Sheets">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> Rumus hidup, tabel pivot, dan diagram dalam <code>.xlsx</code> asli, didukung mesin Rust native.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Presentasi perencanaan yang sedang diedit di Slides">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> Presentasi digambar di kanvas sebagai <code>.pptx</code> asli, dengan master, tata letak, dan panduan pintar.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Beranda dengan kotak perintah, saran mulai cepat, dan folder Q4-Planning di bilah samping">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>Beranda.</b> Jelaskan apa yang Anda butuhkan, atau buka folder kerja. Pencarian file menemukan dokumen berdasarkan isinya.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Catatan rapat di editor Markdown dalam mode gelap">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>Terang, gelap, atau mengikuti sistem.</b> Tema mengubah aplikasi, tidak pernah dokumen Anda: hasil ekspor dan cetak tetap memakai warna file itu sendiri.</p>
     </td>
   </tr>
@@ -68,8 +77,7 @@ Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka
 
 Juga tersedia: **PDF** (edit teks langsung di halaman, konversi PDF ke Word, Excel, atau PowerPoint di perangkat), **Markdown** (editor blok di atas file `.md` biasa dengan tautan wiki dan tampilan grafik), dan **HTML** (halaman yang dibuat dari deskripsi, dapat diekspor ke PDF atau Word).
 
-<details>
-<summary><b>Format yang didukung</b></summary>
+### Format yang didukung
 
 | Format                                         | Dukungan                                                             |
 | ---------------------------------------------- | -------------------------------------------------------------------- |
@@ -81,19 +89,19 @@ Juga tersedia: **PDF** (edit teks langsung di halaman, konversi PDF ke Word, Exc
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Dibuka sebagai salinan `.docx`/`.xlsx`/`.pptx` hasil konversi        |
 | `.hwp`, `.hwpx`                                | Dibuka sebagai salinan `.docx` hasil konversi                        |
 
-Salinan hasil konversi dibuat di komputer Anda; file aslinya tidak pernah diubah. Konversi bersifat satu arah dan dapat menghilangkan fitur yang dimiliki format sumber tetapi tidak dimiliki OOXML; sebagian besar format menampilkan konfirmasi terlebih dahulu.
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — Simpan salinan sebagai ODS. Periksa hasil di aplikasi tujuan. Format dapat berubah saat konversi.
 
 ## Unduh
 
 | Platform                       | Persyaratan                                           | Unduh                                                                                   |
 | ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [`.dmg` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 | **Windows** (x64)              | Windows 10+                                           | [Penginstal `.exe` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Paket terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
-Rilis-rilis pertama belum ditandatangani kode. Di macOS, buka aplikasi sekali, lalu buka **Pengaturan Sistem → Privasi & Keamanan** (System Settings → Privacy & Security) dan pilih **Tetap Buka** (Open Anyway) (di macOS 14 dan versi sebelumnya, klik kanan aplikasi lalu pilih **Buka** (Open) juga bisa). Di Windows, pilih **More info → Run anyway** saat SmartScreen muncul. Setiap rilis menyertakan file `SHA256SUMS` untuk memeriksa unduhan Anda.
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Verifikasi unduhan dengan [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Menginstal di Linux</b></summary>
@@ -159,9 +167,11 @@ Tidak ada akun Onyou Office dan tidak ada analitik penggunaan. Data hanya keluar
 
 **Bisakah saya memakainya tanpa AI?** Ya. Setiap editor berfungsi tanpa penyedia AI, dan pesan chat hanya dikirim ke penyedia yang Anda siapkan.
 
-**Penyedia AI mana saja yang didukung?** Di dalam aplikasi: model Claude dengan kunci Anthropic API Anda sendiri atau melalui Onyou AI (segera hadir), Codex dengan paket ChatGPT, model lokal melalui Ollama atau LM Studio, atau kunci Anda sendiri untuk OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter, dan lainnya, serta endpoint apa pun yang kompatibel dengan OpenAI. Claude Code terhubung dari arah sebaliknya, melalui MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
+**Penyedia AI mana saja yang didukung?** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**Apakah file saya tetap berfungsi di Microsoft Office?** Ya. Saat menyimpan, hanya bagian yang Anda ubah yang ditulis ulang; bagian lain dari file disalin byte demi byte.
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**Apakah file saya tetap berfungsi di Microsoft Office?** Periksa hasil di aplikasi tujuan. Format dapat berubah saat konversi.
 
 **Bisakah saya mengonversi PDF ke Word?** Ya, di komputer Anda, dengan OCR sistem untuk halaman hasil pindaian di macOS dan Windows.
 
@@ -184,6 +194,8 @@ Sheets memerlukan toolchain Rust (`cargo` di PATH) untuk proses pendamping `.xls
 
 ## Komunitas
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office masih dalam tahap beta dan masukan Anda ikut membentuknya. Gunakan tombol **Feedback** di aplikasi, buka [issue GitHub](https://github.com/onyouoffice/onyouoffice/issues), atau kirim email ke [support@onyouoffice.com](mailto:support@onyouoffice.com). Pull request belum diterima untuk saat ini; issue sangat kami sambut.
 
 ## Lisensi
@@ -194,11 +206,15 @@ Nama dan logo Onyou Office tidak tercakup dalam lisensi perangkat lunak; lihat [
 
 ## Ucapan terima kasih
 
-Dibangun di atas GenOffice (Apache-2.0), yang kodenya tetap tunduk pada ketentuan [Apache License 2.0](../../LICENSE-APACHE); lihat [NOTICE](../../NOTICE), dan [CHANGES.md](../../CHANGES.md) untuk file yang kami ubah.
+Dibangun di atas GenOffice (Apache-2.0), yang kodenya tetap tunduk pada ketentuan [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE); lihat [NOTICE](../../NOTICE), dan [CHANGES.md](../../CHANGES.md) untuk file yang kami ubah.
 
 <details>
 <summary><b>Proyek sumber terbuka yang kami gunakan</b></summary>
 
-Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, melalui @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap dan ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine dan IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), serta font Liberation, Carlito, Caladea, dan Noto CJK (OFL/Apache-2.0). Pemberitahuan pihak ketiga yang disertakan mencantumkan setiap komponen beserta lisensinya (`npm run notices`). "한글", "한컴", "HWP", dan "HWPX" adalah merek dagang terdaftar milik Hancom Inc.; Onyou Office tidak berafiliasi dengan Hancom.
+Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, melalui @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap dan ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine dan IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), serta font Liberation, Carlito, Caladea, dan Noto CJK (OFL/Apache-2.0). Pemberitahuan pihak ketiga yang disertakan mencantumkan setiap komponen beserta lisensinya (`npm run notices`).
 
 </details>
+
+---
+
+<sub>"한글", "한컴", "HWP", dan "HWPX" adalah merek dagang terdaftar milik Hancom Inc.; Onyou Office tidak berafiliasi dengan Hancom.</sub>

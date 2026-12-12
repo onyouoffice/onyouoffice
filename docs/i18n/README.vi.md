@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <a href="README.cs.md">Čeština</a> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <b>Tiếng Việt</b> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>Tiếng Việt</b></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.cs.md">Čeština</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a></p>
+
+</details>
 
 <sub>Đây là bản dịch. Nếu có điểm khác với README tiếng Anh, phiên bản tiếng Anh được áp dụng.</sub>
 
@@ -11,19 +17,22 @@
 
 **Your office. Agents on it.**
 
-Bạn hình dung. Các agent của bạn sẽ làm ra.
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![Phiên bản 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![Giấy phép AGPL-3.0 hoặc thương mại](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![Nền tảng macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[Tải xuống](#tải-xuống) · [CLI](#dòng-lệnh-và-mcp) · [MCP](#dòng-lệnh-và-mcp) · [Trang web](https://onyouoffice.com) · [Quyền riêng tư](../../PRIVACY.md)
+[Tải xuống](#tải-xuống) · [Xem bản demo](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Trang web](https://onyouoffice.com) · [Quyền riêng tư](../../PRIVACY.md)
 
 </div>
 
+Đổi tên sự kiện trong kế hoạch, ngân sách và bài thuyết trình ở cùng một cuộc trò chuyện. Kiểm tra và lưu riêng từng tệp.
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="Một cuộc trò chuyện yêu cầu cập nhật mục tiêu gia hạn của Summit Freight thành mức giảm giá 5% trong cả Q3 Vendor Review.docx và FY27 Operations Budget.xlsx, với câu trả lời báo cáo khoản tiết kiệm dự kiến hằng năm là $90,750, bên cạnh bản đánh giá nhà cung cấp đã chỉnh sửa trong Docs" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Đổi tên sự kiện trong kế hoạch, ngân sách và bài thuyết trình ở cùng một cuộc trò chuyện. Kiểm tra và lưu riêng từng tệp." width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">Xem bản demo · 16 s</a> · <sub>Câu trả lời của mô hình được chuẩn bị trước</sub></p>
 
 Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và mã nguồn mở, dành cho macOS, Windows và Linux. Ứng dụng mở và lưu các tệp `.docx`, `.xlsx` và `.pptx` thực thụ, chỉnh sửa PDF, Markdown và HTML, đồng thời cung cấp một khung chat duy nhất làm việc với mọi tài liệu bạn đang mở.
 
@@ -31,36 +40,36 @@ Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và
 
 **Một khung chat cho mọi tài liệu.** Chat nằm ở Trang chủ và mở ra bên cạnh bất cứ thứ gì bạn đang làm (**Show the chat** trên thanh thẻ). Chat đọc các tài liệu bạn đang mở, chỉnh sửa ngay tại chỗ và tạo tài liệu mới. Khi bật **Track changes**, các chỉnh sửa trong Docs xuất hiện dưới dạng bản sửa đổi kiểu Word; Sheets nhận công thức động, không phải số được dán vào; trang chiếu vẫn chỉnh sửa được hoàn toàn.
 
-**Dùng các agent bạn đang dùng.** Claude Code, Codex, Cursor và các agent khác kết nối qua dòng lệnh `onyouoffice` và máy chủ MCP để tạo và chỉnh sửa tệp Office thực thụ trên máy của bạn. Trong ứng dụng, cuộc trò chuyện chạy trên các mô hình Claude với khóa Anthropic API của riêng bạn hoặc qua Onyou AI (sắp ra mắt), trên Codex sẵn có trên máy tính với gói ChatGPT của bạn, hoặc với khóa riêng của bạn cho OpenAI, Gemini và nhiều dịch vụ khác, kể cả máy chủ mô hình cục bộ.
+**Dùng các agent bạn đang dùng.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**Tệp Office thực thụ, ưu tiên cục bộ.** Tệp được mở, chỉnh sửa, lưu và chuyển đổi trên máy của bạn, không cần tài khoản. Khi lưu, các byte gốc được giữ nguyên: chỉ phần bạn thay đổi được ghi lại, nên tài liệu vẫn dùng tốt trong Word, Excel và PowerPoint.
+**Tệp Office thực thụ, ưu tiên cục bộ.** Bạn có thể chỉnh sửa tệp trên thiết bị mà không cần tài khoản. Khi dùng mô hình đám mây, nội dung cần thiết sẽ được gửi đến nhà cung cấp bạn chọn.
 
 ## Xem kỹ hơn
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Bản đánh giá nhà cung cấp quý 3 mở trong Docs, có đầu trang, bảng chấm điểm nhà cung cấp và Track Changes đang tắt">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> Bố cục Word, nhận xét và theo dõi thay đổi được giữ nguyên khi mở và lưu lại. Nhờ chat chỉnh sửa rồi xem lại dưới dạng bản sửa đổi.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sổ làm việc ngân sách có công thức và biểu đồ trong Sheets">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> Công thức động, bảng tổng hợp (pivot) và biểu đồ trong tệp <code>.xlsx</code> thực thụ, chạy trên engine Rust gốc.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Bản trình bày kế hoạch đang được chỉnh sửa trong Slides">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> Bản trình bày được vẽ trên canvas dưới dạng <code>.pptx</code> thực thụ, có trang chiếu cái, bố cục và đường gióng thông minh.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Trang chủ với ô nhập yêu cầu, các gợi ý bắt đầu nhanh và thư mục Q4-Planning ở thanh bên">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>Trang chủ.</b> Mô tả điều bạn cần, hoặc mở một thư mục làm việc. Tìm kiếm tệp tìm tài liệu theo nội dung bên trong.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Ghi chú cuộc họp trong trình soạn thảo Markdown ở chế độ tối">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>Sáng, tối hoặc theo hệ thống.</b> Giao diện chỉ thay đổi ứng dụng, không bao giờ thay đổi tài liệu của bạn: bản xuất và bản in giữ nguyên màu của chính tệp.</p>
     </td>
   </tr>
@@ -68,8 +77,7 @@ Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và
 
 Ngoài ra còn có: **PDF** (sửa văn bản ngay trên trang, chuyển PDF sang Word, Excel hoặc PowerPoint ngay trên thiết bị), **Markdown** (trình soạn thảo dạng khối trên tệp `.md` thuần, có liên kết wiki và chế độ xem đồ thị) và **HTML** (trang được tạo từ mô tả, xuất ra PDF hoặc Word).
 
-<details>
-<summary><b>Định dạng được hỗ trợ</b></summary>
+### Định dạng được hỗ trợ
 
 | Định dạng                                      | Mức hỗ trợ                                                              |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
@@ -81,19 +89,19 @@ Ngoài ra còn có: **PDF** (sửa văn bản ngay trên trang, chuyển PDF san
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Mở dưới dạng bản sao đã chuyển sang `.docx`/`.xlsx`/`.pptx`             |
 | `.hwp`, `.hwpx`                                | Mở dưới dạng bản sao đã chuyển sang `.docx`                             |
 
-Bản sao chuyển đổi được tạo trên máy của bạn; tệp gốc không bao giờ bị thay đổi. Việc chuyển đổi là một chiều và có thể làm mất những tính năng mà định dạng nguồn có nhưng OOXML không có; hầu hết các định dạng sẽ hiện hộp xác nhận trước.
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — Lưu bản sao dưới dạng ODS. Kiểm tra kết quả trong ứng dụng đích. Định dạng có thể thay đổi khi chuyển đổi.
 
 ## Tải xuống
 
 | Nền tảng                       | Yêu cầu                                               | Tải xuống                                                                                   |
 | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [`.dmg` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 | **Windows** (x64)              | Windows 10+                                           | [Trình cài đặt `.exe` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Các gói mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
 
-Các bản phát hành đầu tiên chưa được ký mã. Trên macOS, hãy mở ứng dụng một lần, sau đó vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** (System Settings → Privacy & Security) và chọn **Vẫn mở** (Open Anyway) (trên macOS 14 trở về trước, bạn cũng có thể bấm chuột phải vào ứng dụng và chọn **Mở** (Open)). Trên Windows, chọn **More info → Run anyway** khi SmartScreen xuất hiện. Mỗi bản phát hành đều kèm tệp `SHA256SUMS` để kiểm tra tệp bạn đã tải về.
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Xác minh tệp tải xuống bằng [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Cài đặt trên Linux</b></summary>
@@ -159,9 +167,11 @@ Onyou Office không có tài khoản và không thu thập phân tích sử dụ
 
 **Tôi có thể dùng mà không cần AI không?** Có. Mọi trình soạn thảo đều hoạt động mà không cần nhà cung cấp AI, và tin nhắn chat chỉ được gửi đến nhà cung cấp bạn đã thiết lập.
 
-**Những nhà cung cấp AI nào dùng được?** Trong ứng dụng: các mô hình Claude với khóa Anthropic API của riêng bạn hoặc qua Onyou AI (sắp ra mắt), Codex với gói ChatGPT, mô hình cục bộ qua Ollama hoặc LM Studio, hoặc khóa riêng của bạn cho OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter và các dịch vụ khác, cùng mọi endpoint tương thích OpenAI. Claude Code kết nối theo chiều ngược lại, qua MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
+**Những nhà cung cấp AI nào dùng được?** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**Tệp của tôi có còn dùng được trong Microsoft Office không?** Có. Khi lưu, ứng dụng chỉ ghi lại phần bạn đã thay đổi; mọi phần khác của tệp được sao chép nguyên từng byte.
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**Tệp của tôi có còn dùng được trong Microsoft Office không?** Kiểm tra kết quả trong ứng dụng đích. Định dạng có thể thay đổi khi chuyển đổi.
 
 **Tôi có thể chuyển PDF sang Word không?** Có, ngay trên máy của bạn, với OCR của hệ thống cho các trang được quét trên macOS và Windows.
 
@@ -184,6 +194,8 @@ Sheets cần bộ công cụ Rust (`cargo` trong PATH) cho tiến trình phụ t
 
 ## Cộng đồng
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office đang ở giai đoạn beta và ý kiến phản hồi của bạn sẽ định hình sản phẩm. Hãy dùng nút **Feedback** trong ứng dụng, mở một [issue trên GitHub](https://github.com/onyouoffice/onyouoffice/issues) hoặc viết thư tới [support@onyouoffice.com](mailto:support@onyouoffice.com). Hiện tại chúng tôi chưa nhận pull request; issue luôn được chào đón.
 
 ## Giấy phép
@@ -194,11 +206,15 @@ Tên và logo Onyou Office không thuộc phạm vi các giấy phép phần m�
 
 ## Lời cảm ơn
 
-Được xây dựng trên GenOffice (Apache-2.0), phần mã của GenOffice vẫn tuân theo các điều khoản của [Apache License 2.0](../../LICENSE-APACHE); xem [NOTICE](../../NOTICE), và [CHANGES.md](../../CHANGES.md) để biết các tệp chúng tôi đã sửa đổi.
+Được xây dựng trên GenOffice (Apache-2.0), phần mã của GenOffice vẫn tuân theo các điều khoản của [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE); xem [NOTICE](../../NOTICE), và [CHANGES.md](../../CHANGES.md) để biết các tệp chúng tôi đã sửa đổi.
 
 <details>
 <summary><b>Các dự án mã nguồn mở mà chúng tôi sử dụng</b></summary>
 
-Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, thông qua @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap và ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine và IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), cùng các phông chữ Liberation, Carlito, Caladea và Noto CJK (OFL/Apache-2.0). Thông báo bên thứ ba đi kèm liệt kê từng thành phần cùng giấy phép của nó (`npm run notices`). "한글", "한컴", "HWP" và "HWPX" là nhãn hiệu đã đăng ký của Hancom Inc.; Onyou Office không liên kết với Hancom.
+Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, thông qua @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap và ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine và IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT), cùng các phông chữ Liberation, Carlito, Caladea và Noto CJK (OFL/Apache-2.0). Thông báo bên thứ ba đi kèm liệt kê từng thành phần cùng giấy phép của nó (`npm run notices`).
 
 </details>
+
+---
+
+<sub>"한글", "한컴", "HWP" và "HWPX" là nhãn hiệu đã đăng ký của Hancom Inc.; Onyou Office không liên kết với Hancom.</sub>

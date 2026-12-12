@@ -1,7 +1,13 @@
 <div align="center">
 
-<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a> · <a href="README.de.md">Deutsch</a></p>
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.ru.md">Русский</a> · <b>Čeština</b> · <a href="README.hu.md">Magyar</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.th.md">ไทย</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-TW.md">繁體中文</a></sub></p>
+<p align="center"><a href="../../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>Čeština</b></p>
+
+<details>
+<summary>🌐 23 languages</summary>
+
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.he.md">עברית</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.hu.md">Magyar</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+</details>
 
 <sub>Toto je překlad. Pokud se liší od anglického README, platí anglická verze.</sub>
 
@@ -11,19 +17,22 @@
 
 **Your office. Agents on it.**
 
-Vymyslete to. Vaši agenti to udělají.
+[![Beta](https://img.shields.io/github/v/release/onyouoffice/onyouoffice?label=beta&color=26745d)](https://github.com/onyouoffice/onyouoffice/releases/latest)
+[![AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-334155)](../../LICENSING.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
+[![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-![Verze 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
-![Licence AGPL-3.0 nebo komerční](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
-![Platformy macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
-
-[Stažení](#stažení) · [CLI](#příkazový-řádek-a-mcp) · [MCP](#příkazový-řádek-a-mcp) · [Web](https://onyouoffice.com) · [Soukromí](../../PRIVACY.md)
+[Stažení](#stažení) · [Přehrát ukázku](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Web](https://onyouoffice.com) · [Soukromí](../../PRIVACY.md)
 
 </div>
 
+V jednom chatu změňte název akce v plánu, rozpočtu a prezentaci. Každý soubor zkontrolujte a uložte zvlášť.
+
 <p align="center">
-  <img src="../assets/readme/hero-chat.webp" alt="Chat s žádostí o změnu cíle obnovení smlouvy se Summit Freight na snížení sazby o 5 % v Q3 Vendor Review.docx i FY27 Operations Budget.xlsx; odpověď uvádí předpokládanou roční úsporu $90,750, vedle je upravené hodnocení dodavatelů v Docs" width="900">
+  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="V jednom chatu změňte název akce v plánu, rozpočtu a prezentaci. Každý soubor zkontrolujte a uložte zvlášť." width="960"></a>
 </p>
+
+<p align="center"><a href="../DEMO.md">Přehrát ukázku · 16 s</a> · <sub>Předem připravené odpovědi modelu</sub></p>
 
 Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro macOS, Windows a Linux. Otevírá a ukládá skutečné soubory `.docx`, `.xlsx` a `.pptx`, upravuje PDF, Markdown a HTML a nabízí jeden chat, který pracuje se všemi otevřenými dokumenty.
 
@@ -31,36 +40,36 @@ Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem
 
 **Jeden chat pro všechny dokumenty.** Chat je na domovské obrazovce a otevírá se vedle toho, na čem právě pracujete (**Show the chat** na liště karet). Čte otevřené dokumenty, upravuje je přímo na místě a vytváří nové. Se zapnutým **Track changes** přicházejí úpravy v Docs jako revize ve stylu Wordu; Sheets dostává živé vzorce, ne vložená čísla; snímky zůstávají plně upravitelné.
 
-**Použijte agenty, které už máte.** Claude Code, Codex, Cursor a další agenti se připojují přes příkazový řádek `onyouoffice` a server MCP a vytvářejí a upravují skutečné soubory Office ve vašem počítači. V aplikaci chat běží na modelech Claude s vlastním klíčem Anthropic API nebo přes Onyou AI (již brzy), na Codexu, který už máte v počítači, s vaším předplatným ChatGPT, nebo s vlastním klíčem pro OpenAI, Gemini a mnoho dalších, včetně místních serverů modelů.
+**Použijte agenty, které už máte.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
 
-**Skutečné soubory Office, především lokálně.** Soubory se otevírají, upravují, ukládají a převádějí ve vašem počítači, bez účtu. Ukládání zachovává původní bajty: přepíše se jen to, co jste změnili, takže dokumenty dál fungují ve Wordu, Excelu a PowerPointu.
+**Skutečné soubory Office, především lokálně.** Soubory můžete upravovat místně bez účtu. Při použití cloudového modelu se potřebný obsah odešle zvolenému poskytovateli.
 
 ## Podrobněji
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Hodnocení dodavatelů za 3. čtvrtletí otevřené v Docs, se záhlavím, tabulkou hodnocení dodavatelů a vypnutým sledováním změn">
+      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
       <p><b>Docs.</b> Rozvržení Wordu, komentáře a sledované změny se zachovají při otevření i uložení. Požádejte chat o úpravu a projděte ji jako revize.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sešit s rozpočtem, vzorci a grafem v Sheets">
+      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
       <p><b>Sheets.</b> Živé vzorce, kontingenční tabulky a grafy ve skutečném <code>.xlsx</code>, poháněné nativním jádrem v Rustu.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Úprava plánovací prezentace ve Slides">
+      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
       <p><b>Slides.</b> Prezentace vykreslené na plátno jako skutečné <code>.pptx</code>, s předlohami, rozloženími a inteligentními vodítky.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Domovská obrazovka s polem pro zadání, návrhy pro rychlý start a složkou Q4-Planning na postranním panelu">
+      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
       <p><b>Domů.</b> Popište, co potřebujete, nebo otevřete pracovní složku. Vyhledávání souborů najde dokumenty podle toho, co obsahují.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Poznámky z porady v editoru Markdownu v tmavém režimu">
+      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
       <p><b>Světlý, tmavý nebo podle systému.</b> Motivy mění aplikaci, nikdy váš dokument: exporty a tisk zachovávají vlastní barvy souboru.</p>
     </td>
   </tr>
@@ -68,8 +77,7 @@ Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem
 
 Součástí je také: **PDF** (úprava textu přímo na stránce, převod PDF do Wordu, Excelu nebo PowerPointu v zařízení), **Markdown** (blokový editor nad prostými soubory `.md` s wiki odkazy a zobrazením grafu) a **HTML** (stránky vytvořené podle popisu, s exportem do PDF nebo Wordu).
 
-<details>
-<summary><b>Podporované formáty</b></summary>
+### Podporované formáty
 
 | Formát                                         | Podpora                                                                 |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
@@ -81,19 +89,19 @@ Součástí je také: **PDF** (úprava textu přímo na stránce, převod PDF do
 | `.odt`, `.ods`, `.odp`, `.ott`, `.ots`, `.otp` | Otevření jako převedená kopie `.docx`/`.xlsx`/`.pptx`                   |
 | `.hwp`, `.hwpx`                                | Otevření jako převedená kopie `.docx`                                   |
 
-Převedené kopie vznikají ve vašem počítači; původní soubor se nikdy nemění. Převod je jednosměrný a může vynechat funkce, které zdrojový formát má, ale OOXML ne; u většiny formátů se nejprve zobrazí potvrzení.
-
-</details>
+**HWP / HWPX → DOCX** · **Sheets → ODS** — Uložit kopii jako ODS. Zkontrolujte výsledek v cílové aplikaci. Převod může změnit složité formátování.
 
 ## Stažení
 
 | Platforma                      | Požadavky                                             | Stažení                                                                                    |
 | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **macOS** (Apple Silicon)      | macOS 12+                                             | [Nejnovější `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [Nejnovější `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 | **Windows** (x64)              | Windows 10+                                           | [Nejnovější instalátor `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nejnovější balíčky](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
-První vydání zatím nejsou podepsaná. V macOS aplikaci jednou otevřete, pak přejděte do **Nastavení systému → Soukromí a zabezpečení** (System Settings → Privacy & Security) a zvolte **Open Anyway** (v macOS 14 a starších funguje také kliknout na aplikaci pravým tlačítkem a zvolit **Otevřít** (Open)). Když se ve Windows objeví SmartScreen, zvolte **More info → Run anyway**. Každé vydání obsahuje soubor `SHA256SUMS` pro kontrolu staženého souboru.
+macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Ověřte stažený soubor podle [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+
+macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Instalace v Linuxu</b></summary>
@@ -159,9 +167,13 @@ Onyou Office nemá žádný účet ani analytiku používání. Data opouštěj�
 
 **Mohu ho používat bez AI?** Ano. Všechny editory fungují bez poskytovatele AI a zprávy z chatu jdou jen k poskytovateli, kterého nastavíte.
 
-**Kteří poskytovatelé AI fungují?** V aplikaci: modely Claude s vlastním klíčem Anthropic API nebo přes Onyou AI (již brzy), Codex s předplatným ChatGPT, místní modely přes Ollama nebo LM Studio, nebo váš vlastní klíč pro OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter a další, plus jakýkoli endpoint kompatibilní s OpenAI. Claude Code se připojuje opačným směrem, přes MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
+**Kteří poskytovatelé AI fungují?** Claude · Codex · Antigravity · OpenAI · Gemini · OpenRouter · Ollama · LM Studio
 
-**Budou moje soubory dál fungovat v Microsoft Office?** Ano. Uložení přepíše jen to, co jste změnili; všechny ostatní části souboru se zkopírují bajt po bajtu.
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**CLI / MCP** · Claude Code · Cursor · Codex
+
+**Budou moje soubory dál fungovat v Microsoft Office?** Zkontrolujte výsledek v cílové aplikaci. Převod může změnit složité formátování.
 
 **Mohu převést PDF do Wordu?** Ano, ve vašem počítači, se systémovým OCR pro naskenované stránky v macOS a Windows.
 
@@ -184,6 +196,8 @@ Sheets potřebuje toolchain Rustu (`cargo` v PATH) pro svůj pomocný proces `.x
 
 ## Komunita
 
+[Q&A](https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a) · [Ideas](https://github.com/onyouoffice/onyouoffice/discussions/categories/ideas) · [Show and tell](https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell) · [Releases](https://github.com/onyouoffice/onyouoffice/releases)
+
 Onyou Office je ve fázi beta a vaše zpětná vazba ho utváří. Použijte tlačítko **Feedback** v aplikaci, založte [issue na GitHubu](https://github.com/onyouoffice/onyouoffice/issues) nebo napište na [support@onyouoffice.com](mailto:support@onyouoffice.com). Pull requesty zatím nepřijímáme; issues jsou vítány.
 
 ## Licence
@@ -194,11 +208,15 @@ Název a logo Onyou Office se na softwarové licence nevztahují; viz [TRADEMARK
 
 ## Poděkování
 
-Postaveno na GenOffice (Apache-2.0), jehož kód si zachovává podmínky [Apache License 2.0](../../LICENSE-APACHE); viz [NOTICE](../../NOTICE) a [CHANGES.md](../../CHANGES.md) se soubory, které jsme upravili.
+Postaveno na GenOffice (Apache-2.0), jehož kód si zachovává podmínky [Apache License 2.0](../../third-party/licenses/LICENSE-APACHE); viz [NOTICE](../../NOTICE) a [CHANGES.md](../../CHANGES.md) se soubory, které jsme upravili.
 
 <details>
 <summary><b>Open-source projekty, na kterých stavíme</b></summary>
 
-Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, přes @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap a ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine a IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT) a písma Liberation, Carlito, Caladea a Noto CJK (OFL/Apache-2.0). Přiložená oznámení třetích stran uvádějí každou komponentu s její licencí (`npm run notices`). „한글“, „한컴“, „HWP“ a „HWPX“ jsou registrované ochranné známky společnosti Hancom Inc.; Onyou Office není s Hancom nijak spojen.
+Electron, Univer (Apache-2.0), PDFium (BSD-3-Clause, přes @embedpdf/pdfium), pdf.js (Apache-2.0), pdf-lib (MIT), Tiptap a ProseMirror, CodeMirror (MIT), Konva, HarfBuzz, calamine a IronCalc, libeot (MPL-2.0), rhwp (MIT), React (MIT), Mermaid (MIT), KaTeX (MIT), opentype.js (MIT), JSZip (MIT), fast-xml-parser (MIT), Fluent UI System Icons (MIT), electron-updater (MIT) a písma Liberation, Carlito, Caladea a Noto CJK (OFL/Apache-2.0). Přiložená oznámení třetích stran uvádějí každou komponentu s její licencí (`npm run notices`).
 
 </details>
+
+---
+
+<sub>„한글“, „한컴“, „HWP“ a „HWPX“ jsou registrované ochranné známky společnosti Hancom Inc.; Onyou Office není s Hancom nijak spojen.</sub>

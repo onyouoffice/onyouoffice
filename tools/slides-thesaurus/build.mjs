@@ -44,7 +44,7 @@ for (const [name, tag] of Object.entries(PARTS)) {
 const header = [
   '# Synonym sets derived from the WordNet database (npm package wordnet-db 3.1.14).',
   '# WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.',
-  '# Used under the WordNet license: see LICENSE-WORDNET.txt at the root of the repository.',
+  '# Used under the WordNet license: see third-party/licenses/LICENSE-WORDNET.txt.',
 ]
 writeFileSync(out, [...header, ...lines].join('\n') + '\n')
 console.log(`${lines.length} sets -> ${out}`)

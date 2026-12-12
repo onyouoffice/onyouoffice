@@ -7,7 +7,7 @@ the upstream account and telemetry services, Onyou Office features and fixes,
 user documentation, AI prompt text and their tests.
 Icons and wordmarks use Onyou Office artwork.
 
-The upstream license and attribution are in [LICENSE-APACHE](LICENSE-APACHE) and
+The upstream license and attribution are in [LICENSE-APACHE](third-party/licenses/LICENSE-APACHE) and
 [NOTICE](NOTICE). How the upstream license and the Onyou Office license fit
 together is in [LICENSING.md](LICENSING.md). Renamed and removed files are listed under their upstream
 paths. New Onyou Office files have no upstream version.
@@ -23,6 +23,8 @@ paths. New Onyou Office files have no upstream version.
 - `CODE_OF_CONDUCT.md`
 - `CONTRIBUTING.md`
 - `LICENSE`
+- `LICENSE-UNICODE.txt`
+- `LICENSE-WORDNET.txt`
 - `NOTICE`
 - `PRIVACY.md`
 - `README.md`
@@ -253,6 +255,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/pdf/src/renderer/spread.ts`
 - `apps/pdf/src/renderer/styles.css`
 - `apps/pdf/src/shared/ipc.ts`
+- `apps/pdf/src/shared/radicals.ts`
 - `apps/pdf/tests/annotation-author.test.ts`
 - `apps/pdf/tests/author-from-settings.test.ts`
 - `apps/pdf/tests/auto-rename-copy.test.ts`
@@ -828,6 +831,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/slides/src/renderer/ai/prompts/system.md`
 - `apps/slides/src/renderer/ai/slides-skill.ts`
 - `apps/slides/src/renderer/assets/app-icon.png`
+- `apps/slides/src/renderer/assets/thesaurus-en.txt`
 - `apps/slides/src/renderer/commands/menu-commands.ts`
 - `apps/slides/src/renderer/components/Ribbon.tsx`
 - `apps/slides/src/renderer/components/RibbonHomeTab.tsx`
@@ -907,6 +911,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/slides/src/renderer/index.html`
 - `apps/slides/src/renderer/keyboard-actions.ts`
 - `apps/slides/src/renderer/main.tsx`
+- `apps/slides/src/renderer/thesaurus.ts`
 - `apps/slides/src/shared/ipc.ts`
 - `apps/slides/tests/context-menu-parity.test.ts`
 - `apps/slides/tests/context-menu-text.test.ts`
@@ -1265,3 +1270,4 @@ paths. New Onyou Office files have no upstream version.
 - `tools/gen-third-party-notices.mjs`
 - `tools/notices/hyphen-patterns.txt`
 - `tools/notices/rhwp-core.txt`
+- `tools/slides-thesaurus/build.mjs`

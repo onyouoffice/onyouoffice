@@ -560,7 +560,9 @@ const config = {
   files: ['out/**'],
   extraResources: [
     { from: '../../LICENSE', to: 'LICENSE' },
-    { from: '../../LICENSE-APACHE', to: 'LICENSE-APACHE' },
+    { from: '../../third-party/licenses/LICENSE-APACHE', to: 'LICENSE-APACHE' },
+    { from: '../../third-party/licenses/LICENSE-UNICODE.txt', to: 'LICENSE-UNICODE.txt' },
+    { from: '../../third-party/licenses/LICENSE-WORDNET.txt', to: 'LICENSE-WORDNET.txt' },
     { from: '../../LICENSING.md', to: 'LICENSING.md' },
     { from: '../../NOTICE', to: 'NOTICE' },
     { from: '../../CHANGES.md', to: 'CHANGES.md' },
@@ -912,7 +914,8 @@ const config = {
   dmg: {
     sign: true,
   },
-  afterAllArtifactBuild: (result) => require(join(__dirname, 'build/notarize-dmg.js')).default(result),
+  afterAllArtifactBuild: (result) =>
+    require(join(__dirname, 'build/notarize-dmg.js')).default(result),
 }
 
 // Windows in-package code signing. Security features that judge every PE

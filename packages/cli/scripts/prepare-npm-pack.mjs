@@ -145,7 +145,10 @@ async function prepareNpmPack(args) {
     mkdirSync(dirname(join(staging, skill)), { recursive: true })
     copyFileSync(join(repo, skill), join(staging, skill))
     copyFileSync(join(cli, 'README.npm.md'), join(staging, 'README.md'))
-    for (const name of licenseFiles) copyFileSync(join(repo, name), join(staging, name))
+    for (const name of licenseFiles) {
+      const dir = name.startsWith('LICENSE-') ? join(repo, 'third-party/licenses') : repo
+      copyFileSync(join(dir, name), join(staging, name))
+    }
 
     const npmEntry = process.env.npm_execpath
     const command = npmEntry ? process.execPath : 'npm'

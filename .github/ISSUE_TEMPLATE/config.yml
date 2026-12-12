@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question
+    url: https://github.com/onyouoffice/onyouoffice/discussions/categories/q-a
+    about: Get help with documents, setup and working with agents.
+  - name: Share a workflow
+    url: https://github.com/onyouoffice/onyouoffice/discussions/categories/show-and-tell
+    about: Show what you built using sample data and anonymized screenshots.
   - name: Security vulnerability
     url: https://github.com/onyouoffice/onyouoffice/security/advisories/new
     about: Please report security issues privately, never as a public issue.
