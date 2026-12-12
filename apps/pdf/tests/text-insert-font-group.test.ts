@@ -132,27 +132,37 @@ it('skips only the unsupported entry and shares one subset across valid entries'
   expect(await embeddedFontCount(result.bytes)).toBe(1)
   expect(subsetTtf).toHaveBeenCalledTimes(1)
 })
-it('saves and reads back valid entries while preserving the original source', async () => {
+it('preserves both files for unsupported text and saves a corrected retry', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdf-insert-group-'))
   try {
     const bytes = await fixture(),
       src = join(dir, 'source.pdf'),
       dst = join(dir, 'saved.pdf')
     writeFileSync(src, bytes)
-    const result = await savePdfToPath(src, dst, {
-      path: src,
-      targetPath: dst,
-      markups: [],
-      drawings: [],
-      stamps: [],
-      formValues: [],
-      textInserts: [insert('VALID_LINE_1'), insert('VALID_LINE_2', 650), insert('Hi 😀', 600)],
-    })
-    expect(result.skippedTextInserts.map((x) => x.editIndex)).toEqual([2])
+    const previous = Buffer.from('previous destination')
+    writeFileSync(dst, previous)
+    const valid = [insert('VALID_LINE_1'), insert('VALID_LINE_2', 650)]
+    const save = (textInserts: TextInsertInput[]) =>
+      savePdfToPath(src, dst, {
+        path: src,
+        targetPath: dst,
+        markups: [],
+        drawings: [],
+        stamps: [],
+        formValues: [],
+        textInserts,
+      })
+    await expect(save([...valid, insert('Hi 😀', 600)])).rejects.toThrow(
+      'save-verify-failed pages=1',
+    )
+    expect(readFileSync(src)).toEqual(Buffer.from(bytes))
+    expect(readFileSync(dst)).toEqual(previous)
+    const result = await save([...valid, insert('Hi', 600)])
+    expect(result.skippedTextInserts).toEqual([])
     expect(readFileSync(src)).toEqual(Buffer.from(bytes))
     const saved = readFileSync(dst)
     expect(await texts(saved)).toEqual([
-      'Existing first pageVALID_LINE_1VALID_LINE_2',
+      'Existing first pageVALID_LINE_1VALID_LINE_2Hi',
       'Untouched second page',
     ])
     expect(await embeddedFontCount(saved)).toBe(1)
