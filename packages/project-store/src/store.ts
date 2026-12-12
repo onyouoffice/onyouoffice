@@ -15,6 +15,7 @@
  * - seq is maintained by the store layer: auto-incremented on each appendChatMessage
  */
 
+import { titleQuestion } from './title-question'
 import { createHash, randomBytes } from 'node:crypto'
 import {
   appendFileSync,
@@ -78,7 +79,8 @@ function toolFieldText(value: unknown): string {
  * loop can emit megabytes in one turn; stored whole it would both bloat the
  * JSONL line and be replayed into the model context when the file reopens.
  */
-const TEXT_MAX_CHARS = 32_000
+export const MESSAGE_TEXT_MAX_CHARS = 32_000
+const TEXT_MAX_CHARS = MESSAGE_TEXT_MAX_CHARS
 /** Max stored characters of a scope excerpt */
 const SCOPE_TEXT_MAX_CHARS = 400
 const SCOPE_LABEL_MAX_CHARS = 200
@@ -294,10 +296,7 @@ function readChatTail(filePath: string): string {
   }
 }
 
-/// The first user turn in a transcript, read from the file's head. A list of
-/// threads must not read every transcript in full to label them, and the
-/// first question sits on the first lines by construction; a window that ends
-/// mid-record just fails to parse and yields no label.
+// Bound transcript reads even when a conversation begins with a greeting.
 function firstQuestionInFile(filePath: string): string | undefined {
   const size = statSync(filePath).size
   if (size === 0) return undefined
@@ -305,17 +304,16 @@ function firstQuestionInFile(filePath: string): string | undefined {
   try {
     const buffer = Buffer.allocUnsafe(Math.min(size, 8192))
     const bytesRead = readSync(fd, buffer, 0, buffer.length, 0)
+    const questions: { role?: string; text?: string }[] = []
     for (const line of buffer.subarray(0, bytesRead).toString('utf8').split('\n')) {
       try {
-        const record = JSON.parse(line) as { role?: string; text?: string }
-        if (record.role === 'user' && typeof record.text === 'string' && record.text.trim()) {
-          return record.text
-        }
+        const record = JSON.parse(line)
+        if (record?.role === 'user') questions.push(record)
       } catch {
-        // a torn line at the window's edge, or a record we can't read: no label
+        // Ignore a partial or malformed record.
       }
     }
-    return undefined
+    return titleQuestion(questions)
   } catch {
     return undefined
   } finally {

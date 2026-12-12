@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement } from 'react'
 import type { TabsApi, TabSummary } from '../../shared/tabs-api'
-import { TEAR_OFF_SLACK, insertionIndexForX, isBeyondBand } from '../../shared/tab-drag-geometry'
+import {
+  dropPair,
+  type DocumentDropZone,
+  TEAR_OFF_SLACK,
+  insertionIndexForX,
+  isBeyondBand,
+} from '../../shared/tab-drag-geometry'
 import { notifyFilesChanged } from './file-events'
 import { useI18n } from './locale'
 import { AgentToggleButton } from './agent-panel/AgentPanel'
-import { AGENT_PANEL_ENABLED } from '@genoffice/ui/features'
+import { AGENT_PANEL_ENABLED, TAB_DRAG_SPLIT_ENABLED } from '@genoffice/ui/features'
+import { homeChatsActions } from './home-chats-store'
 import { ChatColumnToggleButton } from './chat-column/ChatColumn'
 import { splitStrings } from './strings-split'
 import { CHAT_HOME_STRINGS } from './strings-chat-home'
@@ -299,6 +306,11 @@ export function TabBar() {
     id: string
     from: number
     startX: number
+    before: readonly TabSummary[]
+    drop?: [string, string] | null
+    inWindow?: boolean
+    activate?: () => void
+    resume?: () => void
     /** viewport-x left edge + width of every tab, sampled at drag start */
     lefts: number[]
     widths: number[]
@@ -313,6 +325,9 @@ export function TabBar() {
     torn: boolean
   }
   const dragRef = useRef<DragInfo | null>(null)
+  const [hint, setHint] = useState<{ side: DocumentDropZone; left: number; width: number } | null>(
+    null,
+  )
   const [dragVisual, setDragVisual] = useState<{
     id: string
     dx: number
@@ -334,6 +349,15 @@ export function TabBar() {
     const drag = dragRef.current
     if (!drag || pointerId !== drag.pointerId) return
     dragRef.current = null
+    setHint(null)
+    if (drag.inWindow) {
+      setDragVisual(null)
+      if (commit && drag.drop) {
+        drag.resume?.()
+        void window.aiOfficeTabs.splitPair?.(...drag.drop, drag.id === drag.drop[0])
+      }
+      return
+    }
     if (drag.torn) {
       // release: the window under the pointer stays where it is and takes focus
       void window.aiOfficeTabs.endTornDrag()
@@ -342,6 +366,7 @@ export function TabBar() {
     // released while main is still creating the window: the tearOff callback
     // sees no drag and ends the drag itself
     if (drag.tearing) return
+    if (commit) drag.activate?.()
     if (!drag.started) {
       // plain click: the in-view scroll was suppressed while the press was
       // held (dragRef was set), so honor it now that the press is over
@@ -388,6 +413,7 @@ export function TabBar() {
     // a torn-off tab leaves the list by design and its drag goes on
     if (drag && !drag.torn && !drag.tearing && !tabs.some((t) => t.id === drag.id)) {
       dragRef.current = null
+      setHint(null)
       setDragVisual(null)
     }
   }, [tabs])
@@ -438,7 +464,46 @@ export function TabBar() {
       drag.widths = rects.map((r) => r.width)
       drag.started = true
     }
-    // far enough above or below the strip: tear the tab off into its own window
+    // Stay in the shell when docking. Tearing off and reattaching would
+    // replace the tab id while the chat is still writing to that editor.
+    const { clientX: x, clientY: y } = event
+    if (
+      TAB_DRAG_SPLIT_ENABLED &&
+      window.aiOfficeTabs.splitPair &&
+      x >= 0 &&
+      x < window.innerWidth &&
+      y > drag.stripBottom + TEAR_OFF_SLACK &&
+      y < window.innerHeight &&
+      drag.before.some((t) => t.id !== drag.id && t.kind !== 'home' && t.kind !== 'help')
+    ) {
+      drag.inWindow = true
+      setDragVisual(null)
+      const left = document.querySelector('.chat-column')?.getBoundingClientRect().right ?? 0
+      const right =
+        document.querySelector('.agent-panel')?.getBoundingClientRect().left ?? window.innerWidth
+      const middle =
+        document.querySelector('.split-divider')?.getBoundingClientRect().left ?? (left + right) / 2
+      const side = x < middle ? 'left' : 'right'
+      drag.drop = x >= left && x < right ? dropPair(drag.before, drag.id, side) : null
+      const start = side === 'left' ? left : middle
+      const end = side === 'left' ? middle : right
+      setHint(
+        drag.drop
+          ? {
+              side,
+              left: (start / window.innerWidth) * 100,
+              width: ((end - start) / window.innerWidth) * 100,
+            }
+          : null,
+      )
+      return
+    }
+    if (drag.inWindow) {
+      drag.inWindow = false
+      drag.drop = null
+      setHint(null)
+    }
+    // Outside the shell the original tear-off gesture still applies.
     if (isBeyondBand(event.clientY, drag.stripTop, drag.stripBottom, TEAR_OFF_SLACK)) {
       drag.tearing = true
       const { screenX, screenY, pointerId } = event
@@ -520,6 +585,13 @@ export function TabBar() {
 
   return (
     <div className="tab-bar">
+      {hint && (
+        <div
+          className="tab-pane-hint"
+          style={{ left: hint.left + '%', width: hint.width + '%' }}
+          aria-hidden="true"
+        />
+      )}
       <div className="tab-bar-drag-spacer" />
       {!IS_MAC && (
         <button
@@ -617,11 +689,30 @@ export function TabBar() {
                 if (event.button !== 0) return
                 if ((event.target as HTMLElement).closest('.tab-close')) return
                 if ((event.target as HTMLElement).closest('.tab-rename-input')) return
-                // Chrome-style: pressing a tab activates it immediately, so
-                // activation never depends on the click that a drag would eat
-                if (!tab.active) void window.aiOfficeTabs.activate(tab.id)
-                if (tab.id === 'home') return
+                if (tab.id === 'home') {
+                  const showHome = homeChatsActions()?.showHome
+                  if (showHome) showHome('start')
+                  else if (!tab.active) void window.aiOfficeTabs.activate(tab.id)
+                  return
+                }
+                const resume = () => {
+                  const chatId = tab.linkedChat ?? tab.chat
+                  if (chatId) homeChatsActions()?.resumeTab?.(chatId)
+                }
+                const activate = () => {
+                  resume()
+                  void window.aiOfficeTabs.activate(tab.id)
+                }
                 const strip = stripRef.current
+                // Keep the drop target visible until a click or a split is committed.
+                const defer =
+                  strip &&
+                  TAB_DRAG_SPLIT_ENABLED &&
+                  !tab.active &&
+                  !tab.dormant &&
+                  tab.kind !== 'help' &&
+                  tabs.some((t) => t.active && t.kind !== 'home' && t.kind !== 'help')
+                if (!tab.active && !defer) activate()
                 if (!strip) return
                 const rects = tabRects()
                 const band = strip.getBoundingClientRect()
@@ -630,6 +721,9 @@ export function TabBar() {
                   id: tab.id,
                   from: index,
                   startX: event.clientX,
+                  before: tabs,
+                  activate: defer ? activate : undefined,
+                  resume: defer ? resume : undefined,
                   lefts: rects.map((r) => r.left),
                   widths: rects.map((r) => r.width),
                   stripTop: band.top,

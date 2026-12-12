@@ -1,14 +1,16 @@
 import { dirname, join } from 'node:path'
 import { installCliLink } from '../install'
 import type { CommandDef } from '../registry'
-import { packagedResourcesDir, repoRoot } from '../resources'
+import { npmPackageDir, packagedResourcesDir, repoRoot } from '../resources'
 import { CliError, EXIT } from '../result'
 
-/** The launcher the terminal should run: the one shipped beside this bundle, or the checkout's. */
+/** The desktop launcher, npm entry point, or checkout launcher. */
 export function launcherPath(): string | null {
   const packaged = packagedResourcesDir()
   if (packaged)
     return join(packaged, 'cli', process.platform === 'win32' ? 'onyouoffice.cmd' : 'onyouoffice')
+  const npm = npmPackageDir()
+  if (npm) return join(npm, 'dist', 'onyouoffice.cjs')
   const root = repoRoot()
   return root ? join(root, 'packages', 'cli', 'bin', 'onyouoffice') : null
 }
@@ -19,6 +21,8 @@ export const installCommand: CommandDef = {
     'Put onyouoffice on the PATH (symlink into /usr/local/bin or ~/.local/bin, or the user PATH on Windows).',
   usage: 'install-cli',
   async run() {
+    if (npmPackageDir())
+      throw new CliError(EXIT.usage, 'use npm install -g onyouoffice to put the npm CLI on PATH')
     const launcher = launcherPath()
     if (!launcher) throw new CliError(EXIT.app, 'cannot locate the onyouoffice launcher')
     const r = installCliLink({ launcher })

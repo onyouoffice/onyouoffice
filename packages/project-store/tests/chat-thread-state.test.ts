@@ -40,6 +40,20 @@ describe('branching messages and thread state', () => {
     expect(bad).not.toHaveProperty('parentId')
   })
 
+  it('replaces a greeting with the first task without overwriting a manual name', () => {
+    store.appendChatMessage('default', 'c', { role: 'user', text: '안녕' })
+    store.appendChatMessage('default', 'c', { role: 'assistant', text: 'Hello' })
+    expect(store.listChats('default')[0]?.firstQuestion).toBe('안녕')
+    store.appendChatMessage('default', 'c', { role: 'user', text: 'Hello there!' })
+    store.appendChatMessage('default', 'c', { role: 'user', text: 'Create a monthly budget' })
+    store.setChatState('default', 'c', { title: 'Personal' })
+    store.appendChatMessage('default', 'c', { role: 'user', text: 'Now add a chart' })
+    expect(store.listChats('default')[0]).toMatchObject({
+      firstQuestion: 'Create a monthly budget',
+      title: 'Personal',
+    })
+  })
+
   it('stores a title and a leaf, lists the title, and clears them with null', () => {
     store.appendChatMessage('default', 'c', { role: 'user', text: 'first question' })
     store.appendChatMessage('default', 'c', { role: 'assistant', text: 'answer' })

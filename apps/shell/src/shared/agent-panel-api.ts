@@ -1,16 +1,16 @@
 /**
  * Agent side panel: the shell drives the user's own installed, signed-in
- * agent CLI (claude or codex) inside a folder the user chose, and the panel
+ * Codex CLI inside a folder the user chose, and the panel
  * shows its replies, tool calls and permission requests.
  *
  * The event model follows the Agent Client Protocol's session updates
  * (agent message chunks, tool calls and their updates, permission requests
  * answered with allow once / reject once), so a later ACP transport can feed
- * the same panel. Phase 1 talks to each CLI directly.
+ * the same panel. Phase 1 talks to the CLI directly.
  */
 
 /** which CLI runs the session */
-export type AgentKind = 'claude' | 'codex'
+export type AgentKind = 'codex'
 
 /** ACP tool kinds the panel draws an icon for */
 export type AgentToolKind = 'read' | 'edit' | 'delete' | 'execute' | 'search' | 'fetch' | 'other'

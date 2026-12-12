@@ -29,6 +29,7 @@ import type {
   StructuralChange,
 } from '@genoffice/xlsx-gateway/domain/workbook.types'
 import { pushBulkFillUndo } from './bulk-fill-undo'
+import { unionBounds } from './chart-sync-pending'
 import {
   journalCellContentAt,
   plainCellValue,
@@ -136,6 +137,38 @@ export interface OpExecutorContext {
   queueChartDataSync: (sheetId: string, bounds: CellBounds) => void
 }
 
+let cellEditNotifications: {
+  state: LazyWorkbookState
+  pending: boolean
+  chartBounds: Map<string, CellBounds>
+} | null = null
+
+/** The command listener journals each mutation immediately. Only its UI
+ * notifications can wait until the synchronous cell and format pass ends. */
+export function deferCellEditNotifications(
+  state: LazyWorkbookState,
+  sheetId: string,
+  bounds: CellBounds | null,
+): boolean {
+  const batch = cellEditNotifications
+  if (batch?.state !== state) return false
+  batch.pending = true
+  if (bounds) batch.chartBounds.set(sheetId, unionBounds(batch.chartBounds.get(sheetId), bounds))
+  return true
+}
+
+function withCellEditNotifications(ctx: OpExecutorContext, apply: () => void): void {
+  const batch = { state: ctx.state, pending: false, chartBounds: new Map<string, CellBounds>() }
+  cellEditNotifications = batch
+  try {
+    apply()
+  } finally {
+    cellEditNotifications = null
+    if (batch.pending) ctx.setPendingEdits(journalSize(ctx.state.editJournal))
+    for (const [sheetId, bounds] of batch.chartBounds) ctx.queueChartDataSync(sheetId, bounds)
+  }
+}
+
 /** Per-batch scratch shared by the op executors. */
 interface OpRun {
   readonly ctx: OpExecutorContext
@@ -165,11 +198,23 @@ export interface ApplyPlanOptions {
   /** Runs after the async prechecks and right before the first mutation; a
    * non-null outcome aborts with that outcome untouched. */
   verifyBeforeApply?: () => ApplyOutcome | null
+  /** Runs as soon as the first change lands, even if a later step fails. */
+  onFirstMutation?: () => void
+  /** After streamed reads, just before the synchronous cell edit pass. */
+  beforeCellPass?: (emptyBatch: boolean) => void
   /** Status-bar text on success; null keeps the status bar as is. */
   successMessage?: string | null
   /** Ribbon/dialog caller: gate refusals show their localized string instead
    * of the model-facing reason. */
   userFacing?: boolean
+  /** The AI run's stop: once it fired, nothing of the plan is committed. Checked
+   * when the queued apply gets its turn and again right before the first mutation. */
+  signal?: AbortSignal
+}
+
+/** the outcome of an apply whose run was stopped before it committed anything */
+export function stoppedApplyOutcome(signal: AbortSignal | undefined): ApplyOutcome | null {
+  return signal?.aborted ? { ok: false, reason: t('appAiStopped') } : null
 }
 
 export function richCellText(cell: unknown): string | null {
@@ -497,6 +542,9 @@ async function applyChangePlanNow(
   options: ApplyPlanOptions,
   entry: QueuedApply,
 ): Promise<ApplyOutcome> {
+  // stopped while it waited in the queue
+  const stoppedQueued = stoppedApplyOutcome(options.signal)
+  if (stoppedQueued) return stoppedQueued
   const { runtime, workbook, state, lazyWorkbookRef, setMessage, setPendingEdits } = ctx
   const checkpoint = checkpointFor(entry)
   const plannedOps = plan.structuralChanges.map((structural) => structural.op)
@@ -522,6 +570,18 @@ async function applyChangePlanNow(
   }
   const stale = options.verifyBeforeApply?.()
   if (stale) return stale
+  // the commit boundary: a stop during the prechecks leaves the workbook untouched
+  const stopped = stoppedApplyOutcome(options.signal)
+  if (stopped) return stopped
+  // Between operations and before every streamed chunk write: a stop that
+  // lands mid-batch writes nothing more (what landed is a partial apply).
+  const checkStopped = (): void => {
+    if (options.signal?.aborted) throw new ApplyAbandonedError(t('appAiStopped'))
+  }
+  const writeCheckpoint = (): void => {
+    checkpoint()
+    checkStopped()
+  }
   const undoBatch = beginUndoBatch(runtime)
   entry.settleUndo = () => undoBatch.settle()
   let anyApplied = false
@@ -561,11 +621,12 @@ async function applyChangePlanNow(
       imageData,
       notices,
       markApplied: () => {
+        if (!anyApplied) options.onFirstMutation?.()
         anyApplied = true
         entry.anyApplied = true
         entry.lastProgress = Date.now()
       },
-      checkpoint,
+      checkpoint: writeCheckpoint,
       userFacing: options.userFacing ?? false,
     }
     // Checked for the whole batch BEFORE anything applies — a mid-loop
@@ -575,9 +636,14 @@ async function applyChangePlanNow(
     }
     for (const op of plannedOps) {
       await executeOp(op, run)
-      checkpoint()
+      writeCheckpoint()
     }
-    setPendingEdits(journalSize(state.editJournal))
+    if (
+      plannedOps.length > 0 ||
+      (plan.cellChanges.length === 0 && plan.formatChanges.length === 0)
+    ) {
+      setPendingEdits(journalSize(state.editJournal))
+    }
     // Streaming mode: formulas in this batch may reference file cells the
     // engine does not hold — load & pin them first so the formulas compute
     // correctly and survive eviction (propose checked the session budget).
@@ -598,7 +664,7 @@ async function applyChangePlanNow(
       const pinned =
         streamedNeeds.size === 0 ||
         (await pinStreamedPrecedents(runtime, lazyWorkbookRef, streamedNeeds))
-      checkpoint()
+      writeCheckpoint()
       if (!pinned) {
         throw new Error(
           'The cells referenced by the formulas could not be loaded from the streamed workbook — ' +
@@ -606,37 +672,56 @@ async function applyChangePlanNow(
         )
       }
     }
-    for (const change of plan.cellChanges) {
-      const range = sheetById(change.sheetId).getRange(change.address)
-      if (change.after.formula) range.setFormula(change.after.formula)
-      else if (change.after.value === null) range.clearContent()
-      else {
-        // Explicit f/si null mirrors the cell editor: overwriting a formula
-        // cell with a value must clear the formula (in Univer and journal).
-        // A rich-text target also needs p cleared, or setValues merges and
-        // the old document keeps rendering over the new value.
-        const wasRich = range.getCellDatas()[0]?.[0]?.p != null
-        range.setValues([
-          wasRich
-            ? [{ v: change.after.value, f: null, si: null, p: null }]
-            : [{ v: change.after.value, f: null, si: null }],
-        ])
+    options.beforeCellPass?.(aiBulkUndoGate.pushed === 0 && !aiBulkUndoGate.dropped)
+    withCellEditNotifications(ctx, () => {
+      // Sheet lifecycle commands and streamed reads have finished. Reuse the
+      // worksheet facades in this synchronous pass, resolving each on demand
+      // so a missing sheet still fails at the operation that first needs it.
+      const sheets = new Map<string, UniverWorksheet>()
+      const editSheet = (sheetId: string): UniverWorksheet => {
+        let sheet = sheets.get(sheetId)
+        if (!sheet) {
+          sheet = sheetById(sheetId)
+          sheets.set(sheetId, sheet)
+        }
+        return sheet
       }
-      run.markApplied()
-    }
-    // Same facade setters as the ribbon, so the edit journal records them
-    // (indent included — it lands as a pd patch in set-range-values).
-    for (const formatChange of plan.formatChanges) {
-      applyFormatPatchToRange(
-        sheetById(formatChange.sheetId).getRange(formatChange.range),
-        formatChange.format,
-      )
-      run.markApplied()
-    }
+      for (const change of plan.cellChanges) {
+        checkStopped()
+        const range = editSheet(change.sheetId).getRange(change.address)
+        if (change.after.formula) range.setFormula(change.after.formula)
+        else if (change.after.value === null) range.clearContent()
+        else {
+          // Explicit f/si null mirrors the cell editor: overwriting a formula
+          // cell with a value must clear the formula (in Univer and journal).
+          // A rich-text target also needs p cleared, or setValues merges and
+          // the old document keeps rendering over the new value.
+          const wasRich = range.getCellDatas()[0]?.[0]?.p != null
+          range.setValues([
+            wasRich
+              ? [{ v: change.after.value, f: null, si: null, p: null }]
+              : [{ v: change.after.value, f: null, si: null }],
+          ])
+        }
+        run.markApplied()
+      }
+      // Same facade setters as the ribbon, so the edit journal records them
+      // (indent included — it lands as a pd patch in set-range-values).
+      for (const formatChange of plan.formatChanges) {
+        checkStopped()
+        applyFormatPatchToRange(
+          editSheet(formatChange.sheetId).getRange(formatChange.range),
+          formatChange.format,
+        )
+        run.markApplied()
+      }
+    })
     for (const rename of plan.sheetRenames) {
+      checkStopped()
       sheetById(rename.sheetId).setName(rename.after)
       run.markApplied()
     }
+    checkStopped()
     if (options.successMessage !== null) {
       setMessage(options.successMessage ?? t('appAppliedJournaled'))
     }

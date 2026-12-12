@@ -93,7 +93,17 @@
 /* in the column the panel fills the narrow width instead of Home's centered measure */
 .kb-ask.kb-ask-in-column {
   max-width: none;
-  padding: 0 12px 12px;
+  padding: 0 10px 12px;
+}
+
+/* the column is already a reading measure: answers use its full width, and the
+ * user's bubble keeps a small inset so the two sides still read apart */
+.kb-ask-in-column .kb-ask-assistant {
+  max-width: 100%;
+}
+
+.kb-ask-in-column .kb-ask-user {
+  max-width: 88%;
 }
 
 .chat-column-rename {

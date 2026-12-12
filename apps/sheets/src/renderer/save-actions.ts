@@ -64,6 +64,8 @@ import type { LazyWorkbookState, PinnedClosureCell, UniverRuntime } from './univ
 
 /** The App refs/state the save flow needs; built fresh per call. */
 export interface SaveContext {
+  /** An active run or edits awaiting the reader's explicit save. */
+  pendingAiReview?: boolean
   univerRef: { readonly current: UniverRuntime | null }
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
@@ -433,6 +435,16 @@ export interface SaveOutcome {
   lateEditsPending?: true
 }
 
+/** A cancelled Save As can leave an unnamed workbook with an empty journal. */
+export function closeSaveSucceeded(outcome: SaveOutcome, cleanNamedFile: boolean): boolean {
+  return (
+    cleanNamedFile &&
+    (outcome.ok || outcome.reason === 'no-edits') &&
+    !outcome.lateEditsLost &&
+    !outcome.lateEditsPending
+  )
+}
+
 /**
  * mode 'recovery': assemble the very same payload but hand it to the
  * crash-recovery writer instead of the save pipeline — no dialogs, no status
@@ -450,8 +462,7 @@ export interface SaveOutcome {
 export async function handleSave(
   ctx: SaveContext,
   mode: 'save' | 'save-as' | 'recovery',
-  /** 'first-save': quiet, and an unsaved new workbook is written to its suggested file */
-  quiet: boolean | 'first-save' = false,
+  quiet = false,
   explicitTarget?: { path: string; overwrite: boolean },
   defaultName?: string,
 ): Promise<SaveOutcome> {
@@ -489,6 +500,10 @@ export async function handleSave(
   })()
   if (!state) {
     if (mode !== 'recovery') ctx.setMessage(t('appDemoNoSave'))
+    return { ok: false }
+  }
+  if (mode === 'save' && quiet && ctx.pendingAiReview) {
+    ctx.setMessage(t('appAiChangesNotSaved'))
     return { ok: false }
   }
   const edits = toSaveEdits(state.editJournal)
@@ -828,10 +843,11 @@ export async function handleSave(
     ctx.setMessage(t('appSavingEdits', { count: total }))
     const result = await window.desktopApi.saveWorkbookEdits({
       sessionId: state.file.sessionId,
-      mode,
+      // A new workbook may already contain all edits in its temporary file.
+      // Save As permits an empty journal and still asks for the destination.
+      mode: firstSaveAs ? 'save-as' : mode,
       ...(restoreWriteBack ? { restoreWriteBack: true } : {}),
       ...(quiet ? { quiet: true } : {}),
-      ...(quiet === 'first-save' ? { firstSave: true } : {}),
       ...(csvContent === undefined ? {} : { csvContent }),
       // a name the reader (or the model, via the ribbon) chose for the dialog
       ...(defaultName === undefined ? {} : { defaultName }),
@@ -1150,7 +1166,7 @@ function reportLateEditsLost(): void {
 /// everything the grid shows.
 function reportSaved(
   ctx: SaveContext,
-  quiet: boolean | 'first-save',
+  quiet: boolean,
   late: LateEdits,
   savedKey: 'appSaved' | 'appSavedTwoPhase',
   file: WorkbookFile,

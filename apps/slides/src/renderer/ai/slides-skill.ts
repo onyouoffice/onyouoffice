@@ -1,4 +1,4 @@
-import type { AgentSkill, ToolDisplay } from '@genoffice/agent-core'
+import type { AgentSkill, ToolDisplay, ToolExecution } from '@genoffice/agent-core'
 import type {
   GroupRenderNode,
   PictureRenderNode,
@@ -125,6 +125,24 @@ export interface DeckAccess {
   applySlide(slideIndex: number, updated: RenderSlide): void
   /** Replace the whole deck (after adding/removing slides) and jump to the goTo slide */
   applyDeck(slides: RenderSlide[], goTo?: number): void
+  /**
+   * Something may take effect from here on (a deck edit is sent to the main
+   * process, pages land, a template file is written). Called before it is
+   * awaited, so a call that throws or is stopped midway still counts it: a
+   * direct run that changed something keeps its request (no hand-back).
+   */
+  noteSideEffect?(): void
+  /**
+   * The panel keeps the run reserved until `pending` settles: a commit already
+   * sent when Stop lands must finish before the next run may start, or its
+   * late write would overlap that run.
+   */
+  holdCommit?(pending: Promise<unknown>): void
+  /**
+   * The main process confirmed a change landed in the deck, before the panel
+   * applied it: a failure after this point still reports a mutation.
+   */
+  noteCommitted?(): void
   /**
    * Generation progress callback (optional): called by generate_deck stages; the UI updates
    * the progress card and top progress bar in real time. Passed only through renderer
@@ -1100,7 +1118,13 @@ function mediaToolsOffNote(hidden: Set<string>): string {
   return `\n\nNote: ${[...hidden].join(' and ')} ${plural ? 'are' : 'is'} currently unavailable (no image/media provider: no media API key in Settings). Do not call or promise ${plural ? 'them' : 'it'}; for imagery use image_search + insert_web_image instead.`
 }
 
-export function createSlidesSkill(access: DeckAccess): AgentSkill {
+/** the slides skill, with the conversation-scoped state it keeps */
+export type SlidesSkill = AgentSkill & {
+  /** a new conversation: drop the planned deck, titles, searches and analyses of the last one */
+  resetConversation(): void
+}
+
+export function createSlidesSkill(access: DeckAccess): SlidesSkill {
   // The generation pipeline was already used in this conversation → later calls without an explicit mode default to append.
   /**
    * Every label withheld anywhere in the deck, in first-seen order.
@@ -1117,8 +1141,13 @@ export function createSlidesSkill(access: DeckAccess): AgentSkill {
   }
 
   // Safety net for when the AI ignores the "pass all pages at once" constraint: separate calls no longer overwrite each other (P0-1).
-  const state: SkillState = { htmlGenerated: false }
+  // One conversation's: resetConversation() starts a fresh one, so a planned
+  // deck, its titles and searches never carry over into another conversation.
+  let state: SkillState = { htmlGenerated: false }
   return {
+    resetConversation: () => {
+      state = { htmlGenerated: false }
+    },
     id: 'slides',
     // live like tools: the off-note overrides the prose that still mentions the hidden tools
     get systemPrompt() {
@@ -1139,8 +1168,85 @@ export function createSlidesSkill(access: DeckAccess): AgentSkill {
       const progress = buildProgressNote(state)
       return progress ? `${outline}\n${progress}` : outline
     },
-    executeTool: (call, signal) => executeTool(access, call, state, signal),
+    executeTool: (call, signal) => executeBound(access, call, state, signal),
   }
+}
+
+/**
+ * One tool call, bound to the conversation state it started in (a reset
+ * meanwhile does not move it), and accounted for honestly:
+ *
+ * - the panel holds the run from the first commit the call sends until the
+ *   call itself settles (DeckAccess.holdCommit);
+ * - a call that landed anything in the deck (a slide applied, pages landed)
+ *   reports a mutation even when it then fails or throws.
+ */
+function executeBound(
+  access: DeckAccess,
+  call: AgentToolCall,
+  state: SkillState,
+  signal?: AbortSignal,
+): Promise<ToolExecution> {
+  const run = { committed: false, held: false }
+  let release = (): void => {}
+  const scoped: DeckAccess = {
+    ...access,
+    applySlide: (i, updated) => {
+      run.committed = true
+      access.applySlide(i, updated)
+    },
+    applyDeck: (all, goTo) => {
+      run.committed = true
+      access.applyDeck(all, goTo)
+    },
+    noteCommitted: () => {
+      run.committed = true
+      access.noteCommitted?.()
+    },
+    noteSideEffect: () => {
+      access.noteSideEffect?.()
+      if (run.held) return
+      run.held = true
+      access.holdCommit?.(new Promise<void>((resolve) => (release = resolve)))
+    },
+    ...(access.landGeneratedPages
+      ? {
+          landGeneratedPages: async (
+            ...args: Parameters<NonNullable<DeckAccess['landGeneratedPages']>>
+          ) => {
+            const r = await access.landGeneratedPages!(...args)
+            if (r.ok) run.committed = true
+            return r
+          },
+        }
+      : {}),
+    ...(access.regenerateSlide
+      ? {
+          regenerateSlide: async (
+            ...args: Parameters<NonNullable<DeckAccess['regenerateSlide']>>
+          ) => {
+            const r = await access.regenerateSlide!(...args)
+            if (r.ok) run.committed = true
+            return r
+          },
+        }
+      : {}),
+  }
+  // called synchronously: a commit sent before the first await is held at once
+  return executeTool(scoped, call, state, signal)
+    .then(
+      (out): ToolExecution => (run.committed && !out.mutated ? { ...out, mutated: true } : out),
+      (e: unknown): ToolExecution => {
+        if (!run.committed) throw e
+        return {
+          output: `${e instanceof Error ? e.message : String(e)} (part of this change is already in the deck)`,
+          isError: true,
+          mutated: true,
+          summary: call.name,
+        }
+      },
+    )
+    .finally(() => release())
 }
 
 interface SkillState {
@@ -1229,6 +1335,10 @@ function buildProgressNote(state?: SkillState): string {
     `</generation-progress>`
   )
 }
+
+/** a stop that lands between a tool's preparation and its commit */
+const STOPPED_BEFORE_COMMIT =
+  'The run was stopped before this change was sent; the deck is unchanged.'
 
 const fail = (summary: string, output: string) => ({
   output,
@@ -1475,6 +1585,8 @@ async function executeTool(
       // ── Dispatch: the whole script is ONE transaction — the collected primitives go
       //   to the main process in a single IPC and apply atomically through the op
       //   executor (any failure rolls the deck back there and returns a guided error).
+      if (signal?.aborted) return fail(t('aiFailScript'), STOPPED_BEFORE_COMMIT)
+      access.noteSideEffect?.()
       const applied = await window.slidesApi.applyEditScript({
         slideIndex: idx,
         fitWidthPx: access.fitWidthPx,
@@ -1576,13 +1688,22 @@ async function executeTool(
       const refs = Array.isArray(call.input.referenceImageUrls)
         ? (call.input.referenceImageUrls as unknown[]).map(String).filter(Boolean)
         : undefined
-      const r = await window.slidesApi.generateImage({
-        prompt,
-        model: call.input.model ? String(call.input.model) : undefined,
-        referenceImageUrls: refs,
-        aspectRatio: call.input.aspectRatio ? String(call.input.aspectRatio) : undefined,
-        transparentBackground: call.input.transparentBackground === true,
-      })
+      let r: Awaited<ReturnType<typeof window.slidesApi.generateImage>>
+      try {
+        r = await window.slidesApi.generateImage({
+          prompt,
+          model: call.input.model ? String(call.input.model) : undefined,
+          referenceImageUrls: refs,
+          aspectRatio: call.input.aspectRatio ? String(call.input.aspectRatio) : undefined,
+          transparentBackground: call.input.transparentBackground === true,
+        })
+      } catch (e) {
+        // a BYOK image is written to the local store before the answer returns
+        return {
+          ...fail(t('aiFailGenImage'), e instanceof Error ? e.message : String(e)),
+          sideEffect: true,
+        }
+      }
       if (!r.url) return fail(t('aiFailGenImage'), r.error ?? 'Generation failed')
       const display: ToolDisplay = {
         kind: 'images',
@@ -1593,6 +1714,8 @@ async function executeTool(
           `Image generated, URL: ${r.url}\n` +
           'New imagery: insert it with insert_web_image. If this edits an existing slide picture (e.g. background removal), swap it in place with replace_image instead.',
         mutated: false,
+        // the image is generated (billed) and, on a BYOK provider, written to the local store
+        sideEffect: true,
         summary: t('aiSumGenImage', {
           prompt: `${prompt.slice(0, 20)}${prompt.length > 20 ? '…' : ''}`,
         }),
@@ -1646,6 +1769,8 @@ async function executeTool(
         if (!/^(https?|file):\/\//.test(url)) return fail(t('aiFailInsertImage'), 'Invalid url')
         payload = { url }
       }
+      if (signal?.aborted) return fail(t('aiFailInsertImage'), STOPPED_BEFORE_COMMIT)
+      access.noteSideEffect?.()
       const r = await window.slidesApi.insertImageUrl({
         slideIndex: idx,
         ...payload,
@@ -1698,6 +1823,8 @@ async function executeTool(
         if (!/^(https?|file):\/\//.test(url)) return fail(t(failKey), 'Invalid url')
         payload = { url }
       }
+      if (signal?.aborted) return fail(t(failKey), STOPPED_BEFORE_COMMIT)
+      access.noteSideEffect?.()
       const updated = await window.slidesApi.replacePictureUrl({
         slideIndex: idx,
         sourceId,
@@ -1794,6 +1921,8 @@ async function executeTool(
         ...(regenPrev ? { prev: regenPrev } : {}),
         ...(regenNext ? { next: regenNext } : {}),
         ...(await generationCanvas(access)),
+        // a stop cuts the page request short instead of waiting it out
+        ...(signal ? { signal } : {}),
       }
       const res = await access.generatePageLocal(regenArgs)
       if (res.ok && res.marker) {
@@ -1805,6 +1934,8 @@ async function executeTool(
           t('aiFailRegen'),
           `Page generation failed: ${lastErr}. This is usually a temporary service error — do not keep calling regenerate_slide in a loop. Instead, make the requested changes in place with execute_slide_script / set_element_* (group children are editable too), or tell the user to retry in a few minutes. The page was not modified.`,
         )
+      if (signal?.aborted) return fail(t('aiFailRegen'), STOPPED_BEFORE_COMMIT)
+      access.noteSideEffect?.()
       const r = await access.regenerateSlide(idx, marker)
       if (!r.ok)
         return fail(
@@ -2315,6 +2446,7 @@ async function executeTool(
           const marker = markerByIndex[nextToLand] as string
           if (marker.length > 0) {
             const m: 'replace' | 'append' = firstDone ? 'append' : insertMode
+            access.noteSideEffect?.()
             const r = await access.landGeneratedPages!([marker], m, deckName)
             if (r.ok) {
               if (r.fallbackReason) {
@@ -2407,6 +2539,7 @@ async function executeTool(
           const marker = markerByIndex[idx]
           if (!marker) continue
           const isFirstLand = !firstDone
+          access.noteSideEffect?.()
           const r = isFirstLand
             ? await access.landGeneratedPages!([marker], insertMode, deckName)
             : await access.landGeneratedPages!(
@@ -2557,7 +2690,9 @@ async function executeTool(
       if (typeof call.input.dataLabels === 'boolean') op.dataLabels = call.input.dataLabels
       if (typeof call.input.gridlines === 'boolean') op.gridlines = call.input.gridlines
       if (call.input.switchRowCol === true) op.switchRowCol = true
-      const updated = await window.slidesApi.editChart(op)
+      if (signal?.aborted) return fail(t('aiFailChartEdit'), STOPPED_BEFORE_COMMIT)
+      access.noteSideEffect?.()
+      const updated = await window.slidesApi.editChart({ ...op, fromAi: true })
       if (!updated)
         return fail(
           t('aiFailChartEdit'),
@@ -2578,7 +2713,13 @@ async function executeTool(
         return fail(t('aiFailApplyOps'), 'ops must be a non-empty array')
       const pre = preflightOps(opsIn, slides, state)
       if (!('ops' in pre)) return pre
+      // a dry run only validates; anything else may commit in the main process
+      if (call.input.dry_run !== true) {
+        if (signal?.aborted) return fail(t('aiFailApplyOps'), STOPPED_BEFORE_COMMIT)
+        access.noteSideEffect?.()
+      }
       const r = await window.slidesApi.applyTxn?.({
+        fromAi: true,
         ops: pre.ops,
         ...(call.input.dry_run === true ? { dryRun: true } : {}),
         ...(call.input.isolation === 'per_op' ? { isolation: 'per_op' as const } : {}),
@@ -2603,6 +2744,7 @@ async function executeTool(
           `Nothing was applied${call.input.isolation === 'per_op' ? '' : ' (atomic)'}:\n${failLines || 'unknown failure'}`,
         )
       }
+      access.noteCommitted?.()
       // Ops can delete slides — clamp the current index into the rebuilt deck
       // (page deletion may leave the current index past the end)
       access.applyDeck(r.slides!, Math.max(0, Math.min(access.getCurrent(), r.slides!.length - 1)))
@@ -2663,6 +2805,8 @@ async function executeTool(
       // Chrome skeleton from the current deck (title box, brand-image slot, accents,
       // backgrounds) so pages generated from this template stay geometrically consistent
       const layout = extractLayoutSkeleton(access.getSlides()) ?? undefined
+      if (signal?.aborted) return fail(t('aiFailSaveTemplate'), STOPPED_BEFORE_COMMIT)
+      access.noteSideEffect?.()
       const r = await access.saveStyleTemplate(name, {
         topic: topicToSave,
         styleSkill: styleSkillToSave,
@@ -2672,7 +2816,9 @@ async function executeTool(
       if (!r.ok) return fail(t('aiFailSaveTemplate'), r.error ?? 'Save failed')
       return {
         output: `Saved the style "${name}" as a template${layout ? ' with its layout skeleton (title/brand-image geometry is pinned for future pages)' : ''}; next time pass style_template:"${name}" to reuse it directly.`,
-        mutated: false,
+        // a template file written outside the deck: a confirmed write, though the deck is unchanged
+        mutated: true,
+        sideEffect: true,
         summary: t('aiSumSaveTemplate', { name }),
       }
     }

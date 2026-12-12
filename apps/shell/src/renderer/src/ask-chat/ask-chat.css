@@ -194,3 +194,252 @@
   outline-offset: 1px;
   border-radius: 2px;
 }
+
+/* An answer's work as one quiet line: the live phase while it runs, "Worked · N steps" after. */
+.kb-ask-steps-line {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.kb-ask-steps-head {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-6);
+  cursor: pointer;
+}
+
+.kb-ask-steps-head:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-secondary);
+}
+
+.kb-ask-steps-head:disabled {
+  cursor: default;
+}
+
+.kb-ask-steps-head:focus-visible,
+.kb-ask-reply-btn:focus-visible,
+.kb-ask-queued-remove:focus-visible,
+.kb-ask-jump:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kb-ask-steps-line.running .kb-ask-steps-summary {
+  color: var(--text-secondary);
+}
+
+.kb-ask-steps-line.failed .kb-ask-steps-head {
+  color: var(--danger);
+}
+
+.kb-ask-steps-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: kb-ask-steps-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes kb-ask-steps-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-ask-steps-pulse {
+    animation: none;
+  }
+}
+
+.kb-ask-steps-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--surface-subtle);
+}
+
+.kb-ask-steps-list {
+  list-style: none;
+  margin: 4px 0 2px 2px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kb-ask-steps-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.kb-ask-steps-item svg {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.kb-ask-steps-item.current .kb-ask-steps-label {
+  color: var(--text);
+}
+
+.kb-ask-steps-item .kb-ask-tool-detail {
+  color: var(--text-tertiary);
+  min-width: 0;
+}
+
+/* Copy and Retry under a finished answer: shown on hover, always on the latest. */
+.kb-ask-reply-tools {
+  display: flex;
+  gap: 2px;
+  margin: 4px 0 0 -6px;
+  opacity: 0;
+  transition: opacity var(--transition-fast, 120ms) ease;
+}
+
+.kb-ask-assistant:hover .kb-ask-reply-tools,
+.kb-ask-reply-tools:focus-within,
+.kb-ask-reply-tools.latest {
+  opacity: 1;
+}
+
+.kb-ask-reply-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: var(--radius-6);
+  cursor: pointer;
+}
+
+.kb-ask-reply-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.kb-ask-reply-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kb-ask-reply-copied {
+  color: var(--text-secondary);
+}
+
+/* The follow-up waiting for the answer to end, as one pill above the composer. */
+.kb-ask-queued {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 4px 6px;
+  padding: 3px 4px 3px 8px;
+  border-radius: 99px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.kb-ask-queued-tag {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.kb-ask-queued-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.kb-ask-queued-remove {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.kb-ask-queued-remove:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* Back to the newest text, floating over the thread's bottom edge (takes no room). */
+.kb-ask-jump-wrap,
+.kb-ask.kb-ask-is-home > .kb-ask-thread > .kb-ask-jump-wrap {
+  position: sticky;
+  bottom: 8px;
+  height: 0;
+  width: auto;
+  margin-top: -12px;
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kb-ask-jump {
+  appearance: none;
+  pointer-events: auto;
+  transform: translateY(-100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  box-shadow: var(--shadow-menu);
+  cursor: pointer;
+}
+
+.kb-ask-jump:hover {
+  color: var(--text);
+  background: var(--bg-hover, var(--hover));
+}
+
+/* why an answer that had already written some text stopped short */
+.kb-ask-failure {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--danger);
+}

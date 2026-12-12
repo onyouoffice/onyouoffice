@@ -4,6 +4,7 @@ import {
   DOCK_BAND_SLACK,
   TAB_STRIP_HEIGHT,
   TEAR_OFF_SLACK,
+  dropPair,
   dockBand,
   documentDropZone,
   insertionIndexForX,
@@ -188,5 +189,27 @@ describe('documentDropZone', () => {
   it('a degenerate rect is no target', () => {
     expect(documentDropZone(10, 10, { x: 0, y: 0, width: 0, height: 0 }, shell)).toBeNull()
     expect(documentDropZone(700, 400, shell, { x: 0, y: 40, width: 0, height: 760 })).toBeNull()
+  })
+})
+
+describe('in-window tab drop', () => {
+  const a = { id: 'a', kind: 'docs', active: false, split: 'left' } as const
+  const b = { id: 'b', kind: 'sheets', active: true, split: 'right' } as const
+  const c = { id: 'c', kind: 'markdown', active: false } as const
+  it('places a new tab into the chosen pane only', () => {
+    expect(dropPair([a, b, c], 'c', 'left')).toEqual(['c', 'b'])
+    expect(dropPair([a, b, c], 'c', 'right')).toEqual(['a', 'c'])
+  })
+  it('swaps split members without dropping their partner', () => {
+    expect(dropPair([a, b, c], 'b', 'left')).toEqual(['b', 'a'])
+    expect(dropPair([a, b, c], 'a', 'right')).toEqual(['b', 'a'])
+    expect(dropPair([a, b, c], 'a', 'left')).toEqual(['a', 'b'])
+  })
+  it('uses the active document before pointer-down, excluding Home and help', () => {
+    const home = { id: 'home', kind: 'home', active: false } as const
+    const help = { id: 'manual', kind: 'help', active: false } as const
+    expect(dropPair([home, help, c], 'c', 'left')).toBeNull()
+    expect(dropPair([home, { ...c, active: true }, a, b], 'a', 'right')).toEqual(['c', 'a'])
+    expect(dropPair([home, a, b, c], 'manual', 'right')).toBeNull()
   })
 })

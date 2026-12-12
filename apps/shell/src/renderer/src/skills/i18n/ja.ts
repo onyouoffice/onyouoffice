@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const ja = {
+  slashTitle: 'スキル',
+  slashEmpty: '一致するスキルはありません',
+  slashHint: '↑↓ で選択 · Tab で挿入 · Esc で閉じる',
+  catAll: 'すべて',
+  catOpenSource: 'オープンソース',
+  catBuiltIn: '組み込み',
+  catPersonal: '個人',
+  libTitle: 'スキルライブラリ',
+  libDesc:
+    'チャットで / と入力するとスキルを実行できます。オープンソーススキルは寛容なライセンスのプロジェクトの手法に沿っています。個人スキルはあなた自身のものです。',
+  libEmpty: 'まだスキルがありません。',
+  toggle: '{name} を使う',
+  create: '新しいスキル',
+  edit: '編集',
+  remove: '削除',
+  removeConfirm: 'スキル「{name}」を削除しますか？元に戻せません。',
+  importBtn: 'インポート…',
+  exportBtn: 'エクスポート…',
+  fieldName: '名前',
+  fieldCommand: 'コマンド',
+  fieldDescription: '説明',
+  fieldPrompt: '指示',
+  fieldPromptHint: '{{input}} はコマンドの後に入力した内容に置き換わります。',
+  save: '保存',
+  cancel: 'キャンセル',
+  failed: '完了できませんでした：{reason}',
+  importDone: '{n} 件のスキルをインポートしました。',
+  errCommand: 'コマンドには小文字の英字、数字、- を使います。',
+  errCommandTaken: '/{cmd} は別のスキルで使われています。',
+} satisfies Record<keyof typeof zh, string>

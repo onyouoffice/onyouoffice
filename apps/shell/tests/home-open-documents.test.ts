@@ -116,6 +116,7 @@ describe('openDocuments', () => {
   it('reports a partial open and a refused split', async () => {
     const partial = deps(['xlsx'])
     expect(await openDocuments({ documents: [plan, budget] }, partial.deps)).toEqual({
+      failedIndices: [1],
       opened: 1,
       split: false,
     })
@@ -125,6 +126,18 @@ describe('openDocuments', () => {
       opened: 2,
       split: false,
     })
+  })
+
+  it('pairs the first two opened documents even when the middle tab fails', async () => {
+    const slides = { kind: 'pptx', title: '발표', brief: '30명' }
+    for (const fail of [[], ['xlsx']]) {
+      const d = deps(fail)
+      const result = await openDocuments({ documents: [plan, budget, slides], split: true }, d.deps)
+      expect(d.opened.map((o) => o.kind)).toEqual(['docx', 'xlsx', 'pptx'])
+      expect(d.splits).toEqual([['t1', 't2']])
+      expect(result.opened).toBe(3 - fail.length)
+      expect(result.failedIndices).toEqual(fail.length ? [1] : undefined)
+    }
   })
 
   it('rejects an invalid request before opening anything', async () => {
@@ -142,6 +155,6 @@ describe('openDocuments', () => {
       title: 'T',
       brief: 'x'.repeat(INITIAL_PROMPT_MAX_CHARS),
     })
-    expect(long.length).toBe(INITIAL_PROMPT_MAX_CHARS)
+    expect(long).toBe('x'.repeat(INITIAL_PROMPT_MAX_CHARS))
   })
 })

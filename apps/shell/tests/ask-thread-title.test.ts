@@ -64,3 +64,9 @@ describe('the label a chip shows', () => {
     expect(cleanThreadTitle('x'.repeat(300))).toHaveLength(120)
   })
 })
+
+it('shortens a Korean resume request and respects manual labels', () => {
+  const request = '삼성에 지원할 이력서 만들고 싶은데'
+  expect(threadLabel(undefined, request)).toBe('삼성 지원용 이력서')
+  expect(threadLabel('My label', request)).toBe('My label')
+})

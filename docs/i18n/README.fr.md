@@ -13,7 +13,7 @@
 
 Imaginez-le. Vos agents le réaliseront.
 
-![Version 0.9.4 bêta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Version 0.9.5 bêta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Licence AGPL-3.0 ou commerciale](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Plateformes macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office est une suite bureautique de bureau gratuite et open source pour ma
 
 **Un seul chat pour tous vos documents.** Le chat se trouve sur l'Accueil et s'ouvre à côté de ce sur quoi vous travaillez (**Show the chat** dans la barre d'onglets). Il lit les documents que vous avez ouverts, les modifie sur place et en crée de nouveaux. Avec **Track changes** activé, les modifications dans Docs arrivent sous forme de révisions à la manière de Word ; Sheets reçoit des formules dynamiques, pas des nombres collés ; les diapositives restent entièrement modifiables.
 
-**Utilisez les agents que vous avez déjà.** Connectez le Claude Code ou le Codex déjà installé sur votre ordinateur pour travailler avec votre abonnement Claude ou ChatGPT, ou utilisez votre propre clé pour Claude, OpenAI, Gemini et bien d'autres, serveurs de modèles locaux compris. Dans l'autre sens, la ligne de commande `onyouoffice` et le serveur MCP permettent à Claude Code, Codex, Cursor et d'autres agents de créer et de modifier de vrais fichiers Office sur votre machine.
+**Utilisez les agents que vous avez déjà.** Claude Code, Codex, Cursor et d'autres agents se connectent via la ligne de commande `onyouoffice` et le serveur MCP pour créer et modifier de vrais fichiers Office sur votre machine. Dans l'application, le chat fonctionne avec les modèles Claude grâce à votre propre clé d'API Anthropic ou via Onyou AI (bientôt disponible), avec le Codex déjà installé sur votre ordinateur et votre abonnement ChatGPT, ou avec votre propre clé pour OpenAI, Gemini et bien d'autres, serveurs de modèles locaux compris.
 
 **De vrais fichiers Office, en local d'abord.** Les fichiers s'ouvrent, se modifient, s'enregistrent et se convertissent sur votre machine, sans compte. L'enregistrement préserve les octets : seul ce que vous avez modifié est réécrit, si bien que les documents continuent de fonctionner dans Word, Excel et PowerPoint.
 
@@ -159,7 +159,7 @@ Il n'y a ni compte Onyou Office ni statistiques d'utilisation. Les données ne q
 
 **Puis-je l'utiliser sans IA ?** Oui. Tous les éditeurs fonctionnent sans fournisseur d'IA, et les messages du chat ne sont envoyés qu'au fournisseur que vous configurez.
 
-**Quels fournisseurs d'IA fonctionnent ?** Claude Code avec un abonnement Claude, Codex avec un abonnement ChatGPT, des modèles locaux via Ollama ou LM Studio, ou votre propre clé pour Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter et d'autres, ainsi que tout endpoint compatible OpenAI.
+**Quels fournisseurs d'IA fonctionnent ?** Dans l'application : les modèles Claude avec votre propre clé d'API Anthropic ou via Onyou AI (bientôt disponible), Codex avec un abonnement ChatGPT, des modèles locaux via Ollama ou LM Studio, ou votre propre clé pour OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter et d'autres, ainsi que tout endpoint compatible OpenAI. Claude Code se connecte dans l'autre sens, via MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Mes fichiers fonctionneront-ils toujours dans Microsoft Office ?** Oui. L'enregistrement ne réécrit que ce que vous avez modifié ; tout le reste du fichier est copié octet par octet.
 

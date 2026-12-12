@@ -17,7 +17,19 @@ describe('deck saves in the Slides main module', () => {
     expect(source).toContain(
       "import { atomicWriteFile, atomicWriteVia } from '@genoffice/electron-utils/atomic-write'",
     )
-    expect(source).toContain('atomicWriteVia(filePath, (tmp) => savePptxToFile(opened, tmp))')
+    expect(source).toContain('atomicWriteVia(filePath, async (tmp) => {')
+    expect(source).toContain('await savePptxToFile(opened, tmp)')
+    expect(source).toContain('if (current && !current()) throw reviewChanged')
+  })
+
+  it('keeps generation in memory until an explicit save', () => {
+    const landing = source.slice(
+      source.indexOf("'slides:land-generated-pages'"),
+      source.indexOf("'slides:new-blank'"),
+    )
+    expect(landing).toContain('pendingReview:')
+    expect(landing).not.toMatch(/saveDraftAfterGenerate|writeFile|writeDeckFile|pushRecent/)
+    expect(source).toContain("join(autosaveDir(), 'untitled', randomUUID() + '.pptx')")
   })
 
   it("never hand savePptxToFile the deck's own path", () => {

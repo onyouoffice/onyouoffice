@@ -35,6 +35,8 @@ export function createSaveGate(): SaveGate {
 }
 
 export interface SaveTickState {
+  /** AI edits awaiting a manual save still need crash recovery. */
+  pendingAiReview?: boolean
   /** a save of either kind is currently running */
   saveInFlight: boolean
   /** no workbook open */
@@ -57,17 +59,18 @@ export interface SaveTickState {
   /** CSV sessions: AutoSave would silently flatten the user's file */
   isCsv: boolean
   kind: 'save' | 'recovery'
-  /** recovery-only: the session is backed by the recovery copy itself */
+  /** Recovery bytes may contain unapproved edits. Require an explicit save before either timer resumes. */
   restoredFromRecovery: boolean
   /** recovery-only: the user declined recovery for this workbook */
   automaticRecoveryDisabled: boolean
 }
 
 export function shouldRunSaveTick(s: SaveTickState): boolean {
+  if (s.restoredFromRecovery || (s.kind === 'save' && s.pendingAiReview)) return false
   if (s.saveInFlight || !s.hasWorkbook) return false
   if (s.journalEmpty && !s.redactionsPendingSave) return false
   if (s.editingCell || s.needsSaveAsNotUnsavedNew || s.isCsv) return false
-  if (s.kind === 'recovery' && (s.restoredFromRecovery || s.automaticRecoveryDisabled)) return false
+  if (s.kind === 'recovery' && s.automaticRecoveryDisabled) return false
   return true
 }
 

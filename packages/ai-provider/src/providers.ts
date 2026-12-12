@@ -2,7 +2,6 @@ import { UPSTREAM_CLOUD_ENABLED } from '../../i18n/src/upstream-cloud'
 import { ONYOU_AI_ENABLED } from '../../i18n/src/onyou-ai'
 import { ONYOU_DEFAULT_MODEL, ONYOU_LISTED_MODELS } from './onyou'
 import { normalizeCustomProfile } from './custom-profile'
-import { CLAUDE_PLAN_ALIASES, CLAUDE_PLAN_MODELS } from './model-names'
 import { resolveCustomEndpoints } from './custom-endpoints'
 import { defaultAiMediaSettings, resolveAiMediaSettings } from './media'
 import { defaultAiSearchSettings, resolveAiSearchSettings } from './search-settings'
@@ -103,13 +102,11 @@ const PROVIDER_CATALOG: AiProviderMeta[] = [
     needsCliPath: true,
   },
   {
-    id: 'claude-plan',
-    label: 'Claude plan',
-    // Exact ids passed to the user's own claude CLI (`--model <id>`), so the
-    // name shown is the model that runs (see claude-plan.ts). No default: an
-    // empty model keeps the provider out of the model chip until the user sets
-    // it up, and the bridge then asks for Sonnet.
-    models: [...CLAUDE_PLAN_MODELS],
+    id: 'antigravity',
+    // the user's own Google Antigravity CLI (agy) signed in with a Google AI
+    // plan; interactive chat turns only. Models come from the live status probe.
+    label: 'Google AI plan',
+    models: [],
     defaultModel: '',
     keyPlaceholder: '',
     needsCliPath: true,
@@ -640,7 +637,7 @@ export function cloudToolsEnabled(settings: Pick<AiSettings, 'gskToolsEnabled'>)
 
 /** The provider runs the user's own signed-in CLI: no API key, and the model may be left to the CLI. */
 export function providerUsesCli(id: AiProviderId): boolean {
-  return AI_PROVIDERS.some((meta) => meta.id === id && meta.needsCliPath === true)
+  return id === 'codex' || id === 'antigravity'
 }
 
 /**
@@ -702,9 +699,6 @@ const RETIRED_MODELS: Partial<Record<AiProviderId, Record<string, string>>> = {
   // Opus, the provider default of that day, since no gemini id is served at all
   // 5-Turbo left the Z.ai price card late 2026-08; 5.3 Flash is the cheap tier now
   glm: { 'glm-5-turbo': 'glm-5.3-flash' },
-  // the CLI's family aliases, the listed values until 2026-11; the exact ids
-  // keep the label and the model that runs the same
-  'claude-plan': { ...CLAUDE_PLAN_ALIASES },
   genspark: {
     'gpt-5.6': 'gpt-5.6-terra',
     'gemini-3.1-pro-preview': 'claude-opus-5-5',
@@ -780,6 +774,76 @@ function trimConfigs(providers: Record<string, unknown>): AiSettings['providers'
   return trimmed as AiSettings['providers']
 }
 
+/**
+ * Provider ids earlier versions offered and this one removed. A settings file
+ * that still selects one falls back to the default provider, and its saved
+ * config is left out of the resolved copy (the file keeps it untouched, see
+ * mergeStoredAiSettings). 'claude-plan' drove the user's own claude CLI on a
+ * Claude subscription, removed in 1.0.
+ */
+const RETIRED_PROVIDER_IDS: ReadonlySet<string> = new Set(['claude-plan'])
+
+/** longest retired provider id kept as the marker */
+const RETIRED_PROVIDER_MAX_CHARS = 64
+
+/**
+ * The stored provider id when this build cannot run it: a retired one, or
+ * one it does not know (a newer build's, or a hand edit). Genspark in a
+ * build without the upstream cloud is not one: it has always moved to the
+ * default provider.
+ */
+function unrunnableProvider(stored: unknown): string | undefined {
+  if (typeof stored !== 'string' || !stored) return undefined
+  if (stored === 'genspark') return undefined
+  if (!RETIRED_PROVIDER_IDS.has(stored) && PROVIDER_CATALOG.some((meta) => meta.id === stored)) {
+    return undefined
+  }
+  return stored.slice(0, RETIRED_PROVIDER_MAX_CHARS)
+}
+
+/** the marker a stored file already carries (a save while the choice was pending) */
+function storedRetiredMarker(stored: unknown): string | undefined {
+  return typeof stored === 'string' && stored
+    ? stored.slice(0, RETIRED_PROVIDER_MAX_CHARS)
+    : undefined
+}
+
+/**
+ * Whether no request may be sent until the user picks a provider: the stored
+ * one is retired or unknown, and the selection only holds a placeholder.
+ */
+export function providerSelectionNeeded(
+  settings: Pick<AiSettings, 'retiredProvider'> | null | undefined,
+): boolean {
+  return typeof settings?.retiredProvider === 'string' && settings.retiredProvider !== ''
+}
+
+/** The error a request gets while the provider choice is pending. */
+export const PROVIDER_SELECTION_NEEDED_ERROR =
+  'The AI provider chosen earlier is no longer available. Choose a provider in Settings → AI to continue.'
+
+/** Settings after the user explicitly picked their provider: the pending choice is resolved. */
+export function withProviderPicked<T extends AiSettings>(settings: T): T {
+  if (!('retiredProvider' in settings)) return settings
+  const { retiredProvider: _retired, ...rest } = settings
+  return rest as T
+}
+
+/** A stored selection this build can run: a known provider id, else the default. */
+function storedProvider(stored: unknown, fallback: AiProviderId): AiProviderId {
+  if (typeof stored !== 'string' || RETIRED_PROVIDER_IDS.has(stored)) return fallback
+  if (!UPSTREAM_CLOUD_ENABLED && stored === 'genspark') return DEFAULT_PROVIDER
+  return PROVIDER_CATALOG.some((meta) => meta.id === stored) ? (stored as AiProviderId) : fallback
+}
+
+function dropRetiredProviders(providers: Record<string, unknown>): Record<string, unknown> {
+  const kept: Record<string, unknown> = {}
+  for (const [id, config] of Object.entries(providers)) {
+    if (!RETIRED_PROVIDER_IDS.has(id)) kept[id] = config
+  }
+  return kept
+}
+
 function migrateRetiredModels(providers: AiSettings['providers']): AiSettings['providers'] {
   const migrated = { ...providers }
   for (const [id, replacements] of Object.entries(RETIRED_MODELS)) {
@@ -799,6 +863,12 @@ function migrateRetiredModels(providers: AiSettings['providers']): AiSettings['p
 export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSettings {
   const settings = (isRecord(stored) ? stored : {}) as Partial<AiSettings> & LegacyAiSettings
   const storedProviders = isRecord(settings.providers) ? settings.providers : undefined
+  // A provider this build cannot run is not silently swapped for another one
+  // the user happens to have set up: the placeholder below carries a marker,
+  // and requests wait for the user's own pick.
+  const retired =
+    unrunnableProvider(settings.provider) ?? storedRetiredMarker(settings.retiredProvider)
+  const marker = retired ? { retiredProvider: retired } : {}
   if (!storedProviders) {
     if (settings.apiKey) {
       defaults.providers.custom = {
@@ -807,19 +877,17 @@ export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSett
         baseUrl: str(settings.baseUrl) || 'https://api.openai.com/v1',
       }
     }
-    return resolveCustomEndpoints(defaults)
+    return resolveCustomEndpoints({ ...defaults, ...marker })
   }
   return resolveCustomEndpoints({
-    provider:
-      !UPSTREAM_CLOUD_ENABLED && settings.provider === 'genspark'
-        ? DEFAULT_PROVIDER
-        : (settings.provider ?? defaults.provider),
+    provider: storedProvider(settings.provider, defaults.provider),
+    ...marker,
     customEndpoints: settings.customEndpoints,
     customEndpoint: settings.customEndpoint,
     // Trim before migrating: a pasted " deepseek-reasoner " must still hit
     // the retired-id remap instead of being sent to the API verbatim.
     providers: migrateRetiredModels(
-      trimConfigs(mergeProviderConfigs(defaults.providers, storedProviders)),
+      trimConfigs(dropRetiredProviders(mergeProviderConfigs(defaults.providers, storedProviders))),
     ),
     gskToolsEnabled:
       UPSTREAM_CLOUD_ENABLED && (settings.gskToolsEnabled ?? defaults.gskToolsEnabled ?? true),

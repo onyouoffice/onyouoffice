@@ -13,7 +13,7 @@
 
 Bayangkan sahaja. Ejen anda akan menghasilkannya.
 
-![Versi 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Versi 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Lesen AGPL-3.0 atau komersial](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platform macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office ialah suite pejabat desktop percuma dan sumber terbuka untuk macOS,
 
 **Satu sembang untuk semua dokumen.** Sembang terletak di Laman Utama dan dibuka di sebelah apa sahaja yang sedang anda kerjakan (**Show the chat** pada jalur tab). Ia membaca dokumen yang anda buka, menyuntingnya terus di tempatnya dan membina dokumen baharu. Apabila **Track changes** dihidupkan, suntingan dalam Docs masuk sebagai semakan gaya Word; Sheets mendapat formula langsung, bukan nombor yang ditampal; slaid kekal boleh disunting sepenuhnya.
 
-**Gunakan ejen yang sudah anda pakai.** Sambungkan Claude Code atau Codex yang sedia ada pada komputer anda untuk bekerja dengan pelan Claude atau ChatGPT anda, atau gunakan kunci anda sendiri untuk Claude, OpenAI, Gemini dan banyak lagi, termasuk pelayan model tempatan. Sebaliknya pula, baris arahan `onyouoffice` dan pelayan MCP membolehkan Claude Code, Codex, Cursor dan ejen lain mencipta serta menyunting fail Office sebenar pada mesin anda.
+**Gunakan ejen yang sudah anda pakai.** Claude Code, Codex, Cursor dan ejen lain bersambung melalui baris arahan `onyouoffice` dan pelayan MCP untuk mencipta serta menyunting fail Office sebenar pada mesin anda. Di dalam aplikasi, sembang berjalan pada model Claude dengan kunci Anthropic API anda sendiri atau melalui Onyou AI (akan datang), pada Codex yang sedia ada pada komputer anda dengan pelan ChatGPT anda, atau dengan kunci anda sendiri untuk OpenAI, Gemini dan banyak lagi, termasuk pelayan model tempatan.
 
 **Fail Office sebenar, tempatan dahulu.** Fail dibuka, disunting, disimpan dan ditukar pada mesin anda, tanpa akaun. Penyimpanan mengekalkan bait asal: hanya bahagian yang anda ubah ditulis semula, jadi dokumen terus berfungsi dalam Word, Excel dan PowerPoint.
 
@@ -159,7 +159,7 @@ Tiada akaun Onyou Office dan tiada analitik penggunaan. Data hanya keluar dari k
 
 **Bolehkah saya menggunakannya tanpa AI?** Ya. Setiap editor berfungsi tanpa penyedia AI, dan mesej sembang hanya dihantar kepada penyedia yang anda tetapkan.
 
-**Penyedia AI mana yang berfungsi?** Claude Code dengan pelan Claude, Codex dengan pelan ChatGPT, model tempatan melalui Ollama atau LM Studio, atau kunci anda sendiri untuk Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter dan lain-lain, serta mana-mana endpoint yang serasi dengan OpenAI.
+**Penyedia AI mana yang berfungsi?** Di dalam aplikasi: model Claude dengan kunci Anthropic API anda sendiri atau melalui Onyou AI (akan datang), Codex dengan pelan ChatGPT, model tempatan melalui Ollama atau LM Studio, atau kunci anda sendiri untuk OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter dan lain-lain, serta mana-mana endpoint yang serasi dengan OpenAI. Claude Code bersambung dari arah sebaliknya, melalui MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Adakah fail saya masih berfungsi dalam Microsoft Office?** Ya. Penyimpanan hanya menulis semula bahagian yang anda ubah; setiap bahagian lain fail disalin bait demi bait.
 

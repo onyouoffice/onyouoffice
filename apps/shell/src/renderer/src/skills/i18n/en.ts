@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const en = {
+  slashTitle: 'Skills',
+  slashEmpty: 'No skills match',
+  slashHint: '↑↓ to choose · Tab to insert · Esc to close',
+  catAll: 'All',
+  catOpenSource: 'Open-Source',
+  catBuiltIn: 'Built-in',
+  catPersonal: 'Personal',
+  libTitle: 'Skill library',
+  libDesc:
+    'Type / in chat to run a skill. Open-source skills follow the approach of permissively licensed projects; personal skills are your own.',
+  libEmpty: 'No skills here yet.',
+  toggle: 'Use {name}',
+  create: 'New skill',
+  edit: 'Edit',
+  remove: 'Delete',
+  removeConfirm: 'Delete the skill "{name}"? This cannot be undone.',
+  importBtn: 'Import…',
+  exportBtn: 'Export…',
+  fieldName: 'Name',
+  fieldCommand: 'Command',
+  fieldDescription: 'Description',
+  fieldPrompt: 'Instructions',
+  fieldPromptHint: '{{input}} is replaced with what you type after the command.',
+  save: 'Save',
+  cancel: 'Cancel',
+  failed: "Couldn't complete: {reason}",
+  importDone: 'Imported {n} skill(s).',
+  errCommand: 'A command uses lowercase letters, digits and -.',
+  errCommandTaken: '/{cmd} is already used by another skill.',
+} satisfies Record<keyof typeof zh, string>

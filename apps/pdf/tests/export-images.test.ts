@@ -1,6 +1,7 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { PDFDocument } from 'pdf-lib'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 type IpcHandler = (event: { sender: { id: number } }, request: unknown) => unknown
@@ -75,6 +76,44 @@ afterEach(() => {
 })
 
 describe('PDF image export paths', () => {
+  it('keeps existing images and reveals the actual first output', async () => {
+    const original = join(dir, 'page-p2.png')
+    writeFileSync(original, 'original')
+    const result = await invoke({
+      images: ['YQ==', 'Yg=='],
+      pageNumbers: [2, 7],
+      baseName: 'page',
+    })
+
+    expect(result).toEqual({ ok: true, savedDir: dir, count: 2 })
+    expect(readFileSync(original, 'utf8')).toBe('original')
+    const first = join(dir, 'page-p2 (2).png')
+    expect(readFileSync(first, 'utf8')).toBe('a')
+    expect(readFileSync(join(dir, 'page-p7.png'), 'utf8')).toBe('b')
+    expect(state.showItemInFolder).toHaveBeenCalledWith(first)
+  })
+
+  it('preserves earlier split files when splitting into the same folder', async () => {
+    const path = join(dir, 'report.pdf')
+    const doc = await PDFDocument.create()
+    doc.addPage()
+    doc.addPage()
+    writeFileSync(path, await doc.save())
+    createPdfView(path)
+    const original = join(dir, 'report-1.pdf')
+    writeFileSync(original, 'original')
+    const result = await handlers.get(PDF_CHANNELS.splitPdf)!(
+      { sender: { id: state.senderId } },
+      { path, chunkSize: 1, baseName: 'report' },
+    )
+
+    expect(result).toEqual({ ok: true, savedDir: dir, count: 2 })
+    expect(readFileSync(original, 'utf8')).toBe('original')
+    const first = join(dir, 'report-1 (2).pdf')
+    expect((await PDFDocument.load(readFileSync(first, 'base64'))).getPageCount()).toBe(1)
+    expect(state.showItemInFolder).toHaveBeenCalledWith(first)
+  })
+
   it('rejects traversal page numbers before opening a destination dialog', async () => {
     const result = await invoke({
       images: ['YQ=='],

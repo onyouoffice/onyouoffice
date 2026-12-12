@@ -7,12 +7,23 @@ import { blocksToPmDoc } from '../src/renderer/editor/convert'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 import { DocRedaction } from '../src/renderer/editor/redaction'
 import {
+  applyAiDocContent,
+  discardAiBody,
   dialogNameFor,
   noteDocumentSwapped,
   save,
   suggestedSaveAsName,
+  writeRecoveryCopy,
   type FileActionContext,
 } from '../src/renderer/file-actions'
+import { createDocsSkill } from '../src/renderer/ai/docs-skill'
+import { applyExactReplace } from '../src/renderer/ai/exact-replace'
+import {
+  autoSavePaused,
+  beginAiWrite,
+  bindBodyDirty,
+  noteAiEdit,
+} from '../src/renderer/ai/save-guard'
 import { t } from '../src/renderer/i18n/locale'
 
 /**
@@ -175,6 +186,7 @@ function ctxFor(opened: Opened, fileName: string, filePath: string | null): File
     setHeaderFooter: noop,
     setHfVariants: noop,
     setHfVariantsDirty: noop,
+    hfVariantsDirty: [],
     setTitlePg: noop,
     setTitlePgDirty: noop,
     setEvenOddHf: noop,
@@ -283,6 +295,203 @@ beforeEach(() => {
   installDesktop()
   // the module state is per-document; each case starts from a freshly swapped one
   noteDocumentSwapped()
+})
+
+describe('discard pending AI edits in one document', () => {
+  it.each([true, false])('restores the pre-AI buffer and its dirty state (%s)', async (dirty) => {
+    const opened = await open('Manual changes. Quarter A')
+    const ctx = ctxFor(opened, FILE_NAME, '/tmp/existing.docx')
+    const { editor } = opened
+    ctx.dirtyRef.current = dirty
+    bindBodyDirty(editor, ctx.dirtyRef)
+    const before = editor.state.doc
+    const edit = { find: 'Quarter A', replace: 'Quarter B' }
+    expect(applyExactReplace(editor, edit, before, false, false).changed).toBe(true)
+    ctx.dirtyRef.current = true
+    expect(discardAiBody(ctx)).toBe(true)
+    expect(editor.state.doc.eq(before)).toBe(true)
+    expect(ctx.dirtyRef.current).toBe(dirty)
+    expect(autoSavePaused()).toBe(false)
+    expect(discardAiBody(ctx)).toBe(false)
+    expect(saved).toEqual([])
+  })
+
+  it('discards a queued draft and its proposed name without saving or retaining recovery', async () => {
+    const opened = await open('')
+    const ctx = ctxFor(opened, t('appUntitledDocx'), null)
+    ctx.dirtyRef.current = false
+    bindBodyDirty(opened.editor, ctx.dirtyRef)
+    ctx.setDoc = (value) => {
+      ctx.doc = typeof value === 'function' ? value(ctx.doc) : value
+    }
+    const cleared: (string | null)[] = []
+    window.desktop.clearDocRecovery = (path) => {
+      cleared.push(path)
+    }
+    await applyAiDocContent(ctx, { title: 'Draft', html: '<p>First draft</p>' })
+    expect(ctx.doc?.fileName).toBe('Draft.docx')
+    expect(discardAiBody(ctx)).toBe(true)
+    expect(opened.editor.state.doc.textContent).toBe('')
+    expect(ctx.dirtyRef.current).toBe(false)
+    expect(ctx.doc?.fileName).toBe(t('appUntitledDocx'))
+    expect(cleared).toEqual([null])
+    expect(saved).toEqual([])
+  })
+
+  it('refuses to discard across intervening manual changes, even after a second tool', async () => {
+    const opened = await open('Alpha')
+    const ctx = ctxFor(opened, FILE_NAME, null)
+    const { editor } = opened
+    const skill = createDocsSkill(
+      () => editor,
+      () => ({ bullet: null, ordered: null }),
+    )
+    const replace = (find: string, replace: string) =>
+      skill.executeTool({
+        id: 'edit',
+        name: 'apply_ops',
+        input: { ops: [{ op: 'findReplace', find, replace }] },
+      })
+    await replace('Alpha', 'Beta')
+    editor.commands.setTextSelection(5)
+    editor.commands.insertContent('!')
+    expect(discardAiBody(ctx)).toBe(false)
+    skill.buildContext?.()
+    await replace('Beta', 'Gamma')
+    expect(discardAiBody(ctx)).toBe(false)
+    expect(editor.state.doc.textContent).toBe('Gamma!')
+    expect(autoSavePaused()).toBe(true)
+    expect(saved).toEqual([])
+  })
+
+  it('rejects a continuous series of tool edits as one file', async () => {
+    const opened = await open('Alpha')
+    const ctx = ctxFor(opened, FILE_NAME, null)
+    const { editor } = opened
+    const skill = createDocsSkill(
+      () => editor,
+      () => ({ bullet: null, ordered: null }),
+    )
+    for (const [find, replace] of [
+      ['Alpha', 'Beta'],
+      ['Beta', 'Gamma'],
+    ]) {
+      await skill.executeTool({
+        id: 'edit',
+        name: 'apply_ops',
+        input: { ops: [{ op: 'findReplace', find, replace }] },
+      })
+    }
+    expect(editor.state.doc.textContent).toBe('Gamma')
+    expect(discardAiBody(ctx)).toBe(true)
+    expect(editor.state.doc.textContent).toBe('Alpha')
+    expect(saved).toEqual([])
+  })
+})
+
+describe('manual save after AI edits', () => {
+  it('keeps a new AI draft out of the save folder even on a recovery tick', async () => {
+    const ctx = ctxFor(await open(''), t('appUntitledDocx'), null)
+    ctx.setDoc = (value) => {
+      ctx.doc = typeof value === 'function' ? value(ctx.doc) : value
+    }
+    await applyAiDocContent(ctx, { title: 'Draft', html: '<p>First draft</p>' })
+    expect(ctx.doc?.fileName).toBe('Draft.docx')
+    expect(ctx.dirtyRef.current).toBe(true)
+    const copies: { path: string | null; data: ArrayBuffer }[] = []
+    window.desktop.writeRecoveryCopy = async (path, data) => {
+      copies.push({ path, data })
+      return { ok: true }
+    }
+    await writeRecoveryCopy(ctx)
+    expect(copies).toHaveLength(1)
+    expect(copies[0]?.path).toBeNull()
+    expect(copies[0]?.data.byteLength).toBeGreaterThan(0)
+    expect(autoSavePaused()).toBe(true)
+    expect(saved).toEqual([])
+    expect(await save(ctx, false)).toBe(true)
+    expect(saved).toEqual([{ kind: 'new', name: 'Draft.docx' }])
+    expect(autoSavePaused()).toBe(false)
+  })
+
+  it('skips plaintext recovery for encrypted untitled documents', async () => {
+    const ctx = ctxFor(await open('Private draft'), FILE_NAME, null)
+    ctx.doc!.encrypted = true
+    let copies = 0
+    window.desktop.writeRecoveryCopy = async () => {
+      copies++
+      return { ok: true }
+    }
+    await writeRecoveryCopy(ctx)
+    expect(copies).toBe(0)
+    expect(saved).toEqual([])
+  })
+
+  it('holds an existing file after exact replacement, preserving recovery and manual Save', async () => {
+    const opened = await open('Quarter A')
+    const path = '/tmp/existing.docx'
+    const ctx = ctxFor(opened, FILE_NAME, path)
+    const copies: (string | null)[] = []
+    window.desktop.writeRecoveryCopy = async (name) => {
+      copies.push(name)
+      return { ok: true }
+    }
+    const { editor } = opened
+    const edit = { find: 'Quarter A', replace: 'Quarter B' }
+    expect(applyExactReplace(editor, edit, editor.state.doc, false, false).changed).toBe(true)
+    expect(autoSavePaused()).toBe(true)
+    expect(await save(ctx, false, true)).toBe(false)
+    await writeRecoveryCopy(ctx)
+    expect(copies).toEqual([path])
+    expect(saved).toEqual([])
+    expect(autoSavePaused()).toBe(true)
+    expect(await save(ctx, false)).toBe(true)
+    expect(saved).toEqual([{ kind: 'save', name: path }])
+    expect(autoSavePaused()).toBe(false)
+  })
+
+  it('holds a tool edit but leaves lookups and no-op tools alone', async () => {
+    const { editor } = await open('Quarter A')
+    const skill = createDocsSkill(
+      () => editor,
+      () => ({ bullet: null, ordered: null }),
+    )
+    await skill.executeTool({ id: 'read', name: 'get_document_context', input: {} })
+    expect(autoSavePaused()).toBe(false)
+    const replace = (find: string) =>
+      skill.executeTool({
+        id: 'edit',
+        name: 'apply_ops',
+        input: { ops: [{ op: 'findReplace', find, replace: 'Quarter B' }] },
+      })
+    await replace('Missing')
+    expect(autoSavePaused()).toBe(false)
+    await replace('Quarter A')
+    expect(autoSavePaused()).toBe(true)
+  })
+
+  it('refuses an autosave that was already queued when AI edited the file', async () => {
+    const ctx = ctxFor(await open('Draft'), FILE_NAME, '/tmp/existing.docx')
+    const saving = save(ctx, false, true)
+    noteAiEdit()
+    expect(await saving).toBe(false)
+    expect(saved).toEqual([])
+    expect(autoSavePaused()).toBe(true)
+  })
+
+  it('keeps a failed save on hold and drops old tool completions after a document swap', async () => {
+    const ctx = ctxFor(await open('Draft'), FILE_NAME, '/tmp/existing.docx')
+    const finish = beginAiWrite()
+    expect(await save(ctx, false, true)).toBe(false)
+    finish(true)
+    window.desktop.saveDocx = async () => ({ ok: false, reason: 'external-modified' })
+    expect(await save(ctx, false)).toBe(false)
+    expect(autoSavePaused()).toBe(true)
+    const old = beginAiWrite()
+    noteDocumentSwapped()
+    old(true)
+    expect(autoSavePaused()).toBe(false)
+  })
 })
 
 describe('the manual trigger: the reader asks the model for a name', () => {

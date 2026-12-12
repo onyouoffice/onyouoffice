@@ -52,8 +52,9 @@ import {
   type SubscriptionStatus,
 } from '../shared/ai-subscription-api'
 import { OPEN_DOCUMENTS_CHANNEL } from '../shared/initial-prompt-api'
-import { DOCUMENT_WORK_CHANNELS } from '../shared/document-work-api'
+import { DOCUMENT_WORK_CHANNELS, type WorkProgressMessage } from '../shared/document-work-api'
 import { INTEGRATIONS_CHANNELS } from '../shared/integrations-api'
+import { SKILLS_CHANNELS, type SkillsApi } from '../shared/skills-api'
 import type {
   IntegrationsApi,
   IntegrationsStatus,
@@ -65,6 +66,9 @@ import type { TabsApi, TabSummary } from '../shared/tabs-api'
 import { TABS_CHANNELS } from '../shared/tabs-api'
 import type { SplitLayout } from '../shared/split-geometry'
 import { exposeAgentPanelApi } from './agent-panel'
+import { WEB_READ_CHANNELS, type WebReadApi, type WebReadResponse } from '../shared/web-read-api'
+import { CLOUD_DRIVE_CHANNELS, type CloudDriveApi } from '../shared/cloud-drive-api'
+import { OSS_CATALOG_CHANNELS, type OssCatalogApi } from '../shared/oss-catalog-api'
 
 const UI_LANGUAGES: readonly UiLanguage[] = [
   'zh',
@@ -144,6 +148,9 @@ ipcRenderer.on(HOME_CHANNELS.openSettings, (_event, target: OpenSettingsTarget) 
 })
 
 const homeApi: HomeApi = {
+  homeHeadlineIndex: Number(
+    process.argv.find((arg) => arg.startsWith('--home-headline='))?.split('=')[1] ?? 0,
+  ),
   async recents(query) {
     return asRecentPage(await ipcRenderer.invoke(HOME_CHANNELS.recents, query))
   },
@@ -259,9 +266,9 @@ const homeApi: HomeApi = {
   async aiGskStatus() {
     return ipcRenderer.invoke('ai:gsk-status')
   },
-  async openPath(path) {
+  async openPath(path, chatId) {
     if (typeof path !== 'string' || !path) throw new Error('Invalid path.')
-    await ipcRenderer.invoke(HOME_CHANNELS.openPath, path)
+    await ipcRenderer.invoke(HOME_CHANNELS.openPath, path, chatId)
   },
   async browse() {
     await ipcRenderer.invoke(HOME_CHANNELS.browse)
@@ -284,13 +291,41 @@ const homeApi: HomeApi = {
   async newPdf(opts) {
     await ipcRenderer.invoke(HOME_CHANNELS.newPdf, opts)
   },
-  async openDocuments(request, chatId) {
-    const result: unknown = await ipcRenderer.invoke(OPEN_DOCUMENTS_CHANNEL, request, chatId)
-    const r = (result ?? {}) as { opened?: unknown; split?: unknown }
-    return { opened: typeof r.opened === 'number' ? r.opened : 0, split: r.split === true }
+  async openDocuments(request, chatId, mode) {
+    const result: unknown = await ipcRenderer.invoke(OPEN_DOCUMENTS_CHANNEL, request, chatId, mode)
+    const r = (result ?? {}) as { opened?: unknown; split?: unknown; failedIndices?: unknown }
+    if (
+      typeof r.opened !== 'number' ||
+      !Number.isInteger(r.opened) ||
+      r.opened < 0 ||
+      r.opened > request.documents.length
+    )
+      throw new Error('Invalid open result')
+    const indices = r.failedIndices
+    const prepared = (result as { prepared?: unknown }).prepared
+    if (
+      mode === 'prepare' &&
+      (!Array.isArray(prepared) ||
+        prepared.length !== request.documents.length ||
+        !prepared.every((id) => id === null || (typeof id === 'string' && id.length > 0)) ||
+        prepared.filter(Boolean).length !== r.opened ||
+        new Set(prepared.filter(Boolean)).size !== r.opened)
+    )
+      throw new Error('Invalid prepared tabs')
+    return {
+      opened: r.opened,
+      ...(mode === 'prepare' && Array.isArray(prepared) ? { prepared } : {}),
+      split: r.split === true,
+      ...(Array.isArray(indices) &&
+      indices.every((i) => Number.isInteger(i) && i >= 0 && i < request.documents.length) &&
+      new Set(indices).size === indices.length &&
+      indices.length === request.documents.length - r.opened
+        ? { failedIndices: indices }
+        : {}),
+    }
   },
-  async workList() {
-    const result: unknown = await ipcRenderer.invoke(DOCUMENT_WORK_CHANNELS.list)
+  async workList(mode) {
+    const result: unknown = await ipcRenderer.invoke(DOCUMENT_WORK_CHANNELS.list, mode)
     return Array.isArray(result) ? result : []
   },
   async workRead(request) {
@@ -304,6 +339,16 @@ const homeApi: HomeApi = {
   },
   workCancel(callId) {
     ipcRenderer.send(DOCUMENT_WORK_CHANNELS.cancel, callId)
+  },
+  onWorkProgress(handler) {
+    const listener = (_event: IpcRendererEvent, message: unknown): void => {
+      const m = (message ?? {}) as { callId?: unknown; progress?: unknown }
+      if (typeof m.callId === 'string' && m.progress && typeof m.progress === 'object') {
+        handler(m as WorkProgressMessage)
+      }
+    }
+    ipcRenderer.on(DOCUMENT_WORK_CHANNELS.progress, listener)
+    return () => ipcRenderer.removeListener(DOCUMENT_WORK_CHANNELS.progress, listener)
   },
   async workRename(request) {
     const result: unknown = await ipcRenderer.invoke(DOCUMENT_WORK_CHANNELS.rename, request)
@@ -327,6 +372,10 @@ const homeApi: HomeApi = {
       opts,
     )
     return { ok: (result as { ok?: unknown } | null)?.ok === true }
+  },
+  async grantInternalDrop(paths) {
+    const granted: unknown = await ipcRenderer.invoke(HOME_CHANNELS.grantInternalDrop, paths)
+    return Array.isArray(granted) ? granted.filter((p): p is string => typeof p === 'string') : []
   },
   async aiChat(request) {
     const result: unknown = await ipcRenderer.invoke('ai:chat', request)
@@ -813,9 +862,6 @@ const homeApi: HomeApi = {
     ipcRenderer.on(SUBSCRIPTION_CHANNELS.event, listener)
     return () => ipcRenderer.removeListener(SUBSCRIPTION_CHANNELS.event, listener)
   },
-  async getClaudePlanModels(cliPath) {
-    return (await ipcRenderer.invoke('ai:claude-plan-models', cliPath)) as CodexModelCatalog
-  },
   async getCustomModels(baseUrl, apiKey, api) {
     return (await ipcRenderer.invoke('ai:custom-models', {
       baseUrl,
@@ -990,7 +1036,63 @@ const integrationsApi: IntegrationsApi = {
 }
 contextBridge.exposeInMainWorld('aiOfficeIntegrations', integrationsApi)
 
+// Skills library: personal skills and the on/off state of the bundled ones
+const skillsApi: SkillsApi = {
+  list: () => ipcRenderer.invoke(SKILLS_CHANNELS.list),
+  upsert: (skill) => ipcRenderer.invoke(SKILLS_CHANNELS.upsert, skill),
+  remove: (id) => ipcRenderer.invoke(SKILLS_CHANNELS.remove, id),
+  setEnabled: (input) => ipcRenderer.invoke(SKILLS_CHANNELS.setEnabled, input),
+  import: () => ipcRenderer.invoke(SKILLS_CHANNELS.import),
+  export: (id) => ipcRenderer.invoke(SKILLS_CHANNELS.export, id),
+}
+contextBridge.exposeInMainWorld('onyouSkills', skillsApi)
+
+// read_url for the Shell chat: main fetches behind the SSRF guard; a refusal
+// comes back as a plain message, never as Electron's remote-method wrapper
+const webReadApi: WebReadApi = {
+  async readUrl(url) {
+    const res = (await ipcRenderer.invoke(WEB_READ_CHANNELS.read, { url })) as WebReadResponse
+    if (!res.ok) throw new Error(res.message)
+    return res.page
+  },
+}
+contextBridge.exposeInMainWorld('onyouWebRead', webReadApi)
+
+// Home › Manage folders › Cloud drives
+const cloudDriveApi: CloudDriveApi = {
+  status: () => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.status),
+  addICloudFolder: () => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.addICloudFolder),
+  setGoogleClientId: (clientId) =>
+    ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.setGoogleClientId, clientId),
+  connectGoogle: () => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.connectGoogle),
+  disconnectGoogle: () => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.disconnectGoogle),
+  listGoogleFiles: (query) => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.listGoogleFiles, query),
+  importGoogleFile: (input) =>
+    ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.importGoogleFile, {
+      fileId: input.fileId,
+      targetFolder: input.targetFolder,
+    }),
+  uploadGoogleFile: () => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.uploadGoogleFile),
+  addMountedDrive: (id) => ipcRenderer.invoke(CLOUD_DRIVE_CHANNELS.addMountedDrive, id),
+}
+contextBridge.exposeInMainWorld('onyouCloudDrive', cloudDriveApi)
+
+// Home › Plugins › open-source skills and MCP Registry connectors (ids only)
+const ossCatalogApi: OssCatalogApi = {
+  listSkills: () => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.listSkills),
+  installSkill: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.installSkill, id),
+  listMcpRegistry: (query) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.listMcpRegistry, query),
+  connectMcp: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.connectMcp, id),
+  disconnectMcp: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.disconnectMcp, id),
+  previewSkill: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.previewSkill, id),
+}
+contextBridge.exposeInMainWorld('onyouOssCatalog', ossCatalogApi)
+
 const tabsApi: TabsApi = {
+  linkEdited: (ids, chat) => ipcRenderer.invoke(TABS_CHANNELS.linkEdited, ids, chat),
+  reviewDirty: (ids) => ipcRenderer.invoke(TABS_CHANNELS.reviewDirty, ids),
+  reviewDiscard: async (id) => (await ipcRenderer.invoke(TABS_CHANNELS.reviewDiscard, id)) === true,
+  reviewSave: (id) => ipcRenderer.invoke(TABS_CHANNELS.reviewSave, id),
   async list() {
     const result: unknown = await ipcRenderer.invoke(TABS_CHANNELS.list)
     return Array.isArray(result) ? (result as TabSummary[]) : []
@@ -1088,9 +1190,9 @@ const tabsApi: TabsApi = {
   async toggleSplit() {
     await ipcRenderer.invoke(TABS_CHANNELS.toggleSplit)
   },
-  async splitPair(leftId, rightId) {
+  async splitPair(leftId, rightId, focusLeft) {
     if (typeof leftId !== 'string' || typeof rightId !== 'string') return false
-    return (await ipcRenderer.invoke(TABS_CHANNELS.splitPair, leftId, rightId)) === true
+    return (await ipcRenderer.invoke(TABS_CHANNELS.splitPair, leftId, rightId, focusLeft)) === true
   },
   async closeEmptySide() {
     await ipcRenderer.invoke(TABS_CHANNELS.closeEmptySide)

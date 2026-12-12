@@ -852,6 +852,7 @@ describe('executeWorkbookTool: propose_operations', () => {
     expect(proposeOperations).toHaveBeenCalledWith(
       [{ op: 'set_cell', sheetId: 'sheet-1', address: 'A1', value: 'new' }],
       'Update A1',
+      undefined,
     )
     expect(result.mutated).toBe(true)
     expect(result.isError).toBeFalsy()
@@ -1027,6 +1028,60 @@ describe('executeWorkbookTool: propose_operations', () => {
     expect(result.output).toContain('MID-BATCH')
     expect(result.output).toContain('already committed')
     expect(result.output).not.toContain('UNCHANGED')
+    // the committed part is a change of the workbook (a hand-back is refused after it)
+    expect(result.mutated).toBe(true)
+  })
+
+  it('notes a possible side effect once an apply starts, before it settles', async () => {
+    const noteSideEffect = vi.fn()
+    let settleApply: (outcome: { ok: boolean }) => void = () => undefined
+    const proposeOperations = vi.fn().mockReturnValue({
+      ok: true,
+      plan: EMPTY_PLAN,
+      applied: new Promise((resolve) => (settleApply = resolve)),
+    })
+    const pending = executeWorkbookTool(
+      call('propose_operations', {
+        operations: [{ op: 'set_cell', sheetId: 'sheet-1', address: 'A1', value: 'new' }],
+        summary: 'Update A1',
+      }),
+      fakeDeps({ proposeOperations, noteSideEffect }),
+    )
+    expect(noteSideEffect).toHaveBeenCalledTimes(1)
+    settleApply({ ok: true })
+    await pending
+  })
+
+  it('applies nothing once the run was stopped, and passes the stop to the apply', async () => {
+    const proposeOperations = vi.fn().mockReturnValue({
+      ok: true,
+      plan: EMPTY_PLAN,
+      applied: Promise.resolve({ ok: true }),
+    })
+    const noteSideEffect = vi.fn()
+    const input = {
+      operations: [{ op: 'set_cell', sheetId: 'sheet-1', address: 'A1', value: 'new' }],
+      summary: 'Update A1',
+    }
+    const stop = new AbortController()
+    await executeWorkbookTool(
+      call('propose_operations', input),
+      fakeDeps({ proposeOperations, noteSideEffect }),
+      stop.signal,
+    )
+    expect(proposeOperations).toHaveBeenCalledWith(expect.any(Array), 'Update A1', stop.signal)
+    stop.abort()
+    proposeOperations.mockClear()
+    noteSideEffect.mockClear()
+    const result = await executeWorkbookTool(
+      call('propose_operations', input),
+      fakeDeps({ proposeOperations, noteSideEffect }),
+      stop.signal,
+    )
+    expect(result.isError).toBe(true)
+    expect(result.mutated).toBe(false)
+    expect(proposeOperations).not.toHaveBeenCalled()
+    expect(noteSideEffect).not.toHaveBeenCalled()
   })
 
   it('propagates a conflict/streaming-guard error from proposeOperations', () => {

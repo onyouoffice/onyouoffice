@@ -1,10 +1,10 @@
 // What a new user can chat with right away: a running Ollama / LM Studio with a
 // model (asked of the loopback ports without asking the user), and, only when
-// the user presses the button to look for them, a signed-in ChatGPT plan (codex
-// CLI) or Claude plan (claude CLI). Running those programs is the user's call,
-// never automatic. Shared by the onboarding's last step and the Home setup
+// the user presses the button to look for it, a signed-in ChatGPT plan (codex
+// CLI). Running that program is the user's call, never automatic. Shared by the onboarding's last step and the Home setup
 // banner, so both offer the same choices.
 import {
+  providerSelectionNeeded,
   withLocalAiEndpoint,
   type AiSettings,
   type CodexModelCatalog,
@@ -13,7 +13,7 @@ import {
 } from '@genoffice/ai-provider/browser'
 import { aiModelPickerGroups, aiModelPickerSelection, withAiModelSelection } from '@genoffice/ui'
 
-export type PlanProvider = 'codex' | 'claude-plan'
+export type PlanProvider = 'codex'
 
 export interface Plan {
   provider: PlanProvider
@@ -33,9 +33,15 @@ export interface FirstRunDetection {
 
 /** the active provider has a usable configuration (same rule as the composer's model chip) */
 /** `onyouSignedIn`: Onyou AI counts as usable while its account is signed in */
-export function aiSettingsUsable(settings: AiSettings, onyouSignedIn = false): boolean {
+export function aiSettingsUsable(
+  settings: AiSettings,
+  onyouSignedIn = false,
+  live?: Parameters<typeof aiModelPickerGroups>[3],
+): boolean {
+  // a retired provider's placeholder is not the user's choice: set up first
+  if (providerSelectionNeeded(settings)) return false
   const current = aiModelPickerSelection(settings)
-  return aiModelPickerGroups(settings, false, onyouSignedIn).some(
+  return aiModelPickerGroups(settings, false, onyouSignedIn, live).some(
     (g) => g.id === current.provider && (g.id !== 'custom' || g.endpoint === current.endpoint),
   )
 }
@@ -80,13 +86,12 @@ export function applyFirstRunChoice(settings: AiSettings, choice: FirstRunChoice
 export interface FirstRunApi {
   getAiSettings?: () => Promise<AiSettings>
   getCodexModels?: (cliPath?: string) => Promise<CodexModelCatalog>
-  getClaudePlanModels?: (cliPath?: string) => Promise<CodexModelCatalog>
   getLocalModels?: () => Promise<LocalAiDetection>
 }
 
 /**
  * Onboarding and the Home banner mount together on first launch; one probe of
- * each CLI and of the loopback ports serves both while it is in flight.
+ * the CLI and of the loopback ports serves both while it is in flight.
  */
 const inFlight = new Map<string, Promise<unknown>>()
 function shared<T>(key: string, run: () => Promise<T>): Promise<T> {
@@ -98,7 +103,7 @@ function shared<T>(key: string, run: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Look for what can answer chats. The codex and claude CLIs run only with
+ * Look for what can answer chats. The codex CLI runs only with
  * `cli: true`, which a button the user pressed passes; by default plans stay
  * empty. `localWhen: 'no-plan'` (the banner) skips the loopback probe when a
  * plan was found; onboarding probes in parallel so the last step is ready by
@@ -113,23 +118,18 @@ export async function detectFirstRun(
   const settings = await api.getAiSettings().catch(() => null)
   if (!settings) return null
   if (aiSettingsUsable(settings)) return { settings, usable: true, plans: [], local: [] }
-  const { getLocalModels, getCodexModels, getClaudePlanModels } = api
+  const { getLocalModels, getCodexModels } = api
   const probeLocal = () =>
     getLocalModels
       ? shared('local', () => getLocalModels()).catch(() => null)
       : Promise.resolve(null)
-  const [chatgpt, claude, earlyLocal] = await Promise.all([
+  const [chatgpt, earlyLocal] = await Promise.all([
     cli && getCodexModels
       ? shared('codex', () => getCodexModels(undefined)).catch(() => null)
       : null,
-    cli && getClaudePlanModels
-      ? shared('claude', () => getClaudePlanModels(undefined)).catch(() => null)
-      : null,
     localWhen === 'always' ? probeLocal() : Promise.resolve(null),
   ])
-  const plans = [planFromCatalog('codex', chatgpt), planFromCatalog('claude-plan', claude)].filter(
-    (p): p is Plan => p !== null,
-  )
+  const plans = [planFromCatalog('codex', chatgpt)].filter((p): p is Plan => p !== null)
   const localDetection =
     localWhen === 'always' ? earlyLocal : plans.length === 0 ? await probeLocal() : null
   return { settings, usable: false, plans, local: usableLocalServers(localDetection) }

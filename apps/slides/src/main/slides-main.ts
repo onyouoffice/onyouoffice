@@ -1,3 +1,4 @@
+import { checkDeckTarget, deckDigest, deckFileDigest } from './deck-disk-state'
 import { PRODUCT_NAME, PRODUCT_WEBSITE } from '@genoffice/i18n'
 /**
  * GenOffice Slides main process — pptx parsing/render-tree building/edit application/saving all live
@@ -27,11 +28,11 @@ import type { WebContents } from 'electron'
 import { execFile } from 'node:child_process'
 import { readFile, readdir, writeFile, rm, stat, mkdir, open } from 'node:fs/promises'
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, watch } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, watch } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { cleanupExpiredGeneratedPages } from './generated-page-temp'
-import { buildExportImagePaths } from './export-images'
+import { writeExportImages } from './export-images'
 import { moveFile, renamedDeckPath, sameFile } from './file-move'
 import { registerVideoExportIpc } from './video-export'
 import { isSlidesScreenRecordingSource } from './display-media-gate'
@@ -65,6 +66,7 @@ import {
   MAX_REMOTE_IMAGE_BYTES,
   readBodyCapped,
   recoveryCopyDiskNewer,
+  writeJsonAtomic,
   configuredAuthorName,
   readLegacyImportSkip,
   writeLegacyImportSkip,
@@ -458,13 +460,21 @@ import {
   dialogParent,
   endHistoryBatch,
   getFontMetrics,
+  hasDirtyElementXml,
   hostWindowFor,
+  invalidateSlideVersion,
   resetFontMetrics,
   journalOps,
   makeMediaResolver,
   markMetaDirty,
+  markAiEdit,
+  finishAiEdit,
+  canDiscardAi,
+  discardAiEdits,
+  canAutoSave,
   pushHistory,
   rebuildSlide,
+  refreshRenderMetrics,
   readSlideMedia,
   rebuildSlideWithReparse,
   registerAiSnapshot,
@@ -686,6 +696,8 @@ function syncAttachedPaths(session: Session, path: string): void {
   }
 }
 
+const reviewChanged = new Error('The presentation changed while saving. Please save again.')
+
 /**
  * savePptxToFile streams into whatever path it is given and truncates it
  * first, so the deck goes out through a sibling temp that is renamed over
@@ -693,8 +705,54 @@ function syncAttachedPaths(session: Session, path: string): void {
  * the app killed, power lost — leaves the previous deck on disk, not a
  * cut-off one. The password path already gets this from atomicWriteFile.
  */
-const writeDeckFile = (opened: OpenedPptx, filePath: string) =>
-  atomicWriteVia(filePath, (tmp) => savePptxToFile(opened, tmp))
+const writingDecks = new WeakMap<OpenedPptx, number>()
+const writeDeckFile = (
+  opened: OpenedPptx,
+  filePath: string,
+  current?: () => boolean,
+  session?: Session,
+) => {
+  let digest: string | undefined
+  writingDecks.set(opened, (writingDecks.get(opened) ?? 0) + 1)
+  return atomicWriteVia(filePath, async (tmp) => {
+    await savePptxToFile(opened, tmp)
+    if (session) digest = await deckFileDigest(tmp)
+    // A mutation may have landed after the save was queued but before serialization.
+    if (session) await checkDeckTarget(session, filePath)
+    if (current && !current()) throw reviewChanged
+  })
+    .then(() => {
+      if (session && digest) session.diskDigest = digest
+    })
+    .finally(() => {
+      const left = (writingDecks.get(opened) ?? 1) - 1
+      if (left) writingDecks.set(opened, left)
+      else writingDecks.delete(opened)
+    })
+}
+
+function acceptReview(session: Session): void {
+  const style = session.pendingReview?.style
+  session.pendingReview = undefined
+  session.aiRollback = undefined
+  scheduleHistoryNotify(session)
+  if (style && /\.pptx$/i.test(session.path)) {
+    try {
+      writeJsonAtomic(session.path.replace(/\.pptx$/i, '.styleskill.json'), style)
+    } catch {
+      // A missing style hint does not invalidate a successful deck save.
+    }
+  }
+}
+
+function commitSessionSave(opened: OpenedPptx): void {
+  // commitSaved rewrites model anchors and clears dirty flags in place.
+  for (const slide of opened.deck.slides) {
+    if (slide.structureDirty || slide.elements.some(hasDirtyElementXml))
+      invalidateSlideVersion(slide)
+  }
+  commitSaved(opened)
+}
 
 /**
  * MCP save: write a visible session's deck to an explicit path with no dialogs
@@ -708,18 +766,22 @@ export async function saveSessionDeckTo(session: Session, filePath: string): Pro
   await mkdir(dirname(filePath), { recursive: true })
   const metaRevAtSave = session.metaRev ?? 0
   const wasUntitled = !session.path
-  await writeDeckFile(session.opened, filePath)
+  const review = session.pendingReview
+  const current = () => session.pendingReview === review
+  await writeDeckFile(session.opened, filePath, current, session)
+  if (!current()) throw reviewChanged
   session.path = filePath
+  acceptReview(session)
   session.firstNamed = wasUntitled
     ? { path: filePath, undoDepth: session.undoStack.length }
     : undefined
   autosaveBackoff.delete(filePath)
   // mirror slides:save-as: a saved deck is no longer an unsaved untitled draft
   for (const id of attachedIds(session)) dropUntitledRecovery(id)
+  commitSessionSave(session.opened)
+  if ((session.metaRev ?? 0) === metaRevAtSave) session.metaDirty = false
   await pushRecent(filePath)
   syncAttachedPaths(session, filePath)
-  commitSaved(session.opened)
-  if ((session.metaRev ?? 0) === metaRevAtSave) session.metaDirty = false
 }
 
 const RECENT_PATH = () => join(app.getPath('userData'), 'slides-recent.json')
@@ -795,6 +857,7 @@ const autosavePathFor = (filePath: string) =>
 
 function sessionDirty(session: Session): boolean {
   return (
+    !!session.pendingReview ||
     !!session.metaDirty ||
     session.opened.deck.slides.some(
       (s) => s.structureDirty || s.elements.some((el) => el.dirty || el.dirtyTransform),
@@ -814,11 +877,53 @@ const AUTOSAVE_BACKOFF_TICKS = 10
 let autosaveRunning = false
 
 /**
- * Recovery drafts for never-saved decks (wcId → visible path in <Documents>/GenOffice):
- * the sha1-keyed recovery copy needs session.path, so before the first save a freeze or
- * crash used to lose everything. Removed on save, explicit discard, or clean close.
+ * Keep recovery copies private until the first explicit save. The webContents
+ * id tracks the temporary file while the deck has no path of its own.
  */
 const untitledRecovery = new Map<number, string>()
+
+// If an untitled deck crashed, offer its private recovery file on the next
+// blank open. A cancellation leaves the file available for a later attempt.
+const offeredDrafts = new Set<string>()
+
+async function recoverUntitled(wc: WebContents, fitWidthPx: number): Promise<OpenResult | null> {
+  const dir = join(autosaveDir(), 'untitled')
+  const files = await readdir(dir).catch(() => [])
+  const active = new Set(untitledRecovery.values())
+  for (const file of files) {
+    const draft = join(dir, file)
+    if (!/^[a-f0-9-]{36}\.pptx$/i.test(file) || active.has(draft) || offeredDrafts.has(draft)) {
+      continue
+    }
+    offeredDrafts.add(draft)
+    const options = {
+      type: 'question' as const,
+      buttons: [tm('autosaveRestore'), tm('btnCancel')],
+      cancelId: 1,
+      message: tm('autosaveFoundTitle'),
+      detail: tm('autosaveFoundBody'),
+    }
+    const parent = dialogParent()
+    const result = parent
+      ? await dialog.showMessageBox(parent, options)
+      : await dialog.showMessageBox(options)
+    if (result.response !== 0) continue
+    const opened = await openPptx(new Uint8Array(await readFile(draft)))
+    if (wc.isDestroyed() || sessions.has(wc.id)) return null
+    const slides = buildAllRenderSlides(opened, fitWidthPx)
+    untitledRecovery.set(wc.id, draft)
+    sessions.set(wc.id, {
+      path: '',
+      opened,
+      fitWidthPx,
+      undoStack: [],
+      redoStack: [],
+      pendingReview: {},
+    })
+    return { path: '', slides, size: { ...opened.deck.size }, defaultFont: deckDefaultFont(opened) }
+  }
+  return null
+}
 
 function dropUntitledRecovery(wcId: number): void {
   const draft = untitledRecovery.get(wcId)
@@ -841,12 +946,12 @@ setInterval(() => {
       } else {
         let draft = untitledRecovery.get(wcId)
         if (!draft) {
-          draft = join(getDraftsDir(), newDraftFilename())
+          draft = join(autosaveDir(), 'untitled', randomUUID() + '.pptx')
           untitledRecovery.set(wcId, draft)
         }
         target = draft
       }
-      const backoffKey = session.path ?? target
+      const backoffKey = session.path || target
       const skip = autosaveBackoff.get(backoffKey) ?? 0
       if (skip > 0) {
         autosaveBackoff.set(backoffKey, skip - 1)
@@ -868,7 +973,7 @@ setInterval(() => {
 
 // ── Close guard (aligned with sheets/pdf): dirty sessions prompt Save/Don't Save/Cancel before closing a tab/window ──
 const closeSaveWaiters = new Map<number, (ok: boolean) => void>()
-/** Autosave toggle mirrored from the renderer: files with it on save silently on close and proceed, no dialog */
+/** The toggle allows silent close only for a named file with no pending review. */
 const autoSavePrefByWc = new Map<number, boolean>()
 
 ipcMain.on('slides:autosave-pref', (event, on: unknown) => {
@@ -883,7 +988,7 @@ ipcMain.on('slides:close-save-result', (event, ok: unknown) => {
 })
 
 /** Ask the renderer to run the full save flow and await the result (failure/timeout = false). */
-function requestRendererSave(contents: WebContents): Promise<boolean> {
+function requestRendererSave(contents: WebContents, automatic = false): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const timer = setTimeout(() => {
       closeSaveWaiters.delete(contents.id)
@@ -893,7 +998,7 @@ function requestRendererSave(contents: WebContents): Promise<boolean> {
       clearTimeout(timer)
       resolve(ok)
     })
-    contents.send('slides:close-save-request')
+    contents.send('slides:close-save-request', automatic)
   })
 }
 
@@ -918,9 +1023,9 @@ export async function requestSlidesClose(
   // attachments (presenter audience) don't count: they cannot save.
   const shared = sessions.get(contents.id)
   if (shared && editorAttachedIds(shared).length > 1) return true
-  // Autosave on and a path exists: save silently and proceed without bothering the user; only a failed save falls through to the dialog
-  if (autoSavePrefByWc.get(contents.id) && sessions.get(contents.id)?.path) {
-    if (await requestRendererSave(contents)) return true
+  // Recheck in the save handler too, since the renderer can queue this request.
+  if (shared && autoSavePrefByWc.get(contents.id) && canAutoSave(shared)) {
+    if ((await requestRendererSave(contents, true)) && !slidesIsDirty(contents.id)) return true
   }
   const options = {
     type: 'warning' as const,
@@ -943,7 +1048,7 @@ export async function requestSlidesClose(
     dropUntitledRecovery(contents.id)
     return true
   }
-  return requestRendererSave(contents)
+  return (await requestRendererSave(contents)) && !slidesIsDirty(contents.id)
 }
 
 /**
@@ -1185,14 +1290,19 @@ async function openAndBuild(
     fitWidthPx,
     undoStack: [],
     redoStack: [],
-    ...(recovered ? { metaDirty: true } : {}),
+    diskDigest: deckDigest(raw),
+    // Recovery files do not prove the reader accepted the changes.
+    ...(recovered ? { metaDirty: true, pendingReview: {} } : {}),
   })
   scheduleHistoryNotify(sessions.get(wc.id)!)
   await pushRecent(path)
   slidesOpenedHook?.(wc, path)
   let slides = buildAllRenderSlides(opened, fitWidthPx)
   // If the first layout pass had complex-script misses (Arabic/Thai etc.), re-lay out once with renderer-measured widths
-  if (await refineComplexWidths(wc)) slides = buildAllRenderSlides(opened, fitWidthPx)
+  if (await refineComplexWidths(wc)) {
+    refreshRenderMetrics()
+    slides = buildAllRenderSlides(opened, fitWidthPx)
+  }
   return {
     path,
     slides,
@@ -1241,47 +1351,6 @@ function pickDraftPath(draftsDir: string, deckName?: string): string {
     if (!existsSync(candidate)) return candidate
   }
   return join(draftsDir, newDraftFilename())
-}
-
-/**
- * Auto-save the draft to <Documents>/GenOffice/<name>.pptx after AI generation completes.
- * Append mode reuses the session's existing draft path (overwrite); replace mode generates a
- * new filename. On successful write, update session.path, pushRecent, slidesOpenedHook.
- * On write failure, degrade silently (console.warn) without blocking the in-memory session.
- */
-async function saveDraftAfterGenerate(
-  wc: WebContents,
-  session: Session,
-  bytes: Uint8Array,
-  mode: 'replace' | 'append',
-  deckName?: string,
-  keepPath?: string,
-): Promise<void> {
-  try {
-    const draftsDir = getDraftsDir()
-    // Ensure the directory exists
-    if (!existsSync(draftsDir)) mkdirSync(draftsDir, { recursive: true })
-
-    // Append mode: overwrite if the session already has a draft path; otherwise create a new file too
-    let draftPath: string
-    if (keepPath) {
-      draftPath = keepPath
-    } else if (mode === 'append' && session.path && session.path.startsWith(draftsDir)) {
-      draftPath = session.path
-    } else {
-      draftPath = pickDraftPath(draftsDir, deckName)
-    }
-
-    await writeFile(draftPath, Buffer.from(bytes))
-    session.path = draftPath
-    await pushRecent(draftPath)
-    slidesOpenedHook?.(wc, draftPath)
-  } catch (err) {
-    console.warn(
-      '[slides] Failed to persist AI-generated draft to disk; the in-memory session still works:',
-      err,
-    )
-  }
 }
 
 /** Theme body (minor) Latin font: fallback shown in the ribbon font box when the selection has no text element. */
@@ -1370,6 +1439,92 @@ function notifyReadOnlyBlocked(session: Session): void {
   }
 }
 
+// These ops preserve the working objects of existing slides. SmartArt frame
+// refreshes are tracked separately by slideVersion.
+const SLIDE_ORDER_OPS = new Set([
+  'addBlankSlide',
+  'addSlideWithLayout',
+  'deleteSlide',
+  'duplicateSlide',
+  'insertSlidePptx',
+  'moveSlide',
+  'moveSection',
+])
+const ARCHIVE_ONLY_OPS = new Set([
+  'addComment',
+  'addSection',
+  'applyPageHeaderFooter',
+  'deleteComment',
+  'removeSection',
+  'renameSection',
+  'setCustomShows',
+  'setHandoutSetup',
+  'setMasterPlaceholder',
+  'setNotes',
+  'setPartGuides',
+  'setProperties',
+  'setReadOnlyRecommended',
+  'setSections',
+  'setShowSetup',
+  'setViewSettings',
+])
+const DECK_WRITE_OPS = new Set([
+  'applyHeaderFooter',
+  'applyTheme',
+  'replaceFont',
+  'setSlideSize',
+  'setThemeColors',
+])
+
+function runSessionTxn(session: Session, req: TxnRequest): TxnResult {
+  const { opened } = session
+  let result: TxnResult
+  try {
+    result = runTxn(opened, req)
+  } catch (error) {
+    // A failure in the executor's final flush may leave partially applied work.
+    opened.deck.slides.forEach(invalidateSlideVersion)
+    throw error
+  }
+  const records = result.records
+  if (!result.applied || !records?.length) return result
+
+  const changedIds = new Set<string>()
+  const changedIndexes = new Set<number>()
+  for (const { op, slideId, after } of records) {
+    const orderOnly =
+      SLIDE_ORDER_OPS.has(op.op) || (op.op === 'pasteSlide' && op.mode !== 'picture')
+    // The executor may also harden an explicit element target, even on an
+    // archive edit. An order edit can move that target before this happens.
+    if ((orderOnly || ARCHIVE_ONLY_OPS.has(op.op)) && typeof op.target?.el !== 'string') continue
+    if (op.op === 'findReplace' && records.length === 1 && !op.target?.el) {
+      for (const index of (after as { changedSlides: number[] }).changedSlides)
+        changedIndexes.add(index)
+    } else if (op.op === 'pasteSlide' && op.mode === 'picture' && records.length === 1) {
+      changedIndexes.add((after as { index: number }).index)
+    } else if (
+      slideId &&
+      !orderOnly &&
+      !DECK_WRITE_OPS.has(op.op) &&
+      op.op !== 'findReplace' &&
+      op.op !== 'pasteSlide'
+    ) {
+      changedIds.add(slideId)
+    } else {
+      // Deck edits and nonstandard targets may touch more than one slide.
+      opened.deck.slides.forEach(invalidateSlideVersion)
+      return result
+    }
+  }
+  if (changedIds.size || changedIndexes.size) {
+    opened.deck.slides.forEach((slide, index) => {
+      if (changedIndexes.has(index) || changedIds.has(slideDurableId(slide)))
+        invalidateSlideVersion(slide)
+    })
+  }
+  return result
+}
+
 function journaledTxn(
   session: Session,
   source: Exclude<OpLogEntry['source'], 'reset'>,
@@ -1382,8 +1537,10 @@ function journaledTxn(
       failures: req.ops.map((op, index) => ({ index, op, error: READ_ONLY_ERROR })),
     }
   }
-  const r = runTxn(session.opened, req)
+  const r = runSessionTxn(session, req)
   if (r.applied) {
+    if (source === 'script' || source === 'generate') markAiEdit(session)
+    if (source === 'generate') finishAiEdit(session)
     journalOps(session, source, r.records ?? [])
     scheduleDeckBroadcast(session)
   }
@@ -1397,7 +1554,11 @@ function journaledTxn(
  * errors), the executor owns atomicity/rollback/journal; dry-run rehearses the
  * plan without touching the deck or its history.
  */
-export function applySessionTxn(session: Session, req: ApplyTxnOp): ApplyTxnResult | null {
+export function applySessionTxn(
+  session: Session,
+  req: ApplyTxnOp,
+  fromAi = true,
+): ApplyTxnResult | null {
   const ops = Array.isArray(req?.ops) ? (req.ops as Parameters<typeof runTxn>[1]['ops']) : []
   if (ops.length === 0 || ops.length > 50) {
     return {
@@ -1431,6 +1592,7 @@ export function applySessionTxn(session: Session, req: ApplyTxnOp): ApplyTxnResu
     session.undoStack.pop()
     return { applied: false, failures: compact(r.failures) }
   }
+  if (fromAi) markAiEdit(session)
   // Some ops change only package state (setNotes, a theme commit) and leave no
   // element dirty, so without this the session would still look clean and a
   // close could discard the edit. Element-level ops set their own flags; this
@@ -1474,6 +1636,7 @@ export function applySessionTxn(session: Session, req: ApplyTxnOp): ApplyTxnResu
     rendered = syncAutofitScale(session, idx, id, rendered)
     renderedByIdx.set(idx, rendered)
   }
+  if (fromAi) finishAiEdit(session)
   return {
     applied: true,
     records: (r.records ?? []).map((rec) => ({
@@ -1519,6 +1682,7 @@ function applyAutofitResize(
   const align = text.lines[0]?.align
   const shiftX =
     align === 'right' ? node.box.w - needW : align === 'center' ? (node.box.w - needW) / 2 : 0
+  invalidateSlideVersion(slide!)
   el.transform = {
     ...el.transform,
     offset: {
@@ -1584,6 +1748,7 @@ function syncAutofitScale(
     Math.abs(effectiveRed - (el.text.lnSpcReduction ?? 0)) < 0.005
   )
     return rendered
+  invalidateSlideVersion(slide!)
   el.text.fontScale = effective
   if (effectiveRed) el.text.lnSpcReduction = effectiveRed
   else delete el.text.lnSpcReduction
@@ -1864,7 +2029,7 @@ export function registerSlidesIpc(): void {
         defaultFont: deckDefaultFont(session.opened),
       } satisfies OpenResult
     }
-    return null
+    return recoverUntitled(e.sender, fitWidthPx)
   })
 
   // Shim over the canonical setText op (rich-text rebuild, link rels, resource cleanup,
@@ -2098,7 +2263,7 @@ export function registerSlidesIpc(): void {
     // intermediate boxes (undo coalesces the gesture the same way via transformPreview).
     const r =
       op.preview && !session.readOnly
-        ? runTxn(session.opened, { ops: [payload] })
+        ? runSessionTxn(session, { ops: [payload] })
         : journaledTxn(session, 'edit', { ops: [payload] })
     if (!r.applied) {
       // Apply-time failure (e.g. a group-child slice that validation cannot see):
@@ -2175,7 +2340,7 @@ export function registerSlidesIpc(): void {
   ipcMain.handle('slides:get-render-slides', (e) => {
     const session = sessions.get(e.sender.id)
     if (!session) return null
-    return session.opened.deck.slides.map((_, i) => rebuildSlide(session, i))
+    return buildAllRenderSlides(session.opened, session.fitWidthPx)
   })
 
   // Shim: the whole selection is one atomic transaction of setTransform ops — the
@@ -2204,7 +2369,7 @@ export function registerSlidesIpc(): void {
   ipcMain.handle('slides:apply-txn', (e, req: ApplyTxnOp): ApplyTxnResult | null => {
     const session = sessions.get(e.sender.id)
     if (!session) return null
-    return applySessionTxn(session, req)
+    return applySessionTxn(session, req, req?.fromAi === true)
   })
 
   // The whole edit script as ONE transaction: the collected primitives arrive in a
@@ -2242,6 +2407,7 @@ export function registerSlidesIpc(): void {
         rendered = syncAutofitScale(session, op.slideIndex, id, rendered)
       }
     }
+    finishAiEdit(session)
     return rendered ? { slide: rendered, ...(notes.length ? { notes } : {}) } : null
   })
   // ── Single-page generation: a JSON slide spec written by the renderer's LLM call is built
@@ -2413,16 +2579,6 @@ export function registerSlidesIpc(): void {
             return { error: tm('errAppendFailed', { reason: lastErr ?? tm('errUnknown') }) }
           }
           existing.fitWidthPx = fitWidthPx
-          // Save the draft: persist the current complete deck
-          const bytes = await savePptx(opened)
-          await saveDraftAfterGenerate(e.sender, existing, bytes, 'append', deckName)
-          // Draft now matches memory: reopen from the output bytes to clear dirty (same as
-          // slides:save) — otherwise pure AI generation (per-page append merges mark
-          // structureDirty) would trigger the close confirmation even without edits
-          if (existing.path) {
-            existing.opened = await openPptx(bytes)
-            existing.metaDirty = false
-          }
           return {
             path: existing.path,
             slides: buildAllRenderSlides(existing.opened, fitWidthPx),
@@ -2466,12 +2622,6 @@ export function registerSlidesIpc(): void {
             return { error: r.failures?.[0]?.error ?? tm('errReplaceFailed') }
           }
           existing.fitWidthPx = fitWidthPx
-          const bytes = await savePptx(opened)
-          await saveDraftAfterGenerate(e.sender, existing, bytes, 'append', deckName)
-          if (existing.path) {
-            existing.opened = await openPptx(bytes)
-            existing.metaDirty = false
-          }
           return {
             path: existing.path,
             slides: buildAllRenderSlides(existing.opened, fitWidthPx),
@@ -2512,12 +2662,6 @@ export function registerSlidesIpc(): void {
             return { error: r.failures?.[0]?.error ?? tm('errInsertFailed') }
           }
           existing.fitWidthPx = fitWidthPx
-          const bytes = await savePptx(opened)
-          await saveDraftAfterGenerate(e.sender, existing, bytes, 'append', deckName)
-          if (existing.path) {
-            existing.opened = await openPptx(bytes)
-            existing.metaDirty = false
-          }
           return {
             path: existing.path,
             slides: buildAllRenderSlides(existing.opened, fitWidthPx),
@@ -2530,21 +2674,28 @@ export function registerSlidesIpc(): void {
         // replace mode: assemble the whole batch into one multi-page pptx as the new deck base.
         const { bytes } = await assembleDeck()
         const opened = await openPptx(bytes)
+        const old = sessions.get(e.sender.id)
+        if (old?.readOnly) return { error: READ_ONLY_ERROR }
+        // Keep the tab bound to its current file until the reader saves. A full
+        // replacement of a user deck still defaults to a separate copy.
         const replaceSession: Session = {
-          path: '',
+          path: old?.path ?? '',
+          ...(old?.diskDigest ? { diskDigest: old.diskDigest } : {}),
+          pendingReview: {
+            deckName,
+            separateCopy: !!old?.path && !replaceDraftPath(old, sessionDirty(old)),
+          },
           opened,
           fitWidthPx,
           undoStack: [],
           redoStack: [],
         }
-        const old = sessions.get(e.sender.id)
-        const keepPath = old ? replaceDraftPath(old, sessionDirty(old)) : undefined
         carryHistoryForReplacement(old, replaceSession)
+        markAiEdit(replaceSession)
+        finishAiEdit(replaceSession)
         sessions.set(e.sender.id, replaceSession)
         // Re-point windows that shared the old session, or they diverge onto a dead deck
         if (old) for (const id of attachedIds(old)) sessions.set(id, replaceSession)
-        // Save the draft: await completion so the real path is returned; on failure degrade silently (session.path stays '')
-        await saveDraftAfterGenerate(e.sender, replaceSession, bytes, 'replace', deckName, keepPath)
         scheduleDeckBroadcast(replaceSession)
         return {
           path: replaceSession.path,
@@ -2644,11 +2795,13 @@ export function registerSlidesIpc(): void {
       sourceId,
       rebuildSlide(session, op.slideIndex),
     )
-    const el = findEl(session.opened.deck.slides[op.slideIndex]!, sourceId)
+    const slide = session.opened.deck.slides[op.slideIndex]!
+    const el = findEl(slide, sourceId)
     if (el) {
       const o = el.transform.offset
       const x = Math.round(toEmu(op.xPx + op.wPx / 2) - o.cx / 2)
       const y = Math.round(toEmu(op.yPx + op.hPx / 2) - o.cy / 2)
+      invalidateSlideVersion(slide)
       el.transform = { ...el.transform, offset: { ...o, x, y } }
       el.dirtyTransform = true
       rebuilt = rebuildSlide(session, op.slideIndex)
@@ -4184,8 +4337,10 @@ export function registerSlidesIpc(): void {
       ops: [{ op: 'setChart', target: { slide: op.slideIndex, el: op.sourceId }, patch }],
     })
     if (!r) return null
+    if (op.fromAi) markAiEdit(session)
     // The chart part XML is updated; reparse the whole page to refresh the model
     const rebuilt = rebuildSlideWithReparse(session, op.slideIndex)
+    if (op.fromAi) finishAiEdit(session)
     if (!rebuilt) return null
     const newId = session.opened.deck.slides[op.slideIndex]?.elements[elIdx]?.id ?? null
     return { slide: rebuilt, sourceId: newId }
@@ -6072,7 +6227,7 @@ export function registerSlidesIpc(): void {
       )
     if (!ops.length || !sessionTxn(session, { ops })) return null
     session.fitWidthPx = op.fitWidthPx
-    return session.opened.deck.slides.map((_, i) => rebuildSlide(session, i))
+    return buildAllRenderSlides(session.opened, session.fitWidthPx)
   })
 
   ipcMain.handle(
@@ -6087,7 +6242,7 @@ export function registerSlidesIpc(): void {
         })),
       )
       if (!ops.length || !sessionTxn(session, { ops })) return null
-      return session.opened.deck.slides.map((_, i) => rebuildSlide(session, i))
+      return buildAllRenderSlides(session.opened, session.fitWidthPx)
     },
   )
 
@@ -6662,7 +6817,7 @@ export function registerSlidesIpc(): void {
         { op: 'setAdvanceTime', target: { slide: s.slideIndex }, ms: s.advanceMs },
       ]),
     })
-    return r ? slides.map((_, i) => rebuildSlide(session, i)) : null
+    return r ? buildAllRenderSlides(session.opened, session.fitWidthPx) : null
   })
 
   ipcMain.handle('slides:clear-narration', (e, slideIndexes: number[]) => {
@@ -6674,7 +6829,7 @@ export function registerSlidesIpc(): void {
     const r = sessionTxn(session, {
       ops: targets.map((i) => ({ op: 'clearNarration', target: { slide: i } })),
     })
-    return r ? slides.map((_, i) => rebuildSlide(session, i)) : null
+    return r ? buildAllRenderSlides(session.opened, session.fitWidthPx) : null
   })
 
   ipcMain.handle('slides:microphone-access', async () => {
@@ -7047,46 +7202,81 @@ export function registerSlidesIpc(): void {
     return buildAllRenderSlides(session.opened, session.fitWidthPx)
   })
 
-  ipcMain.handle('slides:is-dirty', (e) => {
-    const session = sessions.get(e.sender.id)
-    if (!session) return false
-    return (
-      !!session.metaDirty ||
-      session.opened.deck.slides.some(
-        (s) => s.structureDirty || s.elements.some((el) => el.dirty || el.dirtyTransform),
-      )
-    )
+  ipcMain.handle('slides:is-dirty', (e) => slidesIsDirty(e.sender.id))
+
+  ipcMain.handle('slides:discard-ai', (e) => {
+    const id = e.sender.id
+    const session = sessions.get(id)
+    // A second editor may have an uncommitted overlay that this view cannot see.
+    if (
+      !session ||
+      editorAttachedIds(session).length !== 1 ||
+      !editorAttachedIds(session).includes(id) ||
+      writingDecks.has(session.opened) ||
+      autosaveRunning ||
+      !canDiscardAi(session)
+    ) {
+      return null
+    }
+    // Never offer rejected edits at the next launch. No await separates the
+    // final snapshot check, removal of the stale copy and in-memory rollback.
+    const recovery = session.path ? autosavePathFor(session.path) : untitledRecovery.get(id)
+    if (recovery) {
+      mkdirSync(dirname(recovery), { recursive: true })
+      rmSync(recovery, { force: true })
+    }
+    if (!discardAiEdits(session)) return null
+    if (recovery) {
+      autosaveBackoff.delete(session.path || recovery)
+      if (sessionDirty(session)) {
+        // Restore the safety copy of pre-existing manual changes immediately.
+        void writeDeckFile(session.opened, recovery).catch((error) => {
+          console.warn('[slides] recovery will retry on the next tick', error)
+        })
+      } else {
+        untitledRecovery.delete(id)
+      }
+    }
+    return buildAllRenderSlides(session.opened, session.fitWidthPx)
   })
 
-  ipcMain.handle('slides:save', async (e) => {
+  ipcMain.handle('slides:save', async (e, automatic = false) => {
     const session = sessions.get(e.sender.id)
     if (!session) return { ok: false, error: 'no file open' }
-    // Untitled (new blank file): the first save lands silently in the drafts folder (Save As keeps its dialog)
-    if (!session.path) {
-      const draftsDir = getDraftsDir()
-      if (!existsSync(draftsDir)) mkdirSync(draftsDir, { recursive: true })
-      session.path = pickDraftPath(draftsDir, tm('untitledDeck'))
-      await pushRecent(session.path)
-      slidesOpenedHook?.(e.sender, session.path)
-    }
+    if (automatic && !canAutoSave(session)) return { ok: false, deferred: true }
+    const review = session.pendingReview
+    const current = () => sessions.get(e.sender.id) === session && session.pendingReview === review
     try {
       const metaRevAtSave = session.metaRev ?? 0
-      await writeDeckFile(session.opened, session.path)
-      autosaveBackoff.delete(session.path)
-      void rm(autosavePathFor(session.path), { force: true }).catch(() => {})
-      dropUntitledRecovery(e.sender.id)
-      // Bake the saved patches back into the in-memory model (clears dirty, syncs
-      // anchor.originalXml with disk) — a full reopen would re-read and unzip the
-      // whole package, doubling save latency on large decks. Element ids survive,
-      // but the renderer still expects the render tree in the response.
-      commitSaved(session.opened)
+      const previousPath = session.path
+      let target = previousPath
+      if (!target || review?.separateCopy) {
+        const draftsDir = getDraftsDir()
+        if (!existsSync(draftsDir)) mkdirSync(draftsDir, { recursive: true })
+        target = pickDraftPath(draftsDir, review?.deckName || tm('untitledDeck'))
+      }
+      await writeDeckFile(session.opened, target, current, session)
+      if (!current()) throw reviewChanged
+      session.path = target
+      acceptReview(session)
+      if (previousPath) {
+        autosaveBackoff.delete(previousPath)
+        void rm(autosavePathFor(previousPath), { force: true }).catch(() => {})
+      }
+      for (const id of attachedIds(session)) dropUntitledRecovery(id)
+      commitSessionSave(session.opened)
       if ((session.metaRev ?? 0) === metaRevAtSave) session.metaDirty = false
+      if (target !== previousPath) {
+        syncAttachedPaths(session, target)
+        await pushRecent(target)
+      }
       return {
         ok: true,
         path: session.path,
         slides: buildAllRenderSlides(session.opened, session.fitWidthPx),
       }
     } catch (err) {
+      if (automatic && err === reviewChanged) return { ok: false, deferred: true }
       return { ok: false, error: String(err) }
     }
   })
@@ -7122,14 +7312,20 @@ export function registerSlidesIpc(): void {
     }
     try {
       const metaRevAtSave = session.metaRev ?? 0
-      await writeDeckFile(session.opened, r.filePath)
+      const review = session.pendingReview
+      const current = () =>
+        sessions.get(e.sender.id) === session && session.pendingReview === review
+      await writeDeckFile(session.opened, r.filePath, current, session)
+      if (!current()) throw reviewChanged
+      if (session.path) void rm(autosavePathFor(session.path), { force: true }).catch(() => {})
       session.path = r.filePath
+      acceptReview(session)
       autosaveBackoff.delete(r.filePath)
-      dropUntitledRecovery(e.sender.id)
-      await pushRecent(r.filePath)
-      syncAttachedPaths(session, r.filePath)
-      commitSaved(session.opened)
+      for (const id of attachedIds(session)) dropUntitledRecovery(id)
+      commitSessionSave(session.opened)
       if ((session.metaRev ?? 0) === metaRevAtSave) session.metaDirty = false
+      syncAttachedPaths(session, r.filePath)
+      await pushRecent(r.filePath)
       return {
         ok: true,
         path: r.filePath,
@@ -7157,11 +7353,7 @@ export function registerSlidesIpc(): void {
     'slides:export-images',
     async (_e, op: ExportImagesOp): Promise<ExportImagesResult> => {
       try {
-        const ext = op.format === 'jpg' ? 'jpg' : 'png'
-        const paths = buildExportImagePaths(op.dir, op.baseName, op.pngsBase64.length, ext)
-        for (let i = 0; i < paths.length; i++) {
-          await writeFile(paths[i], Buffer.from(op.pngsBase64[i], 'base64'))
-        }
+        const paths = await writeExportImages(op)
         return { ok: true, paths }
       } catch (err) {
         return { ok: false, error: String(err) }

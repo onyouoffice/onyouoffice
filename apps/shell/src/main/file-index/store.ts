@@ -40,6 +40,8 @@ export interface SearchHit {
 }
 
 export interface SearchOptions {
+  /** Restrict candidates before term fallback, ranking and pagination. */
+  allowedPaths?: ReadonlySet<string>
   /** restrict to these lowercased extensions */
   exts?: readonly string[]
   offset?: number
@@ -223,6 +225,7 @@ export class FileIndexStore {
    * query, then name/folder hits, then more exact terms, then BM25 and recency.
    */
   search(input: string, opts: SearchOptions = {}): SearchResult {
+    if (opts.allowedPaths?.size === 0) return { hits: [], total: 0 }
     const parsed = parseQuery(input)
     if (parsed.include.length === 0) return { hits: [], total: 0 }
     const candidates = new Map<number, Candidate>()
@@ -258,7 +261,9 @@ export class FileIndexStore {
     if (candidates.size === 0) return { hits: [], total: 0 }
     const wanted = parsed.include.length
     // the type filter applies before choosing all-term over any-term, so a pill never hides the fallback
-    const allRows = this.fetchRows([...candidates.keys()], opts.exts)
+    const rowsByType = this.fetchRows([...candidates.keys()], opts.exts)
+    const scope = opts.allowedPaths
+    const allRows = scope ? rowsByType.filter((row) => scope.has(row.path)) : rowsByType
     const fullRows = allRows.filter((r) => {
       const c = candidates.get(r.id)!
       return c.exact + c.relaxed === wanted

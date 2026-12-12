@@ -39,7 +39,7 @@ async function folderOf(path: string): Promise<AgentFolder | null> {
 }
 
 function isAgentKind(value: unknown): value is AgentKind {
-  return value === 'claude' || value === 'codex'
+  return value === 'codex'
 }
 
 /**

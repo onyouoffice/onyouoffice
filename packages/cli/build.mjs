@@ -3,7 +3,7 @@
 // (pdfium wasm, xlsx sidecar, OCR helper) are located by src/resources.ts.
 import { build } from 'esbuild'
 import { readFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -45,11 +45,11 @@ const rawText = {
   name: 'raw-text',
   setup(b) {
     b.onResolve({ filter: /\?raw$/ }, (args) => ({
-      path: resolve(args.resolveDir, args.path.replace(/\?raw$/, '')),
+      path: relative(here, resolve(args.resolveDir, args.path.replace(/\?raw$/, ''))),
       namespace: 'raw-text',
     }))
     b.onLoad({ filter: /.*/, namespace: 'raw-text' }, async (args) => ({
-      contents: await readFile(args.path, 'utf8'),
+      contents: await readFile(resolve(here, args.path), 'utf8'),
       loader: 'text',
     }))
   },
@@ -76,12 +76,14 @@ export function findElectronRequires(bundleText) {
   return modules
 }
 
-async function bundle() {
-  const cliVersion = resolveCliVersion(process.env, version)
-  await build({
+export async function bundleCli({ outfile = CLI_BUNDLE, npm = false } = {}) {
+  const cliVersion = npm ? version : resolveCliVersion(process.env, version)
+  const result = await build({
+    absWorkingDir: here,
     entryPoints: [join(here, 'src/cli.ts')],
-    outfile: CLI_BUNDLE,
+    outfile,
     bundle: true,
+    metafile: npm,
     platform: 'node',
     target: 'node22',
     format: 'cjs',
@@ -94,6 +96,7 @@ async function bundle() {
     },
     banner: {
       js: [
+        ...(npm ? ['#!/usr/bin/env node'] : []),
         "const __cliImportMetaUrl = require('node:url').pathToFileURL(__filename).href;",
         cliVersionBanner(cliVersion),
       ].join('\n'),
@@ -102,7 +105,7 @@ async function bundle() {
     // jsdom reads its own stylesheet from disk and cannot be inlined; it ships beside the bundle
     // mermaid is only reached by the markdown editor's lazy diagram renderer, which never runs headless
     // rhwp reads its .wasm beside its own module (packages/hwp2docx/src/hwp.ts)
-    external: ['electron', 'jsdom', 'mermaid', '@rhwp/core'],
+    external: ['electron', 'jsdom', 'mermaid', '@rhwp/core', ...(npm ? ['@embedpdf/pdfium'] : [])],
     loader: {
       '.css': 'empty',
       '.ttf': 'empty',
@@ -113,7 +116,7 @@ async function bundle() {
     },
     plugins: [rawText],
   })
-  const offenders = findElectronRequires(await readFile(CLI_BUNDLE, 'utf8'))
+  const offenders = findElectronRequires(await readFile(outfile, 'utf8'))
   if (offenders.length > 0) {
     throw new Error(
       `CLI bundle requires "electron" (unavailable under ELECTRON_RUN_AS_NODE) via:\n` +
@@ -121,7 +124,8 @@ async function bundle() {
         '\nImport from an electron-free subpath instead of the package barrel.',
     )
   }
+  return result.metafile
 }
 
 // imported by tests and by packaging checks, which only want the helpers above
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await bundle()
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await bundleCli()

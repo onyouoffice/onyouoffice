@@ -63,7 +63,7 @@ describe('parseOpenDocumentsInput', () => {
   it('rejects empty, oversized, unknown-kind and brief-less requests', () => {
     expect(parseOpenDocumentsInput({}).ok).toBe(false)
     expect(parseOpenDocumentsInput({ documents: [] }).ok).toBe(false)
-    expect(parseOpenDocumentsInput({ documents: [plan, budget, plan] }).ok).toBe(false)
+    expect(parseOpenDocumentsInput({ documents: [plan, budget, plan, budget] }).ok).toBe(false)
     expect(parseOpenDocumentsInput({ documents: [{ ...plan, kind: 'pdf' }] }).ok).toBe(false)
     expect(parseOpenDocumentsInput({ documents: [{ ...plan, brief: ' ' }] }).ok).toBe(false)
     expect(parseOpenDocumentsInput({ documents: 'not json' }).ok).toBe(false)
@@ -107,11 +107,43 @@ describe('createOpenDocumentsSkill', () => {
     expect(skill.systemPrompt).toContain('beside true')
   })
 
+  it('guides the format choice across all five kinds', () => {
+    const { systemPrompt } = makeSkill().skill
+    expect(systemPrompt).toMatch(/xlsx: numbers, budgets, schedules, trackers/)
+    expect(systemPrompt).toContain('structured tables')
+    expect(systemPrompt).toMatch(/docx: formal reports, letters, proposals, plans and policies/)
+    expect(systemPrompt).toMatch(/pptx: presentations, pitch decks and briefings/)
+    expect(systemPrompt).toMatch(/html: interactive web pages, visual dashboards, landing pages/)
+    expect(systemPrompt).toContain('shareable mockups')
+    expect(systemPrompt).toMatch(/md: clean technical notes, specs, outlines and documentation/)
+  })
+
+  it('tells the model to carry gathered facts into each brief', () => {
+    const { systemPrompt } = makeSkill().skill
+    expect(systemPrompt).toContain('concrete facts, figures and agreed structure')
+    expect(systemPrompt).toContain('nothing is lost in the')
+  })
+
   it('reports a bad request without calling the host', async () => {
     const { skill, requests } = makeSkill()
     const result = await skill.executeTool(call({ documents: [{ kind: 'pdf', brief: 'x' }] }))
     expect(result.isError).toBe(true)
     expect(requests).toEqual([])
+  })
+
+  it('reports the missing file without claiming it opened', async () => {
+    const slides = { kind: 'pptx', title: 'Trip slides', brief: 'Brief parents' }
+    const { skill, requests } = makeSkill(async () => ({
+      opened: 2,
+      failedIndices: [1],
+      split: false,
+    }))
+    const out = await skill.executeTool(
+      call({ documents: [plan, budget, slides], split: true, beside: true }),
+    )
+    expect(requests[0]).toMatchObject({ split: true, beside: false })
+    expect(out.summary).toBe('Trip plan (docx), Trip slides (pptx)')
+    expect(out.output).toContain('failed to open: Trip budget (xlsx)')
   })
 
   it('treats nothing opened, partial opens and host errors honestly', async () => {
@@ -140,4 +172,17 @@ describe('createOpenDocumentsSkill', () => {
     ).toBeNull()
     expect(skill.verifyResponse!('What do you need for the trip?', [])).toBeNull()
   })
+})
+it('waits for confirmed writes and passes the cancellation signal to the host', async () => {
+  const controller = new AbortController()
+  const skill = createOpenDocumentsSkill({
+    open: async (_request, signal) => {
+      expect(signal).toBe(controller.signal)
+      return { opened: 2, split: false, writing: ['changed', 'unchanged'] }
+    },
+  })
+  const result = await skill.executeTool(call({ documents: [plan, budget] }), controller.signal)
+  expect(result.output).toContain('Trip plan (docx): opened and edited')
+  expect(result.output).toContain('Trip budget (xlsx): opened; no changes confirmed')
+  expect(result.output).not.toContain('completion is unconfirmed')
 })

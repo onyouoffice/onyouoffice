@@ -73,6 +73,8 @@ export function McpServerSection({ t }: { t: TFunc }) {
   const [background, setBackground] = useState(false)
   const [logging, setLogging] = useState(false)
   const [logs, setLogs] = useState<string[]>([])
+  // opens on its own once the loaded settings show an advanced option in use
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const logViewRef = useRef<HTMLPreElement | null>(null)
 
   const takeStatus = (s: McpStatus) => {
@@ -88,7 +90,9 @@ export function McpServerSection({ t }: { t: TFunc }) {
   useEffect(() => {
     let alive = true
     void window.aiOffice.getMcpStatus?.().then((s) => {
-      if (alive) takeStatus(s)
+      if (!alive) return
+      takeStatus(s)
+      if (s.background || s.logging) setAdvancedOpen(true)
     })
     return () => {
       alive = false
@@ -196,22 +200,6 @@ export function McpServerSection({ t }: { t: TFunc }) {
           }}
         />
       </div>
-      <div className="set-field set-field-top">
-        <div className="set-field-text">
-          <div className="set-field-stack">
-            <div className="set-field-label">{t('setMcpBg')}</div>
-            <div className="set-field-desc">{t('setMcpBgDesc')}</div>
-          </div>
-        </div>
-        <button
-          className="set-switch"
-          role="switch"
-          aria-checked={background}
-          aria-label={t('setMcpBg')}
-          disabled={saving}
-          onClick={() => apply({ background: !background })}
-        />
-      </div>
       <div className="set-config-block">
         <div className="set-config-head">
           <div className="set-field-stack">
@@ -223,23 +211,28 @@ export function McpServerSection({ t }: { t: TFunc }) {
         <pre className="set-code">{mcpConfigExample(port)}</pre>
       </div>
 
-      <details className="set-intg-details set-mcp-advanced">
-        <summary>{t('intgMcpHttpAdvanced')}</summary>
-        <Field
-          label={t('setMcpUrlHttp')}
-          value={url('mcp')}
-          action={<CopyTextButton t={t} text={url('mcp')} />}
-        />
-        <Field
-          label={t('setMcpUrlSse')}
-          value={url('sse')}
-          action={<CopyTextButton t={t} text={url('sse')} />}
-        />
-        <Field
-          label={t('setMcpHealth')}
-          value={url('health')}
-          action={<CopyTextButton t={t} text={url('health')} />}
-        />
+      <details
+        className="set-intg-details set-mcp-advanced"
+        open={advancedOpen}
+        onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}
+      >
+        <summary>{t('intgAdvanced')}</summary>
+        <div className="set-field set-field-top">
+          <div className="set-field-text">
+            <div className="set-field-stack">
+              <div className="set-field-label">{t('setMcpBg')}</div>
+              <div className="set-field-desc">{t('setMcpBgDesc')}</div>
+            </div>
+          </div>
+          <button
+            className="set-switch"
+            role="switch"
+            aria-checked={background}
+            aria-label={t('setMcpBg')}
+            disabled={saving}
+            onClick={() => apply({ background: !background })}
+          />
+        </div>
         <div className="set-field set-field-top">
           <div className="set-field-text">
             <div className="set-field-stack">
@@ -289,6 +282,21 @@ export function McpServerSection({ t }: { t: TFunc }) {
             </pre>
           </div>
         )}
+        <Field
+          label={t('setMcpUrlHttp')}
+          value={url('mcp')}
+          action={<CopyTextButton t={t} text={url('mcp')} />}
+        />
+        <Field
+          label={t('setMcpUrlSse')}
+          value={url('sse')}
+          action={<CopyTextButton t={t} text={url('sse')} />}
+        />
+        <Field
+          label={t('setMcpHealth')}
+          value={url('health')}
+          action={<CopyTextButton t={t} text={url('health')} />}
+        />
       </details>
     </div>
   )

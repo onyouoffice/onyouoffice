@@ -33,6 +33,9 @@ export {
   MAX_MAX_OUTPUT_TOKENS,
   MIN_MAX_OUTPUT_TOKENS,
   activeProvider,
+  PROVIDER_SELECTION_NEEDED_ERROR,
+  providerSelectionNeeded,
+  withProviderPicked,
   clampMaxOutputTokens,
   cloudToolsEnabled,
   defaultAiSettings,
@@ -121,6 +124,9 @@ export {
   type ThinkingShape,
 } from './thinking-effort'
 export { chatForProvider } from './chat'
+export { ANTIGRAVITY_TERMS_NOTICE } from './antigravity/terms'
+export { AntigravityError, isAntigravityError } from './antigravity/errors'
+export type { AntigravityErrorCode } from './antigravity/errors'
 export { setAiUserAgent, setRescueFetch } from './fetch'
 export { isAiNetworkError } from './network-error'
 export { freeModelLimitOf, isAiOverloadedError, type FreeModelLimit } from './overload-error'

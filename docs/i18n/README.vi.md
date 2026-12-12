@@ -13,7 +13,7 @@
 
 Bạn hình dung. Các agent của bạn sẽ làm ra.
 
-![Phiên bản 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Phiên bản 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Giấy phép AGPL-3.0 hoặc thương mại](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Nền tảng macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và
 
 **Một khung chat cho mọi tài liệu.** Chat nằm ở Trang chủ và mở ra bên cạnh bất cứ thứ gì bạn đang làm (**Show the chat** trên thanh thẻ). Chat đọc các tài liệu bạn đang mở, chỉnh sửa ngay tại chỗ và tạo tài liệu mới. Khi bật **Track changes**, các chỉnh sửa trong Docs xuất hiện dưới dạng bản sửa đổi kiểu Word; Sheets nhận công thức động, không phải số được dán vào; trang chiếu vẫn chỉnh sửa được hoàn toàn.
 
-**Dùng các agent bạn đang dùng.** Kết nối Claude Code hoặc Codex sẵn có trên máy tính để làm việc với gói Claude hoặc ChatGPT của bạn, hoặc dùng khóa riêng cho Claude, OpenAI, Gemini và nhiều dịch vụ khác, kể cả máy chủ mô hình cục bộ. Theo chiều ngược lại, dòng lệnh `onyouoffice` và máy chủ MCP cho phép Claude Code, Codex, Cursor và các agent khác tạo và chỉnh sửa tệp Office thực thụ trên máy của bạn.
+**Dùng các agent bạn đang dùng.** Claude Code, Codex, Cursor và các agent khác kết nối qua dòng lệnh `onyouoffice` và máy chủ MCP để tạo và chỉnh sửa tệp Office thực thụ trên máy của bạn. Trong ứng dụng, cuộc trò chuyện chạy trên các mô hình Claude với khóa Anthropic API của riêng bạn hoặc qua Onyou AI (sắp ra mắt), trên Codex sẵn có trên máy tính với gói ChatGPT của bạn, hoặc với khóa riêng của bạn cho OpenAI, Gemini và nhiều dịch vụ khác, kể cả máy chủ mô hình cục bộ.
 
 **Tệp Office thực thụ, ưu tiên cục bộ.** Tệp được mở, chỉnh sửa, lưu và chuyển đổi trên máy của bạn, không cần tài khoản. Khi lưu, các byte gốc được giữ nguyên: chỉ phần bạn thay đổi được ghi lại, nên tài liệu vẫn dùng tốt trong Word, Excel và PowerPoint.
 
@@ -159,7 +159,7 @@ Onyou Office không có tài khoản và không thu thập phân tích sử dụ
 
 **Tôi có thể dùng mà không cần AI không?** Có. Mọi trình soạn thảo đều hoạt động mà không cần nhà cung cấp AI, và tin nhắn chat chỉ được gửi đến nhà cung cấp bạn đã thiết lập.
 
-**Những nhà cung cấp AI nào dùng được?** Claude Code với gói Claude, Codex với gói ChatGPT, mô hình cục bộ qua Ollama hoặc LM Studio, hoặc khóa riêng của bạn cho Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter và các dịch vụ khác, cùng mọi endpoint tương thích OpenAI.
+**Những nhà cung cấp AI nào dùng được?** Trong ứng dụng: các mô hình Claude với khóa Anthropic API của riêng bạn hoặc qua Onyou AI (sắp ra mắt), Codex với gói ChatGPT, mô hình cục bộ qua Ollama hoặc LM Studio, hoặc khóa riêng của bạn cho OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter và các dịch vụ khác, cùng mọi endpoint tương thích OpenAI. Claude Code kết nối theo chiều ngược lại, qua MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Tệp của tôi có còn dùng được trong Microsoft Office không?** Có. Khi lưu, ứng dụng chỉ ghi lại phần bạn đã thay đổi; mọi phần khác của tệp được sao chép nguyên từng byte.
 

@@ -52,17 +52,29 @@ describe('resolveNamingProvider', () => {
     expect(resolved?.config.apiKey).toBe('gsk-live-key')
   })
 
-  it('falls back to Genspark for a provider this build does not have', () => {
-    const resolved = resolveNamingProvider(
-      { provider: 'not-a-provider', providers: {} },
-      'gsk-live-key',
-    )
-    expect(resolved?.provider).toBe('genspark')
+  it('sends nothing for a provider this build does not have, until the user picks one', () => {
+    // never quietly swapped for another provider the user happens to have set up
+    expect(
+      resolveNamingProvider({ provider: 'not-a-provider', providers: {} }, 'gsk-live-key'),
+    ).toBeNull()
+    expect(
+      resolveNamingProvider(
+        {
+          provider: 'claude-plan',
+          providers: { openrouter: { apiKey: 'sk-or-test', model: 'openrouter/auto' } },
+        },
+        'gsk-live-key',
+      ),
+    ).toBeNull()
   })
 
   it('does not need a key for codex', () => {
     const resolved = resolveNamingProvider({ provider: 'codex', providers: {} }, '')
     expect(resolved?.provider).toBe('codex')
+  })
+
+  it('never names files through the Google AI plan (chat turns only)', () => {
+    expect(resolveNamingProvider({ provider: 'antigravity', providers: {} }, '')).toBeNull()
   })
 
   it("resolves a custom endpoint's key from the environment", () => {

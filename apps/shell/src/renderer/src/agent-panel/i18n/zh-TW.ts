@@ -4,14 +4,10 @@ export const zhTW = {
   title: '代理程式',
   toggle: '代理程式面板',
   close: '關閉代理程式面板',
-  agentClaude: 'Claude 代理程式',
   agentCodex: 'Codex 代理程式',
-  agentLabel: '代理程式',
   chooseFolder: '選擇資料夾…',
   changeFolder: '更換資料夾',
   noFolder: '請選擇代理程式工作的資料夾。',
-  intro:
-    '{agent}會以你自己的登入在這台電腦上執行，並在此資料夾中工作。執行指令或修改檔案前會先詢問你。',
   introCodex:
     '{agent}會以你自己的登入在這台電腦上執行，並在此資料夾中工作。它可以直接修改此資料夾中的檔案，執行非唯讀指令前會先詢問你。',
   placeholder: '告訴代理程式要對這個資料夾裡的檔案做什麼',

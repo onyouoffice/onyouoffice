@@ -31,7 +31,7 @@ export interface NewWithPromptResult {
 }
 
 /**
- * Home's chat (Ask): open one or two new documents whose editors' AIs write
+ * Home's chat (Ask): open up to three new documents whose editors' AIs write
  * them from a brief, two of them side by side. The request is the agent
  * tool's own shape (@genoffice/agent-core open-documents-skill); main
  * validates it again.

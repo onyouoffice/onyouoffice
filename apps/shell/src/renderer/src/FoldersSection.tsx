@@ -10,6 +10,7 @@ import {
 } from '@genoffice/ui'
 import type { OnyouProjectFileSummary, OnyouProjectMemory } from '@genoffice/ui'
 import type { FolderRoot } from '../../shared/home-api'
+import { cloudDrivesAvailable } from './CloudDrivesSection'
 import { FOLDERS_TEXT } from './folders-strings'
 import './projects-section.css'
 
@@ -42,10 +43,13 @@ const keyOf = (path: string) => path.replace(/[\\/]+$/, '')
 export function FoldersSection({
   lang,
   onRootsChanged,
+  onOpenConnectors,
 }: {
   lang: Lang
   /** the sidebar tree reloads its roots */
   onRootsChanged?: () => void
+  /** Home › Plugins › Connectors: cloud drives are connected there */
+  onOpenConnectors?: () => void
 }) {
   const L = PROJECTS_LABELS[lang]
   const T = FOLDERS_TEXT[lang]
@@ -139,6 +143,11 @@ export function FoldersSection({
         <button type="button" className="btn btn-primary" onClick={add}>
           {L.add}
         </button>
+        {onOpenConnectors && cloudDrivesAvailable() && (
+          <button type="button" className="folders-cloud-link" onClick={onOpenConnectors}>
+            {T.connectCloud}
+          </button>
+        )}
       </div>
       {roots.length === 0 ? (
         <p className="folders-hint">{T.empty}</p>

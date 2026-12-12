@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CHAT_COLUMN_MIN_WIDTH } from '../src/shared/chat-column-layout'
 
 vi.mock('node:fs', () => {
   const realpathSync = ((path?: string) => {
@@ -679,6 +680,36 @@ describe('closing tabs', () => {
     expect(manager.list()).toHaveLength(1)
   })
 
+  it('returns to chat when closing its active document, leaving other tabs open', async () => {
+    const other = manager.openSheetsTab()
+    const doc = manager.openSlidesTab()
+    manager.markChatTab(doc, 'chat-one')
+    await manager.closeTab(doc)
+    expect(manager.list().map((tab) => tab.id)).toEqual(['home', other])
+    expect(manager.list().find((t) => t.active)?.id).toBe('home')
+  })
+
+  it.each([
+    ['openDocsTab', 'docx'],
+    ['openSheetsTab', 'csv'],
+    ['openSlidesTab', 'pptx'],
+    ['openHtmlTab', 'htm'],
+    ['openMarkdownTab', 'txt'],
+    ['openPdfTab', 'pdf'],
+  ] as const)(
+    'returns to chat without marking a reopened file as edited via %s',
+    async (open, ext) => {
+      manager.openSheetsTab()
+      const id = manager[open]('/tmp/file.' + ext)
+      manager.linkChatDocument(id, 'linked')
+      const tab = manager.list().find((t) => t.id === id)
+      expect(tab?.linkedChat).toBe('linked')
+      expect(tab?.chat).toBeUndefined()
+      await manager.closeTab(id)
+      expect(manager.list().find((t) => t.active)?.id).toBe('home')
+    },
+  )
+
   it('removes a clean tab and falls back to the previous tab', async () => {
     manager.openSheetsTab()
     const sheetsView = lastCreatedView(createSheetsView)
@@ -1322,6 +1353,16 @@ describe('tab sleep (background renderers released to free memory)', () => {
     })
   })
 
+  it('routes without querying editor dirtiness but still probes for a full list', async () => {
+    const id = openDocs('/a.docx')
+    docsQueryDirty.mockClear()
+    const targets = await manager.openDocuments(undefined, 'routing')
+    expect(targets.map((t) => t.id)).toContain(id)
+    expect(docsQueryDirty).not.toHaveBeenCalled()
+    await manager.openDocuments()
+    expect(docsQueryDirty).toHaveBeenCalledTimes(1)
+  })
+
   it('a sleeping tab still counts as the open tab for its path, closes without a prompt and is listed for agents', async () => {
     const a = openDocs('/a.docx')
     openDocs('/b.docx')
@@ -1729,6 +1770,8 @@ describe('split view (two tabs side by side)', () => {
       expect(manager.list().find((t) => t.id === a)?.split).toBe('left')
       expect(manager.list().find((t) => t.id === b)).toMatchObject({ split: 'right', active: true })
       expect(manager.hasEmptySide()).toBe(false)
+      expect(manager.splitPair(a, b, true)).toBe(true)
+      expect(manager.list().find((t) => t.id === a)).toMatchObject({ split: 'left', active: true })
     })
   })
 })
@@ -1830,7 +1873,7 @@ describe('tear-off released over the document area (dock as a split half)', () =
     tearSheetsOffDocs()
     manager.setChatColumnWidth(300)
     expect(manager.tabDropTargetAt(SCREEN.x + 100, 300)).toBeNull()
-    expect(manager.tabDropTargetAt(SCREEN.x + 320, 300)?.zone).toBe('left')
+    expect(manager.tabDropTargetAt(SCREEN.x + CHAT_COLUMN_MIN_WIDTH + 20, 300)?.zone).toBe('left')
   })
 
   it('switched off: no target and no hint', () => {
@@ -1979,6 +2022,20 @@ describe("chat column (Home's conversation at the left edge)", () => {
       width: WIDE - 380 - 360,
       height: CONTENT_H,
     })
+  })
+
+  it('reserves space for chat and the agent panel before automatically splitting', () => {
+    let width = 1599
+    shellWindow.getContentBounds = () => ({ x: 0, y: 0, width, height: 900 })
+    expect(manager.hasRoomForChatPair()).toBe(false)
+    width = 1600
+    expect(manager.hasRoomForChatPair()).toBe(true)
+    manager.setChatColumnWidth(500)
+    expect(manager.hasRoomForChatPair()).toBe(false)
+    width = 1800
+    expect(manager.hasRoomForChatPair()).toBe(true)
+    manager.setAgentPanelOpen(true)
+    expect(manager.hasRoomForChatPair()).toBe(false)
   })
 
   it('splits two documents inside the area between the column and the agent panel', () => {
@@ -2144,6 +2201,18 @@ describe("chat column (Home's conversation at the left edge)", () => {
     expect(hostedCalls(view)).toHaveLength(1)
     manager.setChatRun(view.webContents.id, false)
     expect(hostedCalls(view).at(-1)).toEqual(['ai:set-hosted', false])
+  })
+
+  it('uses the requested title until a draft has its own path', () => {
+    const id = manager.openDocsTab()
+    manager.markChatTab(id, 'thread', 'Plan.docx')
+    expect(manager.list().find((t) => t.id === id)).toMatchObject({
+      title: 'Plan.docx',
+      chat: 'thread',
+    })
+    const other = manager.openDocsTab('/tmp/existing.docx')
+    manager.markChatTab(other, 'thread', 'Wrong.docx')
+    expect(manager.list().find((t) => t.id === other)?.title).toBe('existing.docx')
   })
 
   it('marks the tabs the chat opened', () => {

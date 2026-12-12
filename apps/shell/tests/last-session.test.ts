@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  sessionChatLinks,
+  readSessionChatLinks,
   consumeLastSessionPlan,
   createSessionDocumentsPersister,
   launchPathsWithLastSession,
@@ -415,5 +417,52 @@ describe('createSessionDocumentsPersister', () => {
     persister.flush()
     expect(writes).toEqual([['/a.docx']])
     warn.mockRestore()
+  })
+})
+
+describe('restored conversation links', () => {
+  it('keeps the latest link only for unambiguous saved session files', () => {
+    const paths = ['/a', '/b', '/c']
+    expect(
+      sessionChatLinks(paths, [
+        { filePath: '/a', chat: 'kb-ask-1', linkedChat: 'kb-ask-2' },
+        { filePath: '/b', chat: 'kb-ask-3', scratch: true },
+        { filePath: '/c', chat: 'kb-ask-2' },
+        { filePath: '/c', chat: 'kb-ask-3' },
+        { filePath: '/excluded', chat: 'kb-ask-4' },
+      ]),
+    ).toEqual([['/a', 'kb-ask-2']])
+  })
+  it('cannot restore disabled, missing, unrelated or invalid links', () => {
+    const settings = {
+      lastSessionDocuments: ['/a', '/b', '/bad'],
+      lastSessionChats: [
+        null,
+        ['/a', 'kb-ask-1'],
+        ['/b', 'kb-ask-2'],
+        ['/c', 'kb-ask'],
+        ['/bad', '../x'],
+      ],
+    }
+    const paths = new Set(['/a', '/c', '/bad'])
+    expect([...readSessionChatLinks(settings, paths)]).toEqual([['/a', 'kb-ask-1']])
+    expect(readSessionChatLinks({ ...settings, restoreLastSession: false }, paths).size).toBe(0)
+  })
+  it('persists a changed conversation on an otherwise unchanged tab list', () => {
+    let link = 'kb-ask-1'
+    const write = vi.fn()
+    const save = createSessionDocumentsPersister({
+      snapshot: () => ['/a'],
+      metadata: () => link,
+      write,
+      delayMs: 1,
+    })
+    save.prime(['/a'])
+    save.flush()
+    expect(write).not.toHaveBeenCalled()
+    link = 'kb-ask-2'
+    save.flush()
+    save.flush()
+    expect(write).toHaveBeenCalledTimes(1)
   })
 })

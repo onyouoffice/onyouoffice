@@ -1,3 +1,4 @@
+import { appForPath } from '../../shared/app-routing'
 import { CREATE_DOCUMENT_TOOL, RUN_GENOFFICE_TOOL, type AgentToolCall } from '@genoffice/agent-core'
 
 /**
@@ -21,7 +22,7 @@ export interface Artifact {
   error?: string
 }
 
-const DOC_EXT = /\.(docx|xlsx|pptx|pdf|md|html|csv|png|jpe?g)$/i
+const IMAGE_EXT = /\.(png|jpe?g)$/i
 
 function baseName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path
@@ -40,7 +41,7 @@ export function artifactTarget(call: AgentToolCall): string | null {
   const out = at >= 0 ? args[at + 1] : undefined
   if (typeof out !== 'string' || !out) return null
   // render --out names a folder of PNGs, convert/create a file: only files are artifacts
-  return DOC_EXT.test(out) ? out : null
+  return appForPath(out) || IMAGE_EXT.test(out) ? out : null
 }
 
 /**

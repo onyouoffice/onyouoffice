@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const hu = {
+  slashTitle: 'Képességek',
+  slashEmpty: 'Nincs egyező képesség',
+  slashHint: '↑↓ választás · Tab beszúrás · Esc bezárás',
+  catAll: 'Összes',
+  catOpenSource: 'Nyílt forráskódú',
+  catBuiltIn: 'Beépített',
+  catPersonal: 'Saját',
+  libTitle: 'Képességtár',
+  libDesc:
+    'Írjon / jelet a csevegésbe egy képesség futtatásához. A nyílt forráskódú képességek megengedő licencű projektek megközelítését követik; a saját képességek az Önéi.',
+  libEmpty: 'Még nincs képesség.',
+  toggle: '{name} használata',
+  create: 'Új képesség',
+  edit: 'Szerkesztés',
+  remove: 'Törlés',
+  removeConfirm: 'Törli a(z) „{name}” képességet? Ez nem vonható vissza.',
+  importBtn: 'Importálás…',
+  exportBtn: 'Exportálás…',
+  fieldName: 'Név',
+  fieldCommand: 'Parancs',
+  fieldDescription: 'Leírás',
+  fieldPrompt: 'Utasítások',
+  fieldPromptHint: 'A {{input}} helyére a parancs után beírt szöveg kerül.',
+  save: 'Mentés',
+  cancel: 'Mégse',
+  failed: 'Nem sikerült: {reason}',
+  importDone: '{n} képesség importálva.',
+  errCommand: 'A parancs kisbetűket, számjegyeket és - jelet tartalmazhat.',
+  errCommandTaken: 'A(z) /{cmd} parancsot már egy másik képesség használja.',
+} satisfies Record<keyof typeof zh, string>

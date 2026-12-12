@@ -4,14 +4,10 @@ export const pl = {
   title: 'Agent',
   toggle: 'Panel agenta',
   close: 'Zamknij panel agenta',
-  agentClaude: 'Agent Claude',
   agentCodex: 'Agent Codex',
-  agentLabel: 'Agent',
   chooseFolder: 'Wybierz folder…',
   changeFolder: 'Zmień folder',
   noFolder: 'Wybierz folder, w którym pracuje agent.',
-  intro:
-    '{agent} działa na tym komputerze, korzysta z twojego logowania i pracuje w tym folderze. Pyta o zgodę, zanim uruchomi polecenia lub zmieni pliki.',
   introCodex:
     '{agent} działa na tym komputerze, korzysta z twojego logowania i pracuje w tym folderze. Może zmieniać pliki w tym folderze, a przed uruchomieniem poleceń innych niż tylko do odczytu pyta o zgodę.',
   placeholder: 'Poproś agenta o pracę na plikach w tym folderze',

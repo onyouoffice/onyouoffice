@@ -34,9 +34,6 @@ function api(over: Partial<FirstRunApi> = {}): FirstRunApi {
     getCodexModels: vi.fn(async () => {
       throw new Error('not signed in')
     }),
-    getClaudePlanModels: vi.fn(async () => {
-      throw new Error('not installed')
-    }),
     getLocalModels: vi.fn(async () => ({ servers: [] })),
     ...over,
   }
@@ -55,15 +52,11 @@ describe('first-run choices', () => {
   it('lists plans first, then local servers', () => {
     const choices = firstRunChoices({
       usable: false,
-      plans: [
-        { provider: 'codex', model: 'gpt-5' },
-        { provider: 'claude-plan', model: 'sonnet' },
-      ],
+      plans: [{ provider: 'codex', model: 'gpt-5' }],
       local: [ollama],
     })
     expect(choices.map((c) => (c.kind === 'plan' ? c.plan.provider : c.server.kind))).toEqual([
       'codex',
-      'claude-plan',
       'ollama',
     ])
   })
@@ -74,7 +67,7 @@ describe('first-run choices', () => {
       provider: 'codex',
       model: 'gpt-5',
     })
-    expect(planFromCatalog('claude-plan', catalog('', ['opus']))!.model).toBe('opus')
+    expect(planFromCatalog('codex', catalog('', ['gpt-mini']))!.model).toBe('gpt-mini')
   })
 
   it('keeps only running local servers with a model', () => {
@@ -83,12 +76,27 @@ describe('first-run choices', () => {
     ).toEqual([ollama])
   })
 
+  it('a retired provider is not usable until a choice resolves it', () => {
+    const pending = { ...fresh, retiredProvider: 'claude-plan' }
+    expect(aiSettingsUsable(pending)).toBe(false)
+    const next = applyFirstRunChoice(pending, {
+      kind: 'plan',
+      plan: { provider: 'codex', model: 'gpt-5' },
+    })
+    expect(next.retiredProvider).toBeUndefined()
+    expect(aiSettingsUsable(next)).toBe(true)
+    const local = applyFirstRunChoice(pending, { kind: 'local', server: ollama })
+    expect(local.retiredProvider).toBeUndefined()
+  })
+
   it('makes the chosen plan the active provider, which is then usable', () => {
     const next = applyFirstRunChoice(fresh, {
       kind: 'plan',
       plan: { provider: 'codex', model: 'gpt-5' },
     })
     expect(next.provider).toBe('codex')
+    expect(aiSettingsUsable(next, false, { codex: { ready: false } })).toBe(false)
+    expect(aiSettingsUsable(next, false, { codex: { ready: true } })).toBe(true)
     expect(aiSettingsUsable(next)).toBe(true)
   })
 
@@ -132,19 +140,18 @@ describe('first-run detection', () => {
   })
 
   it('skips the local probe when a plan is found for the banner', async () => {
-    const a = api({ getClaudePlanModels: vi.fn(async () => catalog('sonnet')) })
+    const a = api({ getCodexModels: vi.fn(async () => catalog('gpt-5')) })
     const found = await detectFirstRun(a, 'no-plan', { cli: true })
-    expect(found?.plans.map((p) => p.provider)).toEqual(['claude-plan'])
+    expect(found?.plans.map((p) => p.provider)).toEqual(['codex'])
     expect(a.getLocalModels).not.toHaveBeenCalled()
 
     const b = api({ getLocalModels: vi.fn(async () => ({ servers: [ollama] })) })
     expect((await detectFirstRun(b, 'no-plan'))?.local).toEqual([ollama])
   })
 
-  it('never runs the codex or claude programs unless asked to', async () => {
+  it('never runs the codex program unless asked to', async () => {
     const a = api({
       getCodexModels: vi.fn(async () => catalog('gpt-5')),
-      getClaudePlanModels: vi.fn(async () => catalog('sonnet')),
       getLocalModels: vi.fn(async () => ({ servers: [ollama] })),
     })
     for (const found of [await detectFirstRun(a), await detectFirstRun(a, 'no-plan')]) {
@@ -152,7 +159,6 @@ describe('first-run detection', () => {
       expect(found?.local).toEqual([ollama])
     }
     expect(a.getCodexModels).not.toHaveBeenCalled()
-    expect(a.getClaudePlanModels).not.toHaveBeenCalled()
   })
 
   it('treats failing probes as not found', async () => {

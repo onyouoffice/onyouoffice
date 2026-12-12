@@ -122,6 +122,7 @@ export {
   type RibbonDensity,
 } from './ribbon-collapse'
 export { AiTypingIndicator } from './AiTypingIndicator'
+export { hasOpenModal, OPEN_MODAL_SELECTOR } from './open-modal'
 export { IconSend, IconStop, type IconProps } from './icons'
 export { Markdown, type MarkdownNav } from './Markdown'
 export { FILE_NAV_SCHEME, createFileNav, fileNavHref, parseFileNavHref } from './file-nav'
@@ -178,6 +179,7 @@ export {
   isAutoSaveDefault,
   NO_AUTO_SAVE_DEFAULT,
   resolveAutoSave,
+  autoSavePausedTip,
   useAutoSavePref,
   type AutoSaveDefault,
   type AutoSaveDefaultApi,
@@ -246,6 +248,8 @@ export {
 } from './initial-prompt'
 export {
   createHostedRunGate,
+  HOSTED_RUN_REPLY_MAX_CHARS,
+  type HostedHandBackAnswer,
   HOSTED_RUN_SUMMARY_MAX_CHARS,
   useAiHosted,
   useHostedRuns,
@@ -253,6 +257,9 @@ export {
   type HostedRunGateOptions,
   type HostedRunner,
   type HostedRunOutcome,
+  type HostedRunPhase,
+  type HostedRunProgress,
+  type HostedRunProgressMessage,
   type HostedRunRequest,
   type HostedRunSource,
 } from './hosted-run'

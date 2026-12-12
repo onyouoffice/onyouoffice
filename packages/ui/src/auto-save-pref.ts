@@ -1,3 +1,4 @@
+import type { Lang } from '@genoffice/i18n'
 import { useCallback, useEffect, useState } from 'react'
 
 /** the shell-wide AutoSave default; `updatedAt` is 0 until the user has ever set it */
@@ -98,4 +99,31 @@ export function useAutoSavePref(
   )
 
   return [autoSave, setAutoSave]
+}
+
+/** The preference stays on while changes await an explicit save. */
+export const autoSavePausedTip: Record<Lang, string> = {
+  en: 'AutoSave is paused. Review the changes and choose Save to resume.',
+  ko: '자동 저장이 일시 중지되었습니다. 변경 내용을 검토한 후 저장하면 자동 저장이 다시 시작됩니다.',
+  zh: '自动保存已暂停。请检查更改并选择保存以恢复自动保存。',
+  'zh-TW': '自動儲存已暫停。請檢查變更並選擇儲存以恢復自動儲存。',
+  ja: '自動保存は一時停止中です。変更を確認して保存すると再開します。',
+  fr: 'Enregistrement automatique en pause. Vérifiez les modifications et enregistrez pour le réactiver.',
+  de: 'Automatisches Speichern pausiert. Änderungen prüfen und speichern, um fortzufahren.',
+  es: 'Autoguardado en pausa. Revisa los cambios y guarda para reanudarlo.',
+  th: 'หยุดการบันทึกอัตโนมัติชั่วคราว ตรวจสอบการเปลี่ยนแปลงแล้วเลือกบันทึกเพื่อเปิดใช้งานอีกครั้ง',
+  id: 'Simpan otomatis dijeda. Tinjau perubahan dan pilih Simpan untuk melanjutkan.',
+  ru: 'Автосохранение приостановлено. Проверьте изменения и сохраните документ, чтобы возобновить его.',
+  ar: 'الحفظ التلقائي متوقف مؤقتًا. راجع التغييرات واختر حفظ لاستئنافه.',
+  pt: 'Salvamento automático pausado. Revise as alterações e salve para retomar.',
+  it: 'Salvataggio automatico in pausa. Controlla le modifiche e salva per riprenderlo.',
+  pl: 'Autozapis wstrzymany. Sprawdź zmiany i zapisz dokument, aby go wznowić.',
+  cs: 'Automatické ukládání je pozastaveno. Zkontrolujte změny a obnovte ho uložením dokumentu.',
+  nl: 'Automatisch opslaan is gepauzeerd. Controleer de wijzigingen en sla op om te hervatten.',
+  ms: 'Simpan automatik dijeda. Semak perubahan dan pilih Simpan untuk menyambung semula.',
+  he: 'השמירה האוטומטית מושהית. יש לבדוק את השינויים ולשמור כדי לחדש אותה.',
+  hi: 'अपने आप सेव करना रुका हुआ है। बदलावों की समीक्षा करें और इसे फिर से शुरू करने के लिए सेव करें।',
+  vi: 'Đã tạm dừng tự động lưu. Kiểm tra thay đổi và chọn Lưu để tiếp tục.',
+  tr: 'Otomatik kaydetme duraklatıldı. Değişiklikleri inceleyip devam etmek için kaydedin.',
+  hu: 'Az automatikus mentés szünetel. Ellenőrizze a módosításokat, majd mentse a dokumentumot a folytatáshoz.',
 }

@@ -11,7 +11,7 @@
 
 Imagine it. Your agents will make it.
 
-![Version 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Version 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![License AGPL-3.0 or commercial](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platforms macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -36,12 +36,12 @@ documents you have open, edits them in place and builds new ones. With
 **Track changes** on, Docs edits arrive as Word-style revisions; Sheets gets
 live formulas, not pasted numbers; slides stay fully editable.
 
-**Bring the agents you already use.** Connect the Claude Code or Codex already
-on your computer to work with your Claude or ChatGPT plan, or bring your own
-key for Claude, OpenAI, Gemini and many more, local model servers included.
-The other way round, the `onyouoffice` command line and MCP server let Claude
-Code, Codex, Cursor and other agents create and edit real Office files on your
-machine.
+**Bring the agents you already use.** Claude Code, Codex, Cursor and other
+agents connect through the `onyouoffice` command line and MCP server to create
+and edit real Office files on your machine. Inside the app, chat runs on
+Claude models with your own Anthropic API key or through Onyou AI (coming
+soon), on ChatGPT through Codex, on Google AI through Antigravity, or on
+your own key for OpenAI, Gemini and many more, local model servers included.
 
 **Real Office files, local first.** Files open, edit, save and convert on your
 machine, with no account. Saving is byte-preserving: only what you changed is
@@ -206,10 +206,12 @@ to the provider you configure.
 **Can I use it without AI?** Yes. Every editor works without an AI provider,
 and chat messages go only to the provider you set up.
 
-**Which AI providers work?** Claude Code with a Claude plan, Codex with a
-ChatGPT plan, local models through Ollama or LM Studio, or your own key for
-Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok,
-Mistral, OpenRouter and others, plus any OpenAI-compatible endpoint.
+**Which AI providers work?** In the app: Claude models with your own
+Anthropic API key or through Onyou AI (coming soon), Codex with a ChatGPT
+plan, Google AI through Antigravity, local models through Ollama or LM Studio, or your own key for OpenAI,
+Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter
+and others, plus any OpenAI-compatible endpoint. Claude Code connects the
+other way, through MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Will my files still work in Microsoft Office?** Yes. Saving rewrites only
 what you changed; every other part of the file is copied byte-for-byte.

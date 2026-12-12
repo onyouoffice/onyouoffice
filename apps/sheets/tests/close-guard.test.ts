@@ -5,13 +5,23 @@
  * shutting down — unsaved work is covered by the periodic recovery copy.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { closeGuardDecision, ShutdownLatch } from '../src/main/close-guard'
+import { closeGuardDecision, pendingChangesForClose, ShutdownLatch } from '../src/main/close-guard'
 import {
   commitActiveCellEditor,
   pendingEditsForClose,
   runAfterCellEditorCommit,
   type ActiveCellEditor,
 } from '../src/renderer/univer-state'
+
+describe('pendingChangesForClose', () => {
+  it('protects an unnamed draft or restored workbook after the journal has drained', () => {
+    expect(pendingChangesForClose(0, [{ pendingFirstSave: true }])).toBe(1)
+    expect(pendingChangesForClose(0, [{ restoreTarget: 'budget.xlsx' }])).toBe(1)
+    expect(pendingChangesForClose(0, [{ restoreTarget: 'blank.xlsx', emptySource: true }])).toBe(0)
+    expect(pendingChangesForClose(0, [{ pendingFirstSave: false }])).toBe(0)
+    expect(pendingChangesForClose(3, [{ pendingFirstSave: true }])).toBe(3)
+  })
+})
 
 describe('closeGuardDecision', () => {
   it('prompts only when there are pending edits and the app is staying up', () => {

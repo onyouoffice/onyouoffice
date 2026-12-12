@@ -13,7 +13,7 @@
 
 تخيّله، وسيصنعه وكلاؤك.
 
-![الإصدار 0.9.4 تجريبي](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![الإصدار 0.9.5 تجريبي](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![الترخيص AGPL-3.0 أو تجاري](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![المنصات macOS وWindows وLinux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -33,7 +33,7 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 
 **محادثة واحدة لكل المستندات.** توجد المحادثة في الصفحة الرئيسية وتُفتح بجانب أي شيء تعمل عليه (**Show the chat** في شريط علامات التبويب). تقرأ المستندات المفتوحة لديك، وتعدّلها في مكانها، وتنشئ مستندات جديدة. عند تفعيل **Track changes**، تصل تعديلات Docs على هيئة مراجعات بأسلوب Word؛ ويحصل Sheets على صيغ حيّة لا أرقام ملصقة؛ وتبقى الشرائح قابلة للتحرير بالكامل.
 
-**استخدم الوكلاء الذين تعتمد عليهم بالفعل.** وصّل Claude Code أو Codex الموجود على حاسوبك للعمل باشتراكك في Claude أو ChatGPT، أو استخدم مفتاحك الخاص لـ Claude وOpenAI وGemini وغيرها الكثير، بما فيها خوادم النماذج المحلية. وفي الاتجاه المعاكس، يتيح سطر الأوامر `onyouoffice` وخادم MCP لـ Claude Code وCodex وCursor ووكلاء آخرين إنشاء ملفات Office حقيقية وتحريرها على جهازك.
+**استخدم الوكلاء الذين تعتمد عليهم بالفعل.** يتصل Claude Code وCodex وCursor ووكلاء آخرون عبر سطر الأوامر `onyouoffice` وخادم MCP لإنشاء ملفات Office حقيقية وتحريرها على جهازك. داخل التطبيق، تعمل الدردشة على نماذج Claude بمفتاح Anthropic API الخاص بك أو عبر Onyou AI (قريبًا)، أو على Codex الموجود على حاسوبك باشتراكك في ChatGPT، أو بمفتاحك الخاص لـ OpenAI وGemini وغيرها الكثير، بما فيها خوادم النماذج المحلية.
 
 **ملفات Office حقيقية، محليًا أولًا.** تُفتح الملفات وتُحرَّر وتُحفظ وتُحوَّل على جهازك، دون حساب. الحفظ يحافظ على البايتات الأصلية: لا يُعاد كتابة إلا ما غيّرته، لذا تظل المستندات تعمل في Word وExcel وPowerPoint.
 
@@ -161,7 +161,7 @@ onyouoffice open sales.xlsx                          # hand the result to the ed
 
 **هل يمكنني استخدامه دون ذكاء اصطناعي؟** نعم. يعمل كل محرر دون مزوّد ذكاء اصطناعي، ولا تذهب رسائل المحادثة إلا إلى المزوّد الذي تُعدّه.
 
-**ما مزوّدو الذكاء الاصطناعي المدعومون؟** Claude Code مع اشتراك Claude، وCodex مع اشتراك ChatGPT، ونماذج محلية عبر Ollama أو LM Studio، أو مفتاحك الخاص لـ Claude وOpenAI وGemini وDeepSeek وKimi وGLM وQwen وDoubao وMiniMax وGrok وMistral وOpenRouter وغيرها، إضافة إلى أي نقطة نهاية متوافقة مع OpenAI.
+**ما مزوّدو الذكاء الاصطناعي المدعومون؟** داخل التطبيق: نماذج Claude بمفتاح Anthropic API الخاص بك أو عبر Onyou AI (قريبًا)، وCodex مع اشتراك ChatGPT، ونماذج محلية عبر Ollama أو LM Studio، أو مفتاحك الخاص لـ OpenAI وGemini وDeepSeek وKimi وGLM وQwen وDoubao وMiniMax وGrok وMistral وOpenRouter وغيرها، إضافة إلى أي نقطة نهاية متوافقة مع OpenAI. ويتصل Claude Code في الاتجاه المعاكس عبر MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **هل ستظل ملفاتي تعمل في Microsoft Office؟** نعم. الحفظ يعيد كتابة ما غيّرته فقط؛ ويُنسخ كل جزء آخر من الملف بايتًا ببايت.
 

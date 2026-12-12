@@ -91,5 +91,7 @@ export function withLocalAiEndpoint(
     ...(server.models.length > 0 ? { models: server.models } : {}),
     ...(server.profiles && server.profiles.length > 0 ? { probedProfiles: server.profiles } : {}),
   }
-  return { ...upsertCustomEndpoint(settings, endpoint, true), provider: 'custom' }
+  // choosing the local server is the user's own pick: a pending provider choice is resolved
+  const { retiredProvider: _retired, ...picked } = upsertCustomEndpoint(settings, endpoint, true)
+  return { ...picked, provider: 'custom' }
 }

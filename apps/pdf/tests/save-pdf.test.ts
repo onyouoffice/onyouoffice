@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -532,6 +532,46 @@ describe('savePdfToPath', () => {
     color: [1, 0.87, 0.35] as [number, number, number],
     quads: [[10, 100, 60, 100, 10, 88, 60, 88]],
   }
+
+  it('preserves the original and any existing copy when an edit is skipped', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gen-pdf-'))
+    try {
+      const src = join(dir, 'original.pdf')
+      const dst = join(dir, 'copy.pdf')
+      writeFileSync(src, await makePdf([[612, 792]]))
+      writeFileSync(dst, 'existing')
+      const before = sha256(src)
+      await expect(
+        savePdfToPath(
+          src,
+          src,
+          request({
+            path: src,
+            markups: [highlight],
+            textInserts: [
+              { pageIndex: 4, origin: [1, 2], fontSize: 12, text: 'test', color: [0, 0, 0] },
+            ],
+          }),
+        ),
+      ).rejects.toThrow('save-verify-failed pages=5')
+      await expect(
+        savePdfToPath(
+          src,
+          dst,
+          request({
+            path: src,
+            targetPath: dst,
+            markups: [highlight],
+            formWidgetEdits: [{ widgetId: '999R', fieldName: 'missing', remove: true }],
+          }),
+        ),
+      ).rejects.toThrow('form field')
+      expect(sha256(src)).toBe(before)
+      expect(readFileSync(dst, 'utf8')).toBe('existing')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 
   it('Save As writes the edits to the target only and never mutates the source', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'gen-pdf-'))

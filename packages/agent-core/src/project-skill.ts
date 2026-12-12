@@ -239,6 +239,8 @@ export function createProjectSkill(deps: ProjectSkillDeps): ProjectSkill {
           summary: 'no project',
         }
       }
+      /** append_project_memory reached the write (its failure may have left something) */
+      let memoryWrite = false
       try {
         if (call.name === 'list_project_files') {
           const query = typeof call.input.query === 'string' ? call.input.query : ''
@@ -305,6 +307,7 @@ export function createProjectSkill(deps: ProjectSkillDeps): ProjectSkill {
               summary: 'memory too long',
             }
           }
+          memoryWrite = true
           const result = await deps.appendMemory(text)
           if (!result.applied) {
             return {
@@ -312,13 +315,23 @@ export function createProjectSkill(deps: ProjectSkillDeps): ProjectSkill {
               summary: 'memory declined',
             }
           }
-          return { output: 'Saved to the project memory.', summary: 'memory saved' }
+          // a confirmed write outside the document: it counts as a change of the
+          // run, and a direct run keeps its request after it
+          return {
+            output: 'Saved to the project memory.',
+            summary: 'memory saved',
+            mutated: true,
+            sideEffect: true,
+          }
         }
       } catch (e) {
         return {
           output: e instanceof Error ? e.message : String(e),
           isError: true,
           summary: call.name,
+          // a memory write that failed midway may have written part of the
+          // note, or a rescue copy: no longer a clean hand-back
+          ...(memoryWrite ? { sideEffect: true } : {}),
         }
       }
       return { output: `unknown tool: ${call.name}`, isError: true, summary: call.name }

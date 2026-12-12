@@ -6,6 +6,7 @@ import { VoiceDictationButton } from './voice/VoiceDictationButton'
 import { useDictationInsert } from './voice/use-dictation-insert'
 import { useAiPanelPrefs } from './ai-panel-prefs-store'
 import { useImeEnterGuard } from './ime-enter'
+import { hasOpenModal } from './open-modal'
 import './ai-composer.css'
 
 // Keep in sync with the CSS `max-height` on `.ai-input-box textarea` (7 lines à 24px)
@@ -140,6 +141,8 @@ export function AiComposer({
             if (canSend) onSend()
             else if (busy && onQueue) onQueue()
           } else if (e.key === 'Escape' && busy) {
+            // an open modal (Settings, a confirm) takes Escape for itself
+            if (hasOpenModal()) return
             e.preventDefault()
             onStop()
           }

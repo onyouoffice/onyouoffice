@@ -1,6 +1,6 @@
 import { LANGS, type Lang } from '@genoffice/i18n'
 
-/** Home › Manage folders: strings this view adds on top of PROJECTS_LABELS.
+/** Home › Manage folders and Home › Cloud drives: strings these views add on top of PROJECTS_LABELS.
  * English and Korean while building; the other languages use English until the
  * release batch translation. */
 export interface FoldersText {
@@ -45,6 +45,44 @@ export interface FoldersText {
   andMore: string
   kinds: Record<'documents' | 'spreadsheets' | 'presentations' | 'pdf' | 'other', string>
   reasons: Record<'hidden' | 'dependency' | 'secret' | 'link', string>
+  /** Manage folders' one-line way to Home › Cloud drives */
+  connectCloud: string
+  /** Home › Cloud drives (CloudDrivesSection) */
+  cloud: {
+    title: string
+    hint: string
+    unavailable: string
+    icloud: string
+    addToFolders: string
+    added: string
+    google: string
+    googleScope: string
+    configure: string
+    clientIdLabel: string
+    clientIdPlaceholder: string
+    clientIdHint: string
+    save: string
+    cancel: string
+    editId: string
+    connect: string
+    connecting: string
+    connected: string
+    disconnect: string
+    importFile: string
+    uploadFile: string
+    uploading: string
+    uploaded: string
+    search: string
+    searchPlaceholder: string
+    saveTo: string
+    import: string
+    importing: string
+    imported: string
+    noFiles: string
+    noEncryption: string
+    exported: string
+    close: string
+  }
 }
 
 const en: FoldersText = {
@@ -104,6 +142,43 @@ const en: FoldersText = {
     secret: 'keys and secrets',
     link: 'link to another place',
   },
+  connectCloud: 'Connect Google Drive or iCloud Drive',
+  cloud: {
+    title: 'Cloud drives',
+    hint: 'Connect iCloud Drive or Google Drive to browse, import, and upload files.',
+    unavailable: 'Cloud drives are not available in this version.',
+    icloud: 'iCloud Drive',
+    addToFolders: 'Add to folders',
+    added: 'Added',
+    google: 'Google Drive',
+    googleScope: 'Only files you pick or create here (drive.file).',
+    configure: 'Configure',
+    clientIdLabel: 'OAuth client ID',
+    clientIdPlaceholder: '1234-abc.apps.googleusercontent.com',
+    clientIdHint: 'A desktop OAuth client from Google Cloud with the drive.file scope.',
+    save: 'Save',
+    cancel: 'Cancel',
+    editId: 'Edit ID',
+    connect: 'Connect Google Drive',
+    connecting: 'Waiting for the browser…',
+    connected: 'Connected',
+    disconnect: 'Disconnect',
+    importFile: 'Import file',
+    uploadFile: 'Upload file',
+    uploading: 'Uploading…',
+    uploaded: 'Uploaded {name} to Google Drive',
+    search: 'Search',
+    searchPlaceholder: 'File name',
+    saveTo: 'Save to',
+    import: 'Import',
+    importing: 'Importing…',
+    imported: 'Saved to {path}',
+    noFiles:
+      'No files yet. With drive.file, only files uploaded or created with this app are listed: use Upload file to add one.',
+    noEncryption: 'Secure storage is unavailable, so Google Drive cannot be connected.',
+    exported: 'Exported to Office format',
+    close: 'Close',
+  },
 }
 
 const ko: FoldersText = {
@@ -162,6 +237,43 @@ const ko: FoldersText = {
     dependency: '의존성 폴더',
     secret: '키·비밀 파일',
     link: '다른 위치로 가는 링크',
+  },
+  connectCloud: 'Google Drive 또는 iCloud Drive 연결',
+  cloud: {
+    title: '클라우드 드라이브',
+    hint: 'iCloud Drive나 Google Drive를 연결해 파일을 둘러보고 가져오고 올리세요.',
+    unavailable: '이 버전에서는 클라우드 드라이브를 쓸 수 없어요.',
+    icloud: 'iCloud Drive',
+    addToFolders: '폴더에 추가',
+    added: '추가됨',
+    google: 'Google Drive',
+    googleScope: '직접 고르거나 여기서 만든 파일만 (drive.file).',
+    configure: '설정',
+    clientIdLabel: 'OAuth 클라이언트 ID',
+    clientIdPlaceholder: '1234-abc.apps.googleusercontent.com',
+    clientIdHint: 'Google Cloud의 데스크톱 OAuth 클라이언트 (drive.file 범위).',
+    save: '저장',
+    cancel: '취소',
+    editId: 'ID 수정',
+    connect: 'Google Drive 연결',
+    connecting: '브라우저에서 기다리는 중…',
+    connected: '연결됨',
+    disconnect: '연결 해제',
+    importFile: '파일 가져오기',
+    uploadFile: '파일 올리기',
+    uploading: '올리는 중…',
+    uploaded: '{name}을(를) Google Drive에 올렸어요',
+    search: '검색',
+    searchPlaceholder: '파일 이름',
+    saveTo: '저장 위치',
+    import: '가져오기',
+    importing: '가져오는 중…',
+    imported: '{path}에 저장했어요',
+    noFiles:
+      '아직 파일이 없어요. drive.file 범위에서는 이 앱으로 올리거나 만든 파일만 보여요. 파일 올리기로 추가하세요.',
+    noEncryption: '보안 저장소를 쓸 수 없어 Google Drive를 연결할 수 없어요.',
+    exported: 'Office 형식으로 내보냄',
+    close: '닫기',
   },
 }
 

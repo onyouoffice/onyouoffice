@@ -337,6 +337,7 @@ interface ExcelShellProps {
   readonly canRedo: boolean
   /// AutoSave toggle in the tab row (docs/slides parity).
   readonly autoSave: boolean
+  savePausedTip?: string | undefined
   readonly onAutoSaveChange: (on: boolean) => void
   /// Non-null while a floating chart is selected in the grid.
   readonly selectedChart: SelectedChartRibbon | null
@@ -591,6 +592,7 @@ export function ExcelShell({
   canUndo,
   canRedo,
   autoSave,
+  savePausedTip,
   onAutoSaveChange,
   selectedChart,
   selectedShape,
@@ -1008,8 +1010,13 @@ export function ExcelShell({
           </button>
           <label
             className={`autosave-toggle ${autoSave ? 'on' : ''}`}
-            data-tip={t('appAutoSaveTip')}
+            data-tip={savePausedTip ?? t('appAutoSaveTip')}
           >
+            {savePausedTip && (
+              <span role="img" aria-label={savePausedTip}>
+                ⏸︎
+              </span>
+            )}
             <span className="autosave-knob" />
             <span className="autosave-text">{t('appAutoSave')}</span>
             <input

@@ -21,6 +21,7 @@ import { isAbsolute } from 'node:path'
  * restored forever.
  */
 export const RESTORE_LAST_SESSION_KEY = 'restoreLastSession'
+export const LAST_SESSION_CHATS_KEY = 'lastSessionChats'
 export const LAST_SESSION_DOCUMENTS_KEY = 'lastSessionDocuments'
 export const LAST_SESSION_RESTORE_IN_FLIGHT_KEY = 'lastSessionRestoreInFlight'
 export const LAST_SESSION_RESTORE_FAILURES_KEY = 'lastSessionRestoreFailures'
@@ -40,6 +41,49 @@ export function readLastSessionDocuments(settings: Record<string, unknown>): str
   if (!Array.isArray(raw)) return []
   const paths = raw.filter((p): p is string => typeof p === 'string' && isAbsolute(p))
   return [...new Set(paths)].slice(0, MAX_RESTORED_DOCUMENTS)
+}
+
+type SessionTab = Pick<
+  import('../shared/tabs-api').TabSummary,
+  'filePath' | 'linkedChat' | 'chat' | 'scratch'
+>
+
+/** Navigation only. A restored link must never mark the file edited or dispatch work. */
+export function sessionChatLinks(paths: readonly string[], tabs: readonly SessionTab[]) {
+  const allowed = new Set(paths.slice(0, MAX_RESTORED_DOCUMENTS))
+  const links = new Map<string, string>()
+  const seen = new Set<string>()
+  for (const { filePath, linkedChat, chat, scratch } of tabs) {
+    if (!filePath || !allowed.has(filePath)) continue
+    if (seen.has(filePath)) {
+      links.delete(filePath)
+      continue
+    }
+    seen.add(filePath)
+    const id = linkedChat ?? chat
+    if (!scratch && id && /^kb-ask(?:-[0-9]{1,20})?$/.test(id)) links.set(filePath, id)
+  }
+  return Array.from(links)
+}
+
+export function readSessionChatLinks(
+  settings: Record<string, unknown>,
+  restored: ReadonlySet<string>,
+) {
+  const raw = settings[LAST_SESSION_CHATS_KEY]
+  if (!restoreLastSessionEnabled(settings) || !Array.isArray(raw)) return new Map<string, string>()
+  const tabs = raw
+    .slice(0, MAX_RESTORED_DOCUMENTS)
+    .flatMap((pair) =>
+      Array.isArray(pair) &&
+      pair.length === 2 &&
+      typeof pair[0] === 'string' &&
+      typeof pair[1] === 'string' &&
+      restored.has(pair[0])
+        ? [{ filePath: pair[0], linkedChat: pair[1] }]
+        : [],
+    )
+  return new Map(sessionChatLinks(readLastSessionDocuments(settings), tabs))
 }
 
 function isFile(path: string): boolean {
@@ -110,6 +154,7 @@ export function consumeLastSessionPlan(
         writes: [
           {
             [LAST_SESSION_DOCUMENTS_KEY]: undefined,
+            [LAST_SESSION_CHATS_KEY]: undefined,
             [LAST_SESSION_RESTORE_IN_FLIGHT_KEY]: undefined,
             [LAST_SESSION_RESTORE_FAILURES_KEY]: 0,
           },
@@ -127,6 +172,7 @@ export function consumeLastSessionPlan(
         writes: [
           {
             [LAST_SESSION_DOCUMENTS_KEY]: undefined,
+            [LAST_SESSION_CHATS_KEY]: undefined,
             [LAST_SESSION_RESTORE_IN_FLIGHT_KEY]: undefined,
             [LAST_SESSION_RESTORE_FAILURES_KEY]: 0,
           },
@@ -314,6 +360,7 @@ export interface SessionDocumentsPersisterOptions {
   /** the list to save now, or null when nothing may be saved (setting off,
    *  a restore still running, the window gone) */
   snapshot: () => readonly string[] | null
+  metadata?: (paths: readonly string[]) => unknown
   write: (paths: string[]) => void
   delayMs: number
   setTimer?: (fn: () => void, ms: number) => unknown
@@ -334,12 +381,13 @@ export function createSessionDocumentsPersister(
     if (timer !== null) clearTimer(timer)
     timer = null
   }
+  const signature = (paths: readonly string[]) => JSON.stringify([paths, options.metadata?.(paths)])
   const flush = () => {
     cancel()
     const paths = options.snapshot()
     if (!paths) return
     const unique = [...new Set(paths)]
-    const key = JSON.stringify(unique)
+    const key = signature(unique)
     if (key === last) return
     try {
       options.write(unique)
@@ -359,7 +407,7 @@ export function createSessionDocumentsPersister(
     flush,
     cancel,
     prime(paths) {
-      last = paths ? JSON.stringify([...new Set(paths)]) : null
+      last = paths ? signature([...new Set(paths)]) : null
     },
   }
 }

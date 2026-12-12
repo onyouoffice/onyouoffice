@@ -264,8 +264,9 @@ export interface HtmlAiDeps {
   restoreSnapshot(snapshot: DocSnapshot): void
   /** the user sent a request (the text as shown in the bubble); names an untitled document */
   onPrompt(text: string): void
-  /** fired when a run with at least one mutation finishes (auto-save hook) */
+  /** Keep changes pending for explicit review and save. */
   onRunDone(mutated: boolean): void
+  onWriting?(): void | (() => void)
   clearHighlights(): void
   /** [label](htmlnav://sid/N) citation clicked */
   navigateTo(sid: number): void
@@ -575,6 +576,7 @@ export function AiPanel({
   /** the scope quote of the last send, carried over by the header retry */
   const lastScopeRef = useRef<AiScopeQuoteData | undefined>(undefined)
   const runMutatedRef = useRef(false)
+  const releaseUnusedHold = useRef<void | (() => void)>(undefined)
   /** tool activity of the whole run, for transcript persistence */
   const runToolsRef = useRef<ToolActivity[]>([])
   /** tokens billed so far in the in-flight run (summed across turns) */
@@ -790,6 +792,8 @@ export function AiPanel({
       events: {
         onText: (text) => patchLast({ text }),
         onToolStart: (call) => {
+          if (['apply_ops', 'write_document', 'plan_page'].includes(call.name))
+            releaseUnusedHold.current = depsRef.current.onWriting?.()
           // Live "running" chip: replaced in place by onToolExecuted
           patchLast((last) => ({
             tools: [
@@ -801,6 +805,8 @@ export function AiPanel({
         onToolExecuted: ({ call, execution, snapshotBefore }) => {
           hostedRuns.current?.noteTool(execution)
           if (execution.mutated) runMutatedRef.current = true
+          else releaseUnusedHold.current?.()
+          releaseUnusedHold.current = undefined
           if (snapshotBefore !== undefined) {
             const label = runInstructionRef.current.slice(0, 40)
             const time = new Date().toLocaleTimeString([], {
@@ -1027,8 +1033,9 @@ export function AiPanel({
     runInstructionRef.current = instruction
     runDisplayRef.current = displayText ?? instruction
     lastScopeRef.current = scope
+    releaseUnusedHold.current = undefined
     runMutatedRef.current = false
-    depsRef.current.onPrompt(displayText ?? instruction)
+    if (!hostedRuns.current?.active) depsRef.current.onPrompt(displayText ?? instruction)
     runToolsRef.current = []
     runUsageRef.current = undefined
     setChat((prev) => [

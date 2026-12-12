@@ -1,3 +1,4 @@
+import { createDocsSkill } from '../src/renderer/ai/docs-skill'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/renderer/editor/extensions'
@@ -63,7 +64,10 @@ describe('create_document tool', () => {
       content: '<h1>Summary</h1><p>Body</p>',
     })
     expect(exec.output).toContain('Summary.docx')
-    expect(exec.mutated).toBe(false)
+    expect(exec.output).toContain('unsaved draft')
+    // A new tab is a side effect, even before its first manual save.
+    expect(exec.mutated).toBe(true)
+    expect(exec.sideEffect).toBe(true)
   })
 
   it('reports the written path for direct-write types', async () => {
@@ -141,4 +145,31 @@ describe('aiDocContentNodes (boot-time fill of the new docx tab)', () => {
   it('returns nothing for markup with no text at all', () => {
     expect(aiDocContentNodes('<p></p>')).toEqual([])
   })
+})
+
+it('keeps a delegated write in its assigned tab, including stale tool calls', async () => {
+  const editor = createEditor()
+  let assigned = true
+  const skill = createDocsSkill(
+    () => editor,
+    () => NUM_IDS,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    () => assigned,
+  )
+  expect(skill.tools?.some((tool) => tool.name === 'create_document')).toBe(false)
+  expect(skill.systemPrompt).toContain('already open')
+  expect(await skill.executeTool!({ id: 'new', name: 'create_document', input: {} })).toMatchObject(
+    { isError: true, mutated: false },
+  )
+  assigned = false
+  expect(skill.tools?.some((tool) => tool.name === 'create_document')).toBe(true)
+  expect(skill.systemPrompt).toContain('New standalone document')
 })

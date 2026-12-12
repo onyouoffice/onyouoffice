@@ -143,6 +143,15 @@ import { carryDocSeen } from './ai/tools'
 import { loadDesignDefault, type DesignDefault } from './design-default'
 import { marginsFitPage } from './components/MarginDialog'
 import { isDocDirty, resetCrossDocEditState } from './doc-dirty'
+import {
+  aiEditRevision,
+  autoSavePaused,
+  captureAiBody,
+  discardableBody,
+  manualSaveCompleted,
+  noteAiEdit,
+  resetAiEdits,
+} from './ai/save-guard'
 import { defaultParagraphStyleId } from './style-gallery'
 import { pruneUnreferencedNumbering } from './numbering-actions'
 import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
@@ -441,6 +450,45 @@ function resetEditorHistory(editor: Editor): void {
   if (!plugin) return
   editor.unregisterPlugin('history')
   editor.registerPlugin(history((plugin.spec as { config?: object }).config))
+}
+
+/** Rewind only a contiguous series of AI body changes in this live editor. */
+export function discardAiBody(ctx: FileActionContext): boolean {
+  const { editor, doc } = ctx
+  if (
+    !doc ||
+    !editor ||
+    editor.isDestroyed ||
+    !editor.isEditable ||
+    editor.view.composing ||
+    ctx.saveInFlightRef.current ||
+    isPhasedContentPending()
+  )
+    return false
+  // Flush any table/textbox edit before checking the checkpoint's identity.
+  window.dispatchEvent(new Event('ai-docs-commit-tables'))
+  const snapshot = discardableBody(editor.state.doc)
+  if (!snapshot) return false
+  const tr = editor.state.tr
+    .replaceWith(0, editor.state.doc.content.size, snapshot.before.content)
+    .setMeta(TRACK_IGNORE, true)
+    .setMeta(TABLE_TRAILING_SKIP, true)
+    .setMeta('addToHistory', false)
+  editor.view.dispatch(tr)
+  if (!editor.state.doc.eq(snapshot.before)) return false
+  // Redo must not put a rejected AI edit back into an autosavable document.
+  resetEditorHistory(editor)
+  ctx.dirtyRef.current = snapshot.dirty
+  const name = snapshot.name
+  if (name) {
+    ctx.setDoc((prev) =>
+      prev?.fileName === name.proposed ? { ...prev, fileName: name.original } : prev,
+    )
+  }
+  resetAiEdits()
+  window.desktop?.clearDocRecovery?.(doc.filePath)
+  if (isDocDirty(ctx)) void writeRecoveryCopy(ctx)
+  return true
 }
 
 /**
@@ -820,9 +868,10 @@ export async function loadFile(
     ctx.setRemovePersonalInfo(parsed.removePersonalInfo)
     ctx.setRemovePersonalInfoDirty(false)
     ctx.onWriteProtectionLoaded(parsed.writeProtection)
-    // Recovery content still only exists in the autosave copy. Keep it dirty
-    // until an explicit/automatic save lands it on the original path.
+    // A recovered copy can include unreviewed AI edits. Its provenance is
+    // unknown, so it needs a manual save before overwriting the original.
     ctx.dirtyRef.current = openedFileStartsDirty(result)
+    if (result.recovered) noteAiEdit()
     const missing = checkMissingFonts(collectDocTextFonts(parsed), fontSubstituteOf)
     // one status line per open: the Read Mode explanation outranks the rest
     if (tier === 'readOnly') {
@@ -1386,10 +1435,7 @@ async function buildDoc(
  * bytes to the main process, which stores them under userData. Best-effort —
  * a failure only means this tick's copy is skipped.
  *
- * A dirty document that never got a path can't have a recovery copy (the main
- * process only accepts allowlisted paths), so it is silently persisted into the
- * default folder first (same save-new path as the first manual save); every
- * later tick then covers it like any opened file.
+ * Untitled documents use a private per-renderer slot until explicitly saved.
  */
 export async function writeRecoveryCopy(ctx: FileActionContext): Promise<void> {
   const { doc, editor } = ctx
@@ -1399,16 +1445,24 @@ export async function writeRecoveryCopy(ctx: FileActionContext): Promise<void> {
   // next tick covers it.
   if (isPhasedContentPending()) return
   if (!doc.filePath) {
-    if (isBlankDocument(editor)) return
+    if (doc.encrypted || pathlessDocSavedPath || isBlankDocument(editor)) return
     if (editor.view.composing) return
     const active = document.activeElement as HTMLElement | null
     if (active?.closest('td[contenteditable], .doc-textbox')) return
-    await save(ctx, false, true)
-    return
   }
   try {
+    const generation = docGeneration
+    const revision = aiEditRevision()
     const bytes = await buildDocBytes(ctx)
-    if (!bytes) return
+    if (
+      !bytes ||
+      revision !== aiEditRevision() ||
+      generation !== docGeneration ||
+      ctx.saveInFlightRef.current ||
+      !isDocDirty(ctx) ||
+      (!doc.filePath && pathlessDocSavedPath)
+    )
+      return
     const buffer = bytes.buffer.slice(
       bytes.byteOffset,
       bytes.byteOffset + bytes.byteLength,
@@ -1525,9 +1579,7 @@ const runSerializedSave = createSaveSerializer()
 
 /**
  * Drop unsaved password intents left by a replaced document — queued behind any
- * in-flight save: writeRecoveryCopy silently save-new's a dirty pathless
- * draft, and that save must still consume the draft's desired password (the
- * draft stays protected on disk) before the swap-triggered clear lands.
+ * in-flight save so a draft's desired password is consumed before cleanup.
  */
 function discardStalePasswordIntents(): void {
   // Start the IPC now, before the replacement document can record a password.
@@ -1583,6 +1635,7 @@ async function contextAfterReload(ctx: FileActionContext): Promise<FileActionCon
 
 export function noteDocumentSwapped(): void {
   pathlessDocSavedPath = null
+  resetAiEdits()
   docGeneration++
 }
 
@@ -1623,6 +1676,8 @@ export function save(
   // saveOnce resolves a stale pathless snapshot via pathlessDocSavedPath, so
   // the retry can no longer create a duplicate file.
   const generation = docGeneration
+  const revision = aiEditRevision()
+  if (auto && autoSavePaused()) return Promise.resolve(false)
   const exportRequest: SaveAsExportRequest = {}
   // an explicit MCP target or a transform must always write, never reuse an earlier pass
   const nothingLeft = (from: FileActionContext) =>
@@ -1630,7 +1685,7 @@ export function save(
   return runSerializedSave(
     async () => {
       const settled = await contextAfterReload(ctx)
-      if (!settled || docGeneration !== generation) return false
+      if (!settled || docGeneration !== generation || revision !== aiEditRevision()) return false
       // An earlier pass reloaded the document after this one was asked for:
       // what is left to write is judged on the context that reload produced,
       // which the queue's own check (on the captured one) could not see yet.
@@ -1711,9 +1766,7 @@ export function aiDocContentNodes(html: string): PmNode[] {
 /**
  * Boot-time half of the AI create_document tool: fill the fresh blank
  * document with the queued content (same restricted-HTML pipeline as
- * insert_content), then silently save it under the tool-provided title.
- * The save runs even when nothing could be parsed — the tool already
- * reported the document as created, so an unsaved untitled tab would lie.
+ * insert_content). Preserve the proposed name for the reader's first save.
  */
 export async function applyAiDocContent(
   ctx: FileActionContext,
@@ -1723,11 +1776,14 @@ export async function applyAiDocContent(
   if (!editor || !doc) return
   const nodes = aiDocContentNodes(content.html)
   if (nodes.length > 0) {
+    const snapshot = captureAiBody(editor)
     replaceBlockRange(editor, 0, editor.state.doc.childCount - 1, nodes)
-    // the document is born with this content: undo must not reach back to empty
+    const name = { original: doc.fileName, proposed: content.title + '.docx' }
+    noteAiEdit({ ...snapshot, after: editor.state.doc, name })
     resetEditorHistory(editor)
+    ctx.dirtyRef.current = true
+    ctx.setDoc((prev) => (prev ? { ...prev, fileName: name.proposed } : prev))
   }
-  await save(ctx, false, true, `${content.title}.docx`)
 }
 
 async function saveOnce(
@@ -1749,9 +1805,17 @@ async function saveOnce(
   try {
     // a mid-stream save would serialize (and write) a truncated document
     const generation = docGeneration
+    const revision = aiEditRevision()
     await waitForFullContent()
     // the wait ended because another document replaced this one: nothing to write
-    if (docGeneration !== generation) return false
+    if (
+      docGeneration !== generation ||
+      revision !== aiEditRevision() ||
+      (auto && autoSavePaused())
+    ) {
+      ctx.saveIncompleteRef.current = leftIncomplete
+      return false
+    }
     // flush pending in-place table cell / textbox edits into the PM doc first
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     // identity snapshot: detects edits that arrive while the save is in flight
@@ -1760,6 +1824,15 @@ async function saveOnce(
     const fresh = await buildDoc(ctx)
     const built = fresh?.bytes ?? null
     const bytes = built && transform ? await transform(built) : built
+    // A tool can start during serialization, including a queued blur save.
+    if (
+      docGeneration !== generation ||
+      revision !== aiEditRevision() ||
+      (auto && autoSavePaused())
+    ) {
+      ctx.saveIncompleteRef.current = leftIncomplete
+      return false
+    }
     // a transform that called the save off leaves what an earlier pass left behind
     if (built && !bytes) ctx.saveIncompleteRef.current = leftIncomplete
     if (!bytes) return false
@@ -1869,6 +1942,7 @@ async function saveOnce(
     const reparsed = await parseDocxOffThread(fullBytes ?? bytes)
     if (
       editor.state.doc !== docSnapshot ||
+      revision !== aiEditRevision() ||
       passwordIntentPending ||
       ctx.fontSettingsVersionRef?.current !== fontSettingsVersion
     ) {
@@ -2034,6 +2108,7 @@ async function saveOnce(
     ctx.setRemovePersonalInfo(reparsed.removePersonalInfo)
     ctx.setRemovePersonalInfoDirty(false)
     ctx.dirtyRef.current = false
+    if (!auto) manualSaveCompleted(revision)
     ctx.setStatus(savedStatus)
     if (!auto && !saveWarning) showToast(savedStatus)
     return true

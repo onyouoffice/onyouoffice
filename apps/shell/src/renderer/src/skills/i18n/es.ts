@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const es = {
+  slashTitle: 'Habilidades',
+  slashEmpty: 'Ninguna habilidad coincide',
+  slashHint: '↑↓ para elegir · Tab para insertar · Esc para cerrar',
+  catAll: 'Todas',
+  catOpenSource: 'Código abierto',
+  catBuiltIn: 'Integradas',
+  catPersonal: 'Personales',
+  libTitle: 'Biblioteca de habilidades',
+  libDesc:
+    'Escribe / en el chat para ejecutar una habilidad. Las de código abierto siguen el enfoque de proyectos con licencias permisivas; las personales son tuyas.',
+  libEmpty: 'Aún no hay habilidades.',
+  toggle: 'Usar {name}',
+  create: 'Nueva habilidad',
+  edit: 'Editar',
+  remove: 'Eliminar',
+  removeConfirm: '¿Eliminar la habilidad «{name}»? No se puede deshacer.',
+  importBtn: 'Importar…',
+  exportBtn: 'Exportar…',
+  fieldName: 'Nombre',
+  fieldCommand: 'Comando',
+  fieldDescription: 'Descripción',
+  fieldPrompt: 'Instrucciones',
+  fieldPromptHint: '{{input}} se sustituye por lo que escribes después del comando.',
+  save: 'Guardar',
+  cancel: 'Cancelar',
+  failed: 'No se pudo completar: {reason}',
+  importDone: '{n} habilidad(es) importada(s).',
+  errCommand: 'Un comando usa minúsculas, dígitos y -.',
+  errCommandTaken: '/{cmd} ya lo usa otra habilidad.',
+} satisfies Record<keyof typeof zh, string>

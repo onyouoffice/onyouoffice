@@ -4,14 +4,10 @@ export const tr = {
   title: 'Ajan',
   toggle: 'Ajan paneli',
   close: 'Ajan panelini kapat',
-  agentClaude: 'Claude ajanı',
   agentCodex: 'Codex ajanı',
-  agentLabel: 'Ajan',
   chooseFolder: 'Klasör seç…',
   changeFolder: 'Klasörü değiştir',
   noFolder: 'Ajanın çalışacağı klasörü seçin.',
-  intro:
-    '{agent} bu bilgisayarda kendi oturum açma bilgilerinizle çalışır ve bu klasörde iş yapar. Komut çalıştırmadan veya dosyaları değiştirmeden önce sorar.',
   introCodex:
     '{agent} bu bilgisayarda kendi oturum açma bilgilerinizle çalışır ve bu klasörde iş yapar. Bu klasördeki dosyaları değiştirebilir; salt okunur olmayan komutları çalıştırmadan önce sorar.',
   placeholder: 'Ajandan bu klasördeki dosyalar üzerinde çalışmasını isteyin',

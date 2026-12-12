@@ -23,4 +23,14 @@ export const zh = {
   /** a remembered document of the conversation is gone; {name} is its file name */
   docsKept: '已对文档做的更改会保留。',
   missingDocument: '找不到此对话的文档：{name}',
+  /** the work-steps line above an answer, its copy button, the jump button, the queued follow-up */
+  phaseThinking: '思考中',
+  phaseTool: '正在使用工具',
+  phaseResponding: '正在写回答',
+  workedSteps: '已完成 · {n} 步',
+  workedStep: '已完成 · 1 步',
+  copyReply: '复制',
+  copied: '已复制',
+  jumpToBottom: '跳到最新',
+  queuedNext: '下一条',
 }

@@ -6,16 +6,11 @@ export const zh = {
   title: '智能体',
   toggle: '智能体面板',
   close: '关闭智能体面板',
-  agentClaude: 'Claude 智能体',
   agentCodex: 'Codex 智能体',
-  agentLabel: '智能体',
   chooseFolder: '选择文件夹…',
   changeFolder: '更换文件夹',
   noFolder: '请选择智能体工作的文件夹。',
-  /** Claude agent: permission mode asks before edits and commands */
-  intro:
-    '{agent}在这台电脑上用你自己的登录运行，并在此文件夹中工作。运行命令或修改文件前会先询问你。',
-  /** Codex agent: workspace-write sandbox edits the folder without asking */
+  /** workspace-write sandbox: edits the folder without asking */
   introCodex:
     '{agent}在这台电脑上用你自己的登录运行，并在此文件夹中工作。它可以直接修改此文件夹中的文件，运行非只读命令前会先询问你。',
   placeholder: '告诉智能体要对这个文件夹里的文件做什么',

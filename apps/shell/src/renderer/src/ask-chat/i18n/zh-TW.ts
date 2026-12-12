@@ -16,4 +16,13 @@ export const zhTW = {
   otherDocuments: "This chat's other documents:",
   docsKept: '已對文件做的變更會保留。',
   missingDocument: "Can't find this chat's document: {name}",
+  phaseThinking: '思考中',
+  phaseTool: '正在使用工具',
+  phaseResponding: '正在撰寫回答',
+  workedSteps: '已完成 · {n} 步',
+  workedStep: '已完成 · 1 步',
+  copyReply: '複製',
+  copied: '已複製',
+  jumpToBottom: '跳到最新',
+  queuedNext: '下一則',
 } satisfies Record<keyof typeof zh, string>

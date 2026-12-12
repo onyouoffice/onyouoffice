@@ -566,16 +566,36 @@ const api: SlidesApi = {
       }
     })
   },
-  save: () => ipcRenderer.invoke('slides:save'),
+  save: (automatic = false) => ipcRenderer.invoke('slides:save', automatic),
   saveAs: (defaultName: string) => ipcRenderer.invoke('slides:save-as', defaultName),
-  onCloseSaveRequest: (handler: () => void) => {
-    const listener = () => handler()
+  onCloseSaveRequest: (handler: (automatic: boolean) => void) => {
+    const listener = (_e: Electron.IpcRendererEvent, automatic: boolean) =>
+      handler(automatic === true)
     ipcRenderer.on('slides:close-save-request', listener)
     return () => ipcRenderer.removeListener('slides:close-save-request', listener)
   },
-  onHistoryChanged: (handler: (state: { canUndo: boolean; canRedo: boolean }) => void) => {
-    const listener = (_e: IpcRendererEvent, state: { canUndo: boolean; canRedo: boolean }) =>
-      handler(state)
+  onDiscardAiRequest: (handler) => {
+    const listener = async (_event: IpcRendererEvent, id: number) => {
+      if (!Number.isSafeInteger(id)) return
+      let ok = false
+      try {
+        ok = (await handler()) === true
+      } catch {
+        // A stale edit or failed recovery cleanup must leave the review open.
+      }
+      ipcRenderer.send('review:discard-ai-result', id, ok)
+    }
+    ipcRenderer.on('review:discard-ai', listener)
+    return () => ipcRenderer.removeListener('review:discard-ai', listener)
+  },
+  discardAi: () => ipcRenderer.invoke('slides:discard-ai'),
+  onHistoryChanged: (
+    handler: (state: { canUndo: boolean; canRedo: boolean; pendingReview?: boolean }) => void,
+  ) => {
+    const listener = (
+      _e: IpcRendererEvent,
+      state: { canUndo: boolean; canRedo: boolean; pendingReview?: boolean },
+    ) => handler(state)
     ipcRenderer.on('slides:history-changed', listener)
     return () => ipcRenderer.removeListener('slides:history-changed', listener)
   },

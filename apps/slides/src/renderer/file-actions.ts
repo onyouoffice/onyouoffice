@@ -56,6 +56,8 @@ export function adoptSavedSlides(ctx: ActionCtx, next: RenderSlide[]): void {
  */
 let saveTail: Promise<unknown> | null = null
 
+export const saveInProgress = (): boolean => saveTail !== null
+
 /**
  * Runs `pass` after the in-flight save (if any) finishes, and becomes the
  * tail subsequent saves wait on. A pass that throws still releases the
@@ -92,7 +94,8 @@ export async function save(getCtx: () => ActionCtx, quiet = false): Promise<bool
     // No name is proposed here: a save never waits on a model round-trip. An
     // untitled deck keeps the app's own name, the localized "Untitled
     // presentation" the main process produces in `pickDraftPath`.
-    const r = await window.slidesApi.save()
+    const r = await window.slidesApi.save(quiet)
+    if (r.deferred) return false
     if (r.ok) {
       if (r.slides) adoptSavedSlides(ctx, r.slides)
       if (r.path) ctx.setPath(r.path)

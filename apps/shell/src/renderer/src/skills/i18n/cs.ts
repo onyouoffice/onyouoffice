@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const cs = {
+  slashTitle: 'Dovednosti',
+  slashEmpty: 'Žádné odpovídající dovednosti',
+  slashHint: '↑↓ vybrat · Tab vložit · Esc zavřít',
+  catAll: 'Vše',
+  catOpenSource: 'Open source',
+  catBuiltIn: 'Vestavěné',
+  catPersonal: 'Osobní',
+  libTitle: 'Knihovna dovedností',
+  libDesc:
+    'Napište / v chatu a spusťte dovednost. Open source dovednosti vycházejí z postupů projektů s volnou licencí; osobní dovednosti jsou vaše vlastní.',
+  libEmpty: 'Zatím žádné dovednosti.',
+  toggle: 'Používat {name}',
+  create: 'Nová dovednost',
+  edit: 'Upravit',
+  remove: 'Smazat',
+  removeConfirm: 'Smazat dovednost „{name}“? Tuto akci nelze vrátit.',
+  importBtn: 'Importovat…',
+  exportBtn: 'Exportovat…',
+  fieldName: 'Název',
+  fieldCommand: 'Příkaz',
+  fieldDescription: 'Popis',
+  fieldPrompt: 'Pokyny',
+  fieldPromptHint: '{{input}} se nahradí textem, který napíšete za příkaz.',
+  save: 'Uložit',
+  cancel: 'Zrušit',
+  failed: 'Nelze dokončit: {reason}',
+  importDone: 'Importováno dovedností: {n}.',
+  errCommand: 'Příkaz může obsahovat malá písmena, číslice a -.',
+  errCommandTaken: '/{cmd} už používá jiná dovednost.',
+} satisfies Record<keyof typeof zh, string>

@@ -4,14 +4,10 @@ export const ko = {
   title: '에이전트',
   toggle: '에이전트 패널',
   close: '에이전트 패널 닫기',
-  agentClaude: 'Claude 에이전트',
   agentCodex: 'Codex 에이전트',
-  agentLabel: '에이전트',
   chooseFolder: '폴더 선택…',
   changeFolder: '폴더 바꾸기',
   noFolder: '에이전트가 작업할 폴더를 선택하세요.',
-  intro:
-    '{agent}는 이 컴퓨터에서 내 로그인으로 실행되고 이 폴더에서 작업합니다. 명령을 실행하거나 파일을 바꾸기 전에 먼저 묻습니다.',
   introCodex:
     '{agent}는 이 컴퓨터에서 내 로그인으로 실행되고 이 폴더에서 작업합니다. 이 폴더의 파일은 바로 바꿀 수 있고, 읽기 전용이 아닌 명령은 실행하기 전에 먼저 묻습니다.',
   placeholder: '이 폴더의 파일로 할 일을 에이전트에게 요청하세요',

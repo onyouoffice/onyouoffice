@@ -8,15 +8,15 @@ describe('Settings › AI Model provider groups', () => {
     const catalog = [
       'onyou',
       'codex',
-      'claude-plan',
       'anthropic',
+      'antigravity',
       'openai',
       'openrouter',
       'requesty',
       'custom',
     ].map((id) => ({ id }))
     const groups = groupProviders(catalog)
-    expect(ids(groups.plan)).toEqual(['codex', 'claude-plan', 'onyou'])
+    expect(ids(groups.plan)).toEqual(['codex', 'antigravity', 'onyou'])
     expect(groups.free.local).toBe(true)
     expect(groups.free.openrouter?.id).toBe('openrouter')
     // the rest keep their catalog order; Custom stays for self-hosted endpoints

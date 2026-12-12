@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { packagedResourcesDir, repoRoot } from './resources'
+import { npmPackageDir, packagedResourcesDir, repoRoot } from './resources'
 import { CliError, EXIT } from './result'
 
 let installed = false
@@ -70,7 +70,7 @@ async function loadJsdom(): Promise<typeof import('jsdom')> {
   const candidates: string[] = []
   const packaged = packagedResourcesDir()
   if (packaged) candidates.push(join(packaged, 'cli', 'node_modules', 'jsdom', 'package.json'))
-  const root = repoRoot()
+  const root = npmPackageDir() ?? repoRoot()
   if (root) candidates.push(join(root, 'package.json'))
   for (const from of candidates) {
     try {

@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const th = {
+  slashTitle: 'ทักษะ',
+  slashEmpty: 'ไม่มีทักษะที่ตรงกัน',
+  slashHint: '↑↓ เลือก · Tab แทรก · Esc ปิด',
+  catAll: 'ทั้งหมด',
+  catOpenSource: 'โอเพนซอร์ส',
+  catBuiltIn: 'ในตัว',
+  catPersonal: 'ส่วนตัว',
+  libTitle: 'คลังทักษะ',
+  libDesc:
+    'พิมพ์ / ในแชตเพื่อเรียกใช้ทักษะ ทักษะโอเพนซอร์สใช้แนวทางของโปรเจกต์ที่มีสัญญาอนุญาตแบบผ่อนปรน ส่วนทักษะส่วนตัวเป็นของคุณเอง',
+  libEmpty: 'ยังไม่มีทักษะ',
+  toggle: 'ใช้ {name}',
+  create: 'ทักษะใหม่',
+  edit: 'แก้ไข',
+  remove: 'ลบ',
+  removeConfirm: 'ลบทักษะ "{name}" หรือไม่? ไม่สามารถย้อนกลับได้',
+  importBtn: 'นำเข้า…',
+  exportBtn: 'ส่งออก…',
+  fieldName: 'ชื่อ',
+  fieldCommand: 'คำสั่ง',
+  fieldDescription: 'คำอธิบาย',
+  fieldPrompt: 'คำแนะนำ',
+  fieldPromptHint: '{{input}} จะถูกแทนที่ด้วยข้อความที่คุณพิมพ์หลังคำสั่ง',
+  save: 'บันทึก',
+  cancel: 'ยกเลิก',
+  failed: 'ทำไม่สำเร็จ: {reason}',
+  importDone: 'นำเข้าทักษะแล้ว {n} รายการ',
+  errCommand: 'คำสั่งใช้ได้เฉพาะตัวพิมพ์เล็ก ตัวเลข และ -',
+  errCommandTaken: '/{cmd} ถูกใช้โดยทักษะอื่นแล้ว',
+} satisfies Record<keyof typeof zh, string>

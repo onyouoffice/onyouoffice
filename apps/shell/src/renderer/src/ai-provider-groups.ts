@@ -5,10 +5,11 @@
 export const LOCAL_PROVIDER_OPTION = '__local'
 
 /**
- * Sign-in providers that need no key, in list order: the two plans, then
- * Onyou AI credits and Genspark (each listed only when its build flag is on).
+ * Sign-in providers that need no key, in list order: the ChatGPT plan, the
+ * Google AI plan, then Onyou AI credits and Genspark (each listed only when
+ * its build flag is on).
  */
-const PLAN_IDS = ['codex', 'claude-plan', 'onyou', 'genspark']
+const PLAN_IDS = ['codex', 'antigravity', 'onyou', 'genspark']
 
 export interface ProviderGroups<T extends { id: string }> {
   plan: T[]

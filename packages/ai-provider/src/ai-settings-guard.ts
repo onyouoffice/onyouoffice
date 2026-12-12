@@ -234,6 +234,10 @@ export function sanitizeAiSettings(input: unknown): AiSettings | null {
     providers,
   }
   if (typeof raw.gskToolsEnabled === 'boolean') settings.gskToolsEnabled = raw.gskToolsEnabled
+  // the pending provider choice survives every save until the user picks one
+  if (typeof raw.retiredProvider === 'string' && raw.retiredProvider) {
+    settings.retiredProvider = raw.retiredProvider.slice(0, 64)
+  }
   const customEndpoints = sanitizeCustomEndpoints(raw.customEndpoints)
   if (customEndpoints.length > 0) {
     settings.customEndpoints = customEndpoints
@@ -262,6 +266,7 @@ export function sanitizeAiSettings(input: unknown): AiSettings | null {
 /** Top-level keys sanitizeAiSettings models; the payload decides these, absence included. */
 const MODELED_SETTINGS_KEYS = new Set([
   'provider',
+  'retiredProvider',
   'providers',
   'gskToolsEnabled',
   'customEndpoints',

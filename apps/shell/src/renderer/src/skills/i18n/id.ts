@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const id = {
+  slashTitle: 'Keterampilan',
+  slashEmpty: 'Tidak ada keterampilan yang cocok',
+  slashHint: '↑↓ pilih · Tab sisipkan · Esc tutup',
+  catAll: 'Semua',
+  catOpenSource: 'Sumber terbuka',
+  catBuiltIn: 'Bawaan',
+  catPersonal: 'Pribadi',
+  libTitle: 'Pustaka keterampilan',
+  libDesc:
+    'Ketik / di obrolan untuk menjalankan keterampilan. Keterampilan sumber terbuka mengikuti pendekatan proyek berlisensi permisif; keterampilan pribadi adalah milik Anda.',
+  libEmpty: 'Belum ada keterampilan.',
+  toggle: 'Gunakan {name}',
+  create: 'Keterampilan baru',
+  edit: 'Edit',
+  remove: 'Hapus',
+  removeConfirm: 'Hapus keterampilan "{name}"? Tindakan ini tidak dapat dibatalkan.',
+  importBtn: 'Impor…',
+  exportBtn: 'Ekspor…',
+  fieldName: 'Nama',
+  fieldCommand: 'Perintah',
+  fieldDescription: 'Deskripsi',
+  fieldPrompt: 'Instruksi',
+  fieldPromptHint: '{{input}} diganti dengan teks yang Anda ketik setelah perintah.',
+  save: 'Simpan',
+  cancel: 'Batal',
+  failed: 'Tidak dapat diselesaikan: {reason}',
+  importDone: '{n} keterampilan diimpor.',
+  errCommand: 'Perintah memakai huruf kecil, angka, dan -.',
+  errCommandTaken: '/{cmd} sudah dipakai keterampilan lain.',
+} satisfies Record<keyof typeof zh, string>

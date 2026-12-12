@@ -52,7 +52,6 @@ export default defineConfig({
       '@genoffice/ai-provider/codex-app-server': local(
         '../../packages/ai-provider/src/codex-app-server.ts',
       ),
-      '@genoffice/ai-provider/claude-plan': local('../../packages/ai-provider/src/claude-plan.ts'),
       '@genoffice/ai-provider/local-models': local(
         '../../packages/ai-provider/src/local-models.ts',
       ),

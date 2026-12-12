@@ -13,7 +13,7 @@
 
 Vymyslete to. Vaši agenti to udělají.
 
-![Verze 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Verze 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Licence AGPL-3.0 nebo komerční](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platformy macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem
 
 **Jeden chat pro všechny dokumenty.** Chat je na domovské obrazovce a otevírá se vedle toho, na čem právě pracujete (**Show the chat** na liště karet). Čte otevřené dokumenty, upravuje je přímo na místě a vytváří nové. Se zapnutým **Track changes** přicházejí úpravy v Docs jako revize ve stylu Wordu; Sheets dostává živé vzorce, ne vložená čísla; snímky zůstávají plně upravitelné.
 
-**Použijte agenty, které už máte.** Připojte Claude Code nebo Codex, které už máte v počítači, a pracujte se svým předplatným Claude nebo ChatGPT, nebo použijte vlastní klíč pro Claude, OpenAI, Gemini a mnoho dalších, včetně místních serverů modelů. Funguje to i obráceně: příkazový řádek `onyouoffice` a server MCP umožňují Claude Code, Codexu, Cursoru a dalším agentům vytvářet a upravovat skutečné soubory Office ve vašem počítači.
+**Použijte agenty, které už máte.** Claude Code, Codex, Cursor a další agenti se připojují přes příkazový řádek `onyouoffice` a server MCP a vytvářejí a upravují skutečné soubory Office ve vašem počítači. V aplikaci chat běží na modelech Claude s vlastním klíčem Anthropic API nebo přes Onyou AI (již brzy), na Codexu, který už máte v počítači, s vaším předplatným ChatGPT, nebo s vlastním klíčem pro OpenAI, Gemini a mnoho dalších, včetně místních serverů modelů.
 
 **Skutečné soubory Office, především lokálně.** Soubory se otevírají, upravují, ukládají a převádějí ve vašem počítači, bez účtu. Ukládání zachovává původní bajty: přepíše se jen to, co jste změnili, takže dokumenty dál fungují ve Wordu, Excelu a PowerPointu.
 
@@ -159,7 +159,7 @@ Onyou Office nemá žádný účet ani analytiku používání. Data opouštěj�
 
 **Mohu ho používat bez AI?** Ano. Všechny editory fungují bez poskytovatele AI a zprávy z chatu jdou jen k poskytovateli, kterého nastavíte.
 
-**Kteří poskytovatelé AI fungují?** Claude Code s předplatným Claude, Codex s předplatným ChatGPT, místní modely přes Ollama nebo LM Studio, nebo váš vlastní klíč pro Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter a další, plus jakýkoli endpoint kompatibilní s OpenAI.
+**Kteří poskytovatelé AI fungují?** V aplikaci: modely Claude s vlastním klíčem Anthropic API nebo přes Onyou AI (již brzy), Codex s předplatným ChatGPT, místní modely přes Ollama nebo LM Studio, nebo váš vlastní klíč pro OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter a další, plus jakýkoli endpoint kompatibilní s OpenAI. Claude Code se připojuje opačným směrem, přes MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Budou moje soubory dál fungovat v Microsoft Office?** Ano. Uložení přepíše jen to, co jste změnili; všechny ostatní části souboru se zkopírují bajt po bajtu.
 

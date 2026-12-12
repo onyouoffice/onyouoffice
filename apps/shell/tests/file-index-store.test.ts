@@ -19,6 +19,20 @@ afterEach(() => {
 const meta = (path: string) => ({ path, mtimeMs: 1, sizeBytes: 10 })
 
 describe('FileIndexStore', () => {
+  it('ranks inside the selected corpus even beyond the first 200 global hits', () => {
+    for (let i = 0; i < 205; i++) {
+      store.upsert(meta(`/other/budget-${i}.md`), 'budget travel', 'ok')
+    }
+    const path = '/project/예산.md'
+    store.upsert(meta(path), 'budget', 'ok')
+    const allowedPaths = new Set([path])
+    expect(store.search('budget', { limit: 1, allowedPaths }).hits.map((h) => h.path)).toEqual([
+      path,
+    ])
+    expect(store.search('budget travel', { allowedPaths }).hits.map((h) => h.path)).toEqual([path])
+    expect(store.search('budget', { allowedPaths: new Set() }).total).toBe(0)
+  })
+
   it('finds CJK content inside a longer run and ranks name hits first', () => {
     store.upsert(
       meta('/docs/plan.docx'),

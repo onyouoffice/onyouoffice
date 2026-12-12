@@ -22,6 +22,7 @@ import type {
 import { t } from '../i18n/locale'
 import { formatRangeAggregate, type RangeAggregate } from './aggregate'
 import { guideCatalogSummary, loadGuides } from './guides'
+import { operationFieldList } from './operation-fields'
 import { modelCellValueAt, NO_REDACTIONS, type RedactionIndex } from './redact'
 import { redactGuardForOps } from './redact-guard'
 
@@ -244,6 +245,8 @@ export interface SheetsSkillDeps {
   proposeOperations(
     operations: readonly WorkbookOperation[],
     summary: string,
+    /** the run's stop: an apply still waiting to start is dropped once it fires */
+    signal?: AbortSignal,
   ): { ok: true; plan: ChangePlan; applied?: Promise<ApplyOutcome> } | { ok: false; error: string }
   /**
    * The cells the reader withheld from the model, resolved per call so the
@@ -255,6 +258,12 @@ export interface SheetsSkillDeps {
    * worksheet; docx/pdf/md from content) into the default save folder and
    * open it in a new tab (ai/create-document.ts). */
   createDocument?(request: CreateDocumentToolRequest): Promise<CreateDocumentToolOutcome>
+  /**
+   * Something may take effect from here on (an apply started, a file is
+   * being written). Called before it is awaited, so a run stopped meanwhile
+   * still counts it (a hand-back is refused after one).
+   */
+  noteSideEffect?(): void
 }
 
 const MAX_READ_ADDRESSES = 100
@@ -499,19 +508,11 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'propose_operations',
     description:
-      'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). Basic operations: ' +
-      '{op:"set_cell",sheetId,address,value} | {op:"set_formula",sheetId,address,formula(starts with =)} | ' +
-      '{op:"clear_cell",sheetId,address} | {op:"rename_sheet",sheetId,name}. ' +
-      'Field definitions for the remaining operations live in the guides — load_guide before using them: ' +
-      'writing(set_range/fill_range/copy_range/move_range/convert_to_values/clear_range/find_replace) | formatting(format_range) | ' +
-      'layout(sort_range/merge_cells/unmerge_cells/set_row_height/set_col_width/set_rows_hidden/set_cols_hidden/set_freeze/set_page_setup) | ' +
-      'structure(insert_rows/delete_rows/insert_cols/delete_cols/add_sheet/delete_sheet/' +
-      'duplicate_sheet/set_sheet_hidden/move_sheet/protect_sheet) | ' +
-      'charts(add_chart/edit_chart/delete_visual/add_sparkline/add_shape/edit_shape/add_image) | ' +
-      'pivot(add_pivot/refresh_pivot) | ' +
-      'table(add_table/add_table_row/add_table_column/delete_table_row/delete_table_column/delete_table) | ' +
-      'data(set_hyperlink/set_filter/clear_filter/set_filter_criteria/add_conditional_format/' +
-      'clear_conditional_formats/set_data_validation/set_note/add_defined_name/delete_defined_name). ' +
+      'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). ' +
+      'Each operation is {op:"<name>", ...fields}. The exact field names of every operation follow (? = optional, a|b = one of); ' +
+      'use these names only, never synonyms (set_col_width takes column/count/widthPx, not startCol/endCol/width). ' +
+      'Formulas start with =. Fields that hold objects (format, rule, validation, chart and pivot options) and the conventions are defined in the guide each group is named after (basic needs none) — load_guide it first. ' +
+      `${operationFieldList()}. ` +
       'Limits: structural operations (row/column insert-delete, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fill_range / copy_range / move_range / convert_to_values / clear_range / find_replace / sort_range / format_range, which handle up to 200,000 cells in one op ' +
       '(use fill_range to fill a formula or pattern down a whole column instead of huge set_range batches, ' +
@@ -570,8 +571,10 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
 export interface ToolExecution {
   output: string
   isError?: boolean
-  /** true when propose_operations auto-applied a batch of changes */
+  /** true when propose_operations auto-applied a batch of changes, even in part */
   mutated: boolean
+  /** true when the tool wrote something outside the workbook (create_document) */
+  sideEffect?: boolean
   summary: string
 }
 
@@ -834,6 +837,8 @@ function formatPlanSummary(plan: ChangePlan): string {
 export function executeWorkbookTool(
   call: AgentToolCall,
   deps: SheetsSkillDeps,
+  /** the run's stop, from the loop: nothing new takes effect once it fired */
+  signal?: AbortSignal,
 ): ToolExecution | Promise<ToolExecution> {
   switch (call.name) {
     case 'get_workbook_context':
@@ -1360,13 +1365,17 @@ export function executeWorkbookTool(
           `Rejected — none of the ${operations.length} operation(s) were applied (a batch is all-or-nothing): ${refusal.reason}`,
         )
       }
-      const outcome = deps.proposeOperations(operations, summaryInput.trim())
+      if (signal?.aborted) {
+        return fail(t('aiToolPropose'), 'The run was stopped; none of the operations were applied.')
+      }
+      const outcome = deps.proposeOperations(operations, summaryInput.trim(), signal)
       if (!outcome.ok) {
         return fail(
           t('aiToolPropose'),
           `Rejected — none of the ${operations.length} operation(s) were applied (a batch is all-or-nothing): ${outcome.error}`,
         )
       }
+      deps.noteSideEffect?.()
       const summary = summaryInput.trim()
       const finish = (
         appliedNotices: readonly string[] = [],
@@ -1449,7 +1458,7 @@ export function executeWorkbookTool(
       return outcome.applied.then((applied) => {
         if (applied.ok) return finish(applied.notices)
         const reason = applied.reason ?? 'unknown reason'
-        return fail(
+        const failed = fail(
           t('aiToolPropose'),
           applied.partiallyApplied
             ? `Apply failed MID-BATCH — operations before the failing one were already committed: ${reason}. ` +
@@ -1460,6 +1469,8 @@ export function executeWorkbookTool(
             : `Apply failed — the workbook is UNCHANGED: ${reason}. ` +
                 'Do not tell the user the changes were made; adjust the operations and retry, or explain the failure.',
         )
+        // the operations before the failing one are in the workbook
+        return applied.partiallyApplied ? { ...failed, mutated: true } : failed
       })
     }
 
@@ -1489,6 +1500,8 @@ export function executeWorkbookTool(
         }
         const parsedSheet = parseReadSheetId(call.input, deps.getActiveSheetInfo(), summary)
         if ('fail' in parsedSheet) return parsedSheet.fail
+        if (signal?.aborted) return fail(summary, 'The run was stopped; no file was created.')
+        deps.noteSideEffect?.()
         return create({
           type: typeRaw,
           sheetId: parsedSheet.sheetId,
@@ -1503,6 +1516,7 @@ export function executeWorkbookTool(
               `Created ${outcome.name}${outcome.path ? ` at ${outcome.path}` : ''} from sheet ` +
               `"${outcome.sheetName ?? ''}" and opened it in a new tab. The current workbook is unchanged.${note}`,
             mutated: false,
+            sideEffect: true,
             summary: t('aiToolCreatedDocument', { name: outcome.name }),
           }
         })
@@ -1514,6 +1528,8 @@ export function executeWorkbookTool(
         const echo = contentEchoError(content)
         if (echo) return fail(summary, echo)
       }
+      if (signal?.aborted) return fail(summary, 'The run was stopped; no file was created.')
+      deps.noteSideEffect?.()
       return create({ type: typeRaw, title, content }).then((outcome) => {
         if (!outcome.ok) return fail(summary, outcome.error)
         return {
@@ -1521,6 +1537,7 @@ export function executeWorkbookTool(
             ? `Created the new document at ${outcome.path} and opened it in a new tab.`
             : `Created the new document "${outcome.name}" in a new tab; it saves itself into the default folder.`,
           mutated: false,
+          sideEffect: true,
           summary: t('aiToolCreatedDocument', { name: outcome.name }),
         }
       })

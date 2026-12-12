@@ -9,7 +9,7 @@ export interface AiModelPickerStrings {
   manage: string
   /** group names of the two plan providers */
   chatgptPlan: string
-  claudePlan: string
+  googlePlan: string
   /** OpenRouter's router model (openrouter/auto) */
   auto: string
 }
@@ -20,7 +20,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: '选择模型',
     manage: '管理模型…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   en: {
@@ -28,7 +28,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Choose model',
     manage: 'Manage models…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   ja: {
@@ -36,7 +36,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'モデルを選択',
     manage: 'モデルを管理…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   ko: {
@@ -44,7 +44,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: '모델 선택',
     manage: '모델 관리…',
     chatgptPlan: 'ChatGPT 요금제',
-    claudePlan: 'Claude 요금제',
+    googlePlan: 'Google AI 구독',
     auto: '자동 (가장 알맞은 모델)',
   },
   fr: {
@@ -52,7 +52,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Choisir un modèle',
     manage: 'Gérer les modèles…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   de: {
@@ -60,7 +60,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Modell wählen',
     manage: 'Modelle verwalten…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   es: {
@@ -68,7 +68,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Elegir modelo',
     manage: 'Gestionar modelos…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   th: {
@@ -76,7 +76,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'เลือกโมเดล',
     manage: 'จัดการโมเดล…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   id: {
@@ -84,7 +84,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Pilih model',
     manage: 'Kelola model…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   ru: {
@@ -92,7 +92,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Выбрать модель',
     manage: 'Управление моделями…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   ar: {
@@ -100,7 +100,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'اختيار النموذج',
     manage: 'إدارة النماذج…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   pt: {
@@ -108,7 +108,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Escolher modelo',
     manage: 'Gerenciar modelos…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   it: {
@@ -116,7 +116,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Scegli modello',
     manage: 'Gestisci modelli…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   pl: {
@@ -124,7 +124,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Wybierz model',
     manage: 'Zarządzaj modelami…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   cs: {
@@ -132,7 +132,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Vybrat model',
     manage: 'Spravovat modely…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   nl: {
@@ -140,7 +140,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Model kiezen',
     manage: 'Modellen beheren…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   ms: {
@@ -148,7 +148,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Pilih model',
     manage: 'Urus model…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   he: {
@@ -156,7 +156,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'בחירת מודל',
     manage: 'ניהול מודלים…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   hi: {
@@ -164,7 +164,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'मॉडल चुनें',
     manage: 'मॉडल प्रबंधित करें…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   'zh-TW': {
@@ -172,7 +172,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: '選擇模型',
     manage: '管理模型…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   vi: {
@@ -180,7 +180,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Chọn mô hình',
     manage: 'Quản lý mô hình…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   tr: {
@@ -188,7 +188,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Model seç',
     manage: 'Modelleri yönet…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
   hu: {
@@ -196,7 +196,7 @@ export const AI_MODEL_PICKER_STRINGS: Record<Lang, AiModelPickerStrings> = {
     choose: 'Modell kiválasztása',
     manage: 'Modellek kezelése…',
     chatgptPlan: 'ChatGPT plan',
-    claudePlan: 'Claude plan',
+    googlePlan: 'Google AI plan',
     auto: 'Auto (best available)',
   },
 }

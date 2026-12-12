@@ -13,7 +13,7 @@
 
 Imagínalo. Tus agentes lo harán.
 
-![Versión 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Versión 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Licencia AGPL-3.0 o comercial](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Plataformas macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office es una suite ofimática de escritorio gratuita y de código abierto
 
 **Un chat para todos tus documentos.** El chat está en Inicio y se abre junto a lo que estés haciendo (**Show the chat** en la barra de pestañas). Lee los documentos que tienes abiertos, los edita directamente y crea otros nuevos. Con **Track changes** activado, las ediciones en Docs llegan como revisiones al estilo de Word; Sheets recibe fórmulas vivas, no números pegados; las diapositivas siguen siendo totalmente editables.
 
-**Usa los agentes que ya tienes.** Conecta el Claude Code o el Codex que ya tienes en tu ordenador para trabajar con tu plan de Claude o ChatGPT, o usa tu propia clave para Claude, OpenAI, Gemini y muchos más, incluidos servidores de modelos locales. En sentido inverso, la línea de comandos `onyouoffice` y el servidor MCP permiten que Claude Code, Codex, Cursor y otros agentes creen y editen archivos de Office reales en tu equipo.
+**Usa los agentes que ya tienes.** Claude Code, Codex, Cursor y otros agentes se conectan mediante la línea de comandos `onyouoffice` y el servidor MCP para crear y editar archivos de Office reales en tu equipo. Dentro de la aplicación, el chat funciona con modelos de Claude usando tu propia clave de API de Anthropic o a través de Onyou AI (próximamente), con el Codex que ya tienes en tu ordenador y tu plan de ChatGPT, o con tu propia clave para OpenAI, Gemini y muchos más, incluidos servidores de modelos locales.
 
 **Archivos de Office reales, primero en local.** Los archivos se abren, editan, guardan y convierten en tu equipo, sin cuenta. Al guardar se conservan los bytes originales: solo se reescribe lo que has cambiado, así que los documentos siguen funcionando en Word, Excel y PowerPoint.
 
@@ -159,7 +159,7 @@ No existe una cuenta de Onyou Office ni análisis de uso. Los datos solo salen d
 
 **¿Puedo usarlo sin IA?** Sí. Todos los editores funcionan sin un proveedor de IA, y los mensajes del chat solo van al proveedor que configures.
 
-**¿Qué proveedores de IA funcionan?** Claude Code con un plan de Claude, Codex con un plan de ChatGPT, modelos locales a través de Ollama o LM Studio, o tu propia clave para Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter y otros, además de cualquier endpoint compatible con OpenAI.
+**¿Qué proveedores de IA funcionan?** En la aplicación: modelos de Claude con tu propia clave de API de Anthropic o a través de Onyou AI (próximamente), Codex con un plan de ChatGPT, modelos locales a través de Ollama o LM Studio, o tu propia clave para OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter y otros, además de cualquier endpoint compatible con OpenAI. Claude Code se conecta en sentido inverso, mediante MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **¿Mis archivos seguirán funcionando en Microsoft Office?** Sí. Al guardar solo se reescribe lo que has cambiado; el resto del archivo se copia byte a byte.
 

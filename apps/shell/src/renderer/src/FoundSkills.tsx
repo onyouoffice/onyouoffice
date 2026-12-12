@@ -5,7 +5,8 @@ import { Markdown } from '@genoffice/ui'
 import '@genoffice/ui/markdown.css'
 import { useModalFocus } from './use-modal-focus'
 import { useSlidingIndicator } from './settings-fx'
-import type { StringKey, TFunc } from './locale'
+import { useI18n, type StringKey, type TFunc } from './locale'
+import type { Lang } from '@genoffice/i18n'
 import type { FoundSkill, RecommendedSkill } from '../../shared/found-skill'
 
 /**
@@ -20,7 +21,42 @@ const api = () => window.aiOfficeIntegrations
 
 type Notice = { kind: 'done' | 'removed'; name: string } | { kind: 'failed'; reason: string }
 
-export function FoundSkills({ t }: { t: TFunc }) {
+/** Sub-heading when the list sits under Settings › Skills › Skill library. */
+export const SKILL_PACKAGES_TITLE: Record<Lang, string> = {
+  zh: '已安装的技能包',
+  en: 'Installed skill packages',
+  ja: 'インストール済みのスキルパッケージ',
+  ko: '설치된 스킬 패키지',
+  fr: 'Paquets de compétences installés',
+  de: 'Installierte Skill-Pakete',
+  es: 'Paquetes de habilidades instalados',
+  th: 'แพ็กเกจทักษะที่ติดตั้งแล้ว',
+  id: 'Paket skill terpasang',
+  ru: 'Установленные пакеты навыков',
+  ar: 'حزم المهارات المثبّتة',
+  pt: 'Pacotes de habilidades instalados',
+  it: 'Pacchetti di competenze installati',
+  pl: 'Zainstalowane pakiety umiejętności',
+  cs: 'Nainstalované balíčky dovedností',
+  nl: 'Geïnstalleerde vaardigheidspakketten',
+  ms: 'Pakej kemahiran yang dipasang',
+  he: 'חבילות מיומנויות מותקנות',
+  hi: 'इंस्टॉल किए गए स्किल पैकेज',
+  vi: 'Các gói kỹ năng đã cài',
+  tr: 'Yüklü beceri paketleri',
+  hu: 'Telepített készségcsomagok',
+  'zh-TW': '已安裝的技能套件',
+}
+
+export function FoundSkills({
+  t,
+  embedded = false,
+}: {
+  t: TFunc
+  /** under the Skill library: a sub-section heading instead of a second pane title */
+  embedded?: boolean
+}) {
+  const { lang } = useI18n()
   const [skills, setSkills] = useState<FoundSkill[] | null>(null)
   const [recommended, setRecommended] = useState<RecommendedSkill[]>([])
   const [busy, setBusy] = useState(false)
@@ -109,7 +145,13 @@ export function FoundSkills({ t }: { t: TFunc }) {
 
   return (
     <>
-      <h3 className="set-pane-title">{t('setSecSkills')}</h3>
+      {embedded ? (
+        <h4 className="set-pane-subtitle">
+          {SKILL_PACKAGES_TITLE[lang] ?? SKILL_PACKAGES_TITLE.en}
+        </h4>
+      ) : (
+        <h3 className="set-pane-title">{t('setSecSkills')}</h3>
+      )}
       <div className="set-field-desc set-intg-lead">{t('intgSkillsDesc')}</div>
 
       <div className="set-intg-head">

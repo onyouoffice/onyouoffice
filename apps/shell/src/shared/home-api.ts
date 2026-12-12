@@ -21,7 +21,7 @@ export type OpenRouterSignInResult =
   | { ok: false; code: 'timeout' | 'denied' | 'state' | 'exchange' | 'cancelled' | 'failed' }
 import type { UpdateChannel, UpdateUiState } from './update-api'
 import type { ChatHomeKind, NewWithPromptResult } from './initial-prompt-api'
-import type { DocumentWorkAskRequest } from './document-work-api'
+import type { DocumentWorkAskRequest, WorkProgressMessage } from './document-work-api'
 import type { NewFromTemplateOpts, TemplateEntry } from './template'
 import type {
   AttachmentInfo,
@@ -289,6 +289,7 @@ export interface UserSkillEntry {
 }
 
 export interface HomeApi extends SubscriptionApi {
+  readonly homeHeadlineIndex: number
   /** unified recents across document types, newest first (paged) */
   recents(query?: RecentQuery): Promise<RecentPage>
   /** search indexed files by name, folder and content */
@@ -355,7 +356,7 @@ export interface HomeApi extends SubscriptionApi {
   aiGskStatus(): Promise<{ loggedIn: boolean; email?: string }>
   /** open an existing file, routing to the right module by extension */
   openHelp(): Promise<void>
-  openPath(path: string): Promise<void>
+  openPath(path: string, chatId?: string): Promise<void>
   /** file picker accepting every supported extension, then routes */
   browse(): Promise<void>
   /** open a docs window at its start screen; `dir` = folder the first save should land in */
@@ -376,16 +377,29 @@ export interface HomeApi extends SubscriptionApi {
     prompt: string,
     opts?: NewFileOpts,
   ): Promise<NewWithPromptResult>
-  /** Home chat: open one or two new documents written from a brief, two side by side */
-  openDocuments(request: OpenDocumentsRequest, chatId?: string): Promise<OpenDocumentsResult>
+  /**
+   * In-app drag (a Home file row or tree entry dropped on a chat or editor):
+   * grant this view read access to those files. Main accepts only existing
+   * regular files that are recent, starred or inside a folder root (no hidden
+   * or secret-looking names); resolves to the paths it granted.
+   */
+  grantInternalDrop(paths: readonly string[]): Promise<string[]>
+  /** Home chat: open up to three new documents written from a brief, two side by side */
+  openDocuments(
+    request: OpenDocumentsRequest,
+    chatId?: string,
+    mode?: 'prepare',
+  ): Promise<OpenDocumentsResult & { prepared?: (string | null)[] }>
   /** Home chat: the documents open in this window (position beside the chat, kind, title, id) */
-  workList(): Promise<WorkDocument[]>
+  workList(mode?: 'routing'): Promise<WorkDocument[]>
   /** Home chat: one open document's compact live readout */
   workRead(request: WorkReadRequest): Promise<WorkReadResult>
   /** Home chat: run instructions on open documents' own editor AIs; resolves when all end */
   workAsk(request: DocumentWorkAskRequest): Promise<WorkTaskResult[]>
   /** Home chat: the chat stopped; give up that ask call's tasks */
   workCancel(callId: string): void
+  /** Home chat: live progress of direct ask calls (text so far, tools, phase) */
+  onWorkProgress(handler: (message: WorkProgressMessage) => void): () => void
   /** Home chat: rename one open document's file, or first-save a never-saved one under the name */
   workRename(request: WorkRenameRequest): Promise<WorkRenameResult>
   /** one-shot model call over the shared ai:chat handler */
@@ -581,8 +595,6 @@ export interface HomeApi extends SubscriptionApi {
   getAiProviders(): AiCatalogEntry[]
   /** live Codex model catalog discovered through the current or overridden app-server */
   getCodexModels(cliPath?: string): Promise<CodexModelCatalog>
-  /** model aliases of the user's own claude CLI; rejects when it is not installed or not signed in with a subscription */
-  getClaudePlanModels(cliPath?: string): Promise<CodexModelCatalog>
   /** live model list advertised by a user-hosted endpoint, probed on the route its declared protocol speaks; empty when it cannot answer */
   getCustomModels(
     baseUrl: string,
@@ -767,6 +779,7 @@ export const HOME_CHANNELS = {
   newHtml: 'home:new-html',
   newPdf: 'home:new-pdf',
   newWithPrompt: 'home:new-with-prompt',
+  grantInternalDrop: 'home:grant-internal-drop',
   listTemplates: 'home:list-templates',
   newFromTemplate: 'home:new-from-template',
   removeRecent: 'home:remove-recent',

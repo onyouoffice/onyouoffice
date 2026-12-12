@@ -13,7 +13,7 @@
 
 Bayangkan saja. Agen Anda yang akan membuatnya.
 
-![Versi 0.9.4 beta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Versi 0.9.5 beta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Lisensi AGPL-3.0 atau komersial](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platform macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka
 
 **Satu chat untuk semua dokumen.** Chat ada di Beranda dan terbuka di samping apa pun yang sedang Anda kerjakan (**Show the chat** di bilah tab). Chat membaca dokumen yang Anda buka, mengeditnya langsung di tempat, dan membuat dokumen baru. Saat **Track changes** aktif, editan di Docs masuk sebagai revisi ala Word; Sheets mendapat rumus yang hidup, bukan angka yang ditempel; slide tetap bisa diedit sepenuhnya.
 
-**Gunakan agen yang sudah Anda pakai.** Hubungkan Claude Code atau Codex yang sudah ada di komputer Anda untuk bekerja dengan paket Claude atau ChatGPT Anda, atau gunakan kunci Anda sendiri untuk Claude, OpenAI, Gemini, dan banyak lagi, termasuk server model lokal. Sebaliknya, baris perintah `onyouoffice` dan server MCP memungkinkan Claude Code, Codex, Cursor, dan agen lain membuat serta mengedit file Office asli di komputer Anda.
+**Gunakan agen yang sudah Anda pakai.** Claude Code, Codex, Cursor, dan agen lain terhubung melalui baris perintah `onyouoffice` dan server MCP untuk membuat serta mengedit file Office asli di komputer Anda. Di dalam aplikasi, obrolan berjalan pada model Claude dengan kunci Anthropic API Anda sendiri atau melalui Onyou AI (segera hadir), pada Codex yang sudah ada di komputer Anda dengan paket ChatGPT Anda, atau dengan kunci Anda sendiri untuk OpenAI, Gemini, dan banyak lagi, termasuk server model lokal.
 
 **File Office asli, lokal lebih dulu.** File dibuka, diedit, disimpan, dan dikonversi di komputer Anda, tanpa akun. Penyimpanan mempertahankan byte asli: hanya bagian yang Anda ubah yang ditulis ulang, sehingga dokumen tetap berfungsi di Word, Excel, dan PowerPoint.
 
@@ -159,7 +159,7 @@ Tidak ada akun Onyou Office dan tidak ada analitik penggunaan. Data hanya keluar
 
 **Bisakah saya memakainya tanpa AI?** Ya. Setiap editor berfungsi tanpa penyedia AI, dan pesan chat hanya dikirim ke penyedia yang Anda siapkan.
 
-**Penyedia AI mana saja yang didukung?** Claude Code dengan paket Claude, Codex dengan paket ChatGPT, model lokal melalui Ollama atau LM Studio, atau kunci Anda sendiri untuk Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter, dan lainnya, serta endpoint apa pun yang kompatibel dengan OpenAI.
+**Penyedia AI mana saja yang didukung?** Di dalam aplikasi: model Claude dengan kunci Anthropic API Anda sendiri atau melalui Onyou AI (segera hadir), Codex dengan paket ChatGPT, model lokal melalui Ollama atau LM Studio, atau kunci Anda sendiri untuk OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter, dan lainnya, serta endpoint apa pun yang kompatibel dengan OpenAI. Claude Code terhubung dari arah sebaliknya, melalui MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Apakah file saya tetap berfungsi di Microsoft Office?** Ya. Saat menyimpan, hanya bagian yang Anda ubah yang ditulis ulang; bagian lain dari file disalin byte demi byte.
 

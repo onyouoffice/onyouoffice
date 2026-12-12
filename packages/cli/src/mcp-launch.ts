@@ -70,6 +70,7 @@ export function mcpLaunchFromLauncher(
   launcher: string,
   opts: LauncherLaunchOptions = {},
 ): McpLaunch {
+  if (launcher.endsWith('.cjs')) return compact({ command: 'node', args: [launcher, 'mcp'] }, opts)
   const win = isWindowsPath(launcher) || opts.platform === 'win32'
   if (!win) return compact({ command: launcher, args: ['mcp'] }, opts)
   const sep = isWindowsPath(launcher) ? '\\' : '/'

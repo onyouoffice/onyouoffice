@@ -72,23 +72,3 @@ export function modelDisplayNames(ids: readonly string[], autoLabel?: string): s
   for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
   return names.map((name, i) => ((counts.get(name) ?? 0) > 1 ? ids[i]! : name))
 }
-
-/**
- * Models offered through the user's own `claude` CLI, as the exact ids passed
- * to `--model` (the CLI takes any full model name), newest first by family.
- */
-export const CLAUDE_PLAN_MODELS = [
-  'claude-sonnet-5-5',
-  'claude-opus-5-5',
-  'claude-fable-5-2',
-  'claude-haiku-5-5',
-] as const
-export const CLAUDE_PLAN_DEFAULT_MODEL = 'claude-sonnet-5-5'
-
-/** The CLI's family aliases, saved by earlier versions, and the exact id each now means. */
-export const CLAUDE_PLAN_ALIASES: Readonly<Record<string, string>> = {
-  sonnet: 'claude-sonnet-5-5',
-  opus: 'claude-opus-5-5',
-  haiku: 'claude-haiku-5-5',
-  fable: 'claude-fable-5-2',
-}

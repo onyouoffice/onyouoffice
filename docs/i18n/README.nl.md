@@ -13,7 +13,7 @@
 
 Bedenk het. Je agents maken het.
 
-![Versie 0.9.4 bèta](https://img.shields.io/badge/version-0.9.4%20beta-2A7F62)
+![Versie 0.9.5 bèta](https://img.shields.io/badge/version-0.9.5%20beta-2A7F62)
 ![Licentie AGPL-3.0 of commercieel](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-1F2A44)
 ![Platforms macOS, Windows, Linux](https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-5B6577)
 
@@ -31,7 +31,7 @@ Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, 
 
 **Eén chat voor al je documenten.** De chat staat op Start en opent naast waar je ook mee bezig bent (**Show the chat** in de tabbalk). Hij leest de documenten die je open hebt, bewerkt ze ter plekke en maakt nieuwe. Met **Track changes** aan komen bewerkingen in Docs binnen als revisies zoals in Word; Sheets krijgt werkende formules, geen geplakte getallen; dia's blijven volledig bewerkbaar.
 
-**Gebruik de agents die je al hebt.** Koppel de Claude Code of Codex die al op je computer staat om te werken met je Claude- of ChatGPT-abonnement, of gebruik je eigen sleutel voor Claude, OpenAI, Gemini en nog veel meer, lokale modelservers inbegrepen. Andersom laten de opdrachtregel `onyouoffice` en de MCP-server Claude Code, Codex, Cursor en andere agents echte Office-bestanden maken en bewerken op je computer.
+**Gebruik de agents die je al hebt.** Claude Code, Codex, Cursor en andere agents verbinden via de opdrachtregel `onyouoffice` en de MCP-server om echte Office-bestanden te maken en te bewerken op je computer. In de app draait de chat op Claude-modellen met je eigen Anthropic API-sleutel of via Onyou AI (binnenkort), op de Codex die al op je computer staat met je ChatGPT-abonnement, of op je eigen sleutel voor OpenAI, Gemini en nog veel meer, lokale modelservers inbegrepen.
 
 **Echte Office-bestanden, lokaal voorop.** Bestanden worden op je eigen computer geopend, bewerkt, bewaard en geconverteerd, zonder account. Bewaren is bytebehoudend: alleen wat je hebt gewijzigd wordt herschreven, zodat documenten blijven werken in Word, Excel en PowerPoint.
 
@@ -159,7 +159,7 @@ Er is geen Onyou Office-account en er zijn geen gebruiksstatistieken. Gegevens v
 
 **Kan ik het zonder AI gebruiken?** Ja. Elke editor werkt zonder AI-provider, en chatberichten gaan alleen naar de provider die je instelt.
 
-**Welke AI-providers werken?** Claude Code met een Claude-abonnement, Codex met een ChatGPT-abonnement, lokale modellen via Ollama of LM Studio, of je eigen sleutel voor Claude, OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter en andere, plus elk OpenAI-compatibel endpoint.
+**Welke AI-providers werken?** In de app: Claude-modellen met je eigen Anthropic API-sleutel of via Onyou AI (binnenkort), Codex met een ChatGPT-abonnement, lokale modellen via Ollama of LM Studio, of je eigen sleutel voor OpenAI, Gemini, DeepSeek, Kimi, GLM, Qwen, Doubao, MiniMax, Grok, Mistral, OpenRouter en andere, plus elk OpenAI-compatibel endpoint. Claude Code verbindt andersom, via MCP (`claude mcp add --transport stdio onyouoffice -- onyouoffice mcp`).
 
 **Blijven mijn bestanden werken in Microsoft Office?** Ja. Bij het bewaren wordt alleen herschreven wat je hebt gewijzigd; elk ander deel van het bestand wordt byte voor byte gekopieerd.
 

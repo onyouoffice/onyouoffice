@@ -2,15 +2,13 @@ import type { Lang } from '@genoffice/i18n'
 
 /**
  * Subscription connection card (Settings › AI Model, first-run entry point):
- * connect a Claude plan through Claude Code or a ChatGPT plan through Codex
- * without a terminal. `{name}` is the plan's brand (Claude, ChatGPT) and
- * `{account}` the signed-in email or plan name. The install confirmation is
- * also shown by the main process as a native dialog.
+ * connect a ChatGPT plan through Codex, or a Google AI plan through Google
+ * Antigravity (agy), without a terminal. `{name}` is the
+ * plan's brand (ChatGPT) and `{account}` the signed-in email or plan name.
  */
 export interface SubscriptionStrings {
   /** states */
   checking: string
-  missingClaude: string
   missingCodex: string
   /** the official Codex page was opened instead of an in-app install */
   codexPageOpened: string
@@ -20,10 +18,7 @@ export interface SubscriptionStrings {
   metered: string
   error: string
   /** progress and outcomes */
-  installing: string
   waiting: string
-  installFailed: string
-  unverified: string
   signInFailed: string
   signOutFailed: string
   testing: string
@@ -37,15 +32,26 @@ export interface SubscriptionStrings {
   cancel: string
   openBrowser: string
   checkAgain: string
-  /** native install confirmation */
-  installConfirm: string
-  installConfirmDetail: string
+  /** Google AI plan (Google Antigravity, agy) */
+  googlePlan: string
+  missingAntigravity: string
+  /** the official Antigravity page was opened instead of an in-app install */
+  antigravityPageOpened: string
+  /** signed in with a Google account that has no Google AI plan */
+  meteredGoogle: string
+  /** under the provider picker */
+  antigravityHint: string
+  /** the CLI path field */
+  agyPath: string
+  agyPathHint: string
+  agyPathPlaceholder: string
+  /** the pane's own Test is one-shot; the plan card runs an interactive test */
+  paneTestHint: string
 }
 
 export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
   zh: {
     checking: '正在检查…',
-    missingClaude: '尚未安装 Claude Code。安装后即可使用你的 Claude 方案。',
     missingCodex: '尚未安装 Codex。从官方页面安装后，再检查一次。',
     codexPageOpened: '已打开 Codex 官方页面。安装完成后点击“再次检查”。',
     signedOut: '已安装，但尚未登录。在浏览器中用你的 {name} 账号登录。',
@@ -53,10 +59,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: '已登录。',
     metered: '当前使用的是 API 密钥而不是方案。请退出登录，再用你的 {name} 账号登录。',
     error: '无法读取登录状态。请再次检查，或重新安装。',
-    installing: '正在安装 Claude Code…',
     waiting: '请在浏览器中完成登录…',
-    installFailed: '安装未完成，请重试。',
-    unverified: '无法验证已安装的 Claude Code，因此没有使用它。',
     signInFailed: '登录未完成，请重试。',
     signOutFailed: '无法退出登录，请重试。',
     testing: '正在测试…',
@@ -69,12 +72,19 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: '取消',
     openBrowser: '打开登录页面',
     checkAgain: '再次检查',
-    installConfirm: '要安装 Claude Code 吗？',
-    installConfirmDetail: '将从 Anthropic 下载 Claude Code，验证后仅为你的账户安装。',
+    googlePlan: 'Google AI 方案',
+    missingAntigravity: '尚未安装 Google Antigravity，或版本过旧。从官方页面安装后，再检查一次。',
+    antigravityPageOpened: '已打开 Google Antigravity 官方页面。安装完成后点击“再次检查”。',
+    meteredGoogle: '此 Google 账号没有 Google AI 方案。请退出登录，再用已开通方案的账号登录。',
+    antigravityHint:
+      '使用本机已安装的 Google Antigravity（agy）。用 Google 账号登录，用量计入你的 Google AI 方案。仅支持聊天对话。',
+    agyPath: 'Antigravity CLI 路径',
+    agyPathHint: '留空则自动查找 agy。仅当它安装在其他位置时，才设置绝对路径。',
+    agyPathPlaceholder: '自动查找',
+    paneTestHint: '请使用上方 Google AI 方案卡片中的“测试”。',
   },
   en: {
     checking: 'Checking…',
-    missingClaude: 'Claude Code is not installed. Install it to use your Claude plan.',
     missingCodex: 'Codex is not installed. Install it from the official page, then check again.',
     codexPageOpened: 'The official Codex page is open. After installing, select Check again.',
     signedOut: 'Installed, not signed in. Sign in with your {name} account in the browser.',
@@ -83,10 +93,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Signed in with an API key, not a plan. Sign out, then sign in with your {name} account.',
     error: 'Could not read the sign-in state. Check again, or install again.',
-    installing: 'Installing Claude Code…',
     waiting: 'Finish signing in in your browser…',
-    installFailed: 'Installation did not finish. Try again.',
-    unverified: 'The installed Claude Code could not be verified, so it was not used.',
     signInFailed: 'Sign-in did not finish. Try again.',
     signOutFailed: 'Could not sign out. Try again.',
     testing: 'Testing…',
@@ -99,14 +106,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Cancel',
     openBrowser: 'Open sign-in page',
     checkAgain: 'Check again',
-    installConfirm: 'Install Claude Code?',
-    installConfirmDetail:
-      'Claude Code is downloaded from Anthropic, checked, and installed for your account only.',
+    googlePlan: 'Google AI plan',
+    missingAntigravity:
+      'Google Antigravity is not installed or is out of date. Install it from the official page, then check again.',
+    antigravityPageOpened:
+      'The official Google Antigravity page is open. After installing, select Check again.',
+    meteredGoogle:
+      'This Google account is not on a Google AI plan. Sign out, then sign in with an account that has one.',
+    antigravityHint:
+      'Uses Google Antigravity (agy) installed on this computer. You sign in with Google; usage counts toward your Google AI plan. Chat turns only.',
+    agyPath: 'Antigravity CLI path',
+    agyPathHint:
+      'Leave empty to find agy automatically. Set an absolute path only if it is installed somewhere else.',
+    agyPathPlaceholder: 'Find automatically',
+    paneTestHint: 'Use Test on the Google AI plan card above.',
   },
   ja: {
     checking: '確認しています…',
-    missingClaude:
-      'Claude Code がインストールされていません。インストールすると Claude プランを使えます。',
     missingCodex:
       'Codex がインストールされていません。公式ページからインストールして、もう一度確認してください。',
     codexPageOpened:
@@ -118,10 +134,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'プランではなく API キーでログインしています。ログアウトしてから {name} アカウントでログインしてください。',
     error: 'ログイン状態を読み取れませんでした。もう一度確認するか、インストールし直してください。',
-    installing: 'Claude Code をインストールしています…',
     waiting: 'ブラウザでログインを完了してください…',
-    installFailed: 'インストールが完了しませんでした。もう一度お試しください。',
-    unverified: 'インストールされた Claude Code を確認できなかったため、使用しませんでした。',
     signInFailed: 'ログインが完了しませんでした。もう一度お試しください。',
     signOutFailed: 'ログアウトできませんでした。もう一度お試しください。',
     testing: 'テストしています…',
@@ -134,13 +147,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'キャンセル',
     openBrowser: 'ログインページを開く',
     checkAgain: 'もう一度確認',
-    installConfirm: 'Claude Code をインストールしますか？',
-    installConfirmDetail:
-      'Claude Code を Anthropic からダウンロードし、確認してから、このアカウントだけにインストールします。',
+    googlePlan: 'Google AI プラン',
+    missingAntigravity:
+      'Google Antigravity がインストールされていないか、バージョンが古くなっています。公式ページからインストールして、もう一度確認してください。',
+    antigravityPageOpened:
+      'Google Antigravity の公式ページを開きました。インストールしたら「もう一度確認」を選んでください。',
+    meteredGoogle:
+      'この Google アカウントは Google AI プランに加入していません。ログアウトしてから、プランのあるアカウントでログインしてください。',
+    antigravityHint:
+      'このコンピューターにインストールされた Google Antigravity（agy）を使います。Google でログインし、使用量は Google AI プランに含まれます。チャットのみ対応です。',
+    agyPath: 'Antigravity CLI のパス',
+    agyPathHint:
+      '空のままにすると agy を自動で探します。別の場所にインストールした場合のみ、絶対パスを指定してください。',
+    agyPathPlaceholder: '自動で探す',
+    paneTestHint: '上の Google AI プランのカードで「テスト」を使ってください。',
   },
   ko: {
     checking: '확인하고 있어요…',
-    missingClaude: 'Claude Code가 설치되어 있지 않아요. 설치하면 Claude 플랜을 쓸 수 있어요.',
     missingCodex: 'Codex가 설치되어 있지 않아요. 공식 페이지에서 설치한 뒤 다시 확인하세요.',
     codexPageOpened: 'Codex 공식 페이지를 열었어요. 설치한 뒤 다시 확인을 누르세요.',
     signedOut: '설치되어 있지만 로그인하지 않았어요. 브라우저에서 {name} 계정으로 로그인하세요.',
@@ -149,10 +172,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       '플랜이 아니라 API 키로 로그인되어 있어요. 로그아웃한 뒤 {name} 계정으로 로그인하세요.',
     error: '로그인 상태를 읽지 못했어요. 다시 확인하거나 다시 설치하세요.',
-    installing: 'Claude Code를 설치하고 있어요…',
     waiting: '브라우저에서 로그인을 마치세요…',
-    installFailed: '설치를 마치지 못했어요. 다시 시도하세요.',
-    unverified: '설치된 Claude Code를 확인하지 못해 사용하지 않았어요.',
     signInFailed: '로그인을 마치지 못했어요. 다시 시도하세요.',
     signOutFailed: '로그아웃하지 못했어요. 다시 시도하세요.',
     testing: '테스트하고 있어요…',
@@ -165,14 +185,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: '취소',
     openBrowser: '로그인 페이지 열기',
     checkAgain: '다시 확인',
-    installConfirm: 'Claude Code를 설치할까요?',
-    installConfirmDetail:
-      'Anthropic에서 Claude Code를 내려받아 확인한 뒤 이 사용자 계정에만 설치해요.',
+    googlePlan: 'Google AI 플랜',
+    missingAntigravity:
+      'Google Antigravity가 설치되어 있지 않거나 버전이 오래됐어요. 공식 페이지에서 설치한 뒤 다시 확인하세요.',
+    antigravityPageOpened:
+      'Google Antigravity 공식 페이지를 열었어요. 설치한 뒤 다시 확인을 누르세요.',
+    meteredGoogle:
+      '이 Google 계정은 Google AI 플랜을 쓰고 있지 않아요. 로그아웃한 뒤 플랜이 있는 계정으로 로그인하세요.',
+    antigravityHint:
+      '이 컴퓨터에 설치된 Google Antigravity(agy)를 사용해요. Google로 로그인하며, 사용량은 Google AI 플랜에 포함돼요. 채팅 턴만 지원해요.',
+    agyPath: 'Antigravity CLI 경로',
+    agyPathHint:
+      '비워 두면 agy를 자동으로 찾아요. 다른 위치에 설치했을 때만 절대 경로를 지정하세요.',
+    agyPathPlaceholder: '자동으로 찾기',
+    paneTestHint: '위의 Google AI 플랜 카드에서 테스트를 사용하세요.',
   },
   fr: {
     checking: 'Vérification…',
-    missingClaude:
-      'Claude Code n’est pas installé. Installez-le pour utiliser votre abonnement Claude.',
     missingCodex:
       'Codex n’est pas installé. Installez-le depuis la page officielle, puis vérifiez à nouveau.',
     codexPageOpened:
@@ -184,10 +213,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Connecté avec une clé API, pas un abonnement. Déconnectez-vous, puis connectez-vous avec votre compte {name}.',
     error: 'Impossible de lire l’état de connexion. Vérifiez à nouveau ou réinstallez.',
-    installing: 'Installation de Claude Code…',
     waiting: 'Terminez la connexion dans votre navigateur…',
-    installFailed: 'L’installation n’a pas abouti. Réessayez.',
-    unverified: 'Le Claude Code installé n’a pas pu être vérifié ; il n’a pas été utilisé.',
     signInFailed: 'La connexion n’a pas abouti. Réessayez.',
     signOutFailed: 'Impossible de se déconnecter. Réessayez.',
     testing: 'Test en cours…',
@@ -200,14 +226,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Annuler',
     openBrowser: 'Ouvrir la page de connexion',
     checkAgain: 'Vérifier à nouveau',
-    installConfirm: 'Installer Claude Code ?',
-    installConfirmDetail:
-      'Claude Code est téléchargé depuis Anthropic, vérifié, puis installé pour votre compte uniquement.',
+    googlePlan: 'Abonnement Google AI',
+    missingAntigravity:
+      'Google Antigravity n’est pas installé ou n’est pas à jour. Installez-le depuis la page officielle, puis vérifiez à nouveau.',
+    antigravityPageOpened:
+      'La page officielle de Google Antigravity est ouverte. Après l’installation, choisissez Vérifier à nouveau.',
+    meteredGoogle:
+      'Ce compte Google n’a pas d’abonnement Google AI. Déconnectez-vous, puis connectez-vous avec un compte qui en a un.',
+    antigravityHint:
+      'Utilise Google Antigravity (agy) installé sur cet ordinateur. Vous vous connectez avec Google ; l’utilisation est comptée dans votre abonnement Google AI. Tours de discussion uniquement.',
+    agyPath: 'Chemin de la CLI Antigravity',
+    agyPathHint:
+      'Laissez vide pour trouver agy automatiquement. Indiquez un chemin absolu uniquement s’il est installé ailleurs.',
+    agyPathPlaceholder: 'Détection automatique',
+    paneTestHint: 'Utilisez Tester sur la carte Abonnement Google AI ci-dessus.',
   },
   de: {
     checking: 'Wird geprüft…',
-    missingClaude:
-      'Claude Code ist nicht installiert. Installiere es, um dein Claude-Abo zu nutzen.',
     missingCodex:
       'Codex ist nicht installiert. Installiere es über die offizielle Seite und prüfe dann erneut.',
     codexPageOpened:
@@ -219,11 +254,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Mit einem API-Schlüssel angemeldet, nicht mit einem Abo. Melde dich ab und dann mit deinem {name}-Konto an.',
     error: 'Der Anmeldestatus konnte nicht gelesen werden. Prüfe erneut oder installiere neu.',
-    installing: 'Claude Code wird installiert…',
     waiting: 'Schließe die Anmeldung im Browser ab…',
-    installFailed: 'Die Installation wurde nicht abgeschlossen. Versuche es erneut.',
-    unverified:
-      'Das installierte Claude Code konnte nicht geprüft werden und wurde nicht verwendet.',
     signInFailed: 'Die Anmeldung wurde nicht abgeschlossen. Versuche es erneut.',
     signOutFailed: 'Abmelden fehlgeschlagen. Versuche es erneut.',
     testing: 'Wird getestet…',
@@ -236,13 +267,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Abbrechen',
     openBrowser: 'Anmeldeseite öffnen',
     checkAgain: 'Erneut prüfen',
-    installConfirm: 'Claude Code installieren?',
-    installConfirmDetail:
-      'Claude Code wird von Anthropic heruntergeladen, geprüft und nur für dein Benutzerkonto installiert.',
+    googlePlan: 'Google-AI-Abo',
+    missingAntigravity:
+      'Google Antigravity ist nicht installiert oder veraltet. Installiere es über die offizielle Seite und prüfe dann erneut.',
+    antigravityPageOpened:
+      'Die offizielle Google-Antigravity-Seite ist geöffnet. Wähle nach der Installation „Erneut prüfen“.',
+    meteredGoogle:
+      'Dieses Google-Konto hat kein Google-AI-Abo. Melde dich ab und dann mit einem Konto an, das eines hat.',
+    antigravityHint:
+      'Verwendet das auf diesem Computer installierte Google Antigravity (agy). Du meldest dich mit Google an; die Nutzung wird auf dein Google-AI-Abo angerechnet. Nur Chat-Runden.',
+    agyPath: 'Pfad der Antigravity-CLI',
+    agyPathHint:
+      'Leer lassen, um agy automatisch zu finden. Gib nur dann einen absoluten Pfad an, wenn es an einem anderen Ort installiert ist.',
+    agyPathPlaceholder: 'Automatisch suchen',
+    paneTestHint: 'Verwende „Testen“ auf der Karte „Google-AI-Abo“ oben.',
   },
   es: {
     checking: 'Comprobando…',
-    missingClaude: 'Claude Code no está instalado. Instálalo para usar tu plan de Claude.',
     missingCodex:
       'Codex no está instalado. Instálalo desde la página oficial y vuelve a comprobarlo.',
     codexPageOpened:
@@ -254,10 +295,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Sesión iniciada con una clave de API, no con un plan. Cierra sesión y vuelve a entrar con tu cuenta de {name}.',
     error: 'No se pudo leer el estado de la sesión. Vuelve a comprobarlo o reinstálalo.',
-    installing: 'Instalando Claude Code…',
     waiting: 'Termina de iniciar sesión en el navegador…',
-    installFailed: 'La instalación no terminó. Inténtalo de nuevo.',
-    unverified: 'No se pudo verificar el Claude Code instalado, así que no se usó.',
     signInFailed: 'El inicio de sesión no terminó. Inténtalo de nuevo.',
     signOutFailed: 'No se pudo cerrar sesión. Inténtalo de nuevo.',
     testing: 'Probando…',
@@ -270,13 +308,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Cancelar',
     openBrowser: 'Abrir la página de inicio de sesión',
     checkAgain: 'Comprobar de nuevo',
-    installConfirm: '¿Instalar Claude Code?',
-    installConfirmDetail:
-      'Claude Code se descarga de Anthropic, se verifica y se instala solo para tu cuenta.',
+    googlePlan: 'Plan de Google AI',
+    missingAntigravity:
+      'Google Antigravity no está instalado o está desactualizado. Instálalo desde la página oficial y vuelve a comprobarlo.',
+    antigravityPageOpened:
+      'Se abrió la página oficial de Google Antigravity. Después de instalarlo, elige Comprobar de nuevo.',
+    meteredGoogle:
+      'Esta cuenta de Google no tiene un plan de Google AI. Cierra sesión y vuelve a entrar con una cuenta que lo tenga.',
+    antigravityHint:
+      'Usa Google Antigravity (agy) instalado en este equipo. Inicias sesión con Google; el uso cuenta para tu plan de Google AI. Solo turnos de chat.',
+    agyPath: 'Ruta de la CLI de Antigravity',
+    agyPathHint:
+      'Déjalo vacío para encontrar agy automáticamente. Indica una ruta absoluta solo si está instalado en otro lugar.',
+    agyPathPlaceholder: 'Buscar automáticamente',
+    paneTestHint: 'Usa Probar en la tarjeta del plan de Google AI de arriba.',
   },
   th: {
     checking: 'กำลังตรวจสอบ…',
-    missingClaude: 'ยังไม่ได้ติดตั้ง Claude Code ติดตั้งเพื่อใช้แผน Claude ของคุณ',
     missingCodex: 'ยังไม่ได้ติดตั้ง Codex ติดตั้งจากหน้าทางการ แล้วตรวจสอบอีกครั้ง',
     codexPageOpened: 'เปิดหน้าทางการของ Codex แล้ว หลังติดตั้งเสร็จ ให้เลือกตรวจสอบอีกครั้ง',
     signedOut: 'ติดตั้งแล้วแต่ยังไม่ได้ลงชื่อเข้าใช้ ลงชื่อเข้าใช้ด้วยบัญชี {name} ในเบราว์เซอร์',
@@ -284,10 +332,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'ลงชื่อเข้าใช้แล้ว',
     metered: 'ลงชื่อเข้าใช้ด้วยคีย์ API ไม่ใช่แผน ออกจากระบบ แล้วลงชื่อเข้าใช้ด้วยบัญชี {name}',
     error: 'อ่านสถานะการลงชื่อเข้าใช้ไม่ได้ ตรวจสอบอีกครั้งหรือติดตั้งใหม่',
-    installing: 'กำลังติดตั้ง Claude Code…',
     waiting: 'ลงชื่อเข้าใช้ให้เสร็จในเบราว์เซอร์…',
-    installFailed: 'การติดตั้งไม่เสร็จสมบูรณ์ ลองอีกครั้ง',
-    unverified: 'ตรวจสอบ Claude Code ที่ติดตั้งไม่ได้ จึงไม่ได้นำมาใช้',
     signInFailed: 'การลงชื่อเข้าใช้ไม่เสร็จสมบูรณ์ ลองอีกครั้ง',
     signOutFailed: 'ออกจากระบบไม่ได้ ลองอีกครั้ง',
     testing: 'กำลังทดสอบ…',
@@ -300,13 +345,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'ยกเลิก',
     openBrowser: 'เปิดหน้าลงชื่อเข้าใช้',
     checkAgain: 'ตรวจสอบอีกครั้ง',
-    installConfirm: 'ติดตั้ง Claude Code ไหม',
-    installConfirmDetail:
-      'ดาวน์โหลด Claude Code จาก Anthropic ตรวจสอบ แล้วติดตั้งให้บัญชีของคุณเท่านั้น',
+    googlePlan: 'แผน Google AI',
+    missingAntigravity:
+      'ยังไม่ได้ติดตั้ง Google Antigravity หรือเวอร์ชันเก่าเกินไป ติดตั้งจากหน้าทางการ แล้วตรวจสอบอีกครั้ง',
+    antigravityPageOpened:
+      'เปิดหน้าทางการของ Google Antigravity แล้ว หลังติดตั้งเสร็จ ให้เลือกตรวจสอบอีกครั้ง',
+    meteredGoogle:
+      'บัญชี Google นี้ไม่ได้อยู่ในแผน Google AI ออกจากระบบ แล้วลงชื่อเข้าใช้ด้วยบัญชีที่มีแผนนี้',
+    antigravityHint:
+      'ใช้ Google Antigravity (agy) ที่ติดตั้งในคอมพิวเตอร์เครื่องนี้ คุณลงชื่อเข้าใช้ด้วย Google และการใช้งานจะนับรวมในแผน Google AI ของคุณ รองรับเฉพาะการแชต',
+    agyPath: 'เส้นทาง Antigravity CLI',
+    agyPathHint:
+      'เว้นว่างไว้เพื่อให้ค้นหา agy อัตโนมัติ ระบุเส้นทางแบบสัมบูรณ์เฉพาะเมื่อติดตั้งไว้ที่อื่น',
+    agyPathPlaceholder: 'ค้นหาอัตโนมัติ',
+    paneTestHint: 'ใช้ปุ่มทดสอบที่การ์ดแผน Google AI ด้านบน',
   },
   id: {
     checking: 'Memeriksa…',
-    missingClaude: 'Claude Code belum terpasang. Pasang untuk memakai paket Claude Anda.',
     missingCodex: 'Codex belum terpasang. Pasang dari halaman resmi, lalu periksa lagi.',
     codexPageOpened: 'Halaman resmi Codex sudah terbuka. Setelah memasang, pilih Periksa lagi.',
     signedOut: 'Sudah terpasang, belum masuk. Masuk dengan akun {name} Anda di browser.',
@@ -314,10 +369,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'Sudah masuk.',
     metered: 'Masuk dengan kunci API, bukan paket. Keluar, lalu masuk dengan akun {name} Anda.',
     error: 'Status masuk tidak dapat dibaca. Periksa lagi, atau pasang ulang.',
-    installing: 'Memasang Claude Code…',
     waiting: 'Selesaikan proses masuk di browser…',
-    installFailed: 'Pemasangan tidak selesai. Coba lagi.',
-    unverified: 'Claude Code yang terpasang tidak dapat diverifikasi, jadi tidak dipakai.',
     signInFailed: 'Proses masuk tidak selesai. Coba lagi.',
     signOutFailed: 'Tidak dapat keluar. Coba lagi.',
     testing: 'Menguji…',
@@ -330,13 +382,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Batal',
     openBrowser: 'Buka halaman masuk',
     checkAgain: 'Periksa lagi',
-    installConfirm: 'Pasang Claude Code?',
-    installConfirmDetail:
-      'Claude Code diunduh dari Anthropic, diperiksa, lalu dipasang hanya untuk akun Anda.',
+    googlePlan: 'Paket Google AI',
+    missingAntigravity:
+      'Google Antigravity belum terpasang atau sudah usang. Pasang dari halaman resmi, lalu periksa lagi.',
+    antigravityPageOpened:
+      'Halaman resmi Google Antigravity sudah terbuka. Setelah memasang, pilih Periksa lagi.',
+    meteredGoogle:
+      'Akun Google ini tidak memiliki paket Google AI. Keluar, lalu masuk dengan akun yang memilikinya.',
+    antigravityHint:
+      'Menggunakan Google Antigravity (agy) yang terpasang di komputer ini. Anda masuk dengan Google; pemakaian dihitung ke paket Google AI Anda. Hanya giliran obrolan.',
+    agyPath: 'Jalur Antigravity CLI',
+    agyPathHint:
+      'Biarkan kosong agar agy ditemukan otomatis. Isi jalur absolut hanya jika agy dipasang di tempat lain.',
+    agyPathPlaceholder: 'Temukan otomatis',
+    paneTestHint: 'Gunakan Uji pada kartu paket Google AI di atas.',
   },
   ru: {
     checking: 'Проверка…',
-    missingClaude: 'Claude Code не установлен. Установите его, чтобы пользоваться планом Claude.',
     missingCodex:
       'Codex не установлен. Установите его с официальной страницы, затем проверьте снова.',
     codexPageOpened:
@@ -346,10 +408,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'Вход выполнен.',
     metered: 'Вход выполнен с ключом API, а не с планом. Выйдите и войдите с аккаунтом {name}.',
     error: 'Не удалось прочитать состояние входа. Проверьте снова или переустановите.',
-    installing: 'Установка Claude Code…',
     waiting: 'Завершите вход в браузере…',
-    installFailed: 'Установка не завершилась. Попробуйте снова.',
-    unverified: 'Не удалось проверить установленный Claude Code, поэтому он не используется.',
     signInFailed: 'Вход не завершился. Попробуйте снова.',
     signOutFailed: 'Не удалось выйти. Попробуйте снова.',
     testing: 'Проверка связи…',
@@ -362,13 +421,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Отмена',
     openBrowser: 'Открыть страницу входа',
     checkAgain: 'Проверить снова',
-    installConfirm: 'Установить Claude Code?',
-    installConfirmDetail:
-      'Claude Code будет загружен у Anthropic, проверен и установлен только для вашей учётной записи.',
+    googlePlan: 'План Google AI',
+    missingAntigravity:
+      'Google Antigravity не установлен или устарел. Установите его с официальной страницы, затем проверьте снова.',
+    antigravityPageOpened:
+      'Официальная страница Google Antigravity открыта. После установки нажмите «Проверить снова».',
+    meteredGoogle:
+      'Этот аккаунт Google не подключён к плану Google AI. Выйдите и войдите с аккаунтом, у которого он есть.',
+    antigravityHint:
+      'Использует Google Antigravity (agy), установленный на этом компьютере. Вы входите через Google; расход засчитывается в ваш план Google AI. Только ходы чата.',
+    agyPath: 'Путь к Antigravity CLI',
+    agyPathHint:
+      'Оставьте пустым, чтобы найти agy автоматически. Укажите абсолютный путь, только если он установлен в другом месте.',
+    agyPathPlaceholder: 'Найти автоматически',
+    paneTestHint: 'Нажмите «Проверить» на карточке плана Google AI выше.',
   },
   ar: {
     checking: 'جارٍ التحقق…',
-    missingClaude: 'Claude Code غير مثبّت. ثبّته لاستخدام خطة Claude الخاصة بك.',
     missingCodex: 'Codex غير مثبّت. ثبّته من الصفحة الرسمية، ثم تحقّق مرة أخرى.',
     codexPageOpened: 'تم فتح صفحة Codex الرسمية. بعد التثبيت، اختر «تحقّق مرة أخرى».',
     signedOut: 'مثبّت، لكن لم يتم تسجيل الدخول. سجّل الدخول بحساب {name} في المتصفح.',
@@ -376,10 +445,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'تم تسجيل الدخول.',
     metered: 'تم تسجيل الدخول بمفتاح API وليس بخطة. سجّل الخروج، ثم سجّل الدخول بحساب {name}.',
     error: 'تعذّرت قراءة حالة تسجيل الدخول. تحقّق مرة أخرى أو أعد التثبيت.',
-    installing: 'جارٍ تثبيت Claude Code…',
     waiting: 'أكمل تسجيل الدخول في المتصفح…',
-    installFailed: 'لم يكتمل التثبيت. حاول مرة أخرى.',
-    unverified: 'تعذّر التحقق من Claude Code المثبّت، لذا لم يُستخدم.',
     signInFailed: 'لم يكتمل تسجيل الدخول. حاول مرة أخرى.',
     signOutFailed: 'تعذّر تسجيل الخروج. حاول مرة أخرى.',
     testing: 'جارٍ الاختبار…',
@@ -392,12 +458,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'إلغاء',
     openBrowser: 'فتح صفحة تسجيل الدخول',
     checkAgain: 'تحقّق مرة أخرى',
-    installConfirm: 'هل تريد تثبيت Claude Code؟',
-    installConfirmDetail: 'يُنزَّل Claude Code من Anthropic ويُتحقَّق منه ثم يُثبَّت لحسابك فقط.',
+    googlePlan: 'خطة Google AI',
+    missingAntigravity:
+      'Google Antigravity غير مثبّت أو قديم. ثبّته من الصفحة الرسمية، ثم تحقّق مرة أخرى.',
+    antigravityPageOpened:
+      'تم فتح صفحة Google Antigravity الرسمية. بعد التثبيت، اختر «تحقّق مرة أخرى».',
+    meteredGoogle:
+      'حساب Google هذا ليس على خطة Google AI. سجّل الخروج، ثم سجّل الدخول بحساب لديه خطة.',
+    antigravityHint:
+      'يستخدم Google Antigravity (agy) المثبّت على هذا الكمبيوتر. تسجّل الدخول عبر Google، ويُحتسب الاستخدام ضمن خطة Google AI الخاصة بك. جولات الدردشة فقط.',
+    agyPath: 'مسار Antigravity CLI',
+    agyPathHint:
+      'اتركه فارغًا ليتم العثور على agy تلقائيًا. حدّد مسارًا مطلقًا فقط إذا كان مثبّتًا في مكان آخر.',
+    agyPathPlaceholder: 'العثور تلقائيًا',
+    paneTestHint: 'استخدم «اختبار» في بطاقة خطة Google AI أعلاه.',
   },
   pt: {
     checking: 'Verificando…',
-    missingClaude: 'O Claude Code não está instalado. Instale-o para usar seu plano Claude.',
     missingCodex:
       'O Codex não está instalado. Instale-o pela página oficial e verifique novamente.',
     codexPageOpened:
@@ -407,10 +484,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'Conectado.',
     metered: 'Conectado com uma chave de API, não com um plano. Saia e entre com sua conta {name}.',
     error: 'Não foi possível ler o estado do login. Verifique novamente ou reinstale.',
-    installing: 'Instalando o Claude Code…',
     waiting: 'Conclua o login no navegador…',
-    installFailed: 'A instalação não foi concluída. Tente novamente.',
-    unverified: 'Não foi possível verificar o Claude Code instalado, então ele não foi usado.',
     signInFailed: 'O login não foi concluído. Tente novamente.',
     signOutFailed: 'Não foi possível sair. Tente novamente.',
     testing: 'Testando…',
@@ -423,13 +497,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Cancelar',
     openBrowser: 'Abrir página de login',
     checkAgain: 'Verificar novamente',
-    installConfirm: 'Instalar o Claude Code?',
-    installConfirmDetail:
-      'O Claude Code é baixado da Anthropic, verificado e instalado somente para sua conta.',
+    googlePlan: 'Plano do Google AI',
+    missingAntigravity:
+      'O Google Antigravity não está instalado ou está desatualizado. Instale-o pela página oficial e verifique novamente.',
+    antigravityPageOpened:
+      'A página oficial do Google Antigravity foi aberta. Depois de instalar, escolha Verificar novamente.',
+    meteredGoogle:
+      'Esta conta do Google não tem um plano do Google AI. Saia e entre com uma conta que tenha um.',
+    antigravityHint:
+      'Usa o Google Antigravity (agy) instalado neste computador. Você entra com o Google; o uso conta no seu plano do Google AI. Somente turnos de chat.',
+    agyPath: 'Caminho da CLI do Antigravity',
+    agyPathHint:
+      'Deixe vazio para encontrar o agy automaticamente. Defina um caminho absoluto só se ele estiver instalado em outro lugar.',
+    agyPathPlaceholder: 'Encontrar automaticamente',
+    paneTestHint: 'Use Testar no cartão do plano do Google AI acima.',
   },
   it: {
     checking: 'Verifica in corso…',
-    missingClaude: 'Claude Code non è installato. Installalo per usare il tuo piano Claude.',
     missingCodex:
       'Codex non è installato. Installalo dalla pagina ufficiale, poi controlla di nuovo.',
     codexPageOpened:
@@ -441,11 +525,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Accesso con una chiave API, non con un piano. Esci, poi accedi con il tuo account {name}.',
     error: 'Impossibile leggere lo stato di accesso. Controlla di nuovo o reinstalla.',
-    installing: 'Installazione di Claude Code…',
     waiting: 'Completa l’accesso nel browser…',
-    installFailed: 'L’installazione non è stata completata. Riprova.',
-    unverified:
-      'Non è stato possibile verificare il Claude Code installato, quindi non è stato usato.',
     signInFailed: 'L’accesso non è stato completato. Riprova.',
     signOutFailed: 'Impossibile uscire. Riprova.',
     testing: 'Test in corso…',
@@ -458,14 +538,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Annulla',
     openBrowser: 'Apri la pagina di accesso',
     checkAgain: 'Controlla di nuovo',
-    installConfirm: 'Installare Claude Code?',
-    installConfirmDetail:
-      'Claude Code viene scaricato da Anthropic, verificato e installato solo per il tuo account.',
+    googlePlan: 'Piano Google AI',
+    missingAntigravity:
+      'Google Antigravity non è installato o non è aggiornato. Installalo dalla pagina ufficiale, poi controlla di nuovo.',
+    antigravityPageOpened:
+      'La pagina ufficiale di Google Antigravity è aperta. Dopo l’installazione, scegli Controlla di nuovo.',
+    meteredGoogle:
+      'Questo account Google non ha un piano Google AI. Esci, poi accedi con un account che ne abbia uno.',
+    antigravityHint:
+      'Usa Google Antigravity (agy) installato su questo computer. Accedi con Google; l’utilizzo viene conteggiato nel tuo piano Google AI. Solo turni di chat.',
+    agyPath: 'Percorso della CLI di Antigravity',
+    agyPathHint:
+      'Lascia vuoto per trovare agy automaticamente. Imposta un percorso assoluto solo se è installato altrove.',
+    agyPathPlaceholder: 'Trova automaticamente',
+    paneTestHint: 'Usa Prova nella scheda del piano Google AI qui sopra.',
   },
   pl: {
     checking: 'Sprawdzanie…',
-    missingClaude:
-      'Claude Code nie jest zainstalowany. Zainstaluj go, aby korzystać z planu Claude.',
     missingCodex:
       'Codex nie jest zainstalowany. Zainstaluj go z oficjalnej strony, a potem sprawdź ponownie.',
     codexPageOpened: 'Otwarto oficjalną stronę Codex. Po instalacji wybierz Sprawdź ponownie.',
@@ -474,10 +563,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'Zalogowano.',
     metered: 'Zalogowano kluczem API, a nie planem. Wyloguj się, a potem zaloguj kontem {name}.',
     error: 'Nie udało się odczytać stanu logowania. Sprawdź ponownie lub zainstaluj od nowa.',
-    installing: 'Instalowanie Claude Code…',
     waiting: 'Dokończ logowanie w przeglądarce…',
-    installFailed: 'Instalacja nie została ukończona. Spróbuj ponownie.',
-    unverified: 'Nie udało się zweryfikować zainstalowanego Claude Code, więc nie został użyty.',
     signInFailed: 'Logowanie nie zostało ukończone. Spróbuj ponownie.',
     signOutFailed: 'Nie udało się wylogować. Spróbuj ponownie.',
     testing: 'Testowanie…',
@@ -490,13 +576,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Anuluj',
     openBrowser: 'Otwórz stronę logowania',
     checkAgain: 'Sprawdź ponownie',
-    installConfirm: 'Zainstalować Claude Code?',
-    installConfirmDetail:
-      'Claude Code zostanie pobrany od Anthropic, sprawdzony i zainstalowany tylko dla Twojego konta.',
+    googlePlan: 'Plan Google AI',
+    missingAntigravity:
+      'Google Antigravity nie jest zainstalowany lub jest nieaktualny. Zainstaluj go z oficjalnej strony, a potem sprawdź ponownie.',
+    antigravityPageOpened:
+      'Otwarto oficjalną stronę Google Antigravity. Po instalacji wybierz Sprawdź ponownie.',
+    meteredGoogle:
+      'To konto Google nie ma planu Google AI. Wyloguj się, a potem zaloguj kontem, które go ma.',
+    antigravityHint:
+      'Korzysta z Google Antigravity (agy) zainstalowanego na tym komputerze. Logujesz się przez Google, a zużycie wlicza się do Twojego planu Google AI. Tylko tury czatu.',
+    agyPath: 'Ścieżka Antigravity CLI',
+    agyPathHint:
+      'Pozostaw puste, aby agy został znaleziony automatycznie. Podaj ścieżkę bezwzględną tylko wtedy, gdy jest zainstalowany gdzie indziej.',
+    agyPathPlaceholder: 'Znajdź automatycznie',
+    paneTestHint: 'Użyj Testuj na karcie planu Google AI powyżej.',
   },
   cs: {
     checking: 'Probíhá kontrola…',
-    missingClaude: 'Claude Code není nainstalovaný. Nainstalujte ho a používejte svůj plán Claude.',
     missingCodex:
       'Codex není nainstalovaný. Nainstalujte ho z oficiální stránky a pak zkontrolujte znovu.',
     codexPageOpened:
@@ -506,10 +602,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'Přihlášeno.',
     metered: 'Přihlášeno klíčem API, ne plánem. Odhlaste se a pak se přihlaste účtem {name}.',
     error: 'Stav přihlášení nelze přečíst. Zkontrolujte znovu nebo přeinstalujte.',
-    installing: 'Instaluje se Claude Code…',
     waiting: 'Dokončete přihlášení v prohlížeči…',
-    installFailed: 'Instalace nebyla dokončena. Zkuste to znovu.',
-    unverified: 'Nainstalovaný Claude Code nešlo ověřit, proto se nepoužil.',
     signInFailed: 'Přihlášení nebylo dokončeno. Zkuste to znovu.',
     signOutFailed: 'Odhlášení se nezdařilo. Zkuste to znovu.',
     testing: 'Probíhá test…',
@@ -522,14 +615,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Zrušit',
     openBrowser: 'Otevřít přihlašovací stránku',
     checkAgain: 'Zkontrolovat znovu',
-    installConfirm: 'Nainstalovat Claude Code?',
-    installConfirmDetail:
-      'Claude Code se stáhne od společnosti Anthropic, ověří a nainstaluje jen pro váš účet.',
+    googlePlan: 'Plán Google AI',
+    missingAntigravity:
+      'Google Antigravity není nainstalovaný nebo je zastaralý. Nainstalujte ho z oficiální stránky a pak zkontrolujte znovu.',
+    antigravityPageOpened:
+      'Oficiální stránka Google Antigravity je otevřená. Po instalaci zvolte Zkontrolovat znovu.',
+    meteredGoogle:
+      'Tento účet Google nemá plán Google AI. Odhlaste se a pak se přihlaste účtem, který ho má.',
+    antigravityHint:
+      'Používá Google Antigravity (agy) nainstalovaný v tomto počítači. Přihlašujete se přes Google a využití se započítává do vašeho plánu Google AI. Pouze chatové tahy.',
+    agyPath: 'Cesta k Antigravity CLI',
+    agyPathHint:
+      'Nechte prázdné, aby se agy našel automaticky. Absolutní cestu zadejte, jen když je nainstalovaný jinde.',
+    agyPathPlaceholder: 'Najít automaticky',
+    paneTestHint: 'Použijte Otestovat na kartě plánu Google AI výše.',
   },
   nl: {
     checking: 'Controleren…',
-    missingClaude:
-      'Claude Code is niet geïnstalleerd. Installeer het om je Claude-abonnement te gebruiken.',
     missingCodex:
       'Codex is niet geïnstalleerd. Installeer het via de officiële pagina en controleer daarna opnieuw.',
     codexPageOpened:
@@ -540,10 +642,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Ingelogd met een API-sleutel, niet met een abonnement. Log uit en log daarna in met je {name}-account.',
     error: 'De inlogstatus kon niet worden gelezen. Controleer opnieuw of installeer opnieuw.',
-    installing: 'Claude Code installeren…',
     waiting: 'Rond het inloggen af in je browser…',
-    installFailed: 'De installatie is niet voltooid. Probeer het opnieuw.',
-    unverified: 'De geïnstalleerde Claude Code kon niet worden gecontroleerd en is niet gebruikt.',
     signInFailed: 'Inloggen is niet voltooid. Probeer het opnieuw.',
     signOutFailed: 'Uitloggen is mislukt. Probeer het opnieuw.',
     testing: 'Testen…',
@@ -556,13 +655,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Annuleren',
     openBrowser: 'Inlogpagina openen',
     checkAgain: 'Opnieuw controleren',
-    installConfirm: 'Claude Code installeren?',
-    installConfirmDetail:
-      'Claude Code wordt gedownload van Anthropic, gecontroleerd en alleen voor jouw account geïnstalleerd.',
+    googlePlan: 'Google AI-abonnement',
+    missingAntigravity:
+      'Google Antigravity is niet geïnstalleerd of verouderd. Installeer het via de officiële pagina en controleer daarna opnieuw.',
+    antigravityPageOpened:
+      'De officiële Google Antigravity-pagina is geopend. Kies na het installeren Opnieuw controleren.',
+    meteredGoogle:
+      'Dit Google-account heeft geen Google AI-abonnement. Log uit en log daarna in met een account dat er wel een heeft.',
+    antigravityHint:
+      'Gebruikt Google Antigravity (agy) dat op deze computer is geïnstalleerd. Je logt in met Google; het gebruik telt mee voor je Google AI-abonnement. Alleen chatbeurten.',
+    agyPath: 'Pad naar Antigravity CLI',
+    agyPathHint:
+      'Laat leeg om agy automatisch te vinden. Stel alleen een absoluut pad in als het ergens anders is geïnstalleerd.',
+    agyPathPlaceholder: 'Automatisch zoeken',
+    paneTestHint: 'Gebruik Testen op de kaart Google AI-abonnement hierboven.',
   },
   ms: {
     checking: 'Menyemak…',
-    missingClaude: 'Claude Code belum dipasang. Pasangkannya untuk menggunakan pelan Claude anda.',
     missingCodex: 'Codex belum dipasang. Pasangkannya dari halaman rasmi, kemudian semak semula.',
     codexPageOpened: 'Halaman rasmi Codex telah dibuka. Selepas memasang, pilih Semak semula.',
     signedOut: 'Sudah dipasang, belum log masuk. Log masuk dengan akaun {name} anda dalam pelayar.',
@@ -571,10 +680,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Log masuk dengan kunci API, bukan pelan. Log keluar, kemudian log masuk dengan akaun {name} anda.',
     error: 'Status log masuk tidak dapat dibaca. Semak semula, atau pasang semula.',
-    installing: 'Memasang Claude Code…',
     waiting: 'Selesaikan log masuk dalam pelayar anda…',
-    installFailed: 'Pemasangan tidak selesai. Cuba lagi.',
-    unverified: 'Claude Code yang dipasang tidak dapat disahkan, jadi ia tidak digunakan.',
     signInFailed: 'Log masuk tidak selesai. Cuba lagi.',
     signOutFailed: 'Tidak dapat log keluar. Cuba lagi.',
     testing: 'Menguji…',
@@ -587,13 +693,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Batal',
     openBrowser: 'Buka halaman log masuk',
     checkAgain: 'Semak semula',
-    installConfirm: 'Pasang Claude Code?',
-    installConfirmDetail:
-      'Claude Code dimuat turun daripada Anthropic, disemak, dan dipasang untuk akaun anda sahaja.',
+    googlePlan: 'Pelan Google AI',
+    missingAntigravity:
+      'Google Antigravity belum dipasang atau sudah lapuk. Pasangkannya dari halaman rasmi, kemudian semak semula.',
+    antigravityPageOpened:
+      'Halaman rasmi Google Antigravity telah dibuka. Selepas memasang, pilih Semak semula.',
+    meteredGoogle:
+      'Akaun Google ini tiada pelan Google AI. Log keluar, kemudian log masuk dengan akaun yang mempunyainya.',
+    antigravityHint:
+      'Menggunakan Google Antigravity (agy) yang dipasang pada komputer ini. Anda log masuk dengan Google; penggunaan dikira dalam pelan Google AI anda. Giliran sembang sahaja.',
+    agyPath: 'Laluan Antigravity CLI',
+    agyPathHint:
+      'Biarkan kosong untuk mencari agy secara automatik. Tetapkan laluan mutlak hanya jika ia dipasang di tempat lain.',
+    agyPathPlaceholder: 'Cari secara automatik',
+    paneTestHint: 'Gunakan Uji pada kad pelan Google AI di atas.',
   },
   he: {
     checking: 'בודקים…',
-    missingClaude: 'Claude Code לא מותקן. התקינו אותו כדי להשתמש בתוכנית Claude שלכם.',
     missingCodex: 'Codex לא מותקן. התקינו אותו מהדף הרשמי ובדקו שוב.',
     codexPageOpened: 'הדף הרשמי של Codex נפתח. אחרי ההתקנה בחרו "בדיקה חוזרת".',
     signedOut: 'מותקן אך לא מחובר. התחברו בדפדפן עם חשבון {name} שלכם.',
@@ -601,10 +717,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: 'מחובר.',
     metered: 'מחובר עם מפתח API ולא עם תוכנית. התנתקו והתחברו עם חשבון {name} שלכם.',
     error: 'לא ניתן לקרוא את מצב ההתחברות. בדקו שוב או התקינו מחדש.',
-    installing: 'מתקינים את Claude Code…',
     waiting: 'השלימו את ההתחברות בדפדפן…',
-    installFailed: 'ההתקנה לא הושלמה. נסו שוב.',
-    unverified: 'לא ניתן לאמת את Claude Code שהותקן, ולכן הוא לא שימש.',
     signInFailed: 'ההתחברות לא הושלמה. נסו שוב.',
     signOutFailed: 'לא ניתן להתנתק. נסו שוב.',
     testing: 'בודקים חיבור…',
@@ -617,13 +730,22 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'ביטול',
     openBrowser: 'פתיחת דף ההתחברות',
     checkAgain: 'בדיקה חוזרת',
-    installConfirm: 'להתקין את Claude Code?',
-    installConfirmDetail: 'Claude Code יורד מ-Anthropic, נבדק ומותקן לחשבון שלכם בלבד.',
+    googlePlan: 'תוכנית Google AI',
+    missingAntigravity:
+      'Google Antigravity לא מותקן או שהגרסה שלו מיושנת. התקינו אותו מהדף הרשמי ובדקו שוב.',
+    antigravityPageOpened: 'הדף הרשמי של Google Antigravity נפתח. אחרי ההתקנה בחרו "בדיקה חוזרת".',
+    meteredGoogle:
+      'חשבון Google זה אינו בתוכנית Google AI. התנתקו והתחברו עם חשבון שיש לו תוכנית כזו.',
+    antigravityHint:
+      'משתמש ב-Google Antigravity (‏agy) שמותקן במחשב זה. מתחברים עם Google, והשימוש נספר במסגרת תוכנית Google AI שלכם. תורות צ׳אט בלבד.',
+    agyPath: 'נתיב Antigravity CLI',
+    agyPathHint:
+      'השאירו ריק כדי למצוא את agy אוטומטית. הגדירו נתיב מוחלט רק אם הוא מותקן במקום אחר.',
+    agyPathPlaceholder: 'חיפוש אוטומטי',
+    paneTestHint: 'השתמשו ב"בדיקה" בכרטיס תוכנית Google AI שלמעלה.',
   },
   hi: {
     checking: 'जाँच हो रही है…',
-    missingClaude:
-      'Claude Code इंस्टॉल नहीं है। अपना Claude प्लान इस्तेमाल करने के लिए इसे इंस्टॉल करें।',
     missingCodex: 'Codex इंस्टॉल नहीं है। इसे आधिकारिक पेज से इंस्टॉल करें, फिर दोबारा जाँचें।',
     codexPageOpened: 'Codex का आधिकारिक पेज खुल गया है। इंस्टॉल करने के बाद "फिर से जाँचें" चुनें।',
     signedOut: 'इंस्टॉल है, पर साइन इन नहीं है। ब्राउज़र में अपने {name} खाते से साइन इन करें।',
@@ -632,10 +754,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'प्लान की जगह API कुंजी से साइन इन है। साइन आउट करें, फिर अपने {name} खाते से साइन इन करें।',
     error: 'साइन-इन की स्थिति पढ़ी नहीं जा सकी। फिर से जाँचें या दोबारा इंस्टॉल करें।',
-    installing: 'Claude Code इंस्टॉल हो रहा है…',
     waiting: 'ब्राउज़र में साइन इन पूरा करें…',
-    installFailed: 'इंस्टॉल पूरा नहीं हुआ। फिर से कोशिश करें।',
-    unverified: 'इंस्टॉल किए गए Claude Code की पुष्टि नहीं हो सकी, इसलिए उसका उपयोग नहीं किया गया।',
     signInFailed: 'साइन इन पूरा नहीं हुआ। फिर से कोशिश करें।',
     signOutFailed: 'साइन आउट नहीं हो सका। फिर से कोशिश करें।',
     testing: 'जाँच हो रही है…',
@@ -648,13 +767,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'रद्द करें',
     openBrowser: 'साइन-इन पेज खोलें',
     checkAgain: 'फिर से जाँचें',
-    installConfirm: 'Claude Code इंस्टॉल करें?',
-    installConfirmDetail:
-      'Claude Code को Anthropic से डाउनलोड करके जाँचा जाता है और सिर्फ़ आपके खाते के लिए इंस्टॉल किया जाता है।',
+    googlePlan: 'Google AI प्लान',
+    missingAntigravity:
+      'Google Antigravity इंस्टॉल नहीं है या पुराना है। इसे आधिकारिक पेज से इंस्टॉल करें, फिर दोबारा जाँचें।',
+    antigravityPageOpened:
+      'Google Antigravity का आधिकारिक पेज खुल गया है। इंस्टॉल करने के बाद "फिर से जाँचें" चुनें।',
+    meteredGoogle:
+      'यह Google खाता Google AI प्लान पर नहीं है। साइन आउट करें, फिर ऐसे खाते से साइन इन करें जिसमें प्लान हो।',
+    antigravityHint:
+      'इस कंप्यूटर पर इंस्टॉल किए गए Google Antigravity (agy) का उपयोग करता है। आप Google से साइन इन करते हैं; उपयोग आपके Google AI प्लान में गिना जाता है। केवल चैट टर्न।',
+    agyPath: 'Antigravity CLI का पाथ',
+    agyPathHint:
+      'agy अपने आप खोजने के लिए खाली छोड़ें। पूर्ण पाथ तभी दें जब यह कहीं और इंस्टॉल हो।',
+    agyPathPlaceholder: 'अपने आप खोजें',
+    paneTestHint: 'ऊपर Google AI प्लान कार्ड में "जाँचें" का उपयोग करें।',
   },
   vi: {
     checking: 'Đang kiểm tra…',
-    missingClaude: 'Chưa cài Claude Code. Hãy cài để dùng gói Claude của bạn.',
     missingCodex: 'Chưa cài Codex. Hãy cài từ trang chính thức rồi kiểm tra lại.',
     codexPageOpened: 'Đã mở trang chính thức của Codex. Sau khi cài, chọn Kiểm tra lại.',
     signedOut:
@@ -664,10 +793,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Đang đăng nhập bằng khóa API, không phải gói. Hãy đăng xuất rồi đăng nhập bằng tài khoản {name}.',
     error: 'Không đọc được trạng thái đăng nhập. Hãy kiểm tra lại hoặc cài lại.',
-    installing: 'Đang cài Claude Code…',
     waiting: 'Hãy hoàn tất đăng nhập trong trình duyệt…',
-    installFailed: 'Chưa cài xong. Hãy thử lại.',
-    unverified: 'Không thể xác minh Claude Code đã cài nên không sử dụng.',
     signInFailed: 'Chưa đăng nhập xong. Hãy thử lại.',
     signOutFailed: 'Không thể đăng xuất. Hãy thử lại.',
     testing: 'Đang thử…',
@@ -680,13 +806,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Hủy',
     openBrowser: 'Mở trang đăng nhập',
     checkAgain: 'Kiểm tra lại',
-    installConfirm: 'Cài Claude Code?',
-    installConfirmDetail:
-      'Claude Code được tải từ Anthropic, kiểm tra rồi chỉ cài cho tài khoản của bạn.',
+    googlePlan: 'Gói Google AI',
+    missingAntigravity:
+      'Google Antigravity chưa được cài hoặc đã cũ. Hãy cài từ trang chính thức rồi kiểm tra lại.',
+    antigravityPageOpened:
+      'Đã mở trang chính thức của Google Antigravity. Sau khi cài, chọn Kiểm tra lại.',
+    meteredGoogle:
+      'Tài khoản Google này không có gói Google AI. Hãy đăng xuất rồi đăng nhập bằng tài khoản có gói.',
+    antigravityHint:
+      'Dùng Google Antigravity (agy) đã cài trên máy tính này. Bạn đăng nhập bằng Google; mức sử dụng được tính vào gói Google AI của bạn. Chỉ hỗ trợ lượt trò chuyện.',
+    agyPath: 'Đường dẫn Antigravity CLI',
+    agyPathHint:
+      'Để trống để tự động tìm agy. Chỉ đặt đường dẫn tuyệt đối nếu agy được cài ở nơi khác.',
+    agyPathPlaceholder: 'Tự động tìm',
+    paneTestHint: 'Hãy dùng Thử nghiệm trên thẻ gói Google AI ở trên.',
   },
   tr: {
     checking: 'Denetleniyor…',
-    missingClaude: 'Claude Code yüklü değil. Claude planınızı kullanmak için yükleyin.',
     missingCodex: 'Codex yüklü değil. Resmî sayfadan yükleyin, sonra yeniden denetleyin.',
     codexPageOpened: 'Codex’in resmî sayfası açıldı. Yükledikten sonra Yeniden denetle’yi seçin.',
     signedOut: 'Yüklü, ancak oturum açılmadı. Tarayıcıda {name} hesabınızla oturum açın.',
@@ -695,10 +831,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'Plan yerine bir API anahtarıyla oturum açılmış. Oturumu kapatın, sonra {name} hesabınızla oturum açın.',
     error: 'Oturum durumu okunamadı. Yeniden denetleyin veya yeniden yükleyin.',
-    installing: 'Claude Code yükleniyor…',
     waiting: 'Oturum açmayı tarayıcıda tamamlayın…',
-    installFailed: 'Yükleme tamamlanmadı. Yeniden deneyin.',
-    unverified: 'Yüklenen Claude Code doğrulanamadığı için kullanılmadı.',
     signInFailed: 'Oturum açma tamamlanmadı. Yeniden deneyin.',
     signOutFailed: 'Oturum kapatılamadı. Yeniden deneyin.',
     testing: 'Test ediliyor…',
@@ -711,14 +844,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'İptal',
     openBrowser: 'Oturum açma sayfasını aç',
     checkAgain: 'Yeniden denetle',
-    installConfirm: 'Claude Code yüklensin mi?',
-    installConfirmDetail:
-      'Claude Code, Anthropic’ten indirilir, doğrulanır ve yalnızca hesabınız için yüklenir.',
+    googlePlan: 'Google AI planı',
+    missingAntigravity:
+      'Google Antigravity yüklü değil veya güncel değil. Resmî sayfadan yükleyin, sonra yeniden denetleyin.',
+    antigravityPageOpened:
+      'Google Antigravity’nin resmî sayfası açıldı. Yükledikten sonra Yeniden denetle’yi seçin.',
+    meteredGoogle:
+      'Bu Google hesabında Google AI planı yok. Oturumu kapatın, sonra planı olan bir hesapla oturum açın.',
+    antigravityHint:
+      'Bu bilgisayara yüklü Google Antigravity’yi (agy) kullanır. Google ile oturum açarsınız; kullanım Google AI planınıza sayılır. Yalnızca sohbet turları.',
+    agyPath: 'Antigravity CLI yolu',
+    agyPathHint:
+      'agy’yi otomatik bulmak için boş bırakın. Mutlak yolu yalnızca başka bir yere yüklendiyse girin.',
+    agyPathPlaceholder: 'Otomatik bul',
+    paneTestHint: 'Yukarıdaki Google AI planı kartında Test et’i kullanın.',
   },
   hu: {
     checking: 'Ellenőrzés…',
-    missingClaude:
-      'A Claude Code nincs telepítve. Telepítsd, hogy használhasd a Claude-előfizetésedet.',
     missingCodex: 'A Codex nincs telepítve. Telepítsd a hivatalos oldalról, majd ellenőrizd újra.',
     codexPageOpened:
       'Megnyílt a Codex hivatalos oldala. Telepítés után válaszd az Újraellenőrzés lehetőséget.',
@@ -729,10 +871,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     metered:
       'API-kulccsal vagy bejelentkezve, nem előfizetéssel. Jelentkezz ki, majd be a(z) {name}-fiókoddal.',
     error: 'A bejelentkezési állapot nem olvasható. Ellenőrizd újra, vagy telepítsd újra.',
-    installing: 'A Claude Code telepítése…',
     waiting: 'Fejezd be a bejelentkezést a böngészőben…',
-    installFailed: 'A telepítés nem fejeződött be. Próbáld újra.',
-    unverified: 'A telepített Claude Code nem ellenőrizhető, ezért nem használtuk.',
     signInFailed: 'A bejelentkezés nem fejeződött be. Próbáld újra.',
     signOutFailed: 'Nem sikerült kijelentkezni. Próbáld újra.',
     testing: 'Tesztelés…',
@@ -745,13 +884,23 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: 'Mégse',
     openBrowser: 'Bejelentkezési oldal megnyitása',
     checkAgain: 'Újraellenőrzés',
-    installConfirm: 'Telepíted a Claude Code-ot?',
-    installConfirmDetail:
-      'A Claude Code letöltése az Anthropic oldaláról történik, ellenőrzés után csak a te fiókodhoz települ.',
+    googlePlan: 'Google AI-előfizetés',
+    missingAntigravity:
+      'A Google Antigravity nincs telepítve, vagy elavult. Telepítsd a hivatalos oldalról, majd ellenőrizd újra.',
+    antigravityPageOpened:
+      'Megnyílt a Google Antigravity hivatalos oldala. Telepítés után válaszd az Újraellenőrzés lehetőséget.',
+    meteredGoogle:
+      'Ez a Google-fiók nem rendelkezik Google AI-előfizetéssel. Jelentkezz ki, majd jelentkezz be egy olyan fiókkal, amelyiknek van.',
+    antigravityHint:
+      'A számítógépre telepített Google Antigravityt (agy) használja. Google-fiókkal jelentkezel be; a használat a Google AI-előfizetésedbe számít bele. Csak csevegési körök.',
+    agyPath: 'Az Antigravity CLI útvonala',
+    agyPathHint:
+      'Hagyd üresen, hogy az agy automatikusan megkeresse. Abszolút útvonalat csak akkor adj meg, ha máshová van telepítve.',
+    agyPathPlaceholder: 'Automatikus keresés',
+    paneTestHint: 'Használd a Teszt gombot a fenti Google AI-előfizetés kártyán.',
   },
   'zh-TW': {
     checking: '正在檢查…',
-    missingClaude: '尚未安裝 Claude Code。安裝後即可使用你的 Claude 方案。',
     missingCodex: '尚未安裝 Codex。請從官方頁面安裝，然後再檢查一次。',
     codexPageOpened: '已開啟 Codex 官方頁面。安裝完成後，請選擇「再檢查一次」。',
     signedOut: '已安裝，但尚未登入。請在瀏覽器中用你的 {name} 帳號登入。',
@@ -759,10 +908,7 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     connected: '已登入。',
     metered: '目前是用 API 金鑰登入，而不是方案。請先登出，再用你的 {name} 帳號登入。',
     error: '無法讀取登入狀態。請再檢查一次，或重新安裝。',
-    installing: '正在安裝 Claude Code…',
     waiting: '請在瀏覽器中完成登入…',
-    installFailed: '安裝未完成，請再試一次。',
-    unverified: '無法驗證已安裝的 Claude Code，因此沒有使用它。',
     signInFailed: '登入未完成，請再試一次。',
     signOutFailed: '無法登出，請再試一次。',
     testing: '正在測試…',
@@ -775,8 +921,17 @@ export const SUBSCRIPTION_STRINGS: Record<Lang, SubscriptionStrings> = {
     cancel: '取消',
     openBrowser: '開啟登入頁面',
     checkAgain: '再檢查一次',
-    installConfirm: '要安裝 Claude Code 嗎？',
-    installConfirmDetail: '將從 Anthropic 下載 Claude Code，驗證後只為你的帳號安裝。',
+    googlePlan: 'Google AI 方案',
+    missingAntigravity:
+      '尚未安裝 Google Antigravity，或版本過舊。請從官方頁面安裝，然後再檢查一次。',
+    antigravityPageOpened: '已開啟 Google Antigravity 官方頁面。安裝完成後，請選擇「再檢查一次」。',
+    meteredGoogle: '這個 Google 帳號沒有 Google AI 方案。請先登出，再用有方案的帳號登入。',
+    antigravityHint:
+      '使用這台電腦上安裝的 Google Antigravity（agy）。你用 Google 帳號登入，用量計入你的 Google AI 方案。僅支援聊天對話。',
+    agyPath: 'Antigravity CLI 路徑',
+    agyPathHint: '留空即可自動尋找 agy。只有安裝在其他位置時，才需要設定絕對路徑。',
+    agyPathPlaceholder: '自動尋找',
+    paneTestHint: '請使用上方 Google AI 方案卡片中的「測試」。',
   },
 }
 

@@ -7,9 +7,9 @@
   "description": "Multi-provider LLM streaming + one-shot chat client (Claude/Gemini/DeepSeek/OpenAI/custom), shared by AI Docs and future apps (Excel / PPT)",
   "exports": {
     ".": "./src/index.ts",
+    "./antigravity": "./src/antigravity/index.ts",
     "./browser": "./src/browser.ts",
     "./codex-app-server": "./src/codex-app-server.ts",
-    "./claude-plan": "./src/claude-plan.ts",
     "./custom-models": "./src/custom-models.ts",
     "./local-models": "./src/local-models.ts",
     "./openrouter-oauth": "./src/openrouter-oauth.ts",

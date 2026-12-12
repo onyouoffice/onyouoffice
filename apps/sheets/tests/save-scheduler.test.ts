@@ -28,6 +28,12 @@ function dirtyWorkbookState(overrides: Partial<Parameters<typeof shouldRunSaveTi
 }
 
 describe('shouldRunSaveTick', () => {
+  it('keeps AI edits off the original while allowing recovery', () => {
+    const pending = dirtyWorkbookState({ pendingAiReview: true })
+    expect(shouldRunSaveTick({ ...pending, kind: 'save' })).toBe(false)
+    expect(shouldRunSaveTick({ ...pending, kind: 'recovery' })).toBe(true)
+  })
+
   it('lets a clean dirty-workbook tick of either kind run', () => {
     expect(shouldRunSaveTick(dirtyWorkbookState({ kind: 'save' }))).toBe(true)
     expect(shouldRunSaveTick(dirtyWorkbookState({ kind: 'recovery' }))).toBe(true)
@@ -70,11 +76,14 @@ describe('shouldRunSaveTick', () => {
     expect(shouldRunSaveTick(dirtyWorkbookState({ editingCell: true }))).toBe(false)
     expect(shouldRunSaveTick(dirtyWorkbookState({ needsSaveAsNotUnsavedNew: true }))).toBe(false)
     expect(shouldRunSaveTick(dirtyWorkbookState({ isCsv: true }))).toBe(false)
-    // recovery-only guards do not block the real save kind
+    // Restoring a draft must not allow an automatic overwrite after the next edit.
     expect(shouldRunSaveTick(dirtyWorkbookState({ restoredFromRecovery: true }))).toBe(false)
     expect(shouldRunSaveTick(dirtyWorkbookState({ automaticRecoveryDisabled: true }))).toBe(false)
     expect(
       shouldRunSaveTick(dirtyWorkbookState({ kind: 'save', restoredFromRecovery: true })),
+    ).toBe(false)
+    expect(
+      shouldRunSaveTick(dirtyWorkbookState({ kind: 'save', automaticRecoveryDisabled: true })),
     ).toBe(true)
   })
 })

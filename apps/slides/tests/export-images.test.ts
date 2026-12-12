@@ -1,6 +1,32 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildExportImagePaths } from '../src/main/export-images'
+import { buildExportImagePaths, writeExportImages } from '../src/main/export-images'
+
+describe('writeExportImages', () => {
+  it('keeps existing images and returns distinct paths for concurrent exports', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'slides-export-images-'))
+    try {
+      const original = join(dir, 'deck-01.jpg')
+      writeFileSync(original, 'original')
+      const options = { dir, baseName: 'deck', format: 'jpg' } as const
+      const [[first], [second]] = await Promise.all([
+        writeExportImages({ ...options, pngsBase64: ['YQ=='] }),
+        writeExportImages({ ...options, pngsBase64: ['Yg=='] }),
+      ])
+      expect(readFileSync(original, 'utf8')).toBe('original')
+      expect([first, second].sort()).toEqual([
+        join(dir, 'deck-01 (2).jpg'),
+        join(dir, 'deck-01 (3).jpg'),
+      ])
+      expect(readFileSync(first, 'utf8')).toBe('a')
+      expect(readFileSync(second, 'utf8')).toBe('b')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
 
 /**
  * The slides export-images handler writes <baseName>-NN.<ext> per rendered page.

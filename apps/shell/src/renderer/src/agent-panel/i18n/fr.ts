@@ -4,14 +4,10 @@ export const fr = {
   title: 'Agent',
   toggle: 'Panneau de l’agent',
   close: 'Fermer le panneau de l’agent',
-  agentClaude: 'Agent Claude',
   agentCodex: 'Agent Codex',
-  agentLabel: 'Agent',
   chooseFolder: 'Choisir un dossier…',
   changeFolder: 'Changer de dossier',
   noFolder: 'Choisissez le dossier dans lequel l’agent travaille.',
-  intro:
-    '{agent} s’exécute sur cet ordinateur avec votre propre connexion et travaille dans ce dossier. Il demande avant d’exécuter des commandes ou de modifier des fichiers.',
   introCodex:
     '{agent} s’exécute sur cet ordinateur avec votre propre connexion et travaille dans ce dossier. Il peut modifier les fichiers de ce dossier et demande avant d’exécuter des commandes qui ne sont pas en lecture seule.',
   placeholder: 'Demandez à l’agent de travailler sur les fichiers de ce dossier',

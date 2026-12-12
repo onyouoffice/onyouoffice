@@ -39,16 +39,6 @@
   margin-right: auto;
 }
 
-.agent-select {
-  height: 26px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-6);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  padding: 0 6px;
-}
-
 .agent-icon-btn {
   display: flex;
   align-items: center;

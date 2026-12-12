@@ -251,3 +251,17 @@ through its hidden `--headless-export` mode: onyouoffice spawns it (Dock hidden,
 window), reads the JSON envelope it prints and maps its exit code. Set
 `GENOFFICE_APP_BIN` to point at a specific executable; in a checkout the dev Electron
 plus `apps/shell` is used, so `npm run build:all` first.
+
+## Prepare the npm package and MCP Registry metadata
+
+From the repository root with workspace dependencies installed, run:
+
+```sh
+npm run pack:npm -w @genoffice/cli -- --dry-run
+npm run pack:npm -w @genoffice/cli
+```
+
+The second command creates `packages/cli/dist/npm/onyouoffice-<version>.tgz`
+and `packages/cli/dist/npm/server.json`. The staged npm manifest and Registry
+descriptor use the workspace version. The app and workspace continue to use
+`@genoffice/cli`. The [npm README](README.npm.md) documents client setup.

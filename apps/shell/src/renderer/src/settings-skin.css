@@ -357,21 +357,6 @@
 }
 
 /* ── Integrations: hairline tiles with a letter avatar ── */
-.set-dialog .set-intg-hero {
-  margin: 20px 0 0;
-  padding: 18px 20px;
-  border: 1px solid var(--st-line);
-  border-radius: 14px;
-  background: radial-gradient(120% 140% at 0% 0%, var(--st-tint), transparent 60%);
-}
-.set-dialog .set-intg-hero-title {
-  font-size: 16px;
-  font-weight: 600;
-}
-.set-dialog .set-intg-hero-steps li {
-  border: 0;
-  background: var(--st-pill);
-}
 .set-dialog .set-intg-row,
 .set-dialog .set-intg-option {
   margin-bottom: 8px;

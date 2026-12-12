@@ -6,6 +6,7 @@ import {
   type FindFocusRequest,
   type AiScopeQuoteData,
   useAutoSavePref,
+  autoSavePausedTip,
   type FindPanelStrings,
   type FindTarget,
   aiPanelInitiallyOpen,
@@ -142,6 +143,13 @@ export default function App() {
   /** Present → Fullscreen: the presenting view also takes the whole screen */
   const [presentFull, setPresentFull] = useState(false)
   const [zoom, setZoom] = useState(100)
+  // Blur can run before React commits the first streamed draft.
+  const reviewRef = useRef(false)
+  const [reviewPending, setReviewPending] = useState(false)
+  const requireReview = useCallback((pending: boolean) => {
+    reviewRef.current = pending
+    setReviewPending(pending)
+  }, [])
   const [autoSave, setAutoSave] = useAutoSavePref('htmlapp.autoSave', window.htmlApi)
   const [findTarget, setFindTarget] = useState<FindTarget | null>(null)
   const [findFocus, setFindFocus] = useState<FindFocusRequest>({ field: 'find', nonce: 0 })
@@ -1266,6 +1274,7 @@ export default function App() {
           savedTextRef.current = adopted.savedText
           setSavedText(adopted.savedText)
           const saved = adopted.liveText === adopted.savedText
+          if (saved) requireReview(false)
           setSaveState(saved ? 'saved' : 'idle')
           if (!saved) window.htmlApi.setDirty(true)
           pushPreview(adopted.liveText)
@@ -1282,7 +1291,7 @@ export default function App() {
         savingRef.current = false
       }
     },
-    [commitText, flushPending, pushPreview],
+    [commitText, flushPending, pushPreview, requireReview],
   )
 
   /** another program wrote the file: swap the text in and show it as the saved state */
@@ -1295,12 +1304,13 @@ export default function App() {
       envelopeRef.current = doc.envelope
       editorRef.current?.setDoc(doc.text)
       commitText(doc.text, false)
+      requireReview(false)
       savedTextRef.current = doc.text
       setSavedText(doc.text)
       setSaveState('idle')
       pushPreview(doc.text)
     },
-    [commitText, pushPreview],
+    [commitText, pushPreview, requireReview],
   )
 
   const reloadNow = useCallback(async () => {
@@ -1600,6 +1610,7 @@ export default function App() {
   useEffect(() => {
     if (!autoSave || !path) return
     const tick = () => {
+      if (reviewRef.current) return
       // a native Save As dialog blurs the window: autosave must not queue a write behind
       // a user-driven save, only explicit saves do
       if (savingRef.current) return
@@ -1638,13 +1649,20 @@ export default function App() {
       provisionalNameRef.current = name
       window.htmlApi.setProvisionalTitle(name)
     },
+    onWriting: () => {
+      if (reviewRef.current) return
+      requireReview(true)
+      return () => requireReview(false)
+    },
     onRunDone: (mutated) => {
-      // AI wrote into a never-saved document: save it silently under the page's own title,
-      // falling back to the name of the request that started it
-      if (!mutated || pathRef.current) return
-      const text = textRef.current
-      const name = localFileName(text, provisionalNameRef.current)
-      if (name) void doSave('save', name)
+      if (!mutated) return
+      requireReview(true)
+      if (pathRef.current) return
+      const title = localFileName(textRef.current, null)
+      if (title) {
+        provisionalNameRef.current = title
+        window.htmlApi.setProvisionalTitle(title)
+      }
     },
     clearHighlights: () => editorRef.current?.clearHighlights(),
     onBriefConfirmed: (brief) => {
@@ -1723,6 +1741,7 @@ export default function App() {
           editorRef.current?.focus()
         }}
         autoSave={autoSave}
+        pausedTip={autoSave && reviewPending ? autoSavePausedTip[lang] : undefined}
         onToggleAutoSave={setAutoSave}
         view={view}
         onView={setView}

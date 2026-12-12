@@ -1045,7 +1045,8 @@ function detachAnnot(pdfDoc: PDFDocument, ref: PDFRef): void {
 }
 
 /** Move, re-flag or remove widgets that already exist in the file (Form Design on a saved form). */
-export function applyFormWidgetEdits(pdfDoc: PDFDocument, edits: FormWidgetEditInput[]): void {
+export function applyFormWidgetEdits(pdfDoc: PDFDocument, edits: FormWidgetEditInput[]): number {
+  let skipped = 0
   const form = pdfDoc.getForm()
   for (const e of edits) {
     const field = form.getFieldMaybe(e.fieldName)
@@ -1057,6 +1058,7 @@ export function applyFormWidgetEdits(pdfDoc: PDFDocument, edits: FormWidgetEditI
     const found = widgets.findIndex((w) => w.dict === byRef)
     const idx = found >= 0 ? found : widgets.length === 1 ? 0 : -1
     if (!field || idx < 0) {
+      skipped++
       console.warn(
         `[pdf] form widget edit skipped: ${e.widgetId} is not a widget of "${e.fieldName}"`,
       )
@@ -1092,6 +1094,7 @@ export function applyFormWidgetEdits(pdfDoc: PDFDocument, edits: FormWidgetEditI
       else field.disableRequired()
     }
   }
+  return skipped
 }
 
 /** Extract the given pages (original indices) into bytes of a new PDF */
@@ -1492,7 +1495,11 @@ async function verifyContentEdits(
   request: SavePdfRequest,
   skips: SavePdfSkips,
 ): Promise<void> {
-  const failures: { pageIndex: number; reason: string }[] = []
+  const failures: { pageIndex: number; reason: string }[] = [
+    ...skips.skippedTextEdits,
+    ...skips.skippedTextInserts,
+    ...skips.skippedImageEdits,
+  ]
   const appliedText = (request.textEdits ?? []).filter(
     (e) =>
       !skips.skippedTextEdits.some((s) => s.pageIndex === e.pageIndex && s.oldText === e.oldText),
@@ -1542,16 +1549,19 @@ export async function savePdfToPath(
   targetPath: string,
   request: SavePdfRequest,
 ): Promise<SavePdfSkips> {
-  const { bytes, ...skips } = await applySaveRequest(
+  const { bytes, skippedWidgetCount, ...skips } = await applySaveRequest(
     new Uint8Array(await readFile(sourcePath)),
     request,
   )
+  if (skippedWidgetCount)
+    throw new Error('A PDF form field could not be identified. No changes were saved.')
   await verifyContentEdits(bytes, request, skips)
   await writePdfAtomically(targetPath, bytes)
   return skips
 }
 
 export interface AppliedSaveRequest {
+  skippedWidgetCount?: number
   bytes: Uint8Array
   /** Text edits that could not be matched to the document; the rest of the request is in `bytes` */
   skippedTextEdits: TextEditFailure[]
@@ -1651,9 +1661,9 @@ export async function applySaveRequest(
     const page = pages[r.pageIndex]
     if (page) page.setRotation(degrees((page.getRotation().angle + r.delta) % 360))
   }
-  if (request.formWidgetEdits && request.formWidgetEdits.length > 0) {
-    applyFormWidgetEdits(pdfDoc, request.formWidgetEdits)
-  }
+  const skippedWidgetCount = request.formWidgetEdits?.length
+    ? applyFormWidgetEdits(pdfDoc, request.formWidgetEdits)
+    : 0
   if (request.formFields && request.formFields.length > 0) {
     applyFormFields(pdfDoc, request.formFields)
   }
@@ -1791,6 +1801,7 @@ export async function applySaveRequest(
   }
   return {
     bytes: saved,
+    ...(skippedWidgetCount ? { skippedWidgetCount } : {}),
     skippedTextEdits,
     skippedTextInserts,
     skippedImageEdits,

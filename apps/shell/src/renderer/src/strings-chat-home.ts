@@ -5,8 +5,12 @@ import type { Lang } from '@genoffice/i18n'
  * Ask conversation (KbAskPanel's Home variant), the Featured templates strip
  * under it, and the activity chips of the chat's open_documents and ask_document_ai tools.
  */
+/** the formats an answer's document buttons can make, in button order */
+export type DocumentActionKind = 'docx' | 'xlsx' | 'pptx' | 'md' | 'html'
+
 export interface ChatHomeStrings {
   /** composer placeholder and accessible name */
+  unsavedFiles: string
   placeholder: string
   send: string
   stop: string
@@ -28,27 +32,49 @@ export interface ChatHomeStrings {
   featuredSlides: string
   /** accessible name of the category tab list */
   featuredTabs: string
-  /** empty Home: the headline pool (one line is picked at random per visit),
-      template section title, browse link (English fallback) */
-  homeHeadlines?: readonly string[]
   templatesHeading?: string
   browseAll?: string
   /** the blank card in a kind tab: "{prefix} {kind}" */
   newPrefix?: string
   /** an answer's document buttons: label, then the follow-up it sends (English fallback) */
-  documentActions?: Readonly<Record<'docx' | 'xlsx' | 'pptx', { label: string; prompt: string }>>
+  documentActions?: Readonly<Partial<Record<DocumentActionKind, { label: string; prompt: string }>>>
+  /** label of the quick-create bar under the empty Home composer (English fallback) */
+  quickCreate?: string
   /** chips under the composer: label, then the prompt it fills in */
   suggestions?: ReadonlyArray<{ ext: string; label: string; prompt: string }>
   /** confirm before switching chats while an answer runs (English fallback) */
   switchConfirm?: { title: string; body: string; confirm: string; cancel: string }
+  /** the composer's permission mode pill, its menu and the approval card (English fallback) */
+  permission?: ChatPermissionStrings
   /** activity chip while the chat opens documents in their editors */
   toolOpen: string
   /** activity chip while the chat has an open document's own AI change it */
   toolWork: string
 }
 
+/** the permission mode pill, its four modes and the inline approval card */
+export interface ChatPermissionStrings {
+  /** the pill's accessible name and the menu heading */
+  title: string
+  modes: Readonly<
+    Record<'plan' | 'ask' | 'auto-edit' | 'full', { label: string; description: string }>
+  >
+  /** approval card headings: a document change, a web page read, another outside tool */
+  approveEdit: string
+  approveUrl: string
+  approveTool: string
+  allow: string
+  always: string
+  deny: string
+  /** the answer of a Direct Route turn the user declined */
+  declined: string
+  /** a file dragged in from Folders or Recent that the chat may not read yet; {names} */
+  dropUnreadable: string
+}
+
 export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
   zh: {
+    unsavedFiles: '未保存的文件',
     placeholder: '今天要写点什么？',
     send: '发送',
     stop: '停止',
@@ -67,15 +93,8 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: '正在处理文档',
   },
   en: {
-    placeholder: 'Describe a document, sheet or deck…',
-    homeHeadlines: [
-      'Imagine it.',
-      'Bring your ideas to life.',
-      'Start with an idea.',
-      'Turn your notes into something great.',
-      'Ready when you are.',
-      'From first draft to final copy.',
-    ],
+    unsavedFiles: 'Unsaved files',
+    placeholder: 'Ask about a file or describe what to create…',
     templatesHeading: 'Start with a template',
     browseAll: 'Browse all',
     newPrefix: 'New',
@@ -86,7 +105,13 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
       },
       xlsx: { label: 'Make a sheet', prompt: 'Turn your previous answer into a spreadsheet.' },
       pptx: { label: 'Make slides', prompt: 'Turn your previous answer into a presentation.' },
+      md: { label: 'Make Markdown', prompt: 'Turn your previous answer into a Markdown note.' },
+      html: {
+        label: 'Make an HTML page',
+        prompt: 'Turn your previous answer into an HTML web page.',
+      },
     },
+    quickCreate: 'Quick create',
     suggestions: [
       { ext: 'pdf', label: 'Summarize a PDF', prompt: 'Summarize this PDF: ' },
       { ext: 'xlsx', label: 'Clean up a table', prompt: 'Clean up and format this spreadsheet: ' },
@@ -95,7 +120,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     ],
     send: 'Send',
     stop: 'Stop',
-    needsAi: 'Connect a model to start from a request.',
+    needsAi: 'Connect a model to chat.',
     nav: 'Home',
     chats: 'Chats',
     newChat: 'New chat',
@@ -112,10 +137,32 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
       confirm: 'Stop and switch',
       cancel: 'Keep working',
     },
+    permission: {
+      title: 'Permissions',
+      modes: {
+        plan: { label: 'Plan', description: 'Read & plan only · never edits files' },
+        ask: { label: 'Ask', description: 'Ask before document edits & external actions' },
+        'auto-edit': {
+          label: 'Auto-edit',
+          description: 'Edit documents automatically · ask for external URLs',
+        },
+        full: { label: 'Full auto', description: 'Run edits & tools without confirmation prompts' },
+      },
+      approveEdit: 'Allow this document change?',
+      approveUrl: 'Allow reading this web page?',
+      approveTool: 'Allow this outside tool?',
+      allow: 'Allow',
+      always: 'Always allow in this chat',
+      deny: 'Deny',
+      declined: 'You declined the change, so nothing was edited.',
+      dropUnreadable:
+        'The chat can read only starred files dragged from Folders or Recent. Star {names}, or drop it from your file manager.',
+    },
     toolOpen: 'Opening documents',
     toolWork: 'Working on documents',
   },
   ja: {
+    unsavedFiles: '未保存のファイル',
     placeholder: '今日は何を書きましょうか？',
     send: '送信',
     stop: '停止',
@@ -134,15 +181,8 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: '文書を編集しています',
   },
   ko: {
-    placeholder: '만들 문서, 시트, 발표 자료를 설명해 주세요…',
-    homeHeadlines: [
-      '상상해 보세요.',
-      '아이디어를 현실로 만들어 보세요.',
-      '아이디어 하나면 충분해요.',
-      '메모를 멋진 결과물로 바꿔 보세요.',
-      '준비됐어요. 언제든 시작하세요.',
-      '첫 초안부터 완성본까지.',
-    ],
+    unsavedFiles: '저장하지 않은 파일',
+    placeholder: '파일에 대해 묻거나 만들 내용을 적어 주세요…',
     templatesHeading: '템플릿으로 시작하기',
     browseAll: '전체 보기',
     newPrefix: '새',
@@ -150,7 +190,10 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
       docx: { label: 'Word로 만들기', prompt: '방금 답변을 Word 문서로 만들어 줘.' },
       xlsx: { label: '시트로 만들기', prompt: '방금 답변을 스프레드시트로 만들어 줘.' },
       pptx: { label: '슬라이드로 만들기', prompt: '방금 답변을 프레젠테이션으로 만들어 줘.' },
+      md: { label: 'Markdown으로 만들기', prompt: '방금 답변을 Markdown 문서로 만들어 줘.' },
+      html: { label: 'HTML로 만들기', prompt: '방금 답변을 HTML 웹페이지로 만들어 줘.' },
     },
+    quickCreate: '바로 만들기',
     suggestions: [
       { ext: 'pdf', label: 'PDF 요약', prompt: '이 PDF를 요약해 줘: ' },
       { ext: 'xlsx', label: '표 정리', prompt: '이 표를 깔끔하게 정리해 줘: ' },
@@ -159,7 +202,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     ],
     send: '보내기',
     stop: '중지',
-    needsAi: '모델을 연결하면 요청 한 줄로 시작할 수 있어요.',
+    needsAi: '채팅에 사용할 모델을 연결하세요.',
     nav: '홈',
     chats: '대화',
     newChat: '새 대화',
@@ -176,10 +219,29 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
       confirm: '멈추고 바꾸기',
       cancel: '계속 진행',
     },
+    permission: {
+      title: '권한',
+      modes: {
+        plan: { label: '계획만', description: '읽기·계획 전용 · 문서를 수정하지 않음' },
+        ask: { label: '묻고 실행', description: '문서 생성·편집과 외부 요청 전 확인' },
+        'auto-edit': { label: '자동 편집', description: '문서 편집은 바로 · 외부 연결만 확인' },
+        full: { label: '모두 허용', description: '확인 없이 바로 실행' },
+      },
+      approveEdit: '이 문서 변경을 허용할까요?',
+      approveUrl: '이 웹 페이지를 읽어도 될까요?',
+      approveTool: '이 외부 도구를 허용할까요?',
+      allow: '허용',
+      always: '이 대화에서 항상 허용',
+      deny: '거부',
+      declined: '변경을 거부해서 아무것도 수정하지 않았어요.',
+      dropUnreadable:
+        '폴더·최근 항목에서 끌어온 파일은 별표한 파일만 읽을 수 있어요. {names}에 별표하거나 파일 관리자에서 끌어다 놓아 주세요.',
+    },
     toolOpen: '문서 여는 중',
     toolWork: '문서 작업 중',
   },
   fr: {
+    unsavedFiles: 'Fichiers non enregistrés',
     placeholder: "Qu'allons-nous écrire aujourd'hui ?",
     send: 'Envoyer',
     stop: 'Arrêter',
@@ -198,6 +260,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Modification des documents',
   },
   de: {
+    unsavedFiles: 'Ungespeicherte Dateien',
     placeholder: 'Was schreiben wir heute?',
     send: 'Senden',
     stop: 'Stoppen',
@@ -216,6 +279,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Dokumente werden bearbeitet',
   },
   es: {
+    unsavedFiles: 'Archivos sin guardar',
     placeholder: '¿Qué escribimos hoy?',
     send: 'Enviar',
     stop: 'Detener',
@@ -234,6 +298,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Editando documentos',
   },
   th: {
+    unsavedFiles: 'ไฟล์ที่ยังไม่ได้บันทึก',
     placeholder: 'วันนี้จะเขียนอะไรดี?',
     send: 'ส่ง',
     stop: 'หยุด',
@@ -252,6 +317,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'กำลังแก้ไขเอกสาร',
   },
   id: {
+    unsavedFiles: 'File yang belum disimpan',
     placeholder: 'Mau menulis apa hari ini?',
     send: 'Kirim',
     stop: 'Hentikan',
@@ -270,6 +336,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Menyunting dokumen',
   },
   ru: {
+    unsavedFiles: 'Несохранённые файлы',
     placeholder: 'Что напишем сегодня?',
     send: 'Отправить',
     stop: 'Остановить',
@@ -288,6 +355,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Редактирую документы',
   },
   ar: {
+    unsavedFiles: 'ملفات غير محفوظة',
     placeholder: 'ماذا نكتب اليوم؟',
     send: 'إرسال',
     stop: 'إيقاف',
@@ -306,6 +374,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'جارٍ تعديل المستندات',
   },
   pt: {
+    unsavedFiles: 'Arquivos não salvos',
     placeholder: 'O que vamos escrever hoje?',
     send: 'Enviar',
     stop: 'Parar',
@@ -324,6 +393,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Editando documentos',
   },
   it: {
+    unsavedFiles: 'File non salvati',
     placeholder: 'Cosa scriviamo oggi?',
     send: 'Invia',
     stop: 'Interrompi',
@@ -342,6 +412,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Modifica dei documenti',
   },
   pl: {
+    unsavedFiles: 'Niezapisane pliki',
     placeholder: 'Co dziś napiszemy?',
     send: 'Wyślij',
     stop: 'Zatrzymaj',
@@ -360,6 +431,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Edytowanie dokumentów',
   },
   cs: {
+    unsavedFiles: 'Neuložené soubory',
     placeholder: 'Co dnes napíšeme?',
     send: 'Odeslat',
     stop: 'Zastavit',
@@ -378,6 +450,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Upravuji dokumenty',
   },
   nl: {
+    unsavedFiles: 'Niet-opgeslagen bestanden',
     placeholder: 'Wat gaan we vandaag schrijven?',
     send: 'Versturen',
     stop: 'Stoppen',
@@ -396,6 +469,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Documenten bewerken',
   },
   ms: {
+    unsavedFiles: 'Fail belum disimpan',
     placeholder: 'Apa yang kita tulis hari ini?',
     send: 'Hantar',
     stop: 'Henti',
@@ -414,6 +488,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Menyunting dokumen',
   },
   he: {
+    unsavedFiles: 'קבצים שלא נשמרו',
     placeholder: 'מה נכתוב היום?',
     send: 'שליחה',
     stop: 'עצירה',
@@ -432,6 +507,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'עורך מסמכים',
   },
   hi: {
+    unsavedFiles: 'सहेजी न गई फ़ाइलें',
     placeholder: 'आज क्या लिखें?',
     send: 'भेजें',
     stop: 'रोकें',
@@ -450,6 +526,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'दस्तावेज़ संपादित किए जा रहे हैं',
   },
   'zh-TW': {
+    unsavedFiles: '未儲存的檔案',
     placeholder: '今天要寫些什麼？',
     send: '傳送',
     stop: '停止',
@@ -468,6 +545,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: '正在處理文件',
   },
   vi: {
+    unsavedFiles: 'Tệp chưa lưu',
     placeholder: 'Hôm nay mình viết gì nhỉ?',
     send: 'Gửi',
     stop: 'Dừng',
@@ -486,6 +564,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Đang chỉnh sửa tài liệu',
   },
   tr: {
+    unsavedFiles: 'Kaydedilmemiş dosyalar',
     placeholder: 'Bugün ne yazalım?',
     send: 'Gönder',
     stop: 'Durdur',
@@ -504,6 +583,7 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolWork: 'Belgeler düzenleniyor',
   },
   hu: {
+    unsavedFiles: 'Nem mentett fájlok',
     placeholder: 'Mit írjunk ma?',
     send: 'Küldés',
     stop: 'Leállítás',
@@ -521,4 +601,17 @@ export const CHAT_HOME_STRINGS: Record<Lang, ChatHomeStrings> = {
     toolOpen: 'Dokumentumok megnyitása',
     toolWork: 'Dokumentumok szerkesztése',
   },
+}
+
+/**
+ * One document button's label and follow-up in `lang`; a locale that lacks
+ * the block, or just this format, falls back to English kind by kind.
+ */
+export function documentActionFor(
+  lang: Lang,
+  kind: DocumentActionKind,
+): { label: string; prompt: string } {
+  return (
+    CHAT_HOME_STRINGS[lang]?.documentActions?.[kind] ?? CHAT_HOME_STRINGS.en.documentActions![kind]!
+  )
 }

@@ -132,3 +132,23 @@ export function documentDropZone(
   if (!pointInRect(x, y, onScreen)) return null
   return x >= onScreen.x + onScreen.width / 2 ? 'right' : 'left'
 }
+
+/** Resolve the drop using the layout at the start of the drag. */
+export function dropPair(
+  tabs: readonly Pick<import('./tabs-api').TabSummary, 'id' | 'kind' | 'active' | 'split'>[],
+  id: string,
+  side: DocumentDropZone,
+): [string, string] | null {
+  const docs = tabs.filter((t) => t.kind !== 'home' && t.kind !== 'help')
+  const dragged = docs.find((t) => t.id === id)
+  if (!dragged) return null
+  const active = docs.find((t) => t.active)
+  const other = docs.filter((t) => t.id !== id)
+  // Moving a member swaps the pair. A third tab replaces only the target pane.
+  const keep = (dragged.split ?? side) === 'left' ? 'right' : 'left'
+  const partner = active?.split
+    ? other.find((t) => t.split === keep)
+    : (other.find((t) => t.active) ?? docs[docs.indexOf(dragged) - 1] ?? other[0])
+  if (!partner) return null
+  return side === 'left' ? [id, partner.id] : [partner.id, id]
+}

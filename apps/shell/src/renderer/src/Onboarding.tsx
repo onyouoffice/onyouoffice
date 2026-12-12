@@ -124,7 +124,7 @@ export function Onboarding({ onDone }: OnboardingProps) {
   // undefined while looking; null when there is no settings bridge (nothing to offer)
   const [detection, setDetection] = useState<FirstRunDetection | null | undefined>(undefined)
   const [setupFailed, setSetupFailed] = useState(false)
-  // the codex and claude programs run only when the user asks: idle until the button
+  // the codex program runs only when the user asks: idle until the button
   const [planSearch, setPlanSearch] = useState<'idle' | 'searching' | 'done'>('idle')
   const [crashAvailable, setCrashAvailable] = useState(false)
   // explicit consent only: the box starts unchecked and Skip keeps whatever the user set
@@ -167,7 +167,7 @@ export function Onboarding({ onDone }: OnboardingProps) {
       .finally(() => setSubmitting(false))
   }
 
-  /** the user asked to look for a signed-in ChatGPT or Claude plan */
+  /** the user asked to look for a signed-in ChatGPT plan */
   const findPlans = () => {
     if (planSearch !== 'idle') return
     setPlanSearch('searching')
@@ -212,9 +212,7 @@ export function Onboarding({ onDone }: OnboardingProps) {
   const choiceLabel = (choice: FirstRunChoice) =>
     choice.kind === 'local'
       ? fr.useLocal.replace('{name}', LOCAL_AI_SERVERS[choice.server.kind].name)
-      : choice.plan.provider === 'codex'
-        ? fr.useChatgpt
-        : fr.useClaude
+      : fr.useChatgpt
 
   const next = () => {
     if (isLast) finish()

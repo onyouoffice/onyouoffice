@@ -1000,6 +1000,8 @@ export class AgentLoop<TSnapshot = unknown> {
               { role: 'user', text: 'Compress the conversation above as instructed.' },
             ],
             tools: [],
+            // not a person's turn: chat-only providers refuse it and the digest stands in
+            background: true,
           },
           {
             onDelta: (t) => {

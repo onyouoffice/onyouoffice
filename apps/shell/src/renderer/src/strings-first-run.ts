@@ -10,10 +10,9 @@ export interface FirstRunStrings {
   setupNone: string
   /** before the user looked for a plan: nothing local was found */
   setupAsk: string
-  /** button: run the codex and claude programs to look for a signed-in plan */
+  /** button: run the codex program to look for a signed-in ChatGPT plan */
   findPlans: string
   useChatgpt: string
-  useClaude: string
   /** `{name}` is Ollama or LM Studio */
   useLocal: string
   setUpLater: string
@@ -40,10 +39,9 @@ const en: FirstRunStrings = {
   setupLead: 'Pick what answers your chats. You can change it any time.',
   setupChecking: 'Looking for plans and apps on this computer…',
   setupNone: 'No signed-in plan or local model was found on this computer.',
-  setupAsk: 'Already use ChatGPT or Claude on this computer? Look for your plan, or set up later.',
-  findPlans: 'Find my ChatGPT or Claude plan',
+  setupAsk: 'Already use ChatGPT on this computer? Look for your plan, or set up later.',
+  findPlans: 'Find my ChatGPT plan',
   useChatgpt: 'Use ChatGPT plan',
-  useClaude: 'Use Claude plan',
   useLocal: 'Use {name} on this computer',
   setUpLater: 'Set up later',
   moreInSettings: 'More options in Settings',
@@ -63,11 +61,9 @@ const ko: FirstRunStrings = {
   setupLead: '채팅에 답할 모델을 골라 주세요. 언제든 바꿀 수 있어요.',
   setupChecking: '이 컴퓨터에서 요금제와 앱을 찾는 중…',
   setupNone: '이 컴퓨터에서 로그인된 요금제나 로컬 모델을 찾지 못했어요.',
-  setupAsk:
-    '이 컴퓨터에서 ChatGPT나 Claude를 이미 쓰고 있나요? 요금제를 찾아보거나 나중에 설정하세요.',
-  findPlans: '내 ChatGPT·Claude 요금제 찾기',
+  setupAsk: '이 컴퓨터에서 ChatGPT를 이미 쓰고 있나요? 요금제를 찾아보거나 나중에 설정하세요.',
+  findPlans: '내 ChatGPT 요금제 찾기',
   useChatgpt: 'ChatGPT 요금제 쓰기',
-  useClaude: 'Claude 요금제 쓰기',
   useLocal: '이 컴퓨터의 {name} 쓰기',
   setUpLater: '나중에 설정',
   moreInSettings: '설정에서 더 보기',

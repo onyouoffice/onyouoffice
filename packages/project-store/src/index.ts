@@ -1,4 +1,9 @@
-export { ProjectStore, canonicalPathKey, readFileIdentity } from './store.js'
+export {
+  MESSAGE_TEXT_MAX_CHARS,
+  ProjectStore,
+  canonicalPathKey,
+  readFileIdentity,
+} from './store.js'
 export type { FileIdentityReader, ProjectStoreOptions } from './store.js'
 export type {
   ChatMessage,

@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const tr = {
+  slashTitle: 'Beceriler',
+  slashEmpty: 'Eşleşen beceri yok',
+  slashHint: '↑↓ seç · Tab ekle · Esc kapat',
+  catAll: 'Tümü',
+  catOpenSource: 'Açık kaynak',
+  catBuiltIn: 'Yerleşik',
+  catPersonal: 'Kişisel',
+  libTitle: 'Beceri kitaplığı',
+  libDesc:
+    'Bir beceri çalıştırmak için sohbette / yazın. Açık kaynak beceriler serbest lisanslı projelerin yaklaşımını izler; kişisel beceriler size aittir.',
+  libEmpty: 'Henüz beceri yok.',
+  toggle: '{name} kullan',
+  create: 'Yeni beceri',
+  edit: 'Düzenle',
+  remove: 'Sil',
+  removeConfirm: '"{name}" becerisi silinsin mi? Bu işlem geri alınamaz.',
+  importBtn: 'İçe aktar…',
+  exportBtn: 'Dışa aktar…',
+  fieldName: 'Ad',
+  fieldCommand: 'Komut',
+  fieldDescription: 'Açıklama',
+  fieldPrompt: 'Talimatlar',
+  fieldPromptHint: '{{input}}, komuttan sonra yazdığınız metinle değiştirilir.',
+  save: 'Kaydet',
+  cancel: 'İptal',
+  failed: 'Tamamlanamadı: {reason}',
+  importDone: '{n} beceri içe aktarıldı.',
+  errCommand: 'Komut küçük harf, rakam ve - içerir.',
+  errCommandTaken: '/{cmd} başka bir beceri tarafından kullanılıyor.',
+} satisfies Record<keyof typeof zh, string>

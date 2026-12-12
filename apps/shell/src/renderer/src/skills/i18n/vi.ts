@@ -1,0 +1,33 @@
+import type { zh } from './zh'
+
+export const vi = {
+  slashTitle: 'Kỹ năng',
+  slashEmpty: 'Không có kỹ năng phù hợp',
+  slashHint: '↑↓ chọn · Tab chèn · Esc đóng',
+  catAll: 'Tất cả',
+  catOpenSource: 'Mã nguồn mở',
+  catBuiltIn: 'Tích hợp sẵn',
+  catPersonal: 'Cá nhân',
+  libTitle: 'Thư viện kỹ năng',
+  libDesc:
+    'Gõ / trong trò chuyện để chạy kỹ năng. Kỹ năng mã nguồn mở theo cách làm của các dự án có giấy phép dễ dãi; kỹ năng cá nhân là của riêng bạn.',
+  libEmpty: 'Chưa có kỹ năng nào.',
+  toggle: 'Dùng {name}',
+  create: 'Kỹ năng mới',
+  edit: 'Sửa',
+  remove: 'Xóa',
+  removeConfirm: 'Xóa kỹ năng "{name}"? Không thể hoàn tác.',
+  importBtn: 'Nhập…',
+  exportBtn: 'Xuất…',
+  fieldName: 'Tên',
+  fieldCommand: 'Lệnh',
+  fieldDescription: 'Mô tả',
+  fieldPrompt: 'Hướng dẫn',
+  fieldPromptHint: '{{input}} được thay bằng nội dung bạn gõ sau lệnh.',
+  save: 'Lưu',
+  cancel: 'Hủy',
+  failed: 'Không thể hoàn tất: {reason}',
+  importDone: 'Đã nhập {n} kỹ năng.',
+  errCommand: 'Lệnh chỉ gồm chữ thường, chữ số và -.',
+  errCommandTaken: '/{cmd} đã được kỹ năng khác dùng.',
+} satisfies Record<keyof typeof zh, string>

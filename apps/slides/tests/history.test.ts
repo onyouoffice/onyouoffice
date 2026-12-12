@@ -1,16 +1,21 @@
 import { describe, expect, it, vi } from 'vitest'
+import { performance } from 'node:perf_hooks'
 import {
+  addElement,
   addPicture,
   createBlankPptx,
   openPptx,
+  patchSlideXml,
   replacePictureBytes,
   type PictureElement,
+  type TextElement,
 } from '@genoffice/pptx-engine'
 import type { Session } from '../src/main/session-state'
 import {
   beginHistoryBatch,
   carryHistoryForReplacement,
   endHistoryBatch,
+  invalidateSlideVersion,
   pushHistory,
   registerAiSnapshot,
   restoreAiSnapshot,
@@ -34,7 +39,7 @@ function sessionWith(value: string): Session {
     redoStack: [],
     opened: {
       deck: {
-        slides: [{ value }],
+        slides: [{ path: 'ppt/slides/slide1.xml', elements: [], value }],
         size: { cx: 1, cy: 1 },
       },
       archive: { entries: new Map([['deck', new Uint8Array([value.length])]]) },
@@ -47,7 +52,9 @@ function valueOf(session: Session): string {
 }
 
 function setValue(session: Session, value: string): void {
-  ;(session.opened.deck.slides[0] as unknown as { value: string }).value = value
+  const slide = session.opened.deck.slides[0]!
+  invalidateSlideVersion(slide)
+  ;(slide as unknown as { value: string }).value = value
 }
 
 describe('Slides main-process history batching', () => {
@@ -146,7 +153,7 @@ describe('Slides main-process history batching', () => {
     setValue(session, 'ai edited')
     const id = registerAiSnapshot(session, endHistoryBatch(session)!)
 
-    restoreSnapshot(session, session.undoStack.pop()!) // undo hands the stack snapshot to the live deck
+    restoreSnapshot(session, session.undoStack.pop()!)
     setValue(session, 'mutated after undo')
     expect(restoreAiSnapshot(session, id)).toBe(true)
     expect(valueOf(session)).toBe('before')
@@ -231,6 +238,7 @@ describe('Slides main-process history batching', () => {
     // The IPC mutation path snapshots first, then replacement prunes the old
     // relationship/media as soon as the element points at the new bytes.
     pushHistory(session)
+    invalidateSlideVersion(slide)
     expect(replacePictureBytes(opened, slide, picture.id, gif, 'gif')).toBe(true)
     const newMedia = picture.mediaRef
     const newRels = opened.archive.readText(relsPath)!
@@ -266,5 +274,130 @@ describe('Slides main-process history batching', () => {
         ) as PictureElement
       ).mediaRef,
     ).toBe(newMedia)
+  })
+})
+
+async function largeSession(): Promise<Session> {
+  const opened = await openPptx(await createBlankPptx())
+  const sample = opened.deck.slides[0]!
+  for (let i = 0; i < 30; i++) {
+    addElement(sample, {
+      kind: 'textbox',
+      offset: { x: i * 91440, y: 0, cx: 914400, cy: 914400 },
+      paragraphs: [
+        { runs: [{ text: 'Quarterly planning', bold: true }, { text: ' and milestones' }] },
+        { runs: [{ text: 'Review the next delivery date and the open items.' }] },
+      ],
+    })
+  }
+  const xml = Buffer.from(patchSlideXml(sample))
+  opened.deck.slides = Array.from({ length: 50 }, (_, i) => {
+    const path = `ppt/slides/slide${i + 1}.xml`
+    opened.archive.entries.set(path, xml)
+    return { ...structuredClone(sample), path }
+  })
+  return { opened, path: '', fitWidthPx: 1280, undoStack: [], redoStack: [] }
+}
+
+function updateRun(session: Session, index: number, text: string): void {
+  const slide = session.opened.deck.slides[index]!
+  invalidateSlideVersion(slide)
+  const element = slide.elements[0] as TextElement
+  element.text!.paragraphs[0]!.runs[0]!.text = text
+}
+
+describe('shared slide versions', () => {
+  it('clones one of 50 slides on a single-slide edit and on each history jump', async () => {
+    const session = await largeSession()
+    const live = session.opened.deck.slides.slice()
+    const before = takeSnapshot(session)
+    const clone = vi.spyOn(globalThis, 'structuredClone')
+    try {
+      updateRun(session, 23, 'Edited text')
+      const after = takeSnapshot(session)
+      expect(clone).toHaveBeenCalledTimes(1)
+      expect(clone).toHaveBeenLastCalledWith(live[23])
+      expect(after.slides[23]).not.toBe(before.slides[23])
+      for (const index of live.keys()) {
+        if (index !== 23) expect(after.slides[index]).toBe(before.slides[index])
+      }
+      expect(Object.isFrozen(before.slides[23]!.elements[0])).toBe(true)
+
+      clone.mockClear()
+      restoreSnapshot(session, before)
+      expect(clone).toHaveBeenCalledTimes(1)
+      expect(session.opened.deck.slides[0]).toBe(live[0])
+      expect(session.opened.deck.slides[23]).not.toBe(before.slides[23])
+      updateRun(session, 23, 'Typed after undo')
+      expect(
+        (before.slides[23]!.elements[0] as TextElement).text!.paragraphs[0]!.runs[0]!.text,
+      ).toBe('Quarterly planning')
+
+      clone.mockClear()
+      restoreSnapshot(session, after)
+      expect(clone).toHaveBeenCalledTimes(1)
+      updateRun(session, 23, 'Typed after redo')
+      expect(
+        (after.slides[23]!.elements[0] as TextElement).text!.paragraphs[0]!.runs[0]!.text,
+      ).toBe('Edited text')
+      expect((live[0]!.elements[0] as TextElement).text!.paragraphs[0]!.runs[0]!.text).toBe(
+        'Quarterly planning',
+      )
+    } finally {
+      clone.mockRestore()
+    }
+  })
+
+  it('notices XML identity changes made by serialization between edits', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const slide = opened.deck.slides[0]!
+    const el = addElement(slide, {
+      kind: 'textbox',
+      offset: { x: 0, y: 0, cx: 914400, cy: 914400 },
+      paragraphs: [{ runs: [{ text: 'Title' }] }],
+    })!
+    el.anchor.originalXml = el.anchor.originalXml.replace(/<a16:creationId\b[^>]*\/>/, '')
+    el.dirtyTransform = true
+    const session: Session = { opened, path: '', fitWidthPx: 1280, undoStack: [], redoStack: [] }
+    const before = takeSnapshot(session)
+    patchSlideXml(slide)
+    expect(el.anchor.originalXml).not.toBe(before.slides[0]!.elements[0]!.anchor.originalXml)
+    const after = takeSnapshot(session)
+    expect(after.slides[0]!.elements[0]!.anchor.originalXml).toBe(el.anchor.originalXml)
+  })
+
+  it('measures warm snapshot capture on 50 slides with 30 text boxes each', async () => {
+    const session = await largeSession()
+    const { opened } = session
+    const baseline = () => ({
+      slides: structuredClone(opened.deck.slides),
+      entries: new Map(opened.archive.entries),
+      size: { ...opened.deck.size },
+      metaDirty: !!session.metaDirty,
+    })
+    takeSnapshot(session)
+    baseline()
+    const before: number[] = []
+    const after: number[] = []
+    for (let i = 0; i < 30; i++) {
+      updateRun(session, i % 50, `Edit ${i}`)
+      let start = performance.now()
+      baseline()
+      before.push(performance.now() - start)
+      start = performance.now()
+      takeSnapshot(session)
+      after.push(performance.now() - start)
+    }
+    const median = (times: number[]) => {
+      times.sort((a, b) => a - b)
+      return (times[14]! + times[15]!) / 2
+    }
+    const oldMs = median(before)
+    const newMs = median(after)
+    process.stdout.write(
+      `50-slide snapshot median (30 samples): ${oldMs.toFixed(3)} ms full clone, ` +
+        `${newMs.toFixed(3)} ms shared (${(oldMs / newMs).toFixed(1)}x)\n`,
+    )
+    expect(newMs).toBeLessThan(oldMs)
   })
 })

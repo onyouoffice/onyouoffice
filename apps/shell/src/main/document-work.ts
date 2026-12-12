@@ -8,8 +8,9 @@ import type {
   WorkTaskResult,
 } from '@genoffice/agent-core'
 import { basename, extname, isAbsolute, relative } from 'node:path'
-import { HOSTED_RUN_CHANNELS } from '../shared/document-work-api'
+import { HOSTED_RUN_CHANNELS, type WorkProgress } from '../shared/document-work-api'
 import type { DocumentTabKind, OpenDocumentTab, TabSummary } from '../shared/tabs-api'
+import { INITIAL_PROMPT_MAX_CHARS } from '../shared/initial-prompt-api'
 import { appForPath } from './app-routing'
 import { isValidRenameName } from './rename-validation'
 
@@ -263,6 +264,7 @@ export interface HostedRunOutcomeMessage {
   changes: number
   error?: string
   cancelled?: boolean
+  handBack?: boolean
 }
 
 export interface HostedRunDispatcherDeps {
@@ -292,11 +294,68 @@ interface Entry {
   instruction: string
   /** the chat turn that asked for this run (Onyou AI bills the editor's requests to it) */
   turnId?: string | undefined
+  /** the reader's own message, passed on as typed: its reply is shown whole */
+  direct?: boolean | undefined
+  /** the chat conversation a direct message was typed in */
+  thread?: string | undefined
+  /** where a direct run's live progress goes (the asking chat) */
+  onProgress?: ((progress: WorkProgress) => void) | undefined
   timer: unknown
   settle: (result: Omit<WorkTaskResult, 'id'>) => void
 }
 
 const SUMMARY_MAX_CHARS = 2_000
+/**
+ * A direct run's reply is the answer on screen, not a note for the chat's
+ * model. Kept within the chat store's message limit (project-store's
+ * MESSAGE_TEXT_MAX_CHARS), so the reply shown is the reply stored.
+ */
+export const DIRECT_REPLY_MAX_CHARS = 32_000
+
+export interface HostedRunOptions {
+  creation?: boolean
+  /** the reader's own message for this document, not an instruction the chat's model wrote */
+  direct?: boolean
+  /** the chat conversation a direct message was typed in (the editor keeps each apart) */
+  thread?: string
+  /** a direct run's live progress (text so far, tool start/end, phase) */
+  onProgress?: (progress: WorkProgress) => void
+}
+
+const PROGRESS_PHASES = new Set(['thinking', 'responding', 'tool'])
+
+/** An editor's progress message, checked field by field; null when it is not one. */
+export function parseHostedRunProgress(
+  raw: unknown,
+  maxText = DIRECT_REPLY_MAX_CHARS,
+): { requestId: string; progress: WorkProgress } | null {
+  if (!raw || typeof raw !== 'object') return null
+  const m = raw as Record<string, unknown>
+  if (typeof m.requestId !== 'string' || !m.requestId) return null
+  const requestId = m.requestId
+  const name = typeof m.name === 'string' ? m.name.slice(0, 100) : ''
+  switch (m.kind) {
+    case 'delta':
+      return typeof m.text === 'string'
+        ? { requestId, progress: { kind: 'delta', text: m.text.slice(0, maxText) } }
+        : null
+    case 'phase':
+      return typeof m.phase === 'string' && PROGRESS_PHASES.has(m.phase)
+        ? {
+            requestId,
+            progress: { kind: 'phase', phase: m.phase as 'thinking' | 'responding' | 'tool' },
+          }
+        : null
+    case 'toolStart':
+      return name ? { requestId, progress: { kind: 'toolStart', name } } : null
+    case 'toolEnd':
+      return name
+        ? { requestId, progress: { kind: 'toolEnd', name, isError: m.isError === true } }
+        : null
+    default:
+      return null
+  }
+}
 
 /**
  * One queue per editor view: requests run one at a time per view (its AI has
@@ -330,6 +389,7 @@ export class HostedRunDispatcher {
     instruction: string,
     signal?: AbortSignal,
     turnId?: string,
+    options?: HostedRunOptions,
   ): Promise<Omit<WorkTaskResult, 'id'>> {
     return new Promise((resolve) => {
       if (!this.deps.alive(wcId)) {
@@ -348,6 +408,11 @@ export class HostedRunDispatcher {
         wcId,
         instruction,
         turnId,
+        direct: options?.direct === true,
+        ...(options?.direct === true && options.thread ? { thread: options.thread } : {}),
+        ...(options?.direct === true && options.onProgress
+          ? { onProgress: options.onProgress }
+          : {}),
         timer: null,
         settle: (result) => {
           if (settled) return
@@ -370,7 +435,9 @@ export class HostedRunDispatcher {
   }
 
   /** the editor's take: the head request when it may run now, else null */
-  take(wcId: number): { requestId: string; instruction: string } | null {
+  take(
+    wcId: number,
+  ): { requestId: string; instruction: string; direct?: true; thread?: string } | null {
     if (this.inFlight.has(wcId) || this.deps.initialPromptPending(wcId)) return null
     const queue = this.queues.get(wcId)
     const entry = queue?.shift()
@@ -382,7 +449,12 @@ export class HostedRunDispatcher {
       () => this.giveUp(entry, { ok: false, timedOut: true, error: 'timed out' }),
       this.runMs,
     )
-    return { requestId: entry.requestId, instruction: entry.instruction }
+    return {
+      requestId: entry.requestId,
+      instruction: entry.instruction,
+      ...(entry.direct ? { direct: true as const } : {}),
+      ...(entry.direct && entry.thread ? { thread: entry.thread } : {}),
+    }
   }
 
   /** the editor's report; ignored unless it is the sender's own in-flight request */
@@ -398,7 +470,7 @@ export class HostedRunDispatcher {
         : 0
     const summary =
       typeof message.summary === 'string' && message.summary.trim()
-        ? message.summary.trim().slice(0, SUMMARY_MAX_CHARS)
+        ? message.summary.trim().slice(0, entry.direct ? DIRECT_REPLY_MAX_CHARS : SUMMARY_MAX_CHARS)
         : undefined
     const error =
       typeof message.error === 'string' && message.error.trim()
@@ -410,8 +482,28 @@ export class HostedRunDispatcher {
       ...(summary ? { summary } : {}),
       ...(message.ok !== true ? { error: error ?? 'the run failed' } : {}),
       ...(message.cancelled === true ? { cancelled: true } : {}),
+      // only a direct run may hand its request back, and only untouched
+      ...(message.handBack === true && message.ok !== true && entry.direct && changes === 0
+        ? { handBack: true }
+        : {}),
     })
     this.offerHead(wcId)
+  }
+
+  /**
+   * An editor's live progress; passed on only for the sender's own in-flight
+   * direct request, so a stale or stopped run's events go nowhere.
+   */
+  progress(wcId: number, raw: unknown): void {
+    const parsed = parseHostedRunProgress(raw)
+    if (!parsed) return
+    const entry = this.inFlight.get(wcId)
+    if (!entry || !entry.direct || entry.requestId !== parsed.requestId) return
+    try {
+      entry.onProgress?.(parsed.progress)
+    } catch {
+      // the chat that asked is gone; the run's report still settles it
+    }
   }
 
   /** the view's brief was taken (or anything else that may unblock it): offer again */
@@ -493,7 +585,7 @@ export interface DocumentWorkDeps {
   /** this window's tab strip (split side and focus) */
   tabs(): TabSummary[]
   /** this window's document tabs, dirtiness resolved */
-  openDocuments(): Promise<OpenDocumentTab[]>
+  openDocuments(mode: 'full' | 'routing'): Promise<OpenDocumentTab[]>
   /**
    * The tab's editor view id; undefined when it has no live renderer. A tab
    * that is not loaded (restored or asleep) is woken in the background here.
@@ -516,10 +608,15 @@ export interface DocumentWorkDeps {
 }
 
 export interface DocumentWork {
-  list(): Promise<WorkDocument[]>
+  list(mode?: 'full' | 'routing'): Promise<WorkDocument[]>
   read(raw: unknown): Promise<WorkReadResult>
   /** `turnId`: the chat turn the tasks belong to, carried to each editor run */
-  ask(raw: unknown, signal?: AbortSignal, turnId?: string): Promise<WorkTaskResult[]>
+  ask(
+    raw: unknown,
+    signal?: AbortSignal,
+    turnId?: string,
+    options?: HostedRunOptions,
+  ): Promise<WorkTaskResult[]>
 }
 
 const MAX_TASKS = 3
@@ -552,13 +649,15 @@ export function createDocumentWork(deps: DocumentWorkDeps): DocumentWork {
     return { wcId }
   }
 
-  const current = async (): Promise<{ docs: WorkDocument[]; tabs: OpenDocumentTab[] }> => {
-    const tabs = await deps.openDocuments()
+  const current = async (
+    mode: 'full' | 'routing' = 'routing',
+  ): Promise<{ docs: WorkDocument[]; tabs: OpenDocumentTab[] }> => {
+    const tabs = await deps.openDocuments(mode)
     return { docs: workDocumentsFrom(deps.tabs(), tabs), tabs }
   }
 
   return {
-    list: async () => (await current()).docs,
+    list: async (mode = 'full') => (await current(mode)).docs,
 
     read: async (raw) => {
       const request = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -592,46 +691,64 @@ export function createDocumentWork(deps: DocumentWorkDeps): DocumentWork {
       )
     },
 
-    ask: async (raw, signal, turnId) => {
+    ask: async (raw, signal, turnId, options) => {
       const list = Array.isArray(raw) ? raw : []
       if (list.length === 0 || list.length > MAX_TASKS) {
         throw new Error(`send one to ${MAX_TASKS} tasks`)
       }
       const { docs, tabs } = await current()
       const seen = new Set<string>()
+      // Creation briefs may contain source material. Direct chat edits retain
+      // their shorter bound; the work skill separately checks edit requests.
+      const limit =
+        options?.creation && !options.direct ? INITIAL_PROMPT_MAX_CHARS : MAX_INSTRUCTION_CHARS
       return Promise.all(
-        list.map(async (item): Promise<WorkTaskResult> => {
-          const task = (item && typeof item === 'object' ? item : {}) as Partial<WorkTask>
-          const id = typeof task.id === 'string' ? task.id : ''
-          const instruction =
-            typeof task.instruction === 'string'
-              ? task.instruction.trim().slice(0, MAX_INSTRUCTION_CHARS)
-              : ''
-          const doc = docs.find((d) => d.id === id)
-          if (!doc) return { id, ok: false, error: 'that document is not open in this window' }
-          if (!doc.worker)
-            return { id, ok: false, error: `a ${doc.kind} tab cannot be changed from the chat` }
-          if (!instruction) return { id, ok: false, error: 'the instruction is empty' }
-          if (seen.has(id)) return { id, ok: false, error: 'one task per document per call' }
-          seen.add(id)
-          const tab = tabs.find((t) => t.id === id)
-          if (!tab) return { id, ok: false, error: 'that document is not open in this window' }
-          // load first: a restored or sleeping tab has no editor to take the work yet
-          const view = await loadedView(tab, signal)
-          if ('error' in view) {
-            return {
-              id,
-              ok: false,
-              error: view.error,
-              ...(signal?.aborted ? { cancelled: true } : {}),
+        list
+          .map(async (item): Promise<WorkTaskResult> => {
+            const task = (item && typeof item === 'object' ? item : {}) as Partial<WorkTask>
+            const id = typeof task.id === 'string' ? task.id : ''
+            const instruction =
+              typeof task.instruction === 'string' ? task.instruction.trim().slice(0, limit) : ''
+            const doc = docs.find((d) => d.id === id)
+            if (!doc) return { id, ok: false, error: 'that document is not open in this window' }
+            if (!doc.worker)
+              return { id, ok: false, error: `a ${doc.kind} tab cannot be changed from the chat` }
+            if (!instruction) return { id, ok: false, error: 'the instruction is empty' }
+            if (seen.has(id)) return { id, ok: false, error: 'one task per document per call' }
+            seen.add(id)
+            const tab = tabs.find((t) => t.id === id)
+            if (!tab) return { id, ok: false, error: 'that document is not open in this window' }
+            // load first: a restored or sleeping tab has no editor to take the work yet
+            const view = await loadedView(tab, signal)
+            if ('error' in view) {
+              return {
+                id,
+                ok: false,
+                error: view.error,
+                ...(signal?.aborted ? { cancelled: true } : {}),
+              }
             }
-          }
-          const { wcId } = view
-          const result = await deps.dispatcher.ask(wcId, instruction, signal, turnId)
-          const reason = !result.ok && !result.cancelled ? deps.failureReason?.(wcId) : undefined
-          // one document short of credits is that document's answer, not the whole turn's
-          return { id, ...result, ...(reason ? { error: reason } : {}) }
-        }),
+            const { wcId } = view
+            const result = await deps.dispatcher.ask(wcId, instruction, signal, turnId, options)
+            const reason = !result.ok && !result.cancelled ? deps.failureReason?.(wcId) : undefined
+            // one document short of credits is that document's answer, not the whole turn's
+            return { id, ...result, ...(reason ? { error: reason } : {}) }
+          })
+          .map(async (pending) => {
+            const result = await pending
+            if (!options?.direct && !signal?.aborted) {
+              try {
+                options?.onProgress?.({
+                  kind: 'settled',
+                  id: result.id,
+                  changed: result.ok && (result.changes ?? 0) > 0,
+                })
+              } catch {
+                // Closing the window must not discard an editor's result.
+              }
+            }
+            return result
+          }),
       )
     },
   }

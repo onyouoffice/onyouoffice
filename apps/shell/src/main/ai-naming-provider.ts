@@ -19,6 +19,7 @@ import {
   resolveAiSettings,
   resolveProfileCredential,
   providerUsesCli,
+  providerSelectionNeeded,
 } from '@genoffice/ai-provider'
 
 /** The provider to call, and the credentials to call it with. */
@@ -37,12 +38,15 @@ export interface NamingProvider {
  */
 export function resolveNamingProvider(stored: unknown, gskKey: string): NamingProvider | null {
   const settings = resolveAiSettings(stored, defaultAiSettings())
+  // the stored provider is gone: no request goes anywhere until the user picks one
+  if (providerSelectionNeeded(settings)) return null
   // a stored BYOK provider is honored when usable; a half-filled one falls back
   // to genspark rather than silently disabling AI
   settings.provider = activeProvider(settings)
   const provider = settings.provider
-  // background naming never spends the user's paid Onyou AI credits
-  if (provider === 'onyou') return null
+  // background naming never spends the user's paid Onyou AI credits, and the
+  // Google AI plan serves only chat turns a person started
+  if (provider === 'onyou' || provider === 'antigravity') return null
   const storedConfig = settings.providers?.[provider]
   if (!storedConfig) return null
   let config = storedConfig

@@ -52,6 +52,7 @@ interface Props {
   /** Ask the model for a name, then open Save As with it prefilled */
   onNameWithAi: () => void
   onFind: () => void
+  pausedTip?: string | undefined
   autoSave: boolean
   onToggleAutoSave: (on: boolean) => void
   imageEnabled: boolean
@@ -334,6 +335,7 @@ export function Ribbon({
   onNameWithAi,
   onFind,
   autoSave,
+  pausedTip,
   onToggleAutoSave,
   imageEnabled,
   onInsertImage,
@@ -528,7 +530,15 @@ export function Ribbon({
         >
           <IconSearch size={16} />
         </button>
-        <label className={`autosave-toggle${autoSave ? ' on' : ''}`} data-tip={t('autoSaveTip')}>
+        <label
+          className={`autosave-toggle${autoSave ? ' on' : ''}`}
+          data-tip={pausedTip ?? t('autoSaveTip')}
+        >
+          {pausedTip && (
+            <span role="img" aria-label={pausedTip}>
+              ⏸︎
+            </span>
+          )}
           <span className="autosave-knob" />
           <span className="autosave-text">{t('autoSave')}</span>
           <input

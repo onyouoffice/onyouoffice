@@ -319,7 +319,7 @@ export interface CreateDocumentRequest {
 
 export interface CreateDocumentResult {
   ok: boolean
-  /** the created file, when it is written directly (pdf/md); docx opens as a new tab that saves itself */
+  /** the created file, when written directly (pdf/md/html). A docx opens as an unsaved tab. */
   path?: string
   error?: string
 }
@@ -585,7 +585,7 @@ export interface DesktopApi {
     dataUrl?: string
   }>
   /** crash-recovery copy of a dirty document, stored under userData */
-  writeRecoveryCopy(path: string, data: ArrayBuffer): Promise<{ ok: boolean }>
+  writeRecoveryCopy(path: string | null, data: ArrayBuffer): Promise<{ ok: boolean }>
   /** tab closed but webContents kept alive (shell freeze workaround) — stop background timers */
   onTeardown(handler: () => void): () => void
   /** opt this renderer into claiming right-clicks: claimed clicks get no native menu */
@@ -725,6 +725,8 @@ export interface DesktopApi {
   onHostedRunCancel?: HostedRunBridge['onHostedRunCancel']
   /** shell only: how the run of one taken instruction ended */
   reportHostedRun?: HostedRunBridge['reportHostedRun']
+  /** shell only: live progress of the direct run in flight */
+  reportHostedRunProgress?: HostedRunBridge['reportHostedRunProgress']
   /** shell only: the shell's chat column hosts this tab's AI (replays the last value) */
   onSetHosted?: HostedRunBridge['onSetHosted']
   /** shell: switch to Home and open Settings › Integrations (the skills list) */
@@ -899,9 +901,12 @@ export interface DesktopApi {
   onPastePlain(handler: () => void): () => void
   /** Close guard: main process queries pre-close state (dirty flag + autosave switch; if autosave is on, save silently without a dialog) */
   onCloseCheck(handler: () => void): () => void
+  /** Discard only the current file's pending AI edit, when it can be separated safely. */
+  onDiscardAi(handler: () => boolean): () => void
+  clearDocRecovery(path: string | null): void
   reportCloseCheck(state: { dirty: boolean; autoSave: boolean; filePath?: string | null }): void
-  /** Close guard chose "Save": main process asks the renderer to run the full save flow */
-  onCloseSaveRequest(handler: () => void): () => void
+  /** Distinguish automatic close saves from a user's explicit Save choice. */
+  onCloseSaveRequest(handler: (automatic: boolean) => void): () => void
   reportCloseSaveResult(ok: boolean): void
   /** keep the native menu's check marks and enabled state in sync with renderer state */
   reportCommandState(state: CommandMenuState): void

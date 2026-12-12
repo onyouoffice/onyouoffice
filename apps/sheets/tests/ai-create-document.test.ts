@@ -62,6 +62,34 @@ describe('create_document tool (executor)', () => {
     expect(result.output).toContain('Sheet1.xlsx')
     expect(result.output).toContain('unchanged')
     expect(result.mutated).toBe(false)
+    // a new file is a side effect a hand-back cannot take back
+    expect(result.sideEffect).toBe(true)
+  })
+
+  it('notes the side effect before the file is written, and writes nothing once stopped', async () => {
+    const order: string[] = []
+    const createDocument = vi.fn(async (): Promise<CreateDocumentToolOutcome> => {
+      order.push('create')
+      return { ok: true, name: 'Notes.md', path: '/tmp/Notes.md' }
+    })
+    const noteSideEffect = vi.fn(() => order.push('note'))
+    const input = { type: 'md', title: 'Notes', content: '# Notes' }
+    await executeWorkbookTool(
+      call('create_document', input),
+      fakeDeps({ createDocument, noteSideEffect }),
+    )
+    expect(order).toEqual(['note', 'create'])
+
+    const stop = new AbortController()
+    stop.abort()
+    createDocument.mockClear()
+    const stopped = await executeWorkbookTool(
+      call('create_document', input),
+      fakeDeps({ createDocument, noteSideEffect }),
+      stop.signal,
+    )
+    expect(stopped.isError).toBe(true)
+    expect(createDocument).not.toHaveBeenCalled()
   })
 
   it('forwards csv with sheetId and title', async () => {

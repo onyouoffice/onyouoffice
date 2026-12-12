@@ -119,6 +119,7 @@ export const IPC_CHANNELS = {
   saveEditsAbort: 'workbook:save-edits-abort',
   /** Crash-recovery copy of a dirty workbook, written under userData */
   writeWorkbookRecovery: 'workbook:write-recovery',
+  resetReviewRecovery: 'workbook:reset-review-recovery',
   /** Main found a newer recovery copy while opening; renderer shows the styled prompt */
   recoveryPrompt: 'workbook:recovery-prompt',
   recoveryPromptReply: 'workbook:recovery-prompt-reply',

@@ -23,6 +23,17 @@ function fakeIpc(takeResult: unknown = null) {
 }
 
 describe('createHostedRunBridge', () => {
+  it('passes the conversation of a direct take on, and only of a direct one', async () => {
+    const take = (raw: unknown) => createHostedRunBridge(fakeIpc(raw).ipc).takeHostedRun()
+    expect(
+      await take({ requestId: 'r1', instruction: 'x', direct: true, thread: 'kb-ask-1' }),
+    ).toEqual({ requestId: 'r1', instruction: 'x', direct: true, thread: 'kb-ask-1' })
+    expect(await take({ requestId: 'r2', instruction: 'x', thread: 'kb-ask-1' })).toEqual({
+      requestId: 'r2',
+      instruction: 'x',
+    })
+  })
+
   it('buffers ai:set-hosted from preload time and replays it to a late subscriber', () => {
     const { ipc, emit } = fakeIpc()
     const bridge = createHostedRunBridge(ipc)

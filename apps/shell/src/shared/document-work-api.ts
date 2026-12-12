@@ -31,6 +31,8 @@ export const DOCUMENT_WORK_CHANNELS = {
   cancel: 'home:work-cancel',
   /** shell → main (invoke): rename one document's file (or first-save it under the name) */
   rename: 'home:work-rename',
+  /** main → shell (send): live progress of a direct call's editor run */
+  progress: 'home:work-progress',
 } as const
 
 export const HOSTED_RUN_CHANNELS = {
@@ -42,21 +44,56 @@ export const HOSTED_RUN_CHANNELS = {
   result: 'ai:hosted-run-result',
   /** main → editor (send): the request id was given up (stop, timeout); stop its run */
   cancel: 'ai:hosted-run-cancel',
+  /** editor → main (send): live progress of the direct run in flight */
+  progress: 'ai:hosted-run-progress',
 } as const
+
+/**
+ * Live progress of a direct run (the editor's copy is @genoffice/ui
+ * hosted-run.ts). `delta` is the current model turn's reply so far and
+ * replaces the previous one.
+ */
+export type WorkProgress =
+  | { kind: 'settled'; id: string; changed: boolean }
+  | { kind: 'delta'; text: string }
+  | { kind: 'phase'; phase: 'thinking' | 'responding' | 'tool' }
+  | { kind: 'toolStart'; name: string }
+  | { kind: 'toolEnd'; name: string; isError: boolean }
+
+export interface WorkProgressMessage {
+  /** the direct call it belongs to (DocumentWorkAskRequest.callId) */
+  callId: string
+  progress: WorkProgress
+}
 
 export interface DocumentWorkAskRequest {
   /** the renderer's id for this call, so a stop can cancel it */
   callId: string
   tasks: WorkTask[]
+  reportSettled?: boolean
+  creation?: boolean
   /** the chat turn asking; main falls back to the sender's latest turn */
   turnId?: string
+  /**
+   * The task is the reader's own message for that document, passed on as
+   * typed (no chat model turn): the editor AI's reply comes back whole.
+   */
+  direct?: boolean
+  /**
+   * The chat conversation a direct message was typed in. The editor keeps
+   * each conversation's direct turns apart, so one conversation's messages
+   * never reach the editor AI's context in another.
+   */
+  thread?: string
 }
 
 export interface DocumentWorkApi {
-  workList(): Promise<WorkDocument[]>
+  workList(mode?: 'routing'): Promise<WorkDocument[]>
   workRead(request: WorkReadRequest): Promise<WorkReadResult>
   workAsk(request: DocumentWorkAskRequest): Promise<WorkTaskResult[]>
   workCancel(callId: string): void
+  /** live progress of direct calls; returns the unsubscribe */
+  onWorkProgress?(handler: (message: WorkProgressMessage) => void): () => void
   /** absent in hosts without the rename channel */
   workRename?(request: WorkRenameRequest): Promise<WorkRenameResult>
 }
