@@ -95,11 +95,11 @@ Onyou Office היא חבילה משרדית חינמית בקוד פתוח למ�
 
 ## הורדה
 
-| פלטפורמה                       | דרישות                                                | הורדה                                                                             |
-| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [קובץ `.dmg` האחרון](https://github.com/onyouoffice/onyouoffice/releases/latest)  |
-| **Windows** (x64)              | Windows 10+                                           | [מתקין `.exe` האחרון](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [החבילות האחרונות](https://github.com/onyouoffice/onyouoffice/releases/latest)    |
+| פלטפורמה                          | דרישות                                                | הורדה                                                                             |
+| --------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [קובץ `.dmg` האחרון](https://github.com/onyouoffice/onyouoffice/releases/latest)  |
+| **Windows** (x64)                 | Windows 10+                                           | [מתקין `.exe` האחרון](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [החבילות האחרונות](https://github.com/onyouoffice/onyouoffice/releases/latest)    |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · אימות ההורדה באמצעות [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

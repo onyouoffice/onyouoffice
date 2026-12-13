@@ -93,11 +93,11 @@ Ook inbegrepen: **PDF** (tekst in de pagina bewerken, PDF op het apparaat zelf c
 
 ## Downloaden
 
-| Platform                       | Vereisten                                             | Downloaden                                                                                         |
-| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [Nieuwste `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                      |
-| **Windows** (x64)              | Windows 10+                                           | [Nieuwste `.exe`-installatieprogramma](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nieuwste pakketten](https://github.com/onyouoffice/onyouoffice/releases/latest)                   |
+| Platform                          | Vereisten                                             | Downloaden                                                                                         |
+| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Nieuwste `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                      |
+| **Windows** (x64)                 | Windows 10+                                           | [Nieuwste `.exe`-installatieprogramma](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nieuwste pakketten](https://github.com/onyouoffice/onyouoffice/releases/latest)                   |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Controleer de download met [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

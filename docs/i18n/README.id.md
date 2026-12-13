@@ -93,11 +93,11 @@ Juga tersedia: **PDF** (edit teks langsung di halaman, konversi PDF ke Word, Exc
 
 ## Unduh
 
-| Platform                       | Persyaratan                                           | Unduh                                                                                   |
-| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [`.dmg` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)              | Windows 10+                                           | [Penginstal `.exe` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Paket terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
+| Platform                          | Persyaratan                                           | Unduh                                                                                   |
+| --------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [`.dmg` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)                 | Windows 10+                                           | [Penginstal `.exe` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Paket terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Verifikasi unduhan dengan [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

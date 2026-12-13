@@ -83,7 +83,7 @@ to PDF or Word).
 
 | Format                                         | Support                                                              |
 | ---------------------------------------------- | -------------------------------------------------------------------- |
-| `.docx`, `.xlsx`, `.pptx`                      | Open, edit and save                        |
+| `.docx`, `.xlsx`, `.pptx`                      | Open, edit and save                                                  |
 | PDF                                            | Edit text and images in the page; convert to Word, Excel, PowerPoint |
 | Markdown (`.md`), HTML                         | Edit; export to Word and PDF                                         |
 | `.csv`                                         | Open in Sheets; Save writes values back to the `.csv`                |
@@ -95,11 +95,11 @@ HWP and HWPX files open as DOCX copies. Save changes to the copy. Direct editing
 
 ## Download
 
-| Platform                       | Requirements                                          | Download                                                                              |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [Latest `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
-| **Windows** (x64)              | Windows 10+                                           | [Latest `.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Latest packages](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
+| Platform                          | Requirements                                          | Download                                                                              |
+| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Latest `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| **Windows** (x64)                 | Windows 10+                                           | [Latest `.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Latest packages](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Verify the download against [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

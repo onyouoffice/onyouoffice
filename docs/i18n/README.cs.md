@@ -93,11 +93,11 @@ Součástí je také: **PDF** (úprava textu přímo na stránce, převod PDF do
 
 ## Stažení
 
-| Platforma                      | Požadavky                                             | Stažení                                                                                    |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [Nejnovější `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)              | Windows 10+                                           | [Nejnovější instalátor `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nejnovější balíčky](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| Platforma                         | Požadavky                                             | Stažení                                                                                    |
+| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Nejnovější `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)                 | Windows 10+                                           | [Nejnovější instalátor `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nejnovější balíčky](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Ověřte stažený soubor podle [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

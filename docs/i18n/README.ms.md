@@ -93,11 +93,11 @@ Turut disertakan: **PDF** (sunting teks terus dalam halaman, tukar PDF kepada Wo
 
 ## Muat turun
 
-| Platform                       | Keperluan                                             | Muat turun                                                                            |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [`.dmg` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
-| **Windows** (x64)              | Windows 10+                                           | [Pemasang `.exe` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Pakej terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| Platform                          | Keperluan                                             | Muat turun                                                                            |
+| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [`.dmg` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Windows** (x64)                 | Windows 10+                                           | [Pemasang `.exe` terkini](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Pakej terkini](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Sahkan muat turun dengan [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

@@ -93,11 +93,11 @@ Onyou Office は、macOS、Windows、Linux 向けの無料のオープンソー�
 
 ## ダウンロード
 
-| プラットフォーム               | 動作環境                                              | ダウンロード                                                                               |
-| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **macOS** (Apple Silicon / Intel)      | macOS 12 以降                                         | [最新の `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                |
-| **Windows** (x64)              | Windows 10 以降                                       | [最新の `.exe` インストーラー](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新のパッケージ](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
+| プラットフォーム                  | 動作環境                                              | ダウンロード                                                                               |
+| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **macOS** (Apple Silicon / Intel) | macOS 12 以降                                         | [最新の `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                |
+| **Windows** (x64)                 | Windows 10 以降                                       | [最新の `.exe` インストーラー](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新のパッケージ](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · ダウンロードの照合先 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

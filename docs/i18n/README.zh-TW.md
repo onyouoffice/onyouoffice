@@ -93,11 +93,11 @@ Onyou Office 是一套免費、開放原始碼的桌面辦公室軟體，支援 
 
 ## 下載
 
-| 平台                           | 系統需求                                              | 下載                                                                               |
-| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12 以上                                         | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
-| **Windows** (x64)              | Windows 10 以上                                       | [最新 `.exe` 安裝程式](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新套件](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
+| 平台                              | 系統需求                                              | 下載                                                                               |
+| --------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12 以上                                         | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Windows** (x64)                 | Windows 10 以上                                       | [最新 `.exe` 安裝程式](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新套件](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · 下載檔案驗證清單 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

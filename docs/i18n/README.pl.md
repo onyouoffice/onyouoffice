@@ -93,11 +93,11 @@ W zestawie również: **PDF** (edycja tekstu na stronie, konwersja PDF do Worda,
 
 ## Pobieranie
 
-| Platforma                      | Wymagania                                             | Pobieranie                                                                                |
-| ------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12+                                             | [Najnowszy `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)              | Windows 10+                                           | [Najnowszy instalator `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Najnowsze pakiety](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| Platforma                         | Wymagania                                             | Pobieranie                                                                                |
+| --------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Najnowszy `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)                 | Windows 10+                                           | [Najnowszy instalator `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Najnowsze pakiety](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Sprawdź pobrany plik za pomocą [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 

@@ -84,7 +84,7 @@ PDF나 Word로 내보내기).
 
 | 형식                                           | 지원                                                               |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `.docx`, `.xlsx`, `.pptx`                      | 열기, 편집, 저장                 |
+| `.docx`, `.xlsx`, `.pptx`                      | 열기, 편집, 저장                                                   |
 | PDF                                            | 페이지 안에서 텍스트와 이미지 편집, Word, Excel, PowerPoint로 변환 |
 | Markdown (`.md`), HTML                         | 편집, Word와 PDF로 내보내기                                        |
 | `.csv`                                         | Sheets에서 열기, 저장하면 값을 `.csv`에 다시 기록                  |
@@ -96,11 +96,11 @@ PDF나 Word로 내보내기).
 
 ## 다운로드
 
-| 플랫폼                         | 요구 사항                                             | 다운로드                                                                                |
-| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel)      | macOS 12 이상                                         | [최신 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
-| **Windows** (x64)              | Windows 10 이상                                       | [최신 `.exe` 설치 프로그램](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [최신 패키지](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| 플랫폼                            | 요구 사항                                             | 다운로드                                                                                |
+| --------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon / Intel) | macOS 12 이상                                         | [최신 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| **Windows** (x64)                 | Windows 10 이상                                       | [최신 `.exe` 설치 프로그램](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [최신 패키지](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 
 macOS · Apple Silicon (`arm64`) / Intel (`x64`) · 다운로드한 파일의 SHA-256 대조 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
