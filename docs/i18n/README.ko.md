@@ -22,7 +22,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-[다운로드](#다운로드) · [시연 보기](DEMO.ko.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [웹사이트](https://onyouoffice.com) · [개인정보](../../PRIVACY.md)
+[다운로드](#다운로드) · [시연 보기](DEMO.ko.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Discord](https://discord.gg/vmJN7ya43N) · [웹사이트](https://onyouoffice.com) · [개인정보](../../PRIVACY.md)
 
 </div>
 
