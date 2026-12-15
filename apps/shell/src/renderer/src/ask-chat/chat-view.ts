@@ -18,6 +18,17 @@ export function livePhase(kind: string | undefined): LivePhase {
   return 'thinking'
 }
 
+export function formatWorkDuration(milliseconds: number, locale: string): string {
+  const elapsed = Math.max(0, Math.floor(milliseconds / 1000))
+  const unit = (value: number, unit: string) =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'narrow' }).format(value)
+  const parts = []
+  if (elapsed >= 3600) parts.push(unit(Math.floor(elapsed / 3600), 'hour'))
+  if (elapsed >= 60) parts.push(unit(Math.floor(elapsed / 60) % 60, 'minute'))
+  parts.push(unit(elapsed % 60, 'second'))
+  return parts.join(' ')
+}
+
 /** the steps an answer took: folded repeats count once each */
 export function workStepCount(notes: ReadonlyArray<{ count: number }>): number {
   return notes.reduce((sum, note) => sum + Math.max(1, note.count), 0)

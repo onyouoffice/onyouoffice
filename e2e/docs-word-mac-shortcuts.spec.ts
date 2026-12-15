@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
 import { docxWith, para } from './docs-objects-fixture'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 const VIDEO_DIR = 'docs-word-mac-shortcuts'
 const IS_MAC = process.platform === 'darwin'
@@ -38,7 +39,7 @@ const WORD_CHORDS: [string[], string][] = [
   [['Insert', 'Equation…'], 'Ctrl+='],
   [['Format', 'Format Object…'], 'Shift+Cmd+1'],
   [['Format', 'Selection Pane…'], 'Alt+Cmd+U'],
-  [['Tools', 'Thesaurus…'], 'Ctrl+Alt+Cmd+R'],
+  [['Tools', 'Thesaurus…'], EDITOR_AI_ENTRIES_ENABLED ? 'Ctrl+Alt+Cmd+R' : 'missing'],
   [['Table', 'Delete', 'Rows'], 'Ctrl+Cmd+X'],
 ]
 
@@ -200,10 +201,12 @@ test('each Word for Mac menu shortcut shows on its item and runs from the keyboa
     await page.keyboard.press('Alt+Meta+KeyU')
     await expect(selectionPane).toBeHidden()
 
-    // the caret is in no word: Thesaurus asks for one
+    // Only the editor AI panel provides a Thesaurus command.
     await caretIn(page, '')
     await page.keyboard.press('Control+Alt+Meta+KeyR')
-    await expect(status).toContainText('Select a word or a short phrase first')
+    const prompt = 'Select a word or a short phrase first'
+    if (EDITOR_AI_ENTRIES_ENABLED) await expect(status).toContainText(prompt)
+    else await expect(status).not.toContainText(prompt)
 
     // Delete Rows is greyed out outside a table, and the key does nothing there
     const rows = page.locator('.doc-page table tr')

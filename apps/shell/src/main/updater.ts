@@ -1,7 +1,7 @@
 import { PRODUCT_REPO_SLUG } from '@genoffice/i18n'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { app, dialog, shell } from 'electron'
+import { app, autoUpdater as nativeUpdater, dialog, shell } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { autoUpdater, CancellationToken } from 'electron-updater'
 import { installResumeDownload } from './update-resume'
@@ -18,6 +18,7 @@ import {
   clearUpdateState,
   closeUpdateWindow,
   isUpdateWindowOpen,
+  prepareUpdate,
   pushUpdateState,
   setUpdateParentWindow,
   showUpdateWindow,
@@ -28,8 +29,8 @@ import {
  * The builder writes the same provider to app-update.yml. The runtime pins
  * the owner and repository before enabling update checks.
  *
- * UX is the strong-guidance modal card (update-window.ts), not a native
- * dialog. Windows updates through the NSIS installer (latest.yml); macOS
+ * Background updates install on quit. Manual checks use the update card.
+ * Windows updates through the NSIS installer (latest.yml); macOS
  * through the zip target (latest-mac.yml); Linux through latest-linux.yml,
  * which carries the AppImage and the deb. On Linux, AppImage runs self-update
  * in place (electron-updater replaces the .AppImage file, no root needed) and
@@ -54,8 +55,7 @@ const tUpd = createI18n({
     updFailed: '更新下载失败，请检查网络后重试。',
     updRetry: '重试',
     updManual: '自动更新失败，请从下载页面获取最新版本并手动安装。',
-    updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+    updManualUnsigned: '此版本需要手动更新。请下载新版本并覆盖安装，文档和设置会保留。',
     updUpToDate: '已是最新版本（{version}）。',
     updCheckFailed: '无法检查更新，请检查网络后重试。',
     updOpenDownload: '前往下载页面',
@@ -93,7 +93,7 @@ const tUpd = createI18n({
     updManual:
       'Cập nhật tự động thất bại. Vui lòng lấy phiên bản mới nhất từ trang tải xuống và cài đặt thủ công.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Phiên bản này cần được cập nhật thủ công. Hãy tải và cài đặt phiên bản mới thay cho phiên bản hiện tại. Tài liệu và cài đặt của bạn sẽ được giữ nguyên.',
     updUpToDate: 'Bạn đang sử dụng phiên bản mới nhất (phiên bản {version}).',
     updCheckFailed: 'Không thể kiểm tra bản cập nhật. Kiểm tra mạng của bạn và thử lại.',
     updOpenDownload: 'Mở trang tải xuống',
@@ -112,7 +112,7 @@ const tUpd = createI18n({
     updManual:
       'Otomatik güncelleme başarısız oldu. Lütfen en son sürümü indirme sayfasından alıp elle yükleyin.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Bu sürüm elle güncellenir. Yeni sürümü indirip mevcut sürümün üzerine yükleyin. Belgeleriniz ve ayarlarınız korunur.',
     updUpToDate: 'Güncel sürümü kullanıyorsunuz (sürüm {version}).',
     updCheckFailed: 'Güncellemeler denetlenemedi. Ağ bağlantınızı kontrol edip yeniden deneyin.',
     updOpenDownload: 'İndirme Sayfasını Aç',
@@ -131,7 +131,7 @@ const tUpd = createI18n({
     updManual:
       'Az automatikus frissítés nem sikerült. Töltsd le a legújabb verziót a letöltési oldalról, és telepítsd kézzel.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Ezt a verziót kézzel kell frissíteni. Töltsd le az új verziót, és telepítsd a jelenlegi helyére. A dokumentumaid és a beállításaid megmaradnak.',
     updUpToDate: 'Naprakész vagy (verzió: {version}).',
     updCheckFailed:
       'Nem sikerült ellenőrizni a frissítéseket. Ellenőrizd a hálózatot, és próbáld újra.',
@@ -151,7 +151,7 @@ const tUpd = createI18n({
     updManual:
       '自動更新に失敗しました。ダウンロードページから最新バージョンを取得して手動でインストールしてください。',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'このバージョンは手動で更新してください。新しいバージョンをダウンロードして上書きインストールしても、文書と設定は保持されます。',
     updUpToDate: '最新の状態です（バージョン {version}）。',
     updCheckFailed: '更新を確認できませんでした。ネットワークを確認して再試行してください。',
     updOpenDownload: 'ダウンロードページを開く',
@@ -170,7 +170,7 @@ const tUpd = createI18n({
     updManual:
       '자동 업데이트에 실패했습니다. 다운로드 페이지에서 최신 버전을 받아 직접 설치해 주세요.',
     updManualUnsigned:
-      '이 버전은 업데이트를 스스로 설치할 수 없습니다. 새 버전을 내려받아 지금 앱 위에 설치하세요. 문서와 설정은 그대로 남습니다.',
+      '이 버전은 직접 업데이트해야 합니다. 새 버전을 내려받아 기존 앱을 교체하세요. 문서와 설정은 그대로 유지됩니다.',
     updUpToDate: '최신 버전입니다 (버전 {version}).',
     updCheckFailed: '업데이트를 확인할 수 없습니다. 네트워크를 확인한 후 다시 시도하세요.',
     updOpenDownload: '다운로드 페이지 열기',
@@ -189,7 +189,7 @@ const tUpd = createI18n({
     updManual:
       'La mise à jour automatique a échoué. Téléchargez la dernière version depuis la page de téléchargement et installez-la manuellement.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'La mise à jour de cette version est manuelle. Téléchargez la nouvelle version et installez-la à la place de celle-ci. Vos documents et réglages seront conservés.',
     updUpToDate: 'Vous êtes à jour (version {version}).',
     updCheckFailed:
       'Impossible de rechercher les mises à jour. Vérifiez votre réseau et réessayez.',
@@ -210,7 +210,7 @@ const tUpd = createI18n({
     updManual:
       'Automatisches Update fehlgeschlagen. Laden Sie die neueste Version von der Download-Seite herunter und installieren Sie sie manuell.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Diese Version erfordert ein manuelles Update. Lade die neue Version herunter und installiere sie über die bisherige. Deine Dokumente und Einstellungen bleiben erhalten.',
     updUpToDate: 'Sie sind auf dem neuesten Stand (Version {version}).',
     updCheckFailed:
       'Updates konnten nicht geprüft werden. Prüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.',
@@ -230,7 +230,7 @@ const tUpd = createI18n({
     updManual:
       'La actualización automática falló. Descargue la última versión desde la página de descargas e instálela manualmente.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Esta versión requiere una actualización manual. Descarga la nueva versión e instálala sobre la actual. Se conservarán tus documentos y ajustes.',
     updUpToDate: 'Está actualizado (versión {version}).',
     updCheckFailed: 'No se pudo buscar actualizaciones. Compruebe su red e inténtelo de nuevo.',
     updOpenDownload: 'Abrir página de descargas',
@@ -248,7 +248,7 @@ const tUpd = createI18n({
     updManual:
       'การอัปเดตอัตโนมัติล้มเหลว โปรดดาวน์โหลดเวอร์ชันล่าสุดจากหน้าดาวน์โหลดแล้วติดตั้งด้วยตนเอง',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'เวอร์ชันนี้ต้องอัปเดตด้วยตนเอง ดาวน์โหลดเวอร์ชันใหม่แล้วติดตั้งทับเวอร์ชันเดิม เอกสารและการตั้งค่าจะยังคงอยู่',
     updUpToDate: 'คุณใช้เวอร์ชันล่าสุดแล้ว (เวอร์ชัน {version})',
     updCheckFailed: 'ไม่สามารถตรวจหาการอัปเดตได้ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง',
     updOpenDownload: 'เปิดหน้าดาวน์โหลด',
@@ -267,7 +267,7 @@ const tUpd = createI18n({
     updManual:
       'Pembaruan otomatis gagal. Silakan unduh versi terbaru dari halaman unduhan dan pasang secara manual.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Versi ini perlu diperbarui secara manual. Unduh versi baru dan pasang untuk menggantikan versi saat ini. Dokumen dan pengaturan Anda tetap tersimpan.',
     updUpToDate: 'Sudah versi terbaru (versi {version}).',
     updCheckFailed: 'Tidak dapat memeriksa pembaruan. Periksa jaringan Anda dan coba lagi.',
     updOpenDownload: 'Buka Halaman Unduhan',
@@ -286,7 +286,7 @@ const tUpd = createI18n({
     updManual:
       'Автоматическое обновление не удалось. Скачайте последнюю версию со страницы загрузки и установите её вручную.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Эту версию нужно обновить вручную. Скачайте новую версию и установите её поверх текущей. Документы и настройки сохранятся.',
     updUpToDate: 'У вас последняя версия ({version}).',
     updCheckFailed: 'Не удалось проверить обновления. Проверьте сеть и повторите попытку.',
     updOpenDownload: 'Открыть страницу загрузки',
@@ -303,7 +303,7 @@ const tUpd = createI18n({
     updRetry: 'إعادة المحاولة',
     updManual: 'فشل التحديث التلقائي. يرجى تنزيل أحدث إصدار من صفحة التنزيل وتثبيته يدويًا.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'يتطلب هذا الإصدار تحديثًا يدويًا. نزّل الإصدار الجديد وثبّته مكان الإصدار الحالي. ستبقى مستنداتك وإعداداتك كما هي.',
     updUpToDate: 'أنت على أحدث إصدار (الإصدار {version}).',
     updCheckFailed: 'تعذر التحقق من التحديثات. تحقق من الشبكة وحاول مرة أخرى.',
     updOpenDownload: 'فتح صفحة التنزيل',
@@ -322,7 +322,7 @@ const tUpd = createI18n({
     updManual:
       'A atualização automática falhou. Baixe a versão mais recente na página de download e instale manualmente.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Esta versão requer atualização manual. Baixe a nova versão e instale-a sobre a atual. Seus documentos e configurações serão mantidos.',
     updUpToDate: 'Você está atualizado (versão {version}).',
     updCheckFailed: 'Não foi possível procurar atualizações. Verifique sua rede e tente novamente.',
     updOpenDownload: 'Abrir página de download',
@@ -341,7 +341,7 @@ const tUpd = createI18n({
     updManual:
       "Aggiornamento automatico non riuscito. Scarica l'ultima versione dalla pagina di download e installala manualmente.",
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Questa versione richiede un aggiornamento manuale. Scarica la nuova versione e installala al posto di quella attuale. I documenti e le impostazioni verranno conservati.',
     updUpToDate: 'Sei aggiornato (versione {version}).',
     updCheckFailed: 'Impossibile controllare gli aggiornamenti. Verifica la rete e riprova.',
     updOpenDownload: 'Apri pagina di download',
@@ -360,7 +360,7 @@ const tUpd = createI18n({
     updManual:
       'Automatyczna aktualizacja nie powiodła się. Pobierz najnowszą wersję ze strony pobierania i zainstaluj ją ręcznie.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Tę wersję trzeba zaktualizować ręcznie. Pobierz nową wersję i zainstaluj ją w miejsce obecnej. Dokumenty i ustawienia zostaną zachowane.',
     updUpToDate: 'Masz aktualną wersję ({version}).',
     updCheckFailed: 'Nie udało się sprawdzić aktualizacji. Sprawdź sieć i spróbuj ponownie.',
     updOpenDownload: 'Otwórz stronę pobierania',
@@ -379,7 +379,7 @@ const tUpd = createI18n({
     updManual:
       'Automatická aktualizace se nezdařila. Stáhněte si nejnovější verzi ze stránky pro stažení a nainstalujte ji ručně.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Tuto verzi je třeba aktualizovat ručně. Stáhněte si novou verzi a nainstalujte ji místo té stávající. Dokumenty i nastavení zůstanou zachovány.',
     updUpToDate: 'Máte aktuální verzi ({version}).',
     updCheckFailed: 'Aktualizace se nepodařilo zkontrolovat. Zkontrolujte síť a zkuste to znovu.',
     updOpenDownload: 'Otevřít stránku pro stažení',
@@ -398,7 +398,7 @@ const tUpd = createI18n({
     updManual:
       'Automatische update mislukt. Download de nieuwste versie via de downloadpagina en installeer deze handmatig.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Deze versie moet je handmatig bijwerken. Download de nieuwe versie en installeer die over de huidige. Je documenten en instellingen blijven behouden.',
     updUpToDate: 'U bent up-to-date (versie {version}).',
     updCheckFailed:
       'Kan niet controleren op updates. Controleer uw netwerk en probeer het opnieuw.',
@@ -418,7 +418,7 @@ const tUpd = createI18n({
     updManual:
       'Kemas kini automatik gagal. Sila muat turun versi terkini dari halaman muat turun dan pasang secara manual.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'Versi ini perlu dikemas kini secara manual. Muat turun versi baharu dan pasangkannya untuk menggantikan versi semasa. Dokumen dan tetapan anda akan dikekalkan.',
     updUpToDate: 'Anda menggunakan versi terkini (versi {version}).',
     updCheckFailed: 'Tidak dapat menyemak kemas kini. Semak rangkaian anda dan cuba lagi.',
     updOpenDownload: 'Buka Halaman Muat Turun',
@@ -435,7 +435,7 @@ const tUpd = createI18n({
     updRetry: 'נסה שוב',
     updManual: 'העדכון האוטומטי נכשל. הורד את הגרסה העדכנית מדף ההורדות והתקן אותה ידנית.',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'יש לעדכן גרסה זו ידנית. יש להוריד את הגרסה החדשה ולהתקין אותה במקום הגרסה הנוכחית. המסמכים וההגדרות יישמרו.',
     updUpToDate: 'הגרסה שלך עדכנית (גרסה {version}).',
     updCheckFailed: 'לא ניתן לבדוק עדכונים. בדקו את הרשת ונסו שוב.',
     updOpenDownload: 'פתח את דף ההורדות',
@@ -454,7 +454,7 @@ const tUpd = createI18n({
     updManual:
       'स्वचालित अपडेट विफल रहा। कृपया डाउनलोड पृष्ठ से नवीनतम संस्करण प्राप्त करें और मैन्युअल रूप से इंस्टॉल करें।',
     updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+      'इस संस्करण को खुद अपडेट करना होगा। नया संस्करण डाउनलोड करें और मौजूदा संस्करण की जगह इंस्टॉल करें। आपके दस्तावेज़ और सेटिंग बनी रहेंगी।',
     updUpToDate: 'आप अपडेटेड हैं (संस्करण {version}).',
     updCheckFailed: 'अपडेट जांच नहीं हो सकी। अपना नेटवर्क जांचें और फिर से प्रयास करें।',
     updOpenDownload: 'डाउनलोड पृष्ठ खोलें',
@@ -470,8 +470,7 @@ const tUpd = createI18n({
     updFailed: '更新下載失敗，請檢查網路後重試。',
     updRetry: '重試',
     updManual: '自動更新失敗，請從下載頁面取得最新版本並手動安裝。',
-    updManualUnsigned:
-      "This version can't install updates by itself. Download the new version and install it over this one. Your documents and settings stay as they are.",
+    updManualUnsigned: '此版本需要手動更新。請下載新版本並覆蓋安裝，文件和設定都會保留。',
     updUpToDate: '已是最新版本（{version}）。',
     updCheckFailed: '無法檢查更新，請檢查網路後重試。',
     updOpenDownload: '前往下載頁面',
@@ -597,8 +596,9 @@ function uiStrings(): UpdateUiStrings {
   }
 }
 
-function initialState(version: string): UpdateUiState {
+function initialState(version: string, installOnQuit = true): UpdateUiState {
   return {
+    installOnQuit,
     phase: 'available',
     version,
     currentVersion: app.getVersion(),
@@ -633,6 +633,18 @@ export async function checkForUpdatesNow(): Promise<void> {
   manualCheckInFlight = true
   try {
     const lang = getUiLang()
+    if (process.windowsStore) {
+      try {
+        await shell.openExternal('ms-windows-store://downloadsandupdates')
+      } catch {
+        await dialog.showMessageBox({
+          type: 'warning',
+          title: 'Microsoft Store',
+          message: tUpd(lang, 'updCheckFailed'),
+        })
+      }
+      return
+    }
     if (fakeShowAgain) {
       fakeShowAgain()
       return
@@ -689,11 +701,11 @@ export function initAutoUpdater(
   initialChannel: UpdateChannel = 'stable',
   /** Settings › "Check for updates automatically"; read at every background check (genoffice#2127) */
   autoCheckEnabled: () => boolean = () => true,
-  /** Settings › "Install updates silently" (off by default): a background check
+  /** Settings › "Install updates silently" (on by default): a background check
    *  downloads the package quietly and installs it on quit instead of opening the card */
-  silentInstallEnabled: () => boolean = () => false,
+  silentInstallEnabled: () => boolean = () => true,
 ): void {
-  if (started) return
+  if (process.windowsStore || started) return
   started = true
   setUpdateParentWindow(getWindow)
 
@@ -775,6 +787,13 @@ export function initAutoUpdater(
   // can cancel the request and its late rejection cannot fail the next one
   let downloadToken: CancellationToken | null = null
   let downloadGen = 0
+  let macReadyListener: (() => void) | null = null
+
+  const stopWaitingForMac = (): void => {
+    if (!macReadyListener) return
+    nativeUpdater.removeListener('update-downloaded', macReadyListener)
+    macReadyListener = null
+  }
 
   const setPhase = (patch: { phase: UpdatePhase; percent?: number }): void => {
     phase = patch.phase
@@ -784,6 +803,7 @@ export function initAutoUpdater(
 
   const failDownload = (): void => {
     if (!downloadInFlight) return
+    stopWaitingForMac()
     downloadInFlight = false
     failedAttempts += 1
     setPhase({ phase: failedAttempts >= MANUAL_FALLBACK_AFTER ? 'manual' : 'error' })
@@ -797,6 +817,7 @@ export function initAutoUpdater(
     if (latestSeenVersion === null) return
     log('channel switch: dropping', latestSeenVersion, 'in phase', phase)
     autoUpdater.autoInstallOnAppQuit = false
+    stopWaitingForMac()
     downloadToken?.cancel()
     downloadToken = null
     downloadGen += 1
@@ -813,7 +834,14 @@ export function initAutoUpdater(
    *  quiet background download share this path. */
   const startDownload = (): void => {
     // an ad hoc signed mac build could not install it: never fetch the zip
-    if (!canSelfInstall || downloadInFlight || phase === 'downloaded') return
+    if (
+      !latestSeenVersion ||
+      !canSelfInstall ||
+      downloadInFlight ||
+      phase === 'downloaded' ||
+      phase === 'manual'
+    )
+      return
     downloadInFlight = true
     setPhase({ phase: 'downloading', percent: 0 })
     const gen = ++downloadGen
@@ -828,10 +856,13 @@ export function initAutoUpdater(
   const actions = {
     onDownload: startDownload,
     onInstall: () => {
+      if (!latestSeenVersion || !canSelfInstall || phase !== 'downloaded') return
+      const gen = downloadGen
       closeUpdateWindow()
-      if (latestSeenVersion === null || !canSelfInstall) return
-      // let the window fully close before tearing the app down
-      setImmediate(() => autoUpdater.quitAndInstall(true, true))
+      // Let the card close, but ignore an install invalidated in the meantime.
+      setImmediate(() => {
+        if (gen === downloadGen && phase === 'downloaded') autoUpdater.quitAndInstall(true, true)
+      })
     },
     onLater: () => {
       dismissedVersion = latestSeenVersion
@@ -862,7 +893,11 @@ export function initAutoUpdater(
       // (a background recheck stays quiet)
       if (manualCheckInFlight && !isUpdateWindowOpen()) {
         const version = latestSeenVersion ?? info.version
-        showUpdateWindow(getWindow(), { ...initialState(version), phase, percent }, actions)
+        showUpdateWindow(
+          getWindow(),
+          { ...initialState(version, !isLinuxDeb), phase, percent },
+          actions,
+        )
       }
       return
     }
@@ -874,21 +909,31 @@ export function initAutoUpdater(
     latestSeenVersion = info.version
     manualDownloadUrl = manualDownloadUrlFor(info)
     log('update available:', info.version)
+    const quiet = quietCheck && !manualCheckInFlight && silentInstallEnabled()
     if (!canSelfInstall) {
-      // background checks too: the user has to install this one by hand
       if (sameVersionRecheck && isUpdateWindowOpen()) return
       phase = 'manual'
-      const state = initialState(info.version)
+      const state = initialState(info.version, false)
       state.strings.manualDesc = tUpd(getUiLang(), 'updManualUnsigned')
-      showUpdateWindow(getWindow(), { ...state, phase }, actions)
+      if (quiet && !isUpdateWindowOpen()) {
+        // A manual-only build still needs a download link. Announce it on Home
+        // and in Settings without taking focus away from an open document.
+        prepareUpdate({ ...state, phase }, actions)
+        pushUpdateState({ phase })
+      } else {
+        showUpdateWindow(getWindow(), { ...state, phase }, actions)
+      }
       return
     }
-    if (quietCheck && silentInstallEnabled() && !isLinuxDeb) {
+    if (quiet && !isLinuxDeb) {
       // quiet path: no card, the package downloads in the background and the
       // app installs it when it quits (genoffice#2389). Not for a deb: its
       // install is the pkexec-backed `dpkg -i` that only the explicit
       // "Restart to install" button may start, so a silent download with no
       // card would leave the package sitting there uninstalled
+      // Preserve the ready indicator and the manual fallback on periodic rechecks.
+      if (downloadInFlight || phase === 'downloaded' || phase === 'manual') return
+      prepareUpdate(initialState(info.version), actions)
       startDownload()
       return
     }
@@ -897,7 +942,11 @@ export function initAutoUpdater(
     // in-progress download or a terminal 'manual' fallback back to the
     // "Update Now" offer
     if (sameVersionRecheck && isUpdateWindowOpen()) return
-    showUpdateWindow(getWindow(), { ...initialState(info.version), phase, percent }, actions)
+    showUpdateWindow(
+      getWindow(),
+      { ...initialState(info.version, !isLinuxDeb), phase, percent },
+      actions,
+    )
   })
 
   autoUpdater.on('download-progress', (progress) => {
@@ -906,17 +955,29 @@ export function initAutoUpdater(
   })
 
   autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
-    if (info.version !== latestSeenVersion) {
-      log('downloaded:', info.version, 'ignored (stale after channel switch)')
+    if (!downloadInFlight || info.version !== latestSeenVersion || macReadyListener) {
+      log('downloaded:', info.version, 'ignored (stale or duplicate)')
       return
     }
-    log('downloaded:', info.version)
-    // a deb install stays on the explicit "Restart to install" button (see the
-    // pkexec note above); every other platform installs on quit as before
+    // MacUpdater checks this flag immediately after emitting the zip event.
+    // Keep it enabled so Squirrel will fetch and verify the package.
     autoUpdater.autoInstallOnAppQuit = !isLinuxDeb
-    downloadInFlight = false
-    failedAttempts = 0
-    setPhase({ phase: 'downloaded', percent: 100 })
+    const ready = (): void => {
+      macReadyListener = null
+      log('ready to install:', info.version)
+      downloadInFlight = false
+      failedAttempts = 0
+      setPhase({ phase: 'downloaded', percent: 100 })
+    }
+    if (process.platform === 'darwin') {
+      // electron-updater has a zip, but only the native event confirms staging.
+      // Keep failures (including signature rejection) on the normal retry path.
+      macReadyListener = ready
+      nativeUpdater.once('update-downloaded', ready)
+      setPhase({ phase: 'downloading', percent: 100 })
+    } else {
+      ready()
+    }
   })
 
   const check = (): void => {
@@ -924,7 +985,8 @@ export function initAutoUpdater(
     if (!autoCheckEnabled()) return
     // a background check is quiet: the package downloads in the background and
     // the app installs it when it quits (genoffice#2389)
-    quietCheck = true
+    // A timer can join an in-flight check the user requested. Keep its visible feedback.
+    quietCheck = !manualCheckInFlight
     autoUpdater.checkForUpdates().catch((err) => log('check failed:', err?.message ?? err))
   }
   setTimeout(check, FIRST_CHECK_DELAY_MS)

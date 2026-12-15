@@ -1185,6 +1185,7 @@ function parseWorkbookFile(input: unknown): WorkbookFile {
     definedNames,
     readOnly,
     needsSaveAs,
+    unsavedNew,
     csvPath,
     emptyCsv,
     restoredFromRecovery,
@@ -1203,6 +1204,7 @@ function parseWorkbookFile(input: unknown): WorkbookFile {
     !Array.isArray(visuals) ||
     !Array.isArray(definedNames) ||
     typeof readOnly !== 'boolean' ||
+    (unsavedNew !== undefined && typeof unsavedNew !== 'boolean') ||
     (needsSaveAs !== undefined && typeof needsSaveAs !== 'boolean') ||
     (csvPath !== undefined && (typeof csvPath !== 'string' || csvPath.length === 0)) ||
     (emptyCsv !== undefined && typeof emptyCsv !== 'boolean') ||
@@ -1539,6 +1541,7 @@ function parseWorkbookFile(input: unknown): WorkbookFile {
     visuals: visuals.map(parseVisualObject),
     definedNames: parsedDefinedNames,
     readOnly,
+    ...(unsavedNew === undefined ? {} : { unsavedNew }),
     ...(needsSaveAs === undefined ? {} : { needsSaveAs }),
     ...(csvPath === undefined ? {} : { csvPath }),
     ...(emptyCsv === undefined ? {} : { emptyCsv }),
@@ -3314,7 +3317,8 @@ function parseSaveRequest(input: WorkbookSaveRequest): WorkbookSaveRequest {
             (typeof op.size !== 'number' ||
               !Number.isFinite(op.size) ||
               op.size <= 0 ||
-              op.size > 500))
+              op.size > 500)) ||
+          (op.fitted !== undefined && typeof op.fitted !== 'boolean')
         ) {
           throw new Error('Invalid workbook structural operation.')
         }

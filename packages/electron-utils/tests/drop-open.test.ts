@@ -7,6 +7,7 @@ import {
   installDropOpenBridge,
   partitionDropPayload,
 } from '../src/drop-open'
+import { OPENABLE_EXTENSIONS, WHITEBOARD_ENABLED } from '../src/openable-files'
 
 // ---- electron mock (module under test imports ipcRenderer/webUtils eagerly) ----
 
@@ -145,7 +146,7 @@ describe('partitionDropPayload', () => {
   })
 
   it('collects known-unsupported extensions uniquely, first-seen order', () => {
-    const result = partitionDropPayload(['old.xlsb', 'x.pages', 'y.pps', 'z.xlsb'])
+    const result = partitionDropPayload(['old.xlsb', 'x.pages', 'y.pps', 'z.XLSB'])
     expect(result.supported).toEqual([])
     expect(result.unsupportedExts).toEqual(['xlsb', 'pages', 'pps'])
   })
@@ -161,6 +162,28 @@ describe('partitionDropPayload', () => {
     const result = partitionDropPayload(paths)
     expect(result.supported).toEqual(paths)
     expect(result.unsupportedExts).toEqual([])
+  })
+
+  it('opens everything the open route takes', () => {
+    const dropped = OPENABLE_EXTENSIONS.map((extension) => `/x/file.${extension}`)
+    expect(dropped.length).toBeGreaterThan(20)
+    for (const path of dropped) {
+      expect(partitionDropPayload([path]), path).toEqual({ supported: [path], unsupportedExts: [] })
+    }
+  })
+
+  // the whiteboard editor is switched off in this build (WHITEBOARD_ENABLED)
+  it.runIf(WHITEBOARD_ENABLED)('opens Visio drawings', () => {
+    const dropped = OPENABLE_EXTENSIONS.map((extension) => `/x/file.${extension}`)
+    expect(dropped).toEqual(expect.arrayContaining(['/x/file.vsdx', '/x/file.vsdm']))
+    expect(partitionDropPayload(['/x/FLOW.VSDX']).supported).toEqual(['/x/FLOW.VSDX'])
+  })
+
+  it('reports a legacy .vsd so the shell can say how to convert it', () => {
+    expect(partitionDropPayload(['/x/old.vsd', '/x/shapes.vssx'])).toEqual({
+      supported: [],
+      unsupportedExts: ['vsd'],
+    })
   })
 
   it('treats a dropped legacy .ppt as openable: Slides converts it', () => {
@@ -315,10 +338,14 @@ describe('installDropOpenBridge', () => {
     electronMocks.getPathForFile.mockImplementation((f: { name: string }) => `/tmp/${f.name}`)
     const win = install()
     try {
-      const ev = fileDrag(['legacy.doc'])
+      const ev = fileDrag(['legacy.vsd', 'flow.vsdx', 'photo.png'])
       win.fire('drop', ev)
       await vi.waitFor(() =>
-        expect(electronMocks.send).toHaveBeenCalledWith(DROP_OPEN_CHANNEL, ['/tmp/legacy.doc']),
+        expect(electronMocks.send).toHaveBeenCalledWith(
+          DROP_OPEN_CHANNEL,
+          // a Visio drawing is forwarded only while the whiteboard editor is switched on
+          WHITEBOARD_ENABLED ? ['/tmp/legacy.vsd', '/tmp/flow.vsdx'] : ['/tmp/legacy.vsd'],
+        ),
       )
     } finally {
       uninstall(win)

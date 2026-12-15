@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UpdateUiState } from '../src/shared/update-api'
 
@@ -7,6 +8,7 @@ import type { UpdateUiState } from '../src/shared/update-api'
  * Install / Later actions come back through update-window.ts callbacks.
  */
 
+const nativeUpdater = new EventEmitter()
 const appState = { isPackaged: true }
 
 const openExternal = vi.hoisted(() => vi.fn())
@@ -16,6 +18,7 @@ const showMessageBox = vi.hoisted(() =>
 const readFileSyncMock = vi.hoisted(() => vi.fn<(...args: unknown[]) => string>())
 
 vi.mock('electron', () => ({
+  autoUpdater: nativeUpdater,
   app: {
     get isPackaged() {
       return appState.isPackaged
@@ -50,7 +53,9 @@ const updaterState = {
   channel: null as string | null,
   allowDowngrade: false,
 }
-const checkForUpdates = vi.fn(() => Promise.resolve(null))
+const checkForUpdates = vi.fn<() => Promise<{ isUpdateAvailable: boolean } | null>>(() =>
+  Promise.resolve(null),
+)
 const downloadUpdate = vi.fn<(token?: FakeCancellationToken) => Promise<unknown>>(() =>
   Promise.resolve([]),
 )
@@ -108,10 +113,12 @@ interface UpdateActions {
 
 const showUpdateWindow =
   vi.fn<(parent: unknown, state: UpdateUiState, actions: UpdateActions) => void>()
+const prepareUpdate = vi.fn<(state: UpdateUiState, actions: UpdateActions) => void>()
 const pushUpdateState = vi.fn<(patch: Partial<UpdateUiState>) => void>()
 const closeUpdateWindow = vi.fn()
 
 vi.mock('../src/main/update-window', () => ({
+  prepareUpdate: (state: UpdateUiState, actions: UpdateActions) => prepareUpdate(state, actions),
   showUpdateWindow: (...args: [unknown, UpdateUiState, UpdateActions]) => showUpdateWindow(...args),
   pushUpdateState: (patch: Partial<UpdateUiState>) => pushUpdateState(patch),
   closeUpdateWindow: () => closeUpdateWindow(),
@@ -150,11 +157,17 @@ function lastShownActions(): UpdateActions {
   return showUpdateWindow.mock.calls.at(-1)![2]
 }
 
+function completeDownload(version: string): void {
+  updaterState.listeners.get('update-downloaded')!({ version })
+  if (process.platform === 'darwin') nativeUpdater.emit('update-downloaded')
+}
+
 beforeEach(() => {
   vi.resetModules()
   vi.useFakeTimers()
   appState.isPackaged = true
   delete process.env.GENOFFICE_FAKE_UPDATE
+  nativeUpdater.removeAllListeners()
   updaterState.listeners.clear()
   updaterState.autoDownload = true
   updaterState.autoInstallOnAppQuit = false
@@ -165,6 +178,7 @@ beforeEach(() => {
   downloadUpdate.mockReset()
   downloadUpdate.mockImplementation(() => Promise.resolve([]))
   quitAndInstall.mockClear()
+  prepareUpdate.mockClear()
   showUpdateWindow.mockClear()
   pushUpdateState.mockClear()
   closeUpdateWindow.mockClear()
@@ -188,6 +202,24 @@ afterEach(() => {
 })
 
 describe('initAutoUpdater', () => {
+  it('routes Store updates to Windows and never starts the NSIS updater', async () => {
+    const original = Object.getOwnPropertyDescriptor(process, 'windowsStore')
+    Object.defineProperty(process, 'windowsStore', { value: true, configurable: true })
+    try {
+      const { initAutoUpdater, checkForUpdatesNow, applyUpdateChannel } = await loadUpdater()
+      initAutoUpdater(() => null)
+      applyUpdateChannel('beta')
+      vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
+      await checkForUpdatesNow()
+      expect(openExternal).toHaveBeenCalledWith('ms-windows-store://downloadsandupdates')
+      expect(checkForUpdates).not.toHaveBeenCalled()
+      expect(updaterState.listeners.size).toBe(0)
+    } finally {
+      if (original) Object.defineProperty(process, 'windowsStore', original)
+      else Reflect.deleteProperty(process, 'windowsStore')
+    }
+  })
+
   it('does nothing in unpacked (dev) runs without the fake-update env', async () => {
     appState.isPackaged = false
     const { initAutoUpdater } = await loadUpdater()
@@ -269,7 +301,7 @@ describe('initAutoUpdater', () => {
     expect(state.strings.install.length).toBeGreaterThan(0)
   })
 
-  it('offers an ad hoc signed mac build the manual download without downloading', async () => {
+  it('keeps a manual-only Mac update available without interrupting a background check', async () => {
     macCanSelfUpdate.mockImplementation(() => Promise.resolve(false))
     const { initAutoUpdater } = await loadUpdater()
     initAutoUpdater(
@@ -280,26 +312,62 @@ describe('initAutoUpdater', () => {
     )
     await flushAsync()
     expect(updaterState.autoInstallOnAppQuit).toBe(false)
-    // a quiet background check with silent install on still shows the card
+    // A background check only posts the offer to the shell.
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
     updaterState.listeners.get('update-available')!({
       version: '0.2.0',
       files: [{ url: 'Onyou-Office-0.2.0-arm64.dmg' }, { url: 'Onyou-Office-0.2.0-arm64.zip' }],
     })
     expect(downloadUpdate).not.toHaveBeenCalled()
-    const state = lastShownState()
+    expect(showUpdateWindow).not.toHaveBeenCalled()
+    expect(prepareUpdate).toHaveBeenCalledOnce()
+    const [state, actions] = prepareUpdate.mock.calls[0]!
+    expect(pushUpdateState).toHaveBeenCalledWith({ phase: 'manual' })
+    expect(state.installOnQuit).toBe(false)
     expect(state.phase).toBe('manual')
     expect(state.strings.manualDesc).toMatch(/can't install updates by itself/)
     // Settings' "Update to…" and the card's own buttons cannot start the download either
-    lastShownActions().onDownload()
-    lastShownActions().onInstall()
+    actions.onDownload()
+    actions.onInstall()
     vi.advanceTimersByTime(0)
     expect(downloadUpdate).not.toHaveBeenCalled()
     expect(quitAndInstall).not.toHaveBeenCalled()
-    lastShownActions().onOpenDownload()
+    actions.onOpenDownload()
     expect(openExternal).toHaveBeenCalledWith(
       expect.stringMatching(/\/releases\/download\/v0\.2\.0\/Onyou-Office-0\.2\.0-arm64\.dmg$/),
     )
+  })
+
+  it('opens the manual offer for a user-initiated check on an ad hoc signed build', async () => {
+    macCanSelfUpdate.mockResolvedValue(false)
+    const { initAutoUpdater, checkForUpdatesNow } = await loadUpdater()
+    initAutoUpdater(() => null)
+    await flushAsync()
+    vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
+    const available = updaterState.listeners.get('update-available')!
+    available({ version: '0.2.0' })
+    expect(showUpdateWindow).not.toHaveBeenCalled()
+    const checking = checkForUpdatesNow()
+    available({ version: '0.2.0' })
+    await checking
+    expect(lastShownState()).toMatchObject({ phase: 'manual', installOnQuit: false })
+    expect(downloadUpdate).not.toHaveBeenCalled()
+  })
+
+  it('honours the preference for interactive checks on a manual-only build', async () => {
+    macCanSelfUpdate.mockResolvedValue(false)
+    const { initAutoUpdater } = await loadUpdater()
+    initAutoUpdater(
+      () => null,
+      'stable',
+      () => true,
+      () => false,
+    )
+    await flushAsync()
+    vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
+    updaterState.listeners.get('update-available')!({ version: '0.2.0' })
+    expect(lastShownState()).toMatchObject({ phase: 'manual', installOnQuit: false })
+    expect(downloadUpdate).not.toHaveBeenCalled()
   })
 
   it('starts the download and pushes progress when the user clicks download', async () => {
@@ -313,8 +381,70 @@ describe('initAutoUpdater', () => {
     updaterState.listeners.get('download-progress')!({ percent: 42 })
     expect(pushUpdateState).toHaveBeenCalledWith({ phase: 'downloading', percent: 42 })
 
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    completeDownload('0.2.0')
     expect(pushUpdateState).toHaveBeenCalledWith({ phase: 'downloaded', percent: 100 })
+  })
+
+  it('waits for macOS to stage the zip before offering a restart', async () => {
+    const { initAutoUpdater } = await loadUpdater()
+    initAutoUpdater(() => null)
+    updaterState.listeners.get('update-available')!({ version: '0.2.0' })
+    const actions = lastShownActions()
+    actions.onInstall()
+    actions.onDownload()
+    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    expect(updaterState.autoInstallOnAppQuit).toBe(true)
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloading', percent: 100 })
+    actions.onInstall()
+    vi.advanceTimersByTime(0)
+    expect(quitAndInstall).not.toHaveBeenCalled()
+    expect(closeUpdateWindow).not.toHaveBeenCalled()
+    nativeUpdater.emit('update-downloaded')
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
+    expect(nativeUpdater.listenerCount('update-downloaded')).toBe(0)
+  })
+
+  it('recovers from native verification failure after a quiet zip download', async () => {
+    const { initAutoUpdater } = await loadUpdater()
+    initAutoUpdater(() => null)
+    vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
+    const available = updaterState.listeners.get('update-available')!
+    available({ version: '0.2.0' })
+    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    updaterState.listeners.get('error')!(new Error('signature mismatch'))
+    expect(nativeUpdater.listenerCount('update-downloaded')).toBe(0)
+    nativeUpdater.emit('update-downloaded')
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'error' })
+    available({ version: '0.2.0' })
+    expect(downloadUpdate).toHaveBeenCalledTimes(2)
+    completeDownload('0.2.0')
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
+    expect(showUpdateWindow).not.toHaveBeenCalled()
+  })
+
+  it('ignores a late native confirmation after leaving the channel', async () => {
+    const { initAutoUpdater, applyUpdateChannel } = await loadUpdater()
+    initAutoUpdater(() => null)
+    updaterState.listeners.get('update-available')!({ version: '0.2.0' })
+    lastShownActions().onDownload()
+    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    applyUpdateChannel('beta')
+    expect(nativeUpdater.listenerCount('update-downloaded')).toBe(0)
+    nativeUpdater.emit('update-downloaded')
+    expect(pushUpdateState).not.toHaveBeenCalledWith({ phase: 'downloaded', percent: 100 })
+    expect(updaterState.autoInstallOnAppQuit).toBe(false)
+  })
+
+  it('does not run a deferred install after switching channels', async () => {
+    const { initAutoUpdater, applyUpdateChannel } = await loadUpdater()
+    initAutoUpdater(() => null)
+    updaterState.listeners.get('update-available')!({ version: '0.2.0' })
+    lastShownActions().onDownload()
+    completeDownload('0.2.0')
+    lastShownActions().onInstall()
+    applyUpdateChannel('beta')
+    vi.advanceTimersByTime(0)
+    expect(quitAndInstall).not.toHaveBeenCalled()
   })
 
   it('surfaces a failed download as the error phase', async () => {
@@ -331,6 +461,8 @@ describe('initAutoUpdater', () => {
     const { initAutoUpdater } = await loadUpdater()
     initAutoUpdater(() => null)
     updaterState.listeners.get('update-available')!({ version: '0.2.0' })
+    lastShownActions().onDownload()
+    completeDownload('0.2.0')
     lastShownActions().onInstall()
     expect(closeUpdateWindow).toHaveBeenCalledTimes(1)
     // quitAndInstall is deferred so the window can finish closing first
@@ -403,7 +535,7 @@ describe('initAutoUpdater', () => {
     const available = updaterState.listeners.get('update-available')!
     available({ version: '0.2.0' })
     lastShownActions().onDownload()
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    completeDownload('0.2.0')
     expect(updaterState.autoInstallOnAppQuit).toBe(true)
     lastShownActions().onLater()
 
@@ -424,7 +556,7 @@ describe('initAutoUpdater', () => {
     // a late completion of the old channel's download is ignored
     updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
     expect(pushUpdateState).not.toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
-    updaterState.listeners.get('update-downloaded')!({ version: '0.3.0-beta.1' })
+    completeDownload('0.3.0-beta.1')
     expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
     expect(updaterState.autoInstallOnAppQuit).toBe(true)
     lastShownActions().onInstall()
@@ -480,30 +612,38 @@ describe('initAutoUpdater', () => {
 describe('quiet background updates (genoffice#2389)', () => {
   const silent = () => true
 
-  it('is off by default: a background check opens the card and downloads nothing', async () => {
+  it('honors a saved opt-out and asks before downloading', async () => {
     const { initAutoUpdater } = await loadUpdater()
-    initAutoUpdater(() => null)
+    initAutoUpdater(
+      () => null,
+      'stable',
+      () => true,
+      () => false,
+    )
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
     updaterState.listeners.get('update-available')!({ version: '0.2.0' })
     expect(showUpdateWindow).toHaveBeenCalledTimes(1)
     expect(downloadUpdate).not.toHaveBeenCalled()
   })
 
-  it('a background check downloads the package instead of opening the card', async () => {
+  it('defaults to a background download and publishes one offer without forcing a restart', async () => {
     const { initAutoUpdater } = await loadUpdater()
-    initAutoUpdater(
-      () => null,
-      'stable',
-      () => true,
-      silent,
-    )
+    initAutoUpdater(() => null)
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
-    expect(checkForUpdates).toHaveBeenCalledTimes(1)
-
-    updaterState.listeners.get('update-available')!({ version: '0.2.0' })
-
-    expect(showUpdateWindow).not.toHaveBeenCalled()
+    const available = updaterState.listeners.get('update-available')!
+    available({ version: '0.2.0' })
+    expect(prepareUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ version: '0.2.0', installOnQuit: true }),
+      expect.objectContaining({ onInstall: expect.any(Function) }),
+    )
+    available({ version: '0.2.0' })
+    completeDownload('0.2.0')
+    available({ version: '0.2.0' })
+    expect(prepareUpdate).toHaveBeenCalledTimes(1)
     expect(downloadUpdate).toHaveBeenCalledTimes(1)
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
+    expect(showUpdateWindow).not.toHaveBeenCalled()
+    expect(quitAndInstall).not.toHaveBeenCalled()
   })
 
   it('a quiet download stays quiet and installs the package on quit', async () => {
@@ -519,7 +659,7 @@ describe('quiet background updates (genoffice#2389)', () => {
     expect(showUpdateWindow).not.toHaveBeenCalled()
 
     updaterState.listeners.get('download-progress')!({ percent: 50 })
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    completeDownload('0.2.0')
 
     expect(showUpdateWindow).not.toHaveBeenCalled()
     expect(updaterState.autoInstallOnAppQuit).toBe(true)
@@ -541,6 +681,24 @@ describe('quiet background updates (genoffice#2389)', () => {
     expect(showUpdateWindow).not.toHaveBeenCalled()
   })
 
+  it('keeps the manual fallback after two failed background downloads', async () => {
+    const { initAutoUpdater } = await loadUpdater()
+    initAutoUpdater(() => null)
+    vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
+    const available = updaterState.listeners.get('update-available')!
+    const fail = updaterState.listeners.get('error')!
+    for (let attempt = 0; attempt < 2; attempt++) {
+      available({ version: '0.2.0' })
+      fail(new Error('download failed'))
+    }
+    available({ version: '0.2.0' })
+    expect(downloadUpdate).toHaveBeenCalledTimes(2)
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'manual' })
+    expect(showUpdateWindow).not.toHaveBeenCalled()
+    available({ version: '0.3.0' })
+    expect(downloadUpdate).toHaveBeenCalledTimes(3)
+  })
+
   it('a manual check after a quiet download shows the package is ready', async () => {
     const { initAutoUpdater, checkForUpdatesNow } = await loadUpdater()
     initAutoUpdater(
@@ -551,7 +709,7 @@ describe('quiet background updates (genoffice#2389)', () => {
     )
     vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
     updaterState.listeners.get('update-available')!({ version: '0.2.0' })
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    completeDownload('0.2.0')
     expect(showUpdateWindow).not.toHaveBeenCalled()
 
     void checkForUpdatesNow()
@@ -839,6 +997,24 @@ describe('checkForUpdatesNow (r148 manual check)', () => {
     expect(downloadUpdate).not.toHaveBeenCalled()
   })
 
+  it('keeps a user-requested offer visible if a background timer joins the check', async () => {
+    const { initAutoUpdater, checkForUpdatesNow } = await loadUpdater()
+    initAutoUpdater(() => null)
+    let finish!: () => void
+    const joined = new Promise<{ isUpdateAvailable: boolean }>((resolve) => {
+      finish = () => resolve({ isUpdateAvailable: true })
+    })
+    checkForUpdates.mockImplementation(() => joined)
+    const checking = checkForUpdatesNow()
+    await flushAsync()
+    vi.advanceTimersByTime(FIRST_CHECK_DELAY_MS)
+    updaterState.listeners.get('update-available')!({ version: '0.2.0' })
+    finish()
+    await checking
+    expect(lastShownState().phase).toBe('available')
+    expect(downloadUpdate).not.toHaveBeenCalled()
+  })
+
   it('ignores duplicate clicks while checking and allows a retry afterwards', async () => {
     const { initAutoUpdater, checkForUpdatesNow } = await loadUpdater()
     initAutoUpdater(() => null)
@@ -887,7 +1063,7 @@ describe('checkForUpdatesNow (r148 manual check)', () => {
     const available = updaterState.listeners.get('update-available')!
     available({ version: '0.2.0' })
     lastShownActions().onDownload()
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    completeDownload('0.2.0')
     lastShownActions().onLater()
     checkForUpdates.mockImplementation(() => {
       available({ version: '0.2.0' })
@@ -934,7 +1110,7 @@ describe('checkForUpdatesNow (r148 manual check)', () => {
     lastShownActions().onDownload()
     available({ version: '0.3.0' })
     expect(showUpdateWindow).toHaveBeenCalledTimes(1)
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    completeDownload('0.2.0')
     available({ version: '0.3.0' })
     expect(showUpdateWindow).toHaveBeenCalledTimes(1)
     lastShownActions().onDownload()
@@ -1061,7 +1237,9 @@ describe('linux deb self-update (genoffice#2325)', () => {
 
     expect(updaterState.autoInstallOnAppQuit).toBe(false)
     updaterState.listeners.get('update-available')!({ version: '0.2.0', files: [] })
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    lastShownActions().onDownload()
+    completeDownload('0.2.0')
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
     expect(updaterState.autoInstallOnAppQuit).toBe(false)
   })
 
@@ -1075,7 +1253,9 @@ describe('linux deb self-update (genoffice#2325)', () => {
 
     expect(updaterState.autoInstallOnAppQuit).toBe(true)
     updaterState.listeners.get('update-available')!({ version: '0.2.0', files: [] })
-    updaterState.listeners.get('update-downloaded')!({ version: '0.2.0' })
+    lastShownActions().onDownload()
+    completeDownload('0.2.0')
+    expect(pushUpdateState).toHaveBeenLastCalledWith({ phase: 'downloaded', percent: 100 })
     expect(updaterState.autoInstallOnAppQuit).toBe(true)
   })
 

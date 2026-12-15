@@ -30,22 +30,22 @@ export function useNarrationRecording(
 
   useEffect(() => {
     if (!active) return
-    let cancelled = false
+    const request = new AbortController()
     void (async () => {
       try {
         if (!(await window.slidesApi.microphoneAccess())) throw new Error('microphone refused')
-        const recorder = await NarrationRecorder.start()
-        if (cancelled) return recorder.dispose()
+        const recorder = await NarrationRecorder.start(request.signal)
+        if (request.signal.aborted) return recorder.dispose()
         recorderRef.current = recorder
         marksRef.current = [{ slideIndex: markIndexRef.current ?? 0, atMs: 0 }]
         setPhase('recording')
       } catch {
-        if (!cancelled) setPhase('failed')
+        if (!request.signal.aborted) setPhase('failed')
       }
     })()
     const tick = window.setInterval(() => setTick((n) => n + 1), 500)
     return () => {
-      cancelled = true
+      request.abort()
       window.clearInterval(tick)
       recorderRef.current?.dispose()
       recorderRef.current = null

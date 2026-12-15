@@ -11,6 +11,7 @@ import {
   anthropicThinkingFields,
   geminiThinkingLevelFor,
   openAiEffortFor,
+  openRouterThinkingBody,
   toggleThinkingBodyFor,
 } from './thinking-effort'
 import type { AiChatResponse, AiProviderConfig, AiProviderId } from './types'
@@ -66,7 +67,11 @@ export async function chatForProvider(
         return chatOpenAiCompatible(wd, endpoint.baseUrl, config, system, user, {
           omitTemperature: endpoint.omitTemperature,
           // a stored pick outranks the profile's own body extras
-          bodyExtras: { ...endpoint.bodyExtras, ...toggleThinkingBodyFor(config) },
+          bodyExtras: {
+            ...endpoint.bodyExtras,
+            ...toggleThinkingBodyFor(config),
+            ...(provider === 'openrouter' ? openRouterThinkingBody(config) : {}),
+          },
           headers: endpoint.headers,
           reasoningEffort: openAiEffortFor(config, endpoint.protocol),
         })

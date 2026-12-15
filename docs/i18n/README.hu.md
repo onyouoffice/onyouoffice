@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Ez egy fordítás. Ha eltér az angol README-től, az angol változat az irányadó.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Az Onyou Office ikonja" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Az Onyou Office ikonja" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Egy beszélgetésben módosíthatja az esemény nevét a tervben, a költségvetésben és a bemutatóban. Ellenőrizze és mentse a fájlokat egyenként.
+Az Onyou Office ingyenes, nyílt forráskódú asztali irodai programcsomag macOS-re, Windowsra és Linuxra. Valódi `.docx`, `.xlsx` és `.pptx` fájlokat nyit meg és ment, szerkeszti a PDF-, Markdown- és HTML-fájlokat, és egyetlen csevegést ad, amely az összes megnyitott dokumentummal dolgozik.
+
+Az otthoni iroda kerete 2500 dollárról 2000 dollárra csökken. Az állítható asztal és a szék marad. Egyetlen kéréssel frissítheti az útmutatót, a költségvetést és a bemutatót.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Egy beszélgetésben módosíthatja az esemény nevét a tervben, a költségvetésben és a bemutatóban. Ellenőrizze és mentse a fájlokat egyenként." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Bemutató · 16 s</a> · <sub>Előre elkészített modellválaszok</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Bemutató angolul · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Mind a 8 fájl letöltése (ZIP)</a> ·
+  <a href="../DEMO.md">Útmutató</a>
+</p>
 
-Az Onyou Office ingyenes, nyílt forráskódú asztali irodai programcsomag macOS-re, Windowsra és Linuxra. Valódi `.docx`, `.xlsx` és `.pptx` fájlokat nyit meg és ment, szerkeszti a PDF-, Markdown- és HTML-fájlokat, és egyetlen csevegést ad, amely az összes megnyitott dokumentummal dolgozik.
+<sub>Ez egy fordítás. Ha eltér az angol README-től, az angol változat az irányadó.</sub>
 
 ## Miért az Onyou Office
 
-**Egy csevegés minden dokumentumhoz.** A csevegés a kezdőképernyőn található, és amellett nyílik meg, amin éppen dolgozik (**Show the chat** a lapsávon). Elolvassa a megnyitott dokumentumokat, helyben szerkeszti őket, és újakat készít. Ha a **Track changes** be van kapcsolva, a Docs szerkesztései Word-stílusú módosításként érkeznek; a Sheets élő képleteket kap, nem beillesztett számokat; a diák teljesen szerkeszthetők maradnak.
+**Mentés előtt hasonlítsa össze a változtatásokat.** Nyisson meg egy még nem mentett fájlt. Az előnézetben összevetheti a szövegrészleteket vagy a cellaértékeket az AI szerkesztése előtt és után. A formázást a szerkesztőben ellenőrizheti. Az AI módosításait fájlonként mentheti vagy vonhatja vissza.
 
-**Hozza a már használt ügynökeit.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · A dokumentum mellett a `+` gombbal új beszélgetést indíthat. A szomszédos lapon térhet vissza az előzőhöz, a `⌄` gombbal pedig a teljes listát láthatja. A **Csak a csevegés** gombbal nagyíthatja a beszélgetést, a fájl lapjával visszatérhet a szerkesztőbe.
 
 **Valódi Office-fájlok, elsősorban helyben.** A fájlokat fiók nélkül, helyben szerkesztheti. Felhőalapú modell használatakor a szükséges tartalom a kiválasztott szolgáltatóhoz kerül.
 
@@ -49,28 +58,32 @@ Az Onyou Office ingyenes, nyílt forráskódú asztali irodai programcsomag macO
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Word-elrendezés, megjegyzések és követett módosítások, veszteség nélkül oda-vissza. Kérjen szerkesztést a csevegéstől, és nézze át módosításként.</p>
+      <img src="../assets/readme/docs.webp" alt="A szoba öt zónája öt oldalon">
+      <p><b>Docs</b> · A szoba öt zónája öt oldalon</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Élő képletek, kimutatások és diagramok egy valódi <code>.xlsx</code> fájlban, natív Rust-motorral.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 tétel és két költségdiagram">
+      <p><b>Sheets</b> · 36 tétel és két költségdiagram</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> A vászonra rajzolt bemutatók valódi <code>.pptx</code> fájlok, mintadiákkal, elrendezésekkel és intelligens segédvonalakkal.</p>
+      <img src="../assets/readme/slides.webp" alt="Négyhetes terv nyolc dián">
+      <p><b>Slides</b> · Négyhetes terv nyolc dián</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Kezdőképernyő.</b> Írja le, mire van szüksége, vagy nyisson meg egy munkamappát. A fájlkeresés a tartalmuk alapján találja meg a dokumentumokat.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="A költségvetések összehasonlítása mentés előtt">
+      <p>A költségvetések összehasonlítása mentés előtt</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Világos, sötét vagy a rendszer szerint.</b> A témák az alkalmazást változtatják meg, a dokumentumot soha: az exportálás és a nyomtatás megtartja a fájl saját színeit.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Üres és kitöltött ellenőrzőlista egymás mellett">
+      <p>Üres és kitöltött ellenőrzőlista egymás mellett</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Címdia sötét módban">
+      <p>Címdia sötét módban</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Szintén benne van: **PDF** (szöveg szerkesztése közvetlenül az oldalon, PDF
 | **Windows** (x64)                 | Windows 10+                                           | [Legújabb `.exe` telepítő](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Legújabb csomagok](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · A letöltés ellenőrzése [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+A letöltés ellenőrzése [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Chromebookon ugyanezek a csomagok a Linux-környezetben futnak; lásd: [docs/pla
 Az Onyou Office telepít egy `onyouoffice` parancssort, amely ugyanazokat a motorokat futtatja, mint az alkalmazások, ablak megnyitása nélkül. A programozó ügynökök egy mellékelt skillen keresztül vagy MCP-szerverként használják.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ A **Settings → Integrations** felsorolja a gépén talált ügynököket, egy 
 <summary><b>További parancsok</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Minden parancs egysoros összefoglalót ír ki, `--json` esetén pedig egyetlen JSON-objektumot. A szerkesztések atomiak: egy elutasított művelet érintetlenül hagyja a fájlt. Az `onyouoffice` belsejében nincs modellhívás; csak a `search`, az `image` és a `media` használja az alkalmazásban beállított szolgáltatót. A teljes referencia: [packages/cli/README.md](../../packages/cli/README.md).

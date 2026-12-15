@@ -271,6 +271,11 @@ body.vib .home {
   color: var(--accent);
 }
 
+/* signed out: a person outline instead of a "?" letter */
+.account-avatar-person {
+  color: var(--text-primary);
+}
+
 .account-badge {
   position: absolute;
   top: -1px;
@@ -487,10 +492,12 @@ body.vib .home {
 /* Keep setup visually secondary to creating and opening files. */
 .kb-ask-home .ai-setup {
   margin: 20px 0 0;
+  scroll-margin-block: 12px;
 }
 
 /* the first state: one quiet line, centred under the composer */
 .ai-setup-compact {
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 4px;
   text-align: center;
@@ -500,7 +507,15 @@ body.vib .home {
   color: var(--text-muted);
 }
 
+.ai-setup-compact .ai-setup-text {
+  min-width: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 .ai-setup-compact .ai-setup-primary {
+  flex: 0 0 auto;
+  max-width: 43%;
   min-height: 28px;
   padding: 4px 6px;
   border: 0;
@@ -516,6 +531,7 @@ body.vib .home {
 }
 
 .ai-setup-dismiss {
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -673,43 +689,45 @@ body.vib .home {
 /* ---- recents ---- */
 
 .recents {
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
-/* sticks to the top of the .content scrollport while the list scrolls under;
-   the gap below is padding (not margin) so the background paints over rows.
-   z-index stays under the sort dropdown (z-index: 5). */
+/* one control bar right above the table: type filters (or the selection
+   actions while rows are checked) on the left, search on the right. When a
+   locale's labels need the room, the search field wraps onto its own line —
+   the filters never shrink or clip. Sticks to the top of the
+   .content scrollport while the list scrolls under (padding, not margin, so
+   the background paints over rows); z-index stays under the sort dropdown
+   (z-index: 5). */
 .recents-toolbar {
   position: sticky;
   /* offsets .content's 28px padding-top so the bar hugs the visible top edge */
   top: -28px;
   z-index: 4;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 20px;
-  padding: 10px 0 14px;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 36px;
+  padding: 10px 0 12px;
   background: var(--bg-content);
 }
 
-/* "RECENT · N files" on one baseline */
-.recents-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-shrink: 0;
-  white-space: nowrap;
-  /* optical: geometrically the label is dead level with the tab text (glyph
-     boxes coincide), but naked bold text beside the gray pill track reads
-     high — compensate down */
-  transform: translateY(2px);
+.recents-toolbar .selection-bar {
+  min-height: 36px;
 }
 
-/* matches .section-label so "Recent · N files" reads as one label */
+/* "N results · Jev semantic reranking ›" (+ Jev badge) above the search hits */
+.recents-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .file-count {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
   color: var(--text-tertiary);
 }
 
@@ -756,13 +774,42 @@ body.vib .home {
   box-shadow: var(--shadow-pill);
 }
 
-/* the type pills and the Starred view's group pills stack in one column so
-   both segmented controls read as separate tracks */
+/* list filters are secondary to the list: no track, only the active chip is
+   filled. Scoped to the recents toolbar; .cloud-seg keeps the 40px rail. */
+.recents-toolbar .filter-pills {
+  height: auto;
+  gap: 2px;
+  padding: 0;
+  background: none;
+}
+
+.recents-toolbar .filter-pill {
+  padding: 5px 12px;
+  border-radius: 7px;
+}
+
+.recents-toolbar .filter-pill:hover {
+  background: var(--hover);
+}
+
+.recents-toolbar .filter-pill.active {
+  background: var(--checkbox-bg);
+  box-shadow: none;
+}
+
+/* Starred view: type filters, then the group filters after a hairline */
 .toolbar-filters {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+}
+
+/* hairline between the type filters and the group filters */
+.toolbar-filters .filter-pills + .filter-pills {
+  margin-inline-start: 12px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border);
 }
 
 /* group list inside the move-to-group modal (visual language of .picker-tree) */
@@ -1341,6 +1388,9 @@ body.vib .home {
   justify-content: center;
   width: 22px;
   height: 22px;
+  /* no UA button padding: with border-box it ate 12px of the 22px box and
+     squeezed every icon in here down to 10px whatever its width attribute */
+  padding: 0;
   border: none;
   border-radius: 6px;
   background: none;
@@ -1364,7 +1414,8 @@ body.vib .home {
 
 .folder-panel-actions {
   display: flex;
-  gap: 2px;
+  /* 6px keeps the two 22px hover plates apart (2px read as one blob) */
+  gap: 6px;
 }
 
 .tree-row.unavailable .tree-name {
@@ -1564,10 +1615,6 @@ body.vib .home {
 }
 
 /* ---- folder view: sub-folder rows ---- */
-
-.folder-heading {
-  gap: 10px;
-}
 
 .folder-badge {
   color: var(--text-secondary);
@@ -2146,7 +2193,9 @@ body.vib .home {
 }
 
 /* right-aligned to match the sidebar count column (22px, centered digits) */
-.nav-external {
+/* .nav-item svg would otherwise paint it full-strength text; it is a
+   secondary hint, same muted ink as the folder-panel action icons */
+.nav-item .nav-external {
   flex-shrink: 0;
   margin-left: auto;
   margin-right: 4px;
@@ -2269,14 +2318,14 @@ body.vib .home {
 
 /* ── File search (home toolbar) ── */
 .file-search-group {
-  flex: 1;
-  /* field min-width + gap + button, so the group wraps as a unit instead of overflowing */
-  min-width: 214px;
-  max-width: 460px;
-  margin-left: auto;
+  /* pinned to the toolbar's trailing edge; below 200px it wraps onto its own
+     line instead of squeezing the filters */
+  flex: 0 1 320px;
+  min-width: 200px;
+  /* logical, so RTL pins it to the left (trailing) edge too */
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
-  gap: 6px;
 }
 .file-search {
   flex: 1;
@@ -2284,7 +2333,7 @@ body.vib .home {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -2327,33 +2376,39 @@ body.vib .home {
   color: var(--text);
 }
 
-.file-search-settings {
+/* "Jev semantic reranking ›" after the result count: a quiet text link */
+.search-jev-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  gap: 2px;
+  margin-left: -4px;
+  padding: 2px 4px 2px 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: none;
-  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  /* same tone as the count beside it: one quiet summary line; the chevron
+     and the hover state are what mark it as clickable */
+  color: var(--text-tertiary);
   cursor: pointer;
-  transition:
-    background 120ms ease,
-    color 120ms ease,
-    transform 120ms ease;
 }
-.file-search-settings:hover {
+/* the "·" between the count and the link sits outside the link's hover tint */
+.recents-heading .file-count:not(:last-child)::after {
+  content: '·';
+  margin-left: 8px;
+}
+.search-jev-link:hover {
   color: var(--text);
-  background: var(--bg-hover-strong);
-}
-.file-search-settings:active {
-  transform: scale(0.92);
+  background: var(--hover);
 }
 
 .search-results {
   padding-bottom: 24px;
+}
+.search-results > .recents-heading {
+  min-height: 24px;
+  padding: 0 4px 8px 10px;
 }
 .search-rerank-badge {
   align-self: center;
@@ -3571,6 +3626,29 @@ button.kb-ask-card-name:hover {
   }
 }
 
+/* Keep the draft visible when setup expands in a short window. */
+@media (max-height: 660px) {
+  .kb-ask-is-home .kb-ask-home {
+    padding-block: 16px;
+  }
+
+  .kb-ask-home .ai-setup {
+    margin-top: 12px;
+  }
+
+  @container (width >= 420px) and (width < 680px) {
+    .home-quick-tile {
+      flex-direction: row;
+      min-height: 44px;
+      padding-block: 7px;
+    }
+
+    .home-quick-tile > svg {
+      flex-shrink: 0;
+    }
+  }
+}
+
 .kb-ask.kb-ask-is-home > .kb-ask-thread > .kb-ask-home-below {
   max-width: 1440px;
 }
@@ -3760,6 +3838,52 @@ button.kb-ask-card-name:hover {
   border-top: 1px solid var(--border-subtle);
   padding: 4px 12px;
 }
+.kb-review:has(.kb-comparison[open]) {
+  max-height: min(360px, 44vh);
+}
+.kb-comparison {
+  padding: 0 6px 4px;
+  font-size: 12px;
+  color: var(--text);
+}
+.kb-comparison summary {
+  cursor: pointer;
+  padding: 5px 0;
+  color: var(--accent);
+}
+.kb-comparison summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.kb-change {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.kb-change strong {
+  display: block;
+  padding: 4px 0;
+}
+.kb-change-old,
+.kb-change-new {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px 8px;
+}
+.kb-change-old {
+  background: var(--danger-bg);
+  border-inline-start: 3px solid var(--danger);
+  border-radius: 5px 5px 0 0;
+}
+.kb-change-new {
+  background: var(--success-bg);
+  border-inline-start: 3px solid var(--success);
+  border-radius: 0 0 5px 5px;
+}
+.kb-change bdi {
+  white-space: pre-wrap;
+}
 .kb-review-label {
   padding: 6px 6px 2px;
   font-size: 12px;
@@ -3792,6 +3916,12 @@ button.kb-ask-card-name:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.kb-review-name .kb-review-open {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--accent);
+  font-size: 12px;
 }
 .kb-review-name:hover {
   background: var(--hover);

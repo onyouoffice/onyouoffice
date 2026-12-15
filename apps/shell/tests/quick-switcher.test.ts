@@ -146,9 +146,9 @@ describe('helpers', () => {
     expect(isQuickSwitcherShortcut({ key: 'j', metaKey: true })).toBe(false)
   })
 
-  it('localizes Korean and falls back to English', () => {
+  it('localizes the quick switcher in Korean and Japanese', () => {
     expect(quickSwitcherStrings('ko').placeholder).toBe('파일과 명령 검색…')
-    expect(quickSwitcherStrings('ja').placeholder).toBe(quickSwitcherStrings('en').placeholder)
+    expect(quickSwitcherStrings('ja').placeholder).toBe('ファイルとコマンドを検索…')
   })
 })
 

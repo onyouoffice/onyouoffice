@@ -181,7 +181,13 @@ test('Review > Compare makes a document that carries the differences as tracked 
 })
 
 test('Tools > Spelling and Grammar corrects a misspelled word', async () => {
-  const s = await open(VIDEO_DIR, para('We will recieve the parcel.'), 'spelling.docx')
+  const s = await open(
+    VIDEO_DIR,
+    para('We will recieve the parcel.'),
+    'spelling.docx',
+    {},
+    { englishSpelling: true },
+  )
   try {
     const { app, page, docPath } = s
     await expect(page.locator('.doc-page p', { hasText: 'recieve' })).toBeVisible({

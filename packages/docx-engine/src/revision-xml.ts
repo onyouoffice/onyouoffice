@@ -7,6 +7,8 @@
  * into the next one, a deleted row goes.
  */
 
+import { balanceFieldChars } from './field-balance'
+
 export type RevisionXmlMode = 'accept' | 'reject'
 
 export type RevisionXmlType = 'insertion' | 'deletion' | 'formatting' | 'move'
@@ -177,6 +179,33 @@ const childOf = (els: El[], el: El, name: string): El | undefined =>
 function children(els: El[], el: El): El[] {
   const idx = els.indexOf(el)
   return els.filter((c) => c.parent === idx)
+}
+
+/** The paragraph mark and its content were deleted, including any field closed on save. */
+export function isWhollyDeletedParagraph(xml: string): boolean {
+  const els = scan(xml)
+  const paragraph = els[0]
+  if (
+    paragraph?.name !== 'w:p' ||
+    els.some((el) => el.name === 'w:sectPr') ||
+    !els.some(
+      (el) =>
+        el.name === 'w:del' &&
+        markerSlot(els, el) === 'paraMark' &&
+        ancestor(els, el, 'w:p') === paragraph,
+    )
+  )
+    return false
+  const content = children(els, paragraph).filter((el) => el.name !== 'w:pPr')
+  if (!content.some((el) => el.name === 'w:del')) return false
+  const live = content.find((el) => el.name !== 'w:del')
+  if (!live) return true
+  // A previous partial acceptance may have closed the surviving deleted field.
+  // Only discard the suffix if balancing those deleted runs recreates it exactly.
+  return (
+    live.name === 'w:r' &&
+    balanceFieldChars(xml.slice(0, live.start) + xml.slice(paragraph.innerEnd)) === xml
+  )
 }
 
 /** the paragraph right after `p` in the same parent (markers like bookmarkEnd may sit between) */
@@ -808,4 +837,25 @@ export function readTrackedChangeRecords(xml: string): TrackedChangeRecord[] {
     })
   }
   return out
+}
+
+/**
+ * The bytes of a block that was deleted whole, as live text: `w:delText` and
+ * `w:delInstrText` become `w:t` and `w:instrText`. A deletion recorded inside
+ * the block keeps its own.
+ */
+export function liveTextOfDeletedBlock(xml: string): string {
+  let depth = 0
+  return xml.replace(
+    /<w:del\b[^>]*>|<\/w:del>|<(\/?)w:del(Text|InstrText)(?=[\s>/])/g,
+    (tag, slash: string | undefined, name: string | undefined) => {
+      if (name === undefined) {
+        if (tag === '</w:del>') depth--
+        else if (!tag.endsWith('/>')) depth++
+        return tag
+      }
+      if (depth > 0) return tag
+      return name === 'Text' ? `<${slash}w:t` : `<${slash}w:instrText`
+    },
+  )
 }

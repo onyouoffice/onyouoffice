@@ -122,14 +122,15 @@ describe('coalesceStructuralOps', () => {
     ).toEqual([{ kind: 'set-rows-outline', start: 2, end: 4, level: 2, collapsed: true }])
   })
 
-  it('cancels a merge undone right away, but not an unmerge redone', () => {
+  it('folds a merge unmerged right away into the unmerge, but not an unmerge redone', () => {
     const range = { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 }
+    // the unmerge stays: it also drops the merges the merge replaced
     expect(
       coalesceStructuralOps([
         { kind: 'merge-cells', range },
         { kind: 'unmerge-cells', range },
       ]),
-    ).toEqual([])
+    ).toEqual([{ kind: 'unmerge-cells', range }])
     const redo: StructuralOp[] = [
       { kind: 'unmerge-cells', range },
       { kind: 'merge-cells', range },

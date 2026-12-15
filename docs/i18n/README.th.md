@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>นี่คือฉบับแปล หากเนื้อหาต่างจาก README ภาษาอังกฤษ ให้ยึดฉบับภาษาอังกฤษเป็นหลัก</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="ไอคอน Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="ไอคอน Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-เปลี่ยนชื่องานในแผนงาน งบประมาณ และสไลด์ในแชตเดียว ตรวจสอบและบันทึกแต่ละไฟล์แยกกัน
+Onyou Office คือชุดโปรแกรมสำนักงานบนเดสก์ท็อปที่ใช้ได้ฟรีและเป็นโอเพนซอร์ส สำหรับ macOS, Windows และ Linux เปิดและบันทึกไฟล์ `.docx`, `.xlsx` และ `.pptx` ของจริง แก้ไข PDF, Markdown และ HTML และมีแชตเดียวที่ทำงานได้กับทุกเอกสารที่คุณเปิดอยู่
+
+งบปรับห้องทำงานที่บ้านลดจาก 2,500 เหลือ 2,000 ดอลลาร์ เก็บโต๊ะปรับระดับและเก้าอี้ไว้ แล้วอัปเดตคู่มือ ตารางงบประมาณ และงานนำเสนอด้วยคำขอเดียว
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="เปลี่ยนชื่องานในแผนงาน งบประมาณ และสไลด์ในแชตเดียว ตรวจสอบและบันทึกแต่ละไฟล์แยกกัน" width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">ดูตัวอย่าง · 16 s</a> · <sub>ใช้คำตอบของโมเดลที่เตรียมไว้ล่วงหน้า</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">ดูวิดีโอภาษาอังกฤษ · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">ดาวน์โหลดทั้ง 8 ไฟล์ (ZIP)</a> ·
+  <a href="../DEMO.md">คู่มือ</a>
+</p>
 
-Onyou Office คือชุดโปรแกรมสำนักงานบนเดสก์ท็อปที่ใช้ได้ฟรีและเป็นโอเพนซอร์ส สำหรับ macOS, Windows และ Linux เปิดและบันทึกไฟล์ `.docx`, `.xlsx` และ `.pptx` ของจริง แก้ไข PDF, Markdown และ HTML และมีแชตเดียวที่ทำงานได้กับทุกเอกสารที่คุณเปิดอยู่
+<sub>นี่คือฉบับแปล หากเนื้อหาต่างจาก README ภาษาอังกฤษ ให้ยึดฉบับภาษาอังกฤษเป็นหลัก</sub>
 
 ## ทำไมต้อง Onyou Office
 
-**แชตเดียวสำหรับทุกเอกสาร** แชตอยู่ที่หน้าแรกและเปิดขึ้นข้างงานที่คุณกำลังทำอยู่ (**Show the chat** ในแถบแท็บ) แชตอ่านเอกสารที่คุณเปิดอยู่ แก้ไขในตัวเอกสารโดยตรง และสร้างเอกสารใหม่ได้ เมื่อเปิด **Track changes** การแก้ไขใน Docs จะเข้ามาเป็นรายการแก้ไขแบบ Word ส่วน Sheets จะได้สูตรที่คำนวณจริง ไม่ใช่ตัวเลขที่วางไว้ และสไลด์ยังแก้ไขได้ทุกส่วน
+**เปรียบเทียบการแก้ไขก่อนบันทึก** เปิดไฟล์ที่ยังไม่ได้บันทึกเพื่อดูตัวอย่างข้อความหรือค่าในเซลล์ก่อนและหลังที่ AI แก้ไข ตรวจสอบรูปแบบในตัวแก้ไข แล้วเลือกบันทึกหรือเลิกทำการแก้ไขของ AI แยกทีละไฟล์
 
-**ใช้เอเจนต์ที่คุณใช้อยู่แล้ว** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · กด `+` ข้างเอกสารเพื่อเริ่มแชทใหม่ เลือกแท็บข้างกันเพื่อกลับไปยังแชทก่อนหน้า หรือกด `⌄` เพื่อดูรายการทั้งหมด เลือก **แสดงเฉพาะแชท** เพื่อขยายแชท แล้วกดแท็บไฟล์เพื่อกลับไปแก้ไขเอกสาร
 
 **ไฟล์ Office ของจริง ทำงานในเครื่องเป็นหลัก** แก้ไขไฟล์บนอุปกรณ์ได้โดยไม่ต้องมีบัญชี เมื่อใช้โมเดลบนคลาวด์ ระบบจะส่งเนื้อหาที่จำเป็นไปยังผู้ให้บริการที่คุณเลือก
 
@@ -49,28 +58,32 @@ Onyou Office คือชุดโปรแกรมสำนักงานบ�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs</b> เลย์เอาต์ ความคิดเห็น และการติดตามการเปลี่ยนแปลงแบบ Word ที่คงอยู่ครบเมื่อเปิดและบันทึกกลับ ขอให้แชตแก้ไขแล้วตรวจทานเป็นรายการแก้ไข</p>
+      <img src="../assets/readme/docs.webp" alt="คู่มือ 5 หน้าสำหรับพื้นที่ 5 โซน">
+      <p><b>Docs</b> · คู่มือ 5 หน้าสำหรับพื้นที่ 5 โซน</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets</b> สูตรที่คำนวณจริง ตาราง Pivot และแผนภูมิในไฟล์ <code>.xlsx</code> ของจริง ขับเคลื่อนด้วยเอนจินเนทีฟที่เขียนด้วย Rust</p>
+      <img src="../assets/readme/sheets.webp" alt="รายการค่าใช้จ่าย 36 รายการและแผนภูมิ 2 รูป">
+      <p><b>Sheets</b> · รายการค่าใช้จ่าย 36 รายการและแผนภูมิ 2 รูป</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides</b> งานนำเสนอที่วาดลงบนแคนวาสเป็นไฟล์ <code>.pptx</code> ของจริง พร้อมต้นแบบสไลด์ เลย์เอาต์ และเส้นนำอัจฉริยะ</p>
+      <img src="../assets/readme/slides.webp" alt="แผน 4 สัปดาห์ใน 8 สไลด์">
+      <p><b>Slides</b> · แผน 4 สัปดาห์ใน 8 สไลด์</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>หน้าแรก</b> บอกสิ่งที่คุณต้องการ หรือเปิดโฟลเดอร์งาน การค้นหาไฟล์จะหาเอกสารจากเนื้อหาที่อยู่ข้างใน</p>
+      <img src="../assets/readme/compare-changes.webp" alt="เปรียบเทียบงบประมาณก่อนบันทึก">
+      <p>เปรียบเทียบงบประมาณก่อนบันทึก</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>สว่าง มืด หรือตามระบบ</b> ธีมเปลี่ยนเฉพาะแอป ไม่เคยเปลี่ยนเอกสารของคุณ การส่งออกและการพิมพ์ยังคงใช้สีของไฟล์เอง</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="รายการตรวจสอบก่อนและหลังกรอกข้อมูล">
+      <p>รายการตรวจสอบก่อนและหลังกรอกข้อมูล</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="สไลด์ปกในโหมดมืด">
+      <p>สไลด์ปกในโหมดมืด</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Onyou Office คือชุดโปรแกรมสำนักงานบ�
 | **Windows** (x64)                 | Windows 10+                                           | [ตัวติดตั้ง `.exe` ล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [แพ็กเกจล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · ตรวจสอบไฟล์ที่ดาวน์โหลดด้วย [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+ตรวจสอบไฟล์ที่ดาวน์โหลดด้วย [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ chmod +x OnyouOffice-<version>.AppImage && ./OnyouOffice-<version>.AppImage   # 
 Onyou Office ติดตั้งบรรทัดคำสั่ง `onyouoffice` ที่ใช้เอนจินเดียวกับแอป โดยไม่ต้องเปิดหน้าต่างใดๆ เอเจนต์เขียนโค้ดใช้งานผ่านสกิลที่มาพร้อมกัน หรือใช้เป็นเซิร์ฟเวอร์ MCP
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>คำสั่งเพิ่มเติม</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 ทุกคำสั่งจะพิมพ์สรุปหนึ่งบรรทัด หรืออ็อบเจ็กต์ JSON หนึ่งรายการเมื่อใช้ `--json` การแก้ไขเป็นแบบอะตอมิก: หากการดำเนินการใดถูกปฏิเสธ ไฟล์จะไม่ถูกแตะต้อง ภายใน `onyouoffice` ไม่มีการเรียกโมเดลใดๆ มีเพียง `search`, `image` และ `media` ที่ใช้ผู้ให้บริการที่ตั้งค่าไว้ในแอป เอกสารอ้างอิงฉบับเต็มอยู่ที่ [packages/cli/README.md](../../packages/cli/README.md)

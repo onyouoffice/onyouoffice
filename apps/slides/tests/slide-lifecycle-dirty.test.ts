@@ -245,3 +245,36 @@ describe('slide lifecycle marks the session dirty', () => {
     expect(dirty()).toBe(true)
   })
 })
+
+it('compares text by slide path across insertions, deletions and edits', async () => {
+  const { previewSlideText } = await import('../src/main/review-preview')
+  const slide = (path: string, text: string) =>
+    ({
+      path,
+      elements: [{ type: 'shape', text: { paragraphs: [{ runs: [{ text }] }] } }],
+    }) as unknown as import('@genoffice/pptx-engine').Slide
+  const same = slide('keep', 'Kept')
+  const preview = previewSlideText(
+    [same, slide('edit', 'Old'), slide('gone', 'Deleted')],
+    [slide('new', 'Added'), same, slide('edit', 'New')],
+  )
+  expect(preview?.changes).toEqual([
+    { location: '1', before: '', after: 'Added' },
+    { location: '3', before: 'Old', after: 'New' },
+    { location: '3', before: 'Deleted', after: '' },
+  ])
+  expect(previewSlideText([same], [same])).toBeNull()
+  const changed = (before: string, after: string) =>
+    previewSlideText([slide('edit', before)], [slide('edit', after)])?.changes[0]
+  expect(changed('Title\nOld\nBudget', 'Title\nNew\nBudget')).toEqual({
+    location: '1',
+    before: 'Old',
+    after: 'New',
+  })
+  expect(changed('Title\nBudget', 'Title\nNew\nBudget')).toMatchObject({ before: '', after: 'New' })
+  expect(changed('Title\nOld\nBudget', 'Title\nBudget')).toMatchObject({ before: 'Old', after: '' })
+  expect(changed('Old\n' + 'x'.repeat(500), 'New\n' + 'x'.repeat(500))).toMatchObject({
+    before: 'Old',
+    after: 'New',
+  })
+})

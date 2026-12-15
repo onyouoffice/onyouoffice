@@ -24,11 +24,12 @@ const PAGE =
 const scratch = (name: string) =>
   realpathSync(mkdtempSync(join(tmpdir(), `genoffice-e2e-${name}-`)))
 
-async function open(docPath: string, shows: string) {
+async function open(docPath: string, shows: string, options: { englishSpelling?: boolean } = {}) {
   const launched = await launchShell({
     onboardingSeen: true,
     videoDir: VIDEO_DIR,
     openFile: docPath,
+    englishSpelling: options.englishSpelling,
   })
   const page = await waitForPageWithUrl(launched.app, '://docs/')
   await page.waitForFunction(
@@ -145,8 +146,24 @@ test('Normal style, Mark Table of Contents Entry and Copy Text run from their ke
     // ---- Normal style ----
     await expect(page.locator('.doc-page h1', { hasText: 'Alpha heading' })).toHaveCount(1)
     await caretIn(page, 'Alpha heading', 2)
-    // the driver's Numpad5 is the Mac keypad's Clear
-    await fire(app, page, 'Alt+Shift+Numpad5', 'style-normal')
+    if (IS_MAC) {
+      // Playwright maps Shift+Numpad5 to the digit 5. Send the keypad Clear
+      // key explicitly so a real number key never triggers this command.
+      const keyboard = await page.context().newCDPSession(page)
+      try {
+        const clear = {
+          key: 'Clear',
+          code: 'NumLock',
+          windowsVirtualKeyCode: 12,
+          location: 3,
+          modifiers: 1 | 8,
+        }
+        await keyboard.send('Input.dispatchKeyEvent', { ...clear, type: 'rawKeyDown' })
+        await keyboard.send('Input.dispatchKeyEvent', { ...clear, type: 'keyUp' })
+      } finally {
+        await keyboard.detach()
+      }
+    } else await send(app, 'style-normal')
     await expect(page.locator('.doc-page p', { hasText: 'Alpha heading' })).toHaveCount(1)
     await expect(page.locator('.doc-page h1')).toHaveCount(0)
 
@@ -427,7 +444,7 @@ test('Next Misspelling selects the next misspelled word and shows its menu', asy
       para('This has a qzvxwk word') + para('and then a zzkqpv one') + para('Last paragraph'),
     ),
   )
-  const { launched, page } = await open(docPath, 'Last paragraph')
+  const { launched, page } = await open(docPath, 'Last paragraph', { englishSpelling: true })
   const { app } = launched
   try {
     const knowsWords = await page.evaluate(async () => {

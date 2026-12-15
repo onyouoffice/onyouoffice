@@ -1,3 +1,4 @@
+import { checkedSheetDraft, sheetRequest, SHEET_DRAFT_PROMPT } from './sheet-draft'
 import { quickSource, quickSettings, runQuickText } from './quick-text'
 import { agentPanelStrings } from './agent-panel/agent-panel-strings'
 import { appForPath } from '../../shared/app-routing'
@@ -72,7 +73,7 @@ import { activeProvider } from '@genoffice/ai-provider/browser'
 import type { ChatMessage, ChatMeta, ProjectApi } from '@genoffice/project-store'
 import { useI18n } from './locale'
 import type { AttachmentAddResult } from '../../shared/home-api'
-import { aiSettingsUsable } from './AiSetupBanner'
+import { AiSetupBanner, aiSettingsUsable, revealSetup } from './AiSetupBanner'
 import { AI_SETUP_STRINGS } from './strings-ai-setup'
 import { CHAT_HOME_STRINGS, documentActionFor } from './strings-chat-home'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -117,7 +118,7 @@ import {
 } from './home-chats-store'
 import { failedOpens, writingStatus, updateFailedEdits, type FileRetry } from './file-retry'
 import { ChatReview } from './ChatReview'
-import { noteChatDocument } from './chat-column/chat-column-store'
+import { chatHostElement, noteChatDocument } from './chat-column/chat-column-store'
 import {
   addChatDocument,
   documentName,
@@ -149,7 +150,7 @@ import {
   type ChatPermissionMode,
 } from './chat-permission-mode'
 import { selectedContextWindow } from './ask-chat/context-window'
-import { WorkSteps } from './ask-chat/WorkSteps'
+import { WorkElapsed, WorkSteps } from './ask-chat/WorkSteps'
 import {
   canRetry,
   failedAnswer,
@@ -480,8 +481,6 @@ const TOOL_NOTE_LABEL = {
 export interface KbAskHome {
   hero: ReactNode
   below?: ReactNode
-  /** one line right under the chips, e.g. the model setup prompt */
-  setup?: ReactNode
   /** the quick-create bar right under the empty composer */
   quickCreate?: ReactNode
   /** chips under the empty composer; a click fills the composer, it does not send */
@@ -510,6 +509,9 @@ interface AskMessage {
   /** the files this answer set out to build, with their progress (task card) */
   artifacts: Artifact[]
   streaming?: boolean
+  /** Monotonic timestamps for this live session only. */
+  startedAt?: number
+  finishedAt?: number
   /** what the answer being produced is doing now (display only, never stored) */
   phase?: LivePhase
   /** an answer not written to the store (it failed or was stopped before any text) */
@@ -527,6 +529,17 @@ interface AskMessage {
   compacted?: boolean
   /** a stored answer that opened, edited or created documents (its chips are not kept) */
   touchedDocuments?: boolean
+}
+
+// Only the single open-documents step is replaced by the inline file progress row.
+function showFileTimer(m: AskMessage): boolean {
+  return (
+    !!m.streaming &&
+    !m.filesStopped &&
+    m.toolNotes.length === 1 &&
+    m.toolNotes[0]?.kind === 'open' &&
+    !!m.fileStages?.some((stage) => stage.changed === undefined)
+  )
 }
 
 /**
@@ -780,7 +793,7 @@ export function KbAskPanel({
   const { t, lang } = useI18n()
   const chatText = askChatStrings(lang)
   const homeText = CHAT_HOME_STRINGS[lang] ?? CHAT_HOME_STRINGS.en
-  const switchText = homeText.switchConfirm ?? CHAT_HOME_STRINGS.en.switchConfirm!
+  const switchText = homeText.switchConfirm
   const homeTextRef = useRef(homeText)
   homeTextRef.current = homeText
   /** the UI language, for the mount-only loop's chip labels */
@@ -829,6 +842,13 @@ export function KbAskPanel({
   const [mentionIndex, setMentionIndex] = useState(0)
   const [attachedSkills, setAttachedSkills] = useState<string[]>([])
   const [attachments, setAttachments] = useState<AttachmentInfo[]>([])
+  // An unsent composer belongs to its conversation. Keep it in this window
+  // only, never in the transcript, on disk or in another chat's request.
+  const stagedInputRef = useRef({ draft, attachments, attachedSkills })
+  stagedInputRef.current = { draft, attachments, attachedSkills }
+  const [drafts, setDrafts] = useState(
+    () => new Map<string, typeof stagedInputRef.current & { updatedAt: string }>(),
+  )
   /** rejection / image-read messages, cleared after a few seconds */
   const [attachNotice, setAttachNotice] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
@@ -942,6 +962,10 @@ export function KbAskPanel({
     homeRef.current ? `${CHAT_ID}-${Date.now()}` : CHAT_ID,
   )
   const [threads, setThreads] = useState<ListedThread[]>([])
+  // Only the transcript is persisted. Match finished work to the same
+  // conversation and turn when it is reopened in this window.
+  type WorkSummary = Pick<AskMessage, 'startedAt' | 'finishedAt' | 'toolNotes'>
+  const finishedWork = useRef(new Map<string, Map<string, WorkSummary>>())
   /** names typed for conversations not stored yet, written on their first question */
   const [pendingTitles, setPendingTitlesState] = useState<ReadonlyMap<string, string>>(new Map())
   const pendingTitlesRef = useRef<ReadonlyMap<string, string>>(pendingTitles)
@@ -1008,6 +1032,13 @@ export function KbAskPanel({
     let current = true
     // a question asked while the thread was loading stays on screen, below it
     const show = (restored: AskMessage[], leafId: string | null): void => {
+      const summaries = finishedWork.current.get(activeChat)
+      if (summaries) {
+        for (const message of restored) {
+          const summary = summaries.get(message.id)
+          if (summary && message.role === 'assistant') Object.assign(message, summary)
+        }
+      }
       const storedPath = visiblePath(restored, leafId)
       const tail = storedPath[storedPath.length - 1]?.id ?? null
       // a question asked while the stored thread loaded continues it, on disk too
@@ -1088,7 +1119,36 @@ export function KbAskPanel({
 
   // The model's history and the stored ids belong to the thread being left;
   // a question typed before the next claim resolves queues in pendingRef.
-  const leaveThread = (): void => {
+  const leaveThread = (destination?: string, discard = false): void => {
+    const source = activeChatRef.current
+    const staged = stagedInputRef.current
+    const next = destination ? drafts.get(destination) : undefined
+    if (homeRef.current) {
+      if (!discard) {
+        const summaries = new Map<string, WorkSummary>()
+        for (const { id, startedAt, finishedAt, toolNotes } of threadRef.current.all) {
+          if (finishedAt !== undefined) summaries.set(id, { startedAt, finishedAt, toolNotes })
+        }
+        if (summaries.size) finishedWork.current.set(source, summaries)
+      }
+      const saved = new Map(drafts)
+      if (destination) saved.delete(destination)
+      if (
+        !discard &&
+        (staged.draft ||
+          staged.attachments.length ||
+          staged.attachedSkills.length ||
+          pendingTitlesRef.current.has(source))
+      ) {
+        saved.set(source, { ...staged, updatedAt: new Date().toISOString() })
+      }
+      setDrafts(saved)
+      setDraft(next?.draft ?? '')
+      setNeedsAi(false)
+      setOnyouEstimate(null)
+      estimateConfirmedRef.current = null
+      setAttachNotice(null)
+    }
     // A direct turn (or the lookup before it) belongs to the thread being
     // left: stop its editor run, so its reply is never shown or stored in
     // the thread that comes next.
@@ -1114,9 +1174,8 @@ export function KbAskPanel({
     leafStoredRef.current = false
     setEditing(null)
     setDocsKept(false)
-    setAttachedSkills([])
-    // staged files belong to the thread they were dropped into
-    setAttachments([])
+    setAttachedSkills(next?.attachedSkills ?? [])
+    setAttachments(next?.attachments ?? [])
     sentAttachmentsRef.current = []
     // the composer's running total belongs to the conversation being left
     setSessionUsage(undefined)
@@ -1137,14 +1196,14 @@ export function KbAskPanel({
 
   /** Switching is a state change: the effect re-reads whichever thread is now active. */
   const openThread = (chatId: string): void => {
-    leaveThread()
-    setChatView(false)
+    leaveThread(chatId)
+    setChatView(true)
     setActiveChat(chatId)
   }
 
   /** A fresh id, so a new thread does not append to the one being read. */
-  const startThread = (view?: 'chat'): void => {
-    leaveThread()
+  const startThread = (view?: 'chat', discard = false): void => {
+    leaveThread(undefined, discard)
     setChatView(view === 'chat')
     setActiveChat(`kb-ask-${Date.now()}`)
   }
@@ -1160,7 +1219,14 @@ export function KbAskPanel({
     const remove = async (): Promise<void> => {
       try {
         const ids = await api.resolveChat({ filePath: null, tempChatId: CHAT_ID })
-        await api.deleteChat({ projectId: ids.projectId, chatId })
+        if (thread) await api.deleteChat({ projectId: ids.projectId, chatId })
+        finishedWork.current.delete(chatId)
+        setDrafts((current) => {
+          const remaining = new Map(current)
+          remaining.delete(chatId)
+          return remaining
+        })
+        setPendingTitles(withPendingTitle(pendingTitlesRef.current, chatId, ''))
         await refreshThreads(api)
       } catch {
         // A delete that did not happen leaves the list as it was, which is the
@@ -1170,7 +1236,7 @@ export function KbAskPanel({
     // leave the shown chat before deleting it, so a running answer is
     // stopped (after the same confirm as a switch) and cannot write it back
     const leaveAndRemove = (): void => {
-      startThread()
+      startThread(undefined, true)
       void remove()
     }
     const decision = chatDeleteDecision(
@@ -1191,19 +1257,40 @@ export function KbAskPanel({
     listed?.title ||
     pendingTitles.get(activeChat) ||
     autoThreadTitle(firstAsked) ||
-    (listedLabel && listedLabel !== activeChat ? listedLabel : '')
+    (listedLabel && listedLabel !== activeChat ? listedLabel : '') ||
+    (chatView && !listed ? autoThreadTitle(draft.slice(0, 120)) : '')
   useEffect(() => {
     onThreadTitle?.(threadTitle)
   }, [onThreadTitle, threadTitle])
 
+  const newThreadLabel = t('askThreadNew')
   // Home lists the conversations in its sidebar (home-chats-store); the
   // listing and the actions come from here, where the transcripts are kept
   useEffect(() => {
     if (!homeRef.current) return
     // New chat stays marked until its conversation is stored and listed
     const newChat = chatView && !threads.some((entry) => entry.chatId === activeChat)
-    publishHomeChats({ threads, activeChat, newChat })
-  }, [threads, activeChat, chatView])
+    // A conversation with only a draft has no project-store record yet.
+    // Make it reachable from both selectors and replace it on first send.
+    const stored = new Set(threads.map((entry) => entry.chatId))
+    const unsent: ListedThread[] = []
+    for (const [chatId, saved] of drafts) {
+      if (stored.has(chatId) || chatId === activeChat) continue
+      const title = pendingTitles.get(chatId)
+      unsent.push({
+        chatId,
+        label: title || autoThreadTitle(saved.draft) || newThreadLabel,
+        ...(title ? { title } : {}),
+        updatedAt: saved.updatedAt,
+        approxCount: 0,
+      })
+    }
+    publishHomeChats({
+      threads: unsent.length ? [...unsent.reverse(), ...threads] : threads,
+      activeChat,
+      newChat,
+    })
+  }, [threads, activeChat, chatView, drafts, pendingTitles, newThreadLabel])
   /** chat id + path pairs already written to the chat's state this session */
   const rememberedDocsRef = useRef(new Set<string>())
   /** one write at a time: two documents of one turn must not overwrite each other's entry */
@@ -1377,7 +1464,15 @@ export function KbAskPanel({
     start: (opts) =>
       guardSwitch(null, () => {
         setReopenNote(null)
-        startThread(opts?.view)
+        // Repeated presses on + keep an empty conversation and its previous tab.
+        if (
+          !chatView ||
+          messages.length ||
+          !canLeaveForTab() ||
+          pendingTitles.has(activeChat) ||
+          threads.some((entry) => entry.chatId === activeChat)
+        )
+          startThread(opts?.view)
         if (opts?.focus)
           requestAnimationFrame(() =>
             document.querySelector<HTMLTextAreaElement>('.kb-ask-is-home textarea')?.focus(),
@@ -1841,9 +1936,14 @@ export function KbAskPanel({
   ): void =>
     setThread((prev) => ({
       ...prev,
-      all: prev.all.map((m) =>
-        m.id === id ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } : m,
-      ),
+      all: prev.all.map((m) => {
+        if (m.id !== id) return m
+        const update = typeof patch === 'function' ? patch(m) : patch
+        // Stop, an error and normal completion all end the same clock, exactly once.
+        if (m.streaming && update.streaming === false)
+          return { ...m, ...update, finishedAt: performance.now() }
+        return { ...m, ...update }
+      }),
     }))
 
   const patchLast = (
@@ -2076,6 +2176,7 @@ export function KbAskPanel({
     if (!instruction || busy) return
     // Plan mode chosen since the route was decided: the chat model answers read-only
     if (gateDirectRoute(permissionModeRef.current) === 'bypass') return askWith(instruction)
+    const startedAt = performance.now()
     setBusy(true)
     setDocsKept(false)
     refreshSettings()
@@ -2107,6 +2208,7 @@ export function KbAskPanel({
             { kind: 'work', label: homeTextRef.current.toolWork, detail: doc.title, count: 1 },
           ],
           artifacts: [],
+          startedAt,
           streaming: true,
           phase: 'thinking',
         },
@@ -2339,6 +2441,7 @@ export function KbAskPanel({
     request: OpenDocumentsRequest,
     signal: AbortSignal | undefined,
     ownsTurn: () => boolean,
+    sheetDraft?: string,
   ): Promise<OpenDocumentsResult> => {
     const { documents } = request
     const current = () => !signal?.aborted && activeChatRef.current === chatId && ownsTurn()
@@ -2403,6 +2506,7 @@ export function KbAskPanel({
             }))
         },
         true,
+        sheetDraft,
       )
       const tasks = batch.map(({ id, instruction }) => ({ id, instruction }))
       // A lost bridge reply is not evidence that no changes landed.
@@ -2876,6 +2980,7 @@ export function KbAskPanel({
     branch: { parentId: string | null; history: readonly AskMessage[] } | undefined = undefined,
   ): Promise<void> => {
     if (!instruction || busy) return
+    const startedAt = performance.now()
     setBusy(true)
     if (!branch) setDocsKept(false)
     const freshSettings = refreshSettings()
@@ -2968,6 +3073,7 @@ export function KbAskPanel({
           text: '',
           toolNotes: [],
           artifacts: [],
+          startedAt,
           streaming: true,
           phase: 'thinking',
         },
@@ -2977,6 +3083,119 @@ export function KbAskPanel({
     // a new question brings the thread back to its bottom
     pinnedRef.current = true
     persist({ role: 'user', text: instruction, id: questionId, parentId: storedParent })
+    const canCreateSheet = () =>
+      homeRef.current &&
+      !column &&
+      !branch &&
+      !path.length &&
+      !skills.length &&
+      !files.length &&
+      !availableAttachments().length &&
+      !getProjectsState().activeId &&
+      gateToolCall({ mode: permissionModeRef.current, name: OPEN_DOCUMENTS_TOOL }) === 'run'
+    const sheet = !quick && canCreateSheet() ? sheetRequest(instruction) : undefined
+    if (sheet) {
+      const settings = await freshSettings
+      if (askSeqRef.current !== seq) return
+      if (
+        settings &&
+        !settings.retiredProvider &&
+        settings.provider !== 'onyou' &&
+        canCreateSheet()
+      ) {
+        const controller = new AbortController()
+        const chatId = activeChatRef.current
+        directAbortRef.current = controller
+        turnRef.current = answerId
+        const current = () =>
+          !controller.signal.aborted &&
+          askSeqRef.current === seq &&
+          activeChatRef.current === chatId &&
+          directAbortRef.current === controller
+        // The first Home message can leave focus on the page between composers.
+        const stopDraft = (event: KeyboardEvent) => {
+          if (
+            event.target === document.body &&
+            event.key === 'Escape' &&
+            current() &&
+            !event.defaultPrevented &&
+            !event.isComposing &&
+            !hasOpenModal()
+          ) {
+            event.preventDefault()
+            stop()
+          }
+        }
+        window.addEventListener('keydown', stopDraft)
+        try {
+          const result = await runQuickText(
+            window.aiOffice,
+            settings,
+            instruction,
+            controller.signal,
+            () => {},
+            t('askUnknownError'),
+            answerId,
+            (usage) => {
+              if (!current()) return
+              runUsageRef.current = addTokenUsage(runUsageRef.current, usage)
+              setSessionUsage((prev) => addTokenUsage(prev, usage))
+              patchById(answerId, { usage: runUsageRef.current })
+            },
+            SHEET_DRAFT_PROMPT,
+          )
+          if (!current()) return
+          if (result.status !== 'complete') throw new Error(result.error || t('askUnknownError'))
+          const draft = checkedSheetDraft(sheet, result.text)
+          // Invalid or out-of-scope drafts fall through before any tab opens.
+          // Once dispatched, never replay a possibly committed edit.
+          if (draft && canCreateSheet()) {
+            patchById(answerId, {
+              phase: 'tool',
+              toolNotes: [
+                {
+                  kind: 'open',
+                  label: homeTextRef.current.toolOpen,
+                  detail: draft.title,
+                  count: 1,
+                },
+              ],
+            })
+            const opened = await writeNewFiles(
+              answerId,
+              chatId,
+              {
+                documents: [{ kind: 'xlsx', title: draft.title, brief: instruction }],
+                split: false,
+                beside: false,
+              },
+              controller.signal,
+              current,
+              result.text,
+            )
+            if (!current()) return
+            if (opened.writing?.[0] !== 'changed') throw new Error(t('askArtifactFailed'))
+            patchById(answerId, { text: draft.title + '.xlsx · A1:B' + draft.values.length })
+            finishLast()
+            rewindLoop(currentPath().filter((m) => !m.unstored))
+            return
+          }
+        } catch (error) {
+          if (current()) {
+            patchById(
+              answerId,
+              failedAnswer('', error instanceof Error ? error.message : t('askUnknownError')),
+            )
+            restoreFollowUpRef.current()
+            setBusy(false)
+          }
+          return
+        } finally {
+          window.removeEventListener('keydown', stopDraft)
+          if (directAbortRef.current === controller) directAbortRef.current = null
+        }
+      }
+    }
     if (quick) {
       const controller = new AbortController()
       directAbortRef.current = controller
@@ -3192,7 +3411,7 @@ export function KbAskPanel({
           onConnectOwn={() => home?.onSetUpAi()}
         />
       ) : (
-        <div className="ai-setup chat-home-notice" role="status">
+        <div className="ai-setup chat-home-notice" role="status" ref={revealSetup}>
           <span className="ai-setup-text">{homeText.needsAi}</span>
           <span className="ai-setup-actions">
             <button type="button" className="ai-setup-primary" onClick={home?.onSetUpAi}>
@@ -3382,6 +3601,7 @@ export function KbAskPanel({
     >
       {pendingSwitch && (
         <ConfirmDialog
+          portalTarget={column ? chatHostElement() : undefined}
           title={switchText.title}
           body={switchText.body}
           confirmLabel={switchText.confirm}
@@ -3420,8 +3640,7 @@ export function KbAskPanel({
           )}
         </>
       )}
-      {/* Home's conversations are listed in its sidebar; the chat column beside
-          documents shows only the open one (its header names, renames and starts) */}
+      {/* Home and the document column own their own conversation selectors. */}
       {home === undefined && threads.length > 0 && (
         <div className="kb-ask-threads" role="tablist" aria-label={t('askThreadsTitle')}>
           {threads.map((thread) => (
@@ -3576,8 +3795,15 @@ export function KbAskPanel({
                   ))}
                 </div>
               )}
-              {home.setup}
-              {homeNotice}
+              {onyou && homeNotice ? (
+                homeNotice
+              ) : (
+                <AiSetupBanner
+                  onSetUp={home.onSetUpAi}
+                  fallback={homeNotice}
+                  onDismiss={() => setNeedsAi(false)}
+                />
+              )}
             </div>
             {home.below && <div className="kb-ask-home-below">{home.below}</div>}
           </>
@@ -3595,21 +3821,18 @@ export function KbAskPanel({
             {m.quickText && <div className="kb-file-stage">Gemini 2.5 Flash Lite</div>}
             {m.role === 'user' && m.attachments && <AskAttachments items={m.attachments} />}
             {m.role === 'user' && m.skills && <AiSkillChips lang={lang} names={m.skills} />}
-            {m.role === 'assistant' &&
-              !(
-                m.fileStages?.length &&
-                m.toolNotes.length === 1 &&
-                m.toolNotes[0]?.kind === 'open'
-              ) && (
-                <WorkSteps
-                  notes={m.toolNotes}
-                  phase={m.phase}
-                  running={!!m.streaming}
-                  failed={!!m.isError}
-                  text={chatText}
-                  icon={toolNoteIcon}
-                />
-              )}
+            {m.role === 'assistant' && !showFileTimer(m) && (
+              <WorkSteps
+                notes={m.toolNotes}
+                phase={m.phase}
+                startedAt={m.startedAt}
+                finishedAt={m.finishedAt}
+                running={!!m.streaming}
+                failed={!!m.isError}
+                text={chatText}
+                icon={toolNoteIcon}
+              />
+            )}
             {m.role === 'assistant' && m.artifacts.length > 0 && (
               <div className="kb-ask-card" role="list">
                 {m.artifacts.map((a) => (
@@ -3711,6 +3934,7 @@ export function KbAskPanel({
                     <span className="kb-file-progress">
                       <span className="kb-ask-steps-pulse" aria-hidden="true" />
                       {homeText.toolWork}
+                      {showFileTimer(m) && <WorkElapsed startedAt={m.startedAt} />}
                     </span>
                   )}
                 {m.filesStopped && m.text !== agentPanelStrings(lang).stopped && (
@@ -3771,6 +3995,9 @@ export function KbAskPanel({
               ))}
             {m.role === 'assistant' && !m.streaming && (m.text || m.isError) && (
               <div className={`kb-ask-reply-tools${m === messages.at(-1) ? ' latest' : ''}`}>
+                {m.toolNotes.length === 0 && m.finishedAt !== undefined && (
+                  <WorkElapsed startedAt={m.startedAt} finishedAt={m.finishedAt} />
+                )}
                 {m.text && (!m.isError || m.failure) && (
                   <button
                     type="button"

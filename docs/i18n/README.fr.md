@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Ceci est une traduction. En cas de divergence avec le README anglais, la version anglaise prévaut.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Icône d'Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Icône d'Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Renommez un événement dans la note de présentation, le budget et le diaporama en une seule conversation. Vérifiez et enregistrez chaque fichier séparément.
+Onyou Office est une suite bureautique de bureau gratuite et open source pour macOS, Windows et Linux. Elle ouvre et enregistre de vrais fichiers `.docx`, `.xlsx` et `.pptx`, modifie les PDF, le Markdown et le HTML, et vous offre un seul chat qui travaille sur tous les documents que vous avez ouverts.
+
+Le budget du bureau à domicile passe de 2 500 à 2 000 dollars. Gardez le bureau réglable et la chaise. Une seule demande suffit pour réviser le guide, le budget et la présentation ensemble.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Renommez un événement dans la note de présentation, le budget et le diaporama en une seule conversation. Vérifiez et enregistrez chaque fichier séparément." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Voir la démo · 16 s</a> · <sub>Réponses du modèle préparées pour la démo</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Démo en anglais · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Télécharger les 8 fichiers (ZIP)</a> ·
+  <a href="../DEMO.md">Mode d’emploi</a>
+</p>
 
-Onyou Office est une suite bureautique de bureau gratuite et open source pour macOS, Windows et Linux. Elle ouvre et enregistre de vrais fichiers `.docx`, `.xlsx` et `.pptx`, modifie les PDF, le Markdown et le HTML, et vous offre un seul chat qui travaille sur tous les documents que vous avez ouverts.
+<sub>Ceci est une traduction. En cas de divergence avec le README anglais, la version anglaise prévaut.</sub>
 
 ## Pourquoi Onyou Office
 
-**Un seul chat pour tous vos documents.** Le chat se trouve sur l'Accueil et s'ouvre à côté de ce sur quoi vous travaillez (**Show the chat** dans la barre d'onglets). Il lit les documents que vous avez ouverts, les modifie sur place et en crée de nouveaux. Avec **Track changes** activé, les modifications dans Docs arrivent sous forme de révisions à la manière de Word ; Sheets reçoit des formules dynamiques, pas des nombres collés ; les diapositives restent entièrement modifiables.
+**Comparez les modifications avant d’enregistrer.** Ouvrez un fichier non enregistré pour comparer des extraits de texte ou des valeurs de cellules avant et après l’intervention de l’IA. Vérifiez la mise en forme dans l’éditeur. Enregistrez ou annulez les modifications de l’IA fichier par fichier.
 
-**Utilisez les agents que vous avez déjà.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Cliquez sur `+` à côté du document pour démarrer une discussion. L’onglet voisin rouvre la précédente et `⌄` affiche la liste complète. Choisissez **Voir le chat seul** pour agrandir la discussion, puis cliquez sur l’onglet du fichier pour revenir à l’éditeur.
 
 **De vrais fichiers Office, en local d'abord.** Vous pouvez modifier vos fichiers en local sans compte. Si vous utilisez un modèle dans le cloud, le contenu nécessaire est envoyé au fournisseur choisi.
 
@@ -49,28 +58,32 @@ Onyou Office est une suite bureautique de bureau gratuite et open source pour ma
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Mise en page Word, commentaires et suivi des modifications, conservés à l'aller-retour. Demandez une modification au chat et relisez-la sous forme de révisions.</p>
+      <img src="../assets/readme/docs.webp" alt="Cinq pages pour aménager cinq zones">
+      <p><b>Docs</b> · Cinq pages pour aménager cinq zones</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Formules dynamiques, tableaux croisés dynamiques et graphiques dans un vrai <code>.xlsx</code>, grâce à un moteur natif en Rust.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 postes de dépenses et deux graphiques">
+      <p><b>Sheets</b> · 36 postes de dépenses et deux graphiques</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Des présentations dessinées sur le canevas en vrais <code>.pptx</code>, avec masques, dispositions et repères intelligents.</p>
+      <img src="../assets/readme/slides.webp" alt="Quatre semaines en huit diapositives">
+      <p><b>Slides</b> · Quatre semaines en huit diapositives</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Accueil.</b> Décrivez ce dont vous avez besoin ou ouvrez un dossier de travail. La recherche de fichiers trouve les documents d'après leur contenu.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="Comparer les budgets avant d’enregistrer">
+      <p>Comparer les budgets avant d’enregistrer</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Clair, sombre ou système.</b> Les thèmes changent l'application, jamais votre document : les exports et les impressions conservent les couleurs propres au fichier.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Liste de contrôle vierge et remplie côte à côte">
+      <p>Liste de contrôle vierge et remplie côte à côte</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Diapositive de titre en mode sombre">
+      <p>Diapositive de titre en mode sombre</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Onyou Office est une suite bureautique de bureau gratuite et open source pour ma
 | **Windows** (x64)                 | Windows 10+                                           | [Dernier programme d'installation `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Derniers paquets](https://github.com/onyouoffice/onyouoffice/releases/latest)                        |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Vérifiez le téléchargement avec [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Vérifiez le téléchargement avec [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Sur un Chromebook, les mêmes paquets fonctionnent dans l'environnement Linux ; 
 Onyou Office installe une ligne de commande `onyouoffice` qui exécute les mêmes moteurs que les applications, sans ouvrir de fenêtre. Les agents de programmation l'utilisent via une skill fournie ou comme serveur MCP.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Autres commandes</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Chaque commande affiche un résumé d'une ligne, ou un seul objet JSON avec `--json`. Les modifications sont atomiques : une opération rejetée laisse le fichier intact. Aucun modèle n'est appelé à l'intérieur d'`onyouoffice` ; seuls `search`, `image` et `media` utilisent le fournisseur configuré dans l'application. La référence complète se trouve dans [packages/cli/README.md](../../packages/cli/README.md).

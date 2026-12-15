@@ -44,6 +44,8 @@ function mount(overrides: Partial<HomeRecentStripProps> = {}) {
   const props: HomeRecentStripProps = {
     entries: [entry(1)],
     onOpenPath: vi.fn(),
+    removeLabel: 'Remove from list',
+    onRemove: vi.fn(),
     onSeeAll: vi.fn(),
     formatTime: (ms) => `${ms / 1000}m ago`,
     locationOf: (p) => p.split('/').slice(-2, -1)[0] ?? '',
@@ -58,6 +60,37 @@ const rows = () => host.querySelectorAll<HTMLButtonElement>('[data-testid="home-
 const seeAll = () => host.querySelector<HTMLButtonElement>('[data-testid="home-recent-see-all"]')!
 
 describe('HomeRecentStrip', () => {
+  it('removes only the chosen recent without opening it', () => {
+    const props = mount({ entries: [entry(1), entry(2)] })
+    const button = host.querySelector<HTMLButtonElement>('.home-recent-remove')!
+    expect(button.getAttribute('aria-label')).toContain(entry(1).name)
+    act(() => button.click())
+    expect(props.onRemove).toHaveBeenCalledExactlyOnceWith(entry(1).path)
+    expect(props.onOpenPath).not.toHaveBeenCalled()
+  })
+
+  it.each(['Delete', 'Backspace'])('removes the focused recent with plain %s only', (key) => {
+    const props = mount({ entries: [entry(1), entry(2)] })
+    const row = rows()[1]
+    row.focus()
+    for (const flags of [
+      { repeat: true },
+      { isComposing: true },
+      { metaKey: true },
+      { altKey: true },
+      { ctrlKey: true },
+      { shiftKey: true },
+    ]) {
+      row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...flags }))
+    }
+    expect(props.onRemove).not.toHaveBeenCalled()
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    row.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    expect(props.onRemove).toHaveBeenCalledExactlyOnceWith(entry(2).path)
+    expect(props.onOpenPath).not.toHaveBeenCalled()
+  })
+
   it('renders nothing when there are no entries', () => {
     mount({ entries: [] })
     expect(host.innerHTML).toBe('')
@@ -85,9 +118,15 @@ describe('HomeRecentStrip', () => {
     expect(seeAll().textContent).toBe('전체 보기 →')
   })
 
-  it('falls back to English for other languages', () => {
+  it('uses the current language for the heading and the list action', () => {
     mount({ lang: 'ja' })
-    expect(host.querySelector('.home-recent-title')!.textContent).toBe('Recent')
+    expect(host.querySelector('.home-recent-title')!.textContent).toBe('最近使用')
+    expect(seeAll().textContent).toBe('すべて表示 →')
+  })
+
+  it('points the list action in the reading direction', () => {
+    mount({ lang: 'he' })
+    expect(seeAll().textContent).toMatch(/←$/)
   })
 
   it('opens the clicked entry and runs See all', () => {

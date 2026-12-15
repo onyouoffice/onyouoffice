@@ -734,6 +734,39 @@ button {
   display: none;
 }
 
+/* Preserve the icon and the whole label on narrow windows. Only tall
+   buttons can use two lines; a stacked row has room for one. */
+@media (max-width: 900px) {
+  .ribbon-body {
+    padding-inline: 6px;
+  }
+
+  .ribbon-body > .ribbon-group {
+    padding-inline: 2px;
+  }
+
+  .ribbon-body .rb-big:not(.rb-drop *) {
+    padding-inline: 4px;
+  }
+
+  /* Insert retains nine buttons after the final fold. */
+  .ribbon-body[data-fully-folded]:has(> [data-rbgroup='insertText']) .rb-big:not(.rb-drop *) {
+    padding-inline: 1px;
+  }
+
+  .ribbon-body .rb-big:not(.rb-drop *, [data-fit-row]) > span:not(.rb-big-icon) {
+    min-width: min-content;
+    max-width: 108px;
+    white-space: normal;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .ribbon-body [data-rbgroup='presentationViews'] .rb-big > span:not(.rb-big-icon) {
+    max-width: 80px;
+  }
+}
+
 .ribbon-sep {
   width: 1px;
   flex-shrink: 0;
@@ -1482,7 +1515,8 @@ body.vib .slide-list {
   background: var(--slides-rail-bg);
 }
 
-.thumb {
+.thumb,
+.thumb-draft {
   background: var(--slides-paper);
   border: 2px solid var(--border-strong);
   border-radius: 4px;
@@ -1512,8 +1546,13 @@ body.vib .slide-list {
   border-style: dashed;
 }
 
-.thumb.active {
+.thumb.active,
+.thumb-draft.active {
   border-color: var(--accent);
+}
+
+.thumb-draft {
+  cursor: default;
 }
 
 .thumb-num {
@@ -5398,6 +5437,22 @@ body.vib .slide-list {
   }
 }
 /* collapsed Paragraph group (MS-style): big button opens a two-row tool panel */
+/* A panel wider than the space on either side of its trigger needs
+   one more placement than a simple horizontal flip can provide. */
+@position-try --rb-align-edge {
+  left: auto;
+  right: 6px;
+}
+
+.rb-para-drop,
+.rb-convert-smartart {
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-block flip-inline,
+    --rb-align-edge;
+}
+
 .rb-para-drop {
   padding: 12px 14px;
   /* a short window: the panel scrolls instead of running past the bottom edge */
@@ -6245,6 +6300,26 @@ button.selection-pane-twisty.open {
   color: var(--text-dim);
 }
 
+.anim-row-twisty {
+  flex: none;
+  width: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 10px;
+  text-align: center;
+}
+
+button.anim-row-twisty {
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+button.anim-row-twisty.open {
+  transform: rotate(90deg);
+}
+
 .anim-row-no {
   width: 16px;
   text-align: right;
@@ -6323,6 +6398,15 @@ button.selection-pane-twisty.open {
 }
 .anim-preview-passive {
   pointer-events: none;
+}
+
+/* the page being written, drawn over the canvas until it lands */
+.page-draft-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  line-height: 0;
+  background: var(--slides-paper);
 }
 
 /* ================= Context menu ================= */
@@ -8539,7 +8623,16 @@ body.show-curtain::after {
 /* twenty layouts under a trigger at the foot of the Paragraph panel: no taller than fits
    above it, the rest scrolls */
 .rb-convert-smartart {
-  max-height: min(calc(100vh - 160px), 600px);
+  --gallery-height: min(calc(100vh - 160px), 600px);
+  max-height: var(--gallery-height);
+}
+
+/* A resize can scroll the trigger out of the Paragraph panel. Keep its open
+   gallery reachable until dismissed, even if neither side has room for it. */
+.rb-para-drop .rb-convert-smartart {
+  top: auto;
+  bottom: clamp(6px, calc(anchor(top) + 6px), calc(100vh - var(--gallery-height) - 6px));
+  position-visibility: always;
 }
 
 .rb-menu-cat {
@@ -10115,6 +10208,11 @@ body.show-curtain::after {
   inset: 0;
   z-index: 20;
   user-select: none;
+}
+
+.crop-pan {
+  position: absolute;
+  cursor: move;
 }
 
 .crop-mask {

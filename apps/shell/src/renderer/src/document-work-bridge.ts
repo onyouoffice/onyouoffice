@@ -13,6 +13,7 @@ export function documentWorkDeps(
   api: DocumentWorkApi,
   settled?: (id: string, changed: boolean) => void,
   creation = false,
+  sheetDraft?: string,
 ): OpenDocumentsWorkDeps {
   return {
     list: () => api.workList(),
@@ -31,6 +32,7 @@ export function documentWorkDeps(
         const pending = api.workAsk({
           callId,
           tasks,
+          ...(sheetDraft ? { sheetDraft } : {}),
           ...(creation ? { creation: true } : {}),
           ...(settled ? { reportSettled: true } : {}),
         })

@@ -12,6 +12,7 @@
  *  - Only callers with a chat session (`cb.sessionId`) get here; headless and
  *    background callers are refused with `chat-only` before anything launches.
  */
+import { resolveThinkingEffort } from '../thinking-effort'
 import { randomUUID } from 'node:crypto'
 import type { AgentMessage, AgentToolCall, AgentToolDef } from '@genoffice/agent-core'
 import type { StreamCallbacks } from '../protocols/shared'
@@ -131,6 +132,7 @@ export async function streamAntigravityStep(
 
   const live = (): boolean => !yielded && !settled
   try {
+    const effort = resolveThinkingEffort(config, 'antigravity-acp')
     const { stopReason } = await streamAntigravity(
       {
         interactive: true,
@@ -140,6 +142,7 @@ export async function streamAntigravityStep(
         executeTool,
         ...(config.cliPath ? { cliPath: config.cliPath } : {}),
         ...(config.model ? { model: config.model } : {}),
+        ...(effort ? { effort } : {}),
         ...(system ? { systemPromptAppend: system } : {}),
         ...deps,
       },

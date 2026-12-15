@@ -248,14 +248,14 @@ test('the show takes N, P, Delete, H, =, the pen chord and - as PowerPoint for M
     await expect(show).not.toHaveClass(/ss-pointer-idle/)
 
     // with the pen out a click does not move the show on; the arrow chord puts the pen down
-    await page.keyboard.press('Control+p')
+    await page.keyboard.press('ControlOrMeta+p')
     const pen = page.locator('.slideshow .ss-ink-pen')
     await expect(pen).toBeVisible()
     await pen.click()
     await expect(counter).toHaveText('2 / 4')
     // the click left a dot of ink; E wipes it, so the show ends below without asking about it
     await page.keyboard.press('e')
-    await page.keyboard.press('Control+a')
+    await page.keyboard.press('ControlOrMeta+a')
     await expect(pen).toHaveCount(0)
     await expect(show).toBeVisible()
     await page.keyboard.press('Delete')

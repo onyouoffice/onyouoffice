@@ -165,9 +165,31 @@ const EN = {
 }
 type PluginsText = typeof EN
 
-/** English and Korean; other languages fall back to English for now */
-const PLUGINS_TEXT: Partial<Record<Lang, PluginsText>> = {
+/** Localized navigation keeps the same title in the sidebar and on the back button. */
+const PLUGINS_TEXT: Record<Lang, PluginsText> = {
   en: EN,
+  zh: { ...EN, title: '插件', back: '插件' },
+  'zh-TW': { ...EN, title: '外掛程式', back: '外掛程式' },
+  ja: { ...EN, title: 'プラグイン', back: 'プラグイン' },
+  fr: { ...EN, title: 'Extensions', back: 'Extensions' },
+  de: { ...EN, title: 'Erweiterungen', back: 'Erweiterungen' },
+  es: { ...EN, title: 'Complementos', back: 'Complementos' },
+  it: { ...EN, title: 'Estensioni', back: 'Estensioni' },
+  pt: { ...EN, title: 'Extensões', back: 'Extensões' },
+  nl: { ...EN, title: 'Invoegtoepassingen', back: 'Invoegtoepassingen' },
+  ru: { ...EN, title: 'Плагины', back: 'Плагины' },
+  pl: { ...EN, title: 'Wtyczki', back: 'Wtyczki' },
+  cs: { ...EN, title: 'Doplňky', back: 'Doplňky' },
+  ar: { ...EN, title: 'الإضافات', back: 'الإضافات' },
+  he: { ...EN, title: 'תוספים', back: 'תוספים' },
+  hi: { ...EN, title: 'प्लगइन', back: 'प्लगइन' },
+  th: { ...EN, title: 'ปลั๊กอิน', back: 'ปลั๊กอิน' },
+  id: { ...EN, title: 'Pengaya', back: 'Pengaya' },
+  ms: { ...EN, title: 'Pemalam', back: 'Pemalam' },
+  vi: { ...EN, title: 'Tiện ích', back: 'Tiện ích' },
+  tr: { ...EN, title: 'Eklentiler', back: 'Eklentiler' },
+  hu: { ...EN, title: 'Bővítmények', back: 'Bővítmények' },
+
   ko: {
     title: '플러그인',
     search: '검색',

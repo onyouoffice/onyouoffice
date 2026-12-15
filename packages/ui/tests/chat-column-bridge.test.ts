@@ -65,3 +65,19 @@ describe('createChatColumnBridge', () => {
     expect(sent).toEqual([C.toggle])
   })
 })
+
+it('sends a preview only on request and releases the provider on unmount', () => {
+  const { ipc, emit, sent } = fakeIpc()
+  const bridge = createChatColumnBridge(ipc)
+  let reads = 0
+  const off = bridge.onReviewPreview!(() => {
+    reads++
+    return { changes: [{ location: '', before: 'a', after: 'b' }], limited: false }
+  })
+  expect(reads).toBe(0)
+  emit(C.preview, 7)
+  off()
+  emit(C.preview, 8)
+  expect(reads).toBe(1)
+  expect(sent).toEqual([C.result, C.result])
+})

@@ -1348,13 +1348,13 @@ export function IconSidebarCollapseLeft({ size = 24 }: IconProps) {
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.2"
+      strokeWidth="1.248"
       strokeLinecap="round"
       aria-hidden
     >
       <rect x="1.5" y="2.5" width="13" height="11" rx="1" />
       <path d="M5.5 2.5v11" />
-      <path d="M12.5 8H8.1M9.8 5.9 7.7 8l2.1 2.1" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M12.5 8H8.1M9.8 5.9 7.7 8l2.1 2.1" strokeWidth="1.248" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -2463,15 +2463,6 @@ export function IconAnimStar(props: IconProps) {
   return (
     <Svg {...props}>
       <path d="m12 4.5 2.15 4.9 5.35.5-4 3.6 1.15 5.25L12 16l-4.65 2.75 1.15-5.25-4-3.6 5.35-.5Z" />
-    </Svg>
-  )
-}
-
-export function IconAnimNone(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="7.25" />
-      <path d="M6.9 17.1 17.1 6.9" />
     </Svg>
   )
 }

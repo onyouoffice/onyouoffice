@@ -1,6 +1,12 @@
 import { PRODUCT_NAME } from '@genoffice/i18n'
+import { WHITEBOARD_NAME } from '../../../whiteboard/src/shared/name'
 import { basename, join } from 'node:path'
 import { realpathSync } from 'node:fs'
+import {
+  createWhiteboardView,
+  requestWhiteboardClose,
+  whiteboardIsDirty,
+} from '../../../whiteboard/src/main/whiteboard-main'
 import { app, BrowserWindow, shell, WebContentsView } from 'electron'
 import type { Rectangle, WebContents } from 'electron'
 
@@ -76,6 +82,9 @@ import {
   type SplitLayout,
   type SplitSide,
 } from '../shared/split-geometry'
+import { mostRecentlyActive } from './whiteboard-insert'
+import { fileTitle } from './app-routing'
+
 import {
   DEFAULT_IDLE_MS,
   defaultMaxLiveTabs,
@@ -192,6 +201,10 @@ export class TabManager {
    * the shell shows the same conversation itself, so nothing is reserved.
    */
   private chatColumnWidth = 0
+  /** The shell supplies the real workbook-ready signal and the OS motion preference. */
+  sheetHandoff?: { ready: (wcId: number) => Promise<void>; motion: () => boolean }
+  private preparingSheet: { view: WebContentsView } | null = null
+  private leavingSheet: { view: WebContentsView; finish: () => void } | null = null
   /** editor webContents last told they are hosted by the chat column (ai:set-hosted true) */
   private readonly hostedWcs = new Map<number, WebContents>()
   /** webContents whose load and `destroyed` listeners for hosting are installed */
@@ -236,6 +249,17 @@ export class TabManager {
     shellWindow.on('restore', () => {
       this.reconcileAfterWindowRestore()
       setImmediate(() => this.reconcileAfterWindowRestore())
+    })
+    shellWindow.on('closed', () => {
+      this.preparingSheet = null
+      this.leavingSheet?.finish()
+      // Electron leaves child WebContentsView renderers alive after the window closes.
+      this.discardSpareSheetsView()
+      for (const tab of this.tabs) {
+        const view = tab.view
+        tab.view = null
+        if (view) destroyView(tab.kind, view)
+      }
     })
   }
 
@@ -287,13 +311,12 @@ export class TabManager {
   private discardSpareSheetsView(): void {
     if (this.spareSheetsTimer) clearTimeout(this.spareSheetsTimer)
     this.spareSheetsTimer = null
-    const spare = this.spareSheetsView
-    const attached = this.spareSheetsAttached
-    this.spareSheetsView = null
-    this.spareSheetsAttached = false
+    const spare = this.takeSpareSheetsView()
     if (!spare) return
-    if (attached) this.shellWindow.contentView.removeChildView(spare)
-    spare.webContents.close()
+    if (spare.attached && !this.shellWindow.isDestroyed()) {
+      this.shellWindow.contentView.removeChildView(spare.view)
+    }
+    destroyView('sheets', spare.view)
   }
 
   private untitled(kind: TabKind, fallback: string): string {
@@ -575,7 +598,10 @@ export class TabManager {
     if (!pair) {
       this.publishSplitLayout(null)
       const active = this.tabs.find((t) => t.id === this.activeId)
-      if (active?.view) active.view.setBounds(bounds)
+      if (active?.view) {
+        const waiting = active.view === this.preparingSheet?.view
+        active.view.setBounds(waiting ? this.parkedSheet(bounds) : bounds)
+      }
       return
     }
     const frames = splitFrames(bounds, this.splitRatio)
@@ -592,13 +618,71 @@ export class TabManager {
     })
   }
 
+  /** Keep the grid at its final size for the entire move. Only its x changes. */
+  private parkedSheet(bounds: Rectangle): Rectangle {
+    return { ...bounds, x: this.shellWindow.getContentBounds().width }
+  }
+
+  private prepareSheet(view: WebContentsView): void {
+    const handoff = this.sheetHandoff
+    if (!handoff) return
+    // A reopened tab can reuse the very same view before the first wait resolves.
+    const request = { view }
+    this.preparingSheet = request
+    view.setBounds(this.parkedSheet(this.contentBounds()))
+    const reveal = (): void => {
+      if (this.preparingSheet !== request || this.shellWindow.isDestroyed()) return
+      this.preparingSheet = null
+      if (view.webContents.isDestroyed() || this.visibleSplit() || this.emptySide) {
+        this.onChanged()
+        return
+      }
+      const bounds = this.contentBounds()
+      if (isSettledRect(bounds)) {
+        if (handoff.motion()) {
+          // Chromium can skip painting a completely clipped view until the
+          // native animation ends. Allow one pixel into the window only once
+          // the workbook is ready, so its first frame moves with the pane.
+          const edge = this.parkedSheet(bounds)
+          view.setBounds({ ...edge, x: edge.x - 1 })
+          view.setBounds(bounds, { animate: { duration: 260, easing: 'ease-out' } })
+        } else {
+          view.setBounds(bounds)
+        }
+      }
+      this.onChanged()
+    }
+    // Let a load failure surface in the editor, too. Navigation cancels the reveal.
+    void handoff.ready(view.webContents.id).then(reveal, reveal)
+  }
+
+  private slideSheetAway(view: WebContentsView, dispose?: () => void): boolean {
+    if (!this.sheetHandoff?.motion() || view.webContents.isDestroyed()) return false
+    const bounds = view.getBounds()
+    if (!isSettledRect(bounds) || bounds.x >= this.shellWindow.getContentBounds().width)
+      return false
+    const duration = 210
+    const finish = (): void => {
+      clearTimeout(timer)
+      this.leavingSheet = null
+      if (!view.webContents.isDestroyed()) view.setVisible(false)
+      dispose?.()
+    }
+    const timer = setTimeout(finish, duration + 32)
+    this.leavingSheet = { view, finish }
+    view.setBounds(this.parkedSheet(bounds), { animate: { duration, easing: 'ease-in-out' } })
+    return true
+  }
+
   /** show exactly the active tab, or both members of its split, and fit them */
   private showActive(): void {
     const pair = this.visibleSplit()
-    for (const t of this.tabs)
+    for (const t of this.tabs) {
+      if (t.view === this.leavingSheet?.view) continue
       t.view?.setVisible(
         t.id === this.activeId || (!!pair && (t === pair.left || t === pair.right)),
       )
+    }
     this.layout()
   }
 
@@ -971,6 +1055,7 @@ export class TabManager {
       title: t.title,
       closable: t.id !== HOME_ID,
       active: t.id === this.activeId,
+      ...(t.view && this.preparingSheet?.view === t.view ? { preparingSheet: true } : {}),
       ...(t.filePath ? { filePath: t.filePath } : {}),
       ...(t.dormant ? { dormant: true } : {}),
       ...(t.pinned ? { pinned: true } : {}),
@@ -1031,6 +1116,8 @@ export class TabManager {
         return markdownIsDirty(wc.id)
       case 'html':
         return htmlIsDirty(wc.id)
+      case 'whiteboard':
+        return whiteboardIsDirty(wc.id)
       case 'slides':
         return slidesIsDirty(wc.id)
       case 'docs':
@@ -1107,7 +1194,7 @@ export class TabManager {
     return id
   }
 
-  openSheetsTab(openPath?: string, options?: { newBlank?: boolean }): string {
+  openSheetsTab(openPath?: string, options?: { newBlank?: boolean; fromChat?: boolean }): string {
     if (options?.newBlank) setSheetsNewBlank()
     const spare = this.takeSpareSheetsView()
     const view =
@@ -1139,7 +1226,7 @@ export class TabManager {
     // the spare finished loading before it was a tab, so it never heard the
     // chat column's state on load and would show no Chat button
     if (spare) this.pushChatColumnState(view.webContents)
-    this.activateTab(id)
+    this.activateTab(id, options?.fromChat)
     return id
   }
 
@@ -1179,6 +1266,31 @@ export class TabManager {
     return id
   }
 
+  /**
+   * Add a tab for `filePath` without showing it (Home's "Stay on Home when
+   * opening a document", genoffice#2990): it waits dormant, with no renderer,
+   * and loads when it is first shown, the way a tab woken from sleep does.
+   */
+  addBackgroundTab(kind: TabKind, filePath: string): string {
+    const id = `t${this.nextId++}`
+    this.tabs.push({
+      id,
+      kind,
+      view: null,
+      dormant: true,
+      title: basename(filePath),
+      filePath,
+      lastActiveAt: Date.now(),
+    })
+    this.onChanged()
+    return id
+  }
+
+  /** Home is the tab on screen */
+  homeIsActive(): boolean {
+    return this.activeId === HOME_ID
+  }
+
   /** Remount the tab's renderer so it re-reads its file from disk (View > Reload). */
   reloadTab(id: string): void {
     const tab = this.tabs.find((t) => t.id === id)
@@ -1204,6 +1316,42 @@ export class TabManager {
     })
     this.activateTab(id)
     return id
+  }
+
+  openWhiteboardTab(openPath?: string, folder?: string): string {
+    const view = createWhiteboardView(openPath, folder)
+    const id = `t${this.nextId++}`
+    this.shellWindow.contentView.addChildView(view)
+    view.setVisible(false)
+    this.tabs.push({
+      id,
+      lastActiveAt: Date.now(),
+      kind: 'whiteboard',
+      view,
+      title: openPath ? fileTitle(openPath) : this.untitled('whiteboard', WHITEBOARD_NAME),
+      filePath: openPath,
+    })
+    this.activateTab(id)
+    return id
+  }
+
+  activeWhiteboardTab() {
+    const tab = this.tabs.find((item) => item.id === this.activeId)
+    return tab?.kind === 'whiteboard' && tab.view
+      ? { id: tab.id, webContents: tab.view.webContents, filePath: tab.filePath }
+      : undefined
+  }
+
+  findWhiteboardTabByPath(path: string): string | undefined {
+    return this.findTabOfKindByPath('whiteboard', path)
+  }
+
+  dirtyWhiteboardTabs(): Array<{ id: string; webContents: WebContents }> {
+    return this.tabs.flatMap((tab) =>
+      tab.kind === 'whiteboard' && tab.view && whiteboardIsDirty(tab.view.webContents.id)
+        ? [{ id: tab.id, webContents: tab.view.webContents }]
+        : [],
+    )
   }
 
   openHtmlTab(openPath?: string): string {
@@ -1243,7 +1391,7 @@ export class TabManager {
     return id
   }
 
-  activateTab(id: string): void {
+  activateTab(id: string, fromChat = false): void {
     const target = this.tabs.find((t) => t.id === id)
     if (!target) return
     this.fillEmptySide(target)
@@ -1253,7 +1401,36 @@ export class TabManager {
     const previous = this.tabs.find((t) => t.id === this.activeId)
     if (previous) previous.lastActiveAt = now
     target.lastActiveAt = now
+    const fromHome = previous?.kind === 'home'
+    const toHome = target.kind === 'home'
+    const wasPreparing = this.preparingSheet !== null
+    if (previous !== target || this.visibleSplit() || this.emptySide) this.preparingSheet = null
+    this.leavingSheet?.finish()
+    if (
+      toHome &&
+      previous?.kind === 'sheets' &&
+      previous.view &&
+      this.chatColumnBeside() &&
+      !wasPreparing &&
+      !this.visibleSplit() &&
+      !this.emptySide
+    ) {
+      this.slideSheetAway(previous.view)
+    }
     this.activeId = id
+    if (
+      fromHome &&
+      target.kind === 'sheets' &&
+      target.view &&
+      (fromChat ||
+        this.chatColumnBeside() ||
+        target.chat !== undefined ||
+        target.linkedChat !== undefined) &&
+      !this.visibleSplit() &&
+      !this.emptySide
+    ) {
+      this.prepareSheet(target.view)
+    }
     // the target alone, or both halves when it belongs to the split; a
     // bring-forward while the window is minimized or mid-restore keeps the
     // last good bounds (layout() skips a degenerate rect)
@@ -1282,6 +1459,14 @@ export class TabManager {
     if (left.view) this.split = { leftId: left.id, rightId: target.id }
   }
 
+  /** ⇧⌘] / Ctrl+Tab and back (tab-keys.ts): the next tab in strip order, wrapping round */
+  activateAdjacentTab(step: 1 | -1): void {
+    if (this.tabs.length < 2) return
+    const index = this.tabs.findIndex((t) => t.id === this.activeId)
+    const next = this.tabs[(index + step + this.tabs.length) % this.tabs.length]!
+    this.activateTab(next.id)
+  }
+
   /** Hand keyboard focus to the active tab's view. The click that opened or
    *  switched a tab lands on the chrome webContents (tab strip, Home list),
    *  and a WebContentsView made visible does not take focus on its own — so
@@ -1294,7 +1479,7 @@ export class TabManager {
     if (this.shellWindow.isDestroyed() || !this.shellWindow.isFocused()) return
     const target = this.tabs.find((t) => t.id === this.activeId)
     if (!target) return
-    if (target.view) target.view.webContents.focus()
+    if (target.view && target.view !== this.preparingSheet?.view) target.view.webContents.focus()
     else this.shellWindow.webContents.focus()
   }
 
@@ -1305,7 +1490,11 @@ export class TabManager {
   refreshActiveTargets(): void {
     const target = this.tabs.find((t) => t.id === this.activeId)
     if (!target) return
-    setActiveDocsResolver(target.kind === 'docs' ? () => target.view!.webContents : () => null)
+    setActiveDocsResolver(() => {
+      // the window's `closed` teardown nulls views while the docs tab stays active
+      const wc = target.kind === 'docs' ? target.view?.webContents : undefined
+      return wc && !wc.isDestroyed() ? wc : null
+    })
     if (target.kind === 'sheets' && target.view) setActiveSheetsWebContents(target.view.webContents)
     if (target.kind === 'slides' && target.view) setActiveSlidesWebContents(target.view.webContents)
     this.applyMenuFor(target.present ? 'home' : target.kind)
@@ -1364,7 +1553,7 @@ export class TabManager {
     for (const tab of this.tabs) {
       if (tab.filePath !== oldPath) continue
       tab.filePath = newPath
-      tab.title = basename(newPath)
+      tab.title = fileTitle(newPath)
       renamed++
       if (tab.view) affected.push({ kind: tab.kind, webContents: tab.view.webContents })
     }
@@ -1423,6 +1612,11 @@ export class TabManager {
       .map((t) => ({ id: t.id, webContents: t.view!.webContents }))
   }
 
+  latestLiveTab(kind: 'docs' | 'slides'): { id: string; webContents: WebContents } | undefined {
+    const tab = mostRecentlyActive(this.tabs.filter((t) => t.kind === kind && t.view))
+    return tab && { id: tab.id, webContents: tab.view!.webContents }
+  }
+
   /** all live sheets tabs (MCP bridge resolves its new tab's webContents through this) */
   sheetsTabs(): Array<{ id: string; webContents: WebContents }> {
     return this.tabs
@@ -1451,7 +1645,9 @@ export class TabManager {
               ? requestHtmlClose
               : tab.kind === 'slides' && slidesIsDirty(tab.view.webContents.id)
                 ? requestSlidesClose
-                : null)
+                : tab.kind === 'whiteboard' && whiteboardIsDirty(tab.view.webContents.id)
+                  ? requestWhiteboardClose
+                  : null)
     // docs dirty state lives in the renderer and needs an async query; skip the guard when clean (avoids a flash activation)
     if (!closeGuard && tab.kind === 'docs' && tab.view) {
       this.closingIds.add(id)
@@ -1489,6 +1685,13 @@ export class TabManager {
     return true
   }
 
+  /** the tab's renderer is gone: a close prompt in flight can never answer, so it does not hold the tab */
+  closeDeadTab(id: string): boolean {
+    if (id === HOME_ID || !this.tabs.some((t) => t.id === id)) return false
+    this.removeTab(id)
+    return true
+  }
+
   /** detach + drop one tab and re-activate a neighbour (no guards, no prompts) */
   private removeTab(id: string): void {
     const idx = this.tabs.findIndex((t) => t.id === id)
@@ -1496,6 +1699,13 @@ export class TabManager {
     if (this.htmlFullScreenId === id) this.htmlFullScreenId = null
     const partner = this.leaveSplit(id)
     const [removed] = this.tabs.splice(idx, 1)
+    const slideHome =
+      removed.kind === 'sheets' &&
+      this.activeId === id &&
+      !this.preparingSheet &&
+      this.chatColumnOpen() &&
+      partner === undefined
+    if (removed.view && this.leavingSheet?.view === removed.view) this.leavingSheet.finish()
     if (removed.filePath && !removed.present)
       this.closedListener?.({ kind: removed.kind, filePath: removed.filePath })
     // Closing the active chat document returns to the conversation. Keep a
@@ -1503,10 +1713,15 @@ export class TabManager {
     if ((removed.chat || removed.linkedChat) && this.activeId === id && partner === undefined)
       this.activateTab(HOME_ID)
     else this.afterTabLeft(id, idx, partner)
-    if (removed.view) {
-      removed.view.setVisible(false)
-      this.shellWindow.contentView.removeChildView(removed.view)
-      destroyView(removed.kind, removed.view)
+    const view = removed.view
+    if (view) {
+      const dispose = (): void => {
+        if (!this.shellWindow.isDestroyed()) this.shellWindow.contentView.removeChildView(view)
+        destroyView(removed.kind, view)
+      }
+      if (slideHome && this.homeIsActive() && this.slideSheetAway(view, dispose)) return
+      view.setVisible(false)
+      dispose()
     }
   }
 
@@ -1835,6 +2050,8 @@ function createViewFor(kind: TabKind, filePath: string | undefined): WebContents
       return createMarkdownView(filePath)
     case 'html':
       return createHtmlView(filePath)
+    case 'whiteboard':
+      return createWhiteboardView(filePath)
     default:
       return null
   }

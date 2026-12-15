@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Это перевод. Если он расходится с README на английском, действует английская версия.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Значок Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Значок Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Измените название мероприятия в плане, бюджете и презентации в одном чате. Проверьте и сохраните каждый файл отдельно.
+Onyou Office — бесплатный офисный пакет с открытым исходным кодом для macOS, Windows и Linux. Он открывает и сохраняет настоящие файлы `.docx`, `.xlsx` и `.pptx`, редактирует PDF, Markdown и HTML и даёт вам один чат, который работает со всеми открытыми документами.
+
+Бюджет на обустройство домашнего кабинета сократился с 2 500 до 2 000 долларов. Оставьте стол с регулировкой высоты и кресло. Одним запросом обновите руководство, смету и презентацию.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Измените название мероприятия в плане, бюджете и презентации в одном чате. Проверьте и сохраните каждый файл отдельно." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Смотреть демо · 16 s</a> · <sub>Ответы модели подготовлены заранее</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Демо на английском · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Скачать 8 файлов (ZIP)</a> ·
+  <a href="../DEMO.md">Инструкция</a>
+</p>
 
-Onyou Office — бесплатный офисный пакет с открытым исходным кодом для macOS, Windows и Linux. Он открывает и сохраняет настоящие файлы `.docx`, `.xlsx` и `.pptx`, редактирует PDF, Markdown и HTML и даёт вам один чат, который работает со всеми открытыми документами.
+<sub>Это перевод. Если он расходится с README на английском, действует английская версия.</sub>
 
 ## Почему Onyou Office
 
-**Один чат для всех документов.** Чат находится на главном экране и открывается рядом с тем, над чем вы работаете (**Show the chat** в строке вкладок). Он читает открытые документы, редактирует их на месте и создаёт новые. Если включено **Track changes**, правки в Docs приходят как исправления в стиле Word; в Sheets появляются живые формулы, а не вставленные числа; слайды остаются полностью редактируемыми.
+**Сравните изменения перед сохранением.** Откройте несохранённый файл, чтобы сравнить фрагменты текста или значения ячеек до и после правок ИИ. Проверьте форматирование в редакторе. Для каждого файла можно отдельно сохранить или отменить правки ИИ.
 
-**Работайте с агентами, которыми уже пользуетесь.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Нажмите `+` рядом с документом, чтобы начать новый чат. Соседняя вкладка вернёт вас к предыдущему чату, а `⌄` откроет весь список. Выберите **Только чат**, чтобы развернуть беседу. Вкладка файла вернёт вас в редактор.
 
 **Настоящие файлы Office, прежде всего локально.** Файлы можно редактировать на устройстве без учётной записи. При использовании облачной модели необходимые данные отправляются выбранному провайдеру.
 
@@ -49,28 +58,32 @@ Onyou Office — бесплатный офисный пакет с открыт�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Разметка Word, комментарии и исправления сохраняются без потерь при открытии и сохранении. Попросите чат внести правку и просмотрите её как исправления.</p>
+      <img src="../assets/readme/docs.webp" alt="Пять зон кабинета на пяти страницах">
+      <p><b>Docs</b> · Пять зон кабинета на пяти страницах</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Живые формулы, сводные таблицы и диаграммы в настоящем <code>.xlsx</code> на основе нативного движка на Rust.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 позиций и две диаграммы расходов">
+      <p><b>Sheets</b> · 36 позиций и две диаграммы расходов</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Презентации отрисовываются на холсте как настоящие <code>.pptx</code>, с образцами слайдов, макетами и умными направляющими.</p>
+      <img src="../assets/readme/slides.webp" alt="План на четыре недели в восьми слайдах">
+      <p><b>Slides</b> · План на четыре недели в восьми слайдах</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Главный экран.</b> Опишите, что вам нужно, или откройте рабочую папку. Поиск файлов находит документы по их содержанию.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="Сравнение бюджетов перед сохранением">
+      <p>Сравнение бюджетов перед сохранением</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Светлая, тёмная или системная тема.</b> Темы меняют приложение, но не документ: при экспорте и печати сохраняются собственные цвета файла.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Пустой и заполненный списки задач рядом">
+      <p>Пустой и заполненный списки задач рядом</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Титульный слайд в тёмной теме">
+      <p>Титульный слайд в тёмной теме</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Onyou Office — бесплатный офисный пакет с открыт�
 | **Windows** (x64)                 | Windows 10+                                           | [Последний установщик `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Последние пакеты](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Сверьте загруженный файл с [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Сверьте загруженный файл с [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ chmod +x OnyouOffice-<version>.AppImage && ./OnyouOffice-<version>.AppImage   # 
 Onyou Office устанавливает командную строку `onyouoffice`, которая запускает те же движки, что и приложения, без открытия окна. Агенты для программирования используют её через встроенный навык (skill) или как MCP-сервер.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Другие команды</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Каждая команда выводит однострочную сводку или, с `--json`, один JSON-объект. Правки атомарны: отклонённая операция оставляет файл нетронутым. Внутри `onyouoffice` модели не вызываются; только `search`, `image` и `media` используют провайдера, настроенного в приложении. Полный справочник — в [packages/cli/README.md](../../packages/cli/README.md).

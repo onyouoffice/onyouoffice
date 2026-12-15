@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import { trapTab } from '@genoffice/ui'
 
 /**
  * Modal contract shared by the .pdf-modal dialogs: Escape cancels (unless the
@@ -15,9 +16,10 @@ export function useModalDialog(
   const [opener] = useState(() => document.activeElement as HTMLElement | null)
 
   useEffect(() => {
-    if (!escape) return
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      if (event.defaultPrevented || event.isComposing) return
+      if (event.key === 'Tab') trapTab(dialogRef.current, event)
+      if (escape && event.key === 'Escape') {
         event.preventDefault()
         onCancel()
       }

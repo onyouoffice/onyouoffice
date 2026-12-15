@@ -81,6 +81,11 @@ describe('propose_operations field names for the in-app Sheets AI', () => {
     expect(operationFieldList()).not.toContain('other:')
   })
 
+  it('advertises the accepted format keys', () => {
+    expect(signatureOf('format_range')).toMatch(/format keys: .*italic.*textRotation/)
+    expect(signatureOf('format_range')).not.toContain('skew')
+  })
+
   it('stays compact', () => {
     // about 2,700 characters for 56 ops today; the bound catches a schema dump
     expect(operationFieldList().length).toBeLessThan(3_500)

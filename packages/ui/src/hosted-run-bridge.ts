@@ -13,6 +13,7 @@
 export interface HostedRunBridgeRequest {
   requestId: string
   instruction: string
+  sheetDraft?: string
   direct?: boolean
   /** the chat conversation a direct message was typed in */
   thread?: string
@@ -80,6 +81,7 @@ export function createHostedRunBridge(ipc: HostedRunIpc): HostedRunBridge {
       const r = raw as {
         requestId?: unknown
         instruction?: unknown
+        sheetDraft?: unknown
         direct?: unknown
         thread?: unknown
       }
@@ -87,6 +89,9 @@ export function createHostedRunBridge(ipc: HostedRunIpc): HostedRunBridge {
         ? {
             requestId: r.requestId,
             instruction: r.instruction,
+            ...(r.direct !== true && typeof r.sheetDraft === 'string' && r.sheetDraft.length <= 6000
+              ? { sheetDraft: r.sheetDraft }
+              : {}),
             ...(r.direct === true ? { direct: true } : {}),
             ...(r.direct === true && typeof r.thread === 'string' && r.thread
               ? { thread: r.thread }

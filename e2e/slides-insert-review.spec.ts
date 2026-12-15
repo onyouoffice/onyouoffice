@@ -418,6 +418,28 @@ test('Hyperlink to Custom Show is written as PowerPoint writes it, shown again i
     await page.keyboard.press('Escape')
     await expect(page.locator('.slideshow')).toHaveCount(0)
 
+    // Use Presenter View inside the linked show: Presenter View goes on with it and comes back to the link
+    expect(await clickMenu(app, ['Slide Show', 'Play from Start'])).toBe('clicked')
+    await expect(counter).toHaveText('1 / 3', { timeout: 15_000 })
+    await page.waitForTimeout(800)
+    await page.mouse.click(...(await shownPoint(page, stage, ...centre(button!))))
+    await expect(counter).toHaveText('1 / 2')
+    await page.keyboard.press('ArrowRight')
+    await expect(counter).toHaveText('2 / 2')
+    await page.locator('.slideshow').click({ button: 'right', position: { x: 40, y: 40 } })
+    await page
+      .locator('.ctx-menu')
+      .first()
+      .getByText('Use Presenter View', { exact: true })
+      .click({ timeout: 15_000 })
+    const handed = page.locator('.pv-nav-label')
+    await expect(handed).toHaveText('Slide 2 of 2', { timeout: 15_000 })
+    await expect(page.locator('.slideshow')).toHaveCount(0)
+    await page.keyboard.press('ArrowRight')
+    await expect(handed).toHaveText('Slide 1 of 3')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.pv-stagebox')).toHaveCount(0)
+
     // Presenter View plays the same link, and shows the link's slide as what comes next
     await page.locator('.thumb').first().click()
     expect(await clickMenu(app, ['Slide Show', 'Presenter View'])).toBe('clicked')
@@ -429,10 +451,14 @@ test('Hyperlink to Custom Show is written as PowerPoint writes it, shown again i
     await page.keyboard.press('ArrowRight')
     await expect(label).toHaveText('Slide 2 of 2')
     await expect(page.locator('.pv-next .pv-next-none')).toHaveCount(0)
-    await page.keyboard.press('ArrowRight')
-    await expect(label).toHaveText('Slide 1 of 3')
-    await page.keyboard.press('Escape')
+    // Use Slide Show inside the linked show: the show goes on with it and comes back to the link
+    await page.locator('.pv-top-btn', { hasText: 'Use Slide Show' }).click()
+    await expect(counter).toHaveText('2 / 2', { timeout: 15_000 })
     await expect(page.locator('.pv-stagebox')).toHaveCount(0)
+    await page.keyboard.press('ArrowRight')
+    await expect(counter).toHaveText('1 / 3')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.slideshow')).toHaveCount(0)
 
     // without Show and return the show goes on as the custom show and ends with it
     await page.locator('.thumb').first().click()
@@ -688,6 +714,21 @@ test('Insert: Screenshot of a window and a screen clipping, an embedded Object, 
     expect(opened.endsWith('Document.docx')).toBe(true)
     expect(await readFile(opened, 'latin1')).toContain('embedded document')
 
+    // Chromium's fake microphone on macOS can still wait for a system device.
+    // Feed a tone directly to MediaRecorder without opening any hardware.
+    if (process.platform === 'darwin') {
+      await page.evaluate(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const context = new AudioContext()
+          const dest = context.createMediaStreamDestination()
+          const tone = context.createOscillator()
+          tone.connect(dest)
+          tone.start()
+          await context.resume()
+          return dest.stream
+        }
+      })
+    }
     // Record Audio…: a take from the (fake) microphone becomes an audio object
     expect(await clickMenu(app, ['Insert', 'Audio', 'Record Audio…'])).toBe('clicked')
     const record = page.getByRole('dialog', { name: 'Record Audio' })
@@ -717,9 +758,55 @@ test('Insert: Screenshot of a window and a screen clipping, an embedded Object, 
       ).toString('latin1'),
     ).toContain('embedded document')
     expect(xml).toMatch(/<a:audioFile [^>]*r:link="rId\d+"/)
-    expect(
-      Object.keys(zip.files).filter((name) => /^ppt\/media\/.*\.wav$/.test(name)),
-    ).toHaveLength(1)
+    const audio = zip.file(/^ppt\/media\/.*\.wav$/)
+    expect(audio).toHaveLength(1)
+    const wav = await audio[0]!.async('nodebuffer')
+    expect(wav.toString('ascii', 0, 4)).toBe('RIFF')
+    expect(wav.toString('ascii', 8, 12)).toBe('WAVE')
+    expect(wav.readUInt32LE(40)).toBe(wav.length - 44)
+    expect(wav.length).toBeGreaterThan(44 + wav.readUInt32LE(28) / 2)
+    if (process.platform === 'darwin') expect(wav.subarray(44).some((x) => x !== 0)).toBe(true)
+  } finally {
+    app.process().kill('SIGKILL')
+    await rm(dir, { recursive: true, force: true }).catch(() => {})
+  }
+})
+
+test('cancelling Record Audio stops a microphone stream that arrives after the dialog closes', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'genoffice-record-cancel-'))
+  const pptx = join(dir, 'deck.pptx')
+  await buildPptx(pptx)
+  const { app, page } = await launch(dir, pptx)
+  try {
+    await app.evaluate(({ systemPreferences }) => {
+      systemPreferences.getMediaAccessStatus = () => 'granted'
+    })
+    const mic = await page.evaluateHandle(() => {
+      const context = new AudioContext()
+      const { stream } = context.createMediaStreamDestination()
+      let grant: (() => void) | undefined
+      navigator.mediaDevices.getUserMedia = () =>
+        new Promise<MediaStream>((resolve) => {
+          grant = () => resolve(stream)
+        })
+      return {
+        pending: () => !!grant,
+        grant: () => grant!(),
+        state: () => stream.getAudioTracks()[0]!.readyState,
+        close: () => context.close(),
+      }
+    })
+    expect(await clickMenu(app, ['Insert', 'Audio', 'Record Audio…'])).toBe('clicked')
+    const dialog = page.getByRole('dialog', { name: 'Record Audio' })
+    await dialog.getByRole('button', { name: 'Record', exact: true }).click()
+    await expect.poll(() => mic.evaluate((m) => m.pending())).toBe(true)
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toHaveCount(0)
+    expect(await mic.evaluate((m) => m.state())).toBe('live')
+    await mic.evaluate((m) => m.grant())
+    await expect.poll(() => mic.evaluate((m) => m.state())).toBe('ended')
+    expect((await seen(page)).some((n) => n.media)).toBe(false)
+    await mic.evaluate((m) => m.close())
   } finally {
     app.process().kill('SIGKILL')
     await rm(dir, { recursive: true, force: true }).catch(() => {})

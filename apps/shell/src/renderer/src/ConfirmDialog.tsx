@@ -14,6 +14,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   danger = false,
+  portalTarget,
   onConfirm,
   onCancel,
 }: {
@@ -22,6 +23,8 @@ export function ConfirmDialog({
   confirmLabel: string
   cancelLabel: string
   danger?: boolean
+  /** Keep a prompt inside a pane when a native editor covers the rest of the window. */
+  portalTarget?: HTMLElement
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -60,6 +63,6 @@ export function ConfirmDialog({
         </div>
       </div>
     </div>,
-    document.body,
+    portalTarget ?? document.body,
   )
 }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { OPENABLE_FAMILIES, WHITEBOARD_ENABLED } from '@genoffice/electron-utils/openable-files'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FoldersSection } from './FoldersSection'
 import { PluginsSection, pluginsText, type PluginsFilter } from './PluginsSection'
 import type {
@@ -26,6 +27,7 @@ import {
   QUICK_SWITCHER_EMPTY_RECENTS,
   QUICK_SWITCHER_MAX_PER_SECTION,
   QuickSwitcher,
+  quickSwitcherStrings,
   type QuickActionItem,
   type QuickSearchHit,
 } from './QuickSwitcher'
@@ -52,8 +54,9 @@ import {
   projectsBridge,
   useDismissablePopover,
   useEscapeToClose,
+  isCommandKey,
 } from '@genoffice/ui'
-import { fileCountLabel, visiblePageCount } from './counts'
+import { visiblePageCount } from './counts'
 import { useI18n } from './locale'
 import { AiSetupBanner } from './AiSetupBanner'
 import type { I18n, StringKey } from './locale'
@@ -72,6 +75,7 @@ import './chat-home.css'
 import { TEMPLATES_STRINGS } from './strings-templates'
 import { splitStrings } from './strings-split'
 import { rangeSelection, sideBySideState } from './home-selection'
+import { PersonIcon } from './PersonIcon'
 
 import type { ProjectApi } from '@genoffice/project-store'
 
@@ -129,15 +133,28 @@ function fixedViewportWidth(): number {
 }
 
 function FolderIcon({ size = 16, open = false }: { size?: number; open?: boolean }) {
+  // expanded: an outlined open folder (flap tipped forward), no fill — drawn on
+  // the 24 grid so 1.755 units renders at the closed folder's 1.17px line
+  if (open) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
+          stroke="currentColor"
+          strokeWidth="1.755"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M1.5 4A1.5 1.5 0 0 1 3 2.5h3.1c.44 0 .85.19 1.13.52L8.4 4.4H13A1.5 1.5 0 0 1 14.5 5.9v5.6A1.5 1.5 0 0 1 13 13H3a1.5 1.5 0 0 1-1.5-1.5V4z"
         stroke="currentColor"
-        strokeWidth="1.2"
+        strokeWidth="1.17"
         strokeLinejoin="round"
-        fill={open ? 'currentColor' : 'none'}
-        fillOpacity={open ? 0.12 : 0}
       />
     </svg>
   )
@@ -155,7 +172,7 @@ function Chevron({ open }: { open: boolean }) {
       <path
         d="M4.5 2.5l4 3.5-4 3.5"
         stroke="currentColor"
-        strokeWidth="1.3"
+        strokeWidth="1.17"
         strokeLinecap="round"
         fill="none"
       />
@@ -274,16 +291,11 @@ const FILTERS: { key: string; label: StringKey }[] = [
   { key: 'pdf', label: 'filterPdf' },
   { key: 'md', label: 'filterMd' },
   { key: 'html', label: 'filterHtml' },
+  ...(WHITEBOARD_ENABLED ? [{ key: 'whiteboard', label: 'newWhiteboard' as StringKey }] : []),
 ]
 
 /** sidebar filter keys that stand for a family of extensions (mirrors recent-files.ts) */
-const FILTER_FAMILY: Record<string, readonly string[]> = {
-  docx: ['docx', 'doc', 'dot', 'odt', 'ott', 'rtf', 'hwpx', 'hwp'],
-  xlsx: ['xlsx', 'xlsm', 'xls', 'csv', 'tsv', 'ods', 'ots'],
-  pptx: ['pptx', 'ppt', 'odp', 'otp'],
-  md: ['md', 'markdown', 'txt', 'json'],
-  html: ['html', 'htm'],
-}
+const FILTER_FAMILY: Record<string, readonly string[]> = OPENABLE_FAMILIES
 
 function matchesFilter(entry: RecentEntry, filter: string): boolean {
   if (filter === 'all') return true
@@ -981,6 +993,7 @@ function AccountEntry({
           loginWaiting={waiting}
           loginUrl={authUrl}
           urlCopied={urlCopied}
+          loginErrorText={errorText}
           onOpenLoginUrl={openLoginUrl}
           onCopyLoginUrl={copyLoginUrl}
           onClose={() => setSettingsOpen(false)}
@@ -1096,8 +1109,10 @@ function AccountEntry({
                 strokeLinecap="round"
               />
             </svg>
-          ) : (
+          ) : loggedIn ? (
             initial
+          ) : (
+            <PersonIcon className="account-avatar-person" />
           )}
           {skillUpdate && (
             <span className="account-badge" role="img" aria-label={t('intgUpdateDue')} />
@@ -1533,7 +1548,7 @@ export function Home() {
   const i18n = useI18n()
   const { t, lang } = i18n
   // ── Paged list state (rows loaded for the current view + filter) ──
-  const [entries, setEntries] = useState<RecentEntry[]>([])
+  const [listedEntries, setEntries] = useState<RecentEntry[]>([])
   /** total count under the current view + filter (not just the loaded rows) */
   const [listTotal, setListTotal] = useState(0)
   /** sidebar Recent count under the active type filter */
@@ -1595,7 +1610,17 @@ export function Home() {
   const searchSeq = useRef(0)
   const searchActive = searchQuery.trim().length > 0
   // modified-column sort (WPS-style header popover), shared by the global and folder tables
-  const [fileSort, setFileSort] = useState<'recent' | 'oldest'>('recent')
+  const [fileSort, setFileSort] = useState<'opened' | 'recent' | 'oldest'>('opened')
+  // Recents come in open order, which can differ from the modification times
+  // shown in the table. Sort a copy so the original order stays available.
+  const entries = useMemo(() => {
+    if (fileSort === 'opened') return listedEntries
+    const direction = fileSort === 'recent' ? -1 : 1
+    return [...listedEntries].sort((a, b) => {
+      if (!!a.missing !== !!b.missing) return a.missing ? 1 : -1
+      return direction * (a.mtimeMs - b.mtimeMs)
+    })
+  }, [listedEntries, fileSort])
   const [fileSortMenuOpen, setFileSortMenuOpen] = useState(false)
   const fileSortRef = useRef<HTMLDivElement>(null)
   const [rowMenu, setRowMenu] = useState<string | null>(null)
@@ -1867,7 +1892,7 @@ export function Home() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
+      if (!isCommandKey(event) || event.altKey || event.shiftKey) return
       if (event.key !== 'f' && event.key !== 'p') return
       // typing in the chat column beside a document: Home's search is not on screen
       if (!chatColumnState().homeActive) return
@@ -1928,7 +1953,8 @@ export function Home() {
     const seq = requestSeq.current
     const ext = filter === 'all' ? undefined : filter
     const api = view === 'recent' ? window.aiOffice.recents : window.aiOffice.starred
-    void api({ offset: entriesLen.current, limit: PAGE_SIZE, ext }).then((page) => {
+    const group = view === 'starred' && groupFilter ? groupFilter : undefined
+    void api({ offset: entriesLen.current, limit: PAGE_SIZE, ext, group }).then((page) => {
       setLoadingMore(false)
       if (seq !== requestSeq.current) return
       setEntries((prev) => [...prev, ...page.entries])
@@ -1938,11 +1964,13 @@ export function Home() {
   const loadMoreRef = useRef(loadMore)
   loadMoreRef.current = loadMore
 
-  // oldest-first over a partially loaded list would miss the tail pages —
-  // keep pulling until the list is complete (backend caps recents at 100)
+  // In Recent the newest edit can be on the last page too. Starred is
+  // already newest-first on disk, so it only needs the tail for oldest-first.
   useEffect(() => {
-    if (fileSort === 'oldest' && hasMore) loadMoreRef.current()
-  }, [fileSort, hasMore, entries.length])
+    if (hasMore && (fileSort === 'oldest' || (view === 'recent' && fileSort === 'recent'))) {
+      loadMoreRef.current()
+    }
+  }, [fileSort, view, hasMore, entries.length, loadingMore])
 
   // Load the next page once the bottom sentinel enters the viewport (240px early);
   // depending on entries.length rebuilds the observer after each page — observe fires an immediate
@@ -2005,53 +2033,65 @@ export function Home() {
   )
 
   // WPS-style sortable "modified" column header, shared by both file tables
-  const renderModifiedHeader = () => (
-    <div className="cloud-col-sort" ref={fileSortRef}>
-      <button
-        className="cloud-col-sort-btn"
-        aria-haspopup="menu"
-        aria-expanded={fileSortMenuOpen}
-        onClick={() => setFileSortMenuOpen((o) => !o)}
-      >
-        {t('colModified')}
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-          style={fileSort === 'oldest' ? { transform: 'rotate(180deg)' } : undefined}
+  const renderModifiedHeader = (canSortByOpen = false) => {
+    const selectedSort = !canSortByOpen && fileSort === 'opened' ? 'recent' : fileSort
+    const choices: (typeof fileSort)[] = canSortByOpen
+      ? ['opened', 'recent', 'oldest']
+      : ['recent', 'oldest']
+    return (
+      <div className="cloud-col-sort" ref={fileSortRef}>
+        <button
+          className="cloud-col-sort-btn"
+          aria-haspopup="menu"
+          aria-expanded={fileSortMenuOpen}
+          onClick={() => setFileSortMenuOpen((o) => !o)}
         >
-          <path
-            d="M8 3v10M4.5 9.5L8 13l3.5-3.5"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      {fileSortMenuOpen && (
-        <div className="cloud-sort-menu" role="menu">
-          {(['recent', 'oldest'] as const).map((key) => (
-            <button
-              key={key}
-              className={fileSort === key ? 'active' : ''}
-              role="menuitemradio"
-              aria-checked={fileSort === key}
-              onClick={() => {
-                setFileSort(key)
-                setFileSortMenuOpen(false)
-              }}
-            >
-              <SortCheck visible={fileSort === key} />
-              {t(key === 'recent' ? 'cloudSortRecent' : 'cloudSortOldest')}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+          {t('colModified')}
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            style={selectedSort === 'oldest' ? { transform: 'rotate(180deg)' } : undefined}
+          >
+            <path
+              d={selectedSort === 'opened' ? 'M4 6l4 4 4-4' : 'M8 3v10M4.5 9.5L8 13l3.5-3.5'}
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        {fileSortMenuOpen && (
+          <div className="cloud-sort-menu" role="menu">
+            {choices.map((key) => (
+              <button
+                key={key}
+                className={selectedSort === key ? 'active' : ''}
+                role="menuitemradio"
+                aria-checked={selectedSort === key}
+                onClick={() => {
+                  setFileSort(key)
+                  setFileSortMenuOpen(false)
+                }}
+              >
+                <SortCheck visible={selectedSort === key} />
+                {t(
+                  key === 'opened'
+                    ? 'sortLastOpened'
+                    : key === 'recent'
+                      ? 'cloudSortRecent'
+                      : 'cloudSortOldest',
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   // ── Plain view (no folder selected): filtering runs in the main process; entries is the visible list ──
   const selectedPaths = entries.filter((e) => selected.has(e.path)).map((e) => e.path)
@@ -2217,7 +2257,7 @@ export function Home() {
   }
   const chatHomeText = CHAT_HOME_STRINGS[lang] ?? CHAT_HOME_STRINGS.en
   const line = HOME_HEADLINES[window.aiOffice.homeHeadlineIndex] ?? HOME_HEADLINES[0]
-  const headline = lang === 'ko' ? line.ko : line.en
+  const headline = line[lang] ?? line.en
 
   const changeView = (next: 'recent' | 'starred') => {
     leaveViews()
@@ -2282,6 +2322,12 @@ export function Home() {
 
   const toggleStar = (path: string) => {
     void window.aiOffice.toggleStar(path).then(refresh)
+  }
+
+  /** star the documents in a folder, so Ask AI can answer from all of them (genoffice#3167) */
+  const starFolderFiles = (path: string) => {
+    setFolderMenu(null)
+    void window.aiOffice.starFolderFiles?.(path).then(refresh)
   }
 
   const removeRecent = (paths: string[]) => {
@@ -2531,12 +2577,18 @@ export function Home() {
       action: () => window.aiOffice.newHtml(newFileOpts),
     },
     {
+      ext: 'whiteboard',
+      title: t('newWhiteboard'),
+      sub: '.whiteboard',
+      action: () => window.aiOffice.newWhiteboard(newFileOpts),
+    },
+    {
       ext: 'pdf',
       title: t('newPdf'),
       sub: '.pdf',
       action: () => window.aiOffice.newPdf(newFileOpts),
     },
-  ]
+  ].filter((item) => WHITEBOARD_ENABLED || item.ext !== 'whiteboard')
 
   function renderQuickCards(withLabel = true) {
     return (
@@ -2635,6 +2687,8 @@ export function Home() {
         </div>
         <HomeRecentStrip
           entries={homeRecents}
+          removeLabel={t('removeFromList')}
+          onRemove={(path) => removeRecent([path])}
           onOpenPath={(path) => void window.aiOffice.openPath(path)}
           onSeeAll={() => changeView('recent')}
           formatTime={(ms) => formatModified(ms, i18n)}
@@ -2753,6 +2807,11 @@ export function Home() {
               }}
             >
               {t('revealInFolder')}
+            </button>
+          )}
+          {(rootEntry?.readable ?? true) && (
+            <button role="menuitem" onClick={() => starFolderFiles(entry.path)}>
+              {t('starFolderFiles')}
             </button>
           )}
           {!rootEntry && editableAt(entry.path) && (
@@ -2941,14 +3000,14 @@ export function Home() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.4"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
-                  <path d="M2 13h10" />
-                  <path d="m9 16 3-3-3-3" />
+                  <path d="M2.9 9.3V5.7a1.8 1.8 0 0 1 1.8-1.8h3.51a1.8 1.8 0 0 1 1.521.81l.729 1.08a1.8 1.8 0 0 0 1.503.81H19.2a1.8 1.8 0 0 1 1.8 1.8v9a1.8 1.8 0 0 1-1.8 1.8H4.7a1.8 1.8 0 0 1-1.8-1.8v-.9" />
+                  <path d="M2.9 12.9h9" />
+                  <path d="m9.3 15.6 2.7-2.7-2.7-2.7" />
                 </svg>
               </button>
             )}
@@ -2962,13 +3021,17 @@ export function Home() {
                   startCreateFolder(createIn)
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M7 1v12M1 7h12"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                  />
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3.5v17M3.5 12h17" />
                 </svg>
               </button>
             )}
@@ -3353,6 +3416,9 @@ export function Home() {
                 >
                   {t('revealInFolder')}
                 </button>
+                <button role="menuitem" onClick={() => starFolderFiles(entry.path)}>
+                  {t('starFolderFiles')}
+                </button>
                 {editable && (
                   <>
                     <div className="row-menu-divider" />
@@ -3408,26 +3474,23 @@ export function Home() {
     searchInputRef.current?.focus()
   }
 
-  const renderSearchSettingsButton = () => (
+  // a labelled link beside the result count, not an icon in the search field:
+  // it only shows while there are hits to reorder, and the label says where
+  // the click goes (Settings → the Jev reranking switch)
+  const renderJevSettingsLink = () => (
     <button
-      className="file-search-settings"
-      title={t('searchJevSettings')}
-      aria-label={t('searchJevSettings')}
+      className="search-jev-link"
       onClick={() => setSettingsRequest({ section: 'aiMedia', block: 'rerank' })}
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 20V4M12 4l-4 4M12 4l4 4" />
-        <path d="M3 12h6M3 16h5M3 20h4" />
+      {t('searchJevSettings')}
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path
+          d="M4.5 2.5 8 6l-3.5 3.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   )
@@ -3519,6 +3582,9 @@ export function Home() {
     const busy = !!page && (page.index.pending > 0 || page.index.scanning)
     return (
       <div className="search-results" aria-live="polite">
+        {/* count + Jev link lead the hits, so the toolbar keeps the same
+            width (and layout) whether or not a search is running */}
+        {renderSearchHeading()}
         {busy && (
           <div className="search-status">
             <span className="load-more-spinner" />
@@ -3555,6 +3621,7 @@ export function Home() {
         <span className="file-count">
           {t(total === 1 ? 'searchResultCountOne' : 'searchResultCount', { n: total })}
         </span>
+        {renderJevSettingsLink()}
       </div>
     )
   }
@@ -3613,19 +3680,7 @@ export function Home() {
                 ))}
               </div>
             )}
-            <div className="file-search-group">
-              {renderSearchBox()}
-              {renderSearchSettingsButton()}
-            </div>
-            {searchActive ? (
-              renderSearchHeading()
-            ) : (
-              <div className="recents-heading folder-heading">
-                <span className="file-count">
-                  {t(total === 1 ? 'itemCountOne' : 'itemCount', { n: total })}
-                </span>
-              </div>
-            )}
+            <div className="file-search-group">{renderSearchBox()}</div>
           </div>
 
           {searchActive ? (
@@ -3775,20 +3830,7 @@ export function Home() {
                 )}
               </div>
             )}
-            <div className="file-search-group">
-              {renderSearchBox()}
-              {renderSearchSettingsButton()}
-            </div>
-            {searchActive ? (
-              renderSearchHeading()
-            ) : (
-              <div className="recents-heading">
-                <span className="section-label">
-                  {view === 'recent' ? t('secRecent') : t('secStarred')}
-                </span>
-                <span className="file-count">{fileCountLabel(listTotal, lang, t)}</span>
-              </div>
-            )}
+            <div className="file-search-group">{renderSearchBox()}</div>
           </div>
 
           {searchActive ? (
@@ -3808,7 +3850,7 @@ export function Home() {
                 </span>
                 <span className="col-name">{t('colName')}</span>
                 <span className="col-path">{t('colLocation')}</span>
-                {renderModifiedHeader()}
+                {renderModifiedHeader(view === 'recent')}
                 <span className="col-size">{t('colSize')}</span>
                 {/* sits above the rows' star buttons */}
                 <span className="col-star">{renderStarredOnlyToggle()}</span>
@@ -3820,9 +3862,7 @@ export function Home() {
                 renderEmpty(t('emptyStarred'))
               ) : (
                 <ul className="recent-list">
-                  {(fileSort === 'oldest' ? [...entries].reverse() : entries).map((entry) =>
-                    renderFileRow(entry, 'global'),
-                  )}
+                  {entries.map((entry) => renderFileRow(entry, 'global'))}
                 </ul>
               )}
               {hasMore && (
@@ -3919,7 +3959,7 @@ export function Home() {
                 strokeLinecap="round"
               />
             </svg>
-            <span className="nav-label">{lang === 'ko' ? '검색' : 'Search'}</span>
+            <span className="nav-label">{quickSwitcherStrings(lang).search}</span>
             <kbd className="sidebar-quick-switcher-kbd">{IS_MAC_HOME ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
           <button
@@ -3947,11 +3987,11 @@ export function Home() {
             onClick={() => changeView('recent')}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.3" />
+              <circle cx="8" cy="8" r="6.2" stroke="currentColor" strokeWidth="1.17" />
               <path
                 d="M8 4.8V8l2.2 1.6"
                 stroke="currentColor"
-                strokeWidth="1.3"
+                strokeWidth="1.17"
                 strokeLinecap="round"
               />
             </svg>
@@ -4030,26 +4070,29 @@ export function Home() {
                 <path
                   d="M8 1.8l1.55 4.65L14.2 8l-4.65 1.55L8 14.2 6.45 9.55 1.8 8l4.65-1.55z"
                   stroke="currentColor"
-                  strokeWidth="1.3"
+                  strokeWidth="1.17"
                   strokeLinejoin="round"
                 />
               </svg>
               <span className="nav-label">{t('navCloud')}</span>
+              {/* sidebar trailing icons share one spec: 14px box, 24 canvas,
+                  2u stroke (~1.17px), muted ink; ink optically matched
+                  (box/plus 17u = 9.9px, folder 18x15u) */}
               <svg
                 className="nav-external"
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
                 fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <path
-                  d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7A1.5 1.5 0 0 0 12.5 12V9.5M9.5 2.5h4v4M13 3l-5.5 5.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M11 3.5H6.5a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5" />
+                <path d="M14.5 3.5h6v6" />
+                <path d="m20.5 3.5-8.5 8.5" />
               </svg>
             </button>
           )}
@@ -4086,7 +4129,6 @@ export function Home() {
             home={{
               hero: <h1 className="hero-title hero-one">{headline}</h1>,
               quickCreate: renderHomeQuickCreate(),
-              setup: <AiSetupBanner onSetUp={openAiModelSettings} />,
               below: (
                 <>
                   {TEMPLATES_ENABLED && (

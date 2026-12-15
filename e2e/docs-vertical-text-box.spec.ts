@@ -40,8 +40,13 @@ test('a vertical text box is drawn from the menu, typed into, saved and read bac
     await expect(box).toHaveCount(1)
     await expect(box).toHaveClass(/doc-textbox-vert/)
     // a click drops the default box: taller than it is wide
-    const size = (await box.boundingBox())!
-    expect(size.height).toBeGreaterThan(size.width)
+    // The drawing can be re-mounted with its final geometry on the next frame.
+    await expect
+      .poll(async () => {
+        const size = await box.boundingBox()
+        return !!size && size.height > size.width
+      })
+      .toBe(true)
     // the box takes the focus a moment after it is dropped: keys typed before that go to the page
     await expect
       .poll(() => page.evaluate(() => !!document.activeElement?.closest('.doc-textbox-editor')))

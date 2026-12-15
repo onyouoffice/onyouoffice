@@ -379,6 +379,17 @@ test('guides and grid: added, deleted, set up, and kept in the file', async () =
     }
     const empty = await slidePoint(page, 0.9, 0.2)
     const sub = await gridSubmenu(empty)
+    // Cross the host edge with a slow pointer. A direct click in the flyout
+    // jumps over a gap that would otherwise make it vanish on mouseleave.
+    const hostBox = (await page.locator('.ctx-sub-open').boundingBox())!
+    const subBox = (await sub.boundingBox())!
+    const right = subBox.x > hostBox.x
+    const edge = right ? hostBox.x + hostBox.width : hostBox.x
+    const row = hostBox.y + hostBox.height / 2
+    await page.mouse.move(edge + (right ? 1 : -1), row)
+    await expect(sub).toBeVisible({ timeout: 2000 })
+    await page.mouse.move(edge + (right ? 5 : -5), row)
+    await expect(sub).toBeVisible({ timeout: 2000 })
     await expect(sub.locator('.ctx-item')).toHaveText([
       'Add Vertical Guide',
       'Add Horizontal Guide',
@@ -481,7 +492,8 @@ test('guides and grid: added, deleted, set up, and kept in the file', async () =
     expect(list.match(/<p15:clr><a:srgbClr val="A4A3A4"\/><\/p15:clr>/g)).toHaveLength(3)
     const types = await saved.file('[Content_Types].xml')!.async('string')
     expect(types).toContain('/ppt/viewProps.xml')
-    await app.close().catch(() => {})
+    await expect.poll(() => page.evaluate(() => window.slidesApi.isDirty())).toBe(false)
+    await app.close()
 
     app = await launch(dir, pptx)
     page = await app.firstWindow()
@@ -504,7 +516,13 @@ test('guides and grid: added, deleted, set up, and kept in the file', async () =
     expect(Math.abs(blank!.gridSpacingEmu / here!.gridSpacingEmu - 2)).toBeLessThan(0.1)
     expect(await fresh.evaluate(() => window.slidesApi.isDirty())).toBe(false)
   } finally {
-    await app.close().catch(() => {})
+    // A failed assertion can leave a dirty deck waiting on a native save
+    // prompt. Dispose only this test's process, as in the selection test above.
+    if (app.process().exitCode === null && app.process().signalCode === null) {
+      const exited = new Promise((done) => app.process().once('exit', done))
+      app.process().kill('SIGKILL')
+      await exited
+    }
     await rm(dir, { recursive: true, force: true }).catch(() => {})
   }
 })

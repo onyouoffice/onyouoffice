@@ -162,6 +162,7 @@ it('keeps a delegated write in its assigned tab, including stale tool calls', as
     undefined,
     undefined,
     undefined,
+    undefined,
     () => assigned,
   )
   expect(skill.tools?.some((tool) => tool.name === 'create_document')).toBe(false)

@@ -100,3 +100,38 @@ export function loadGuides(
   const content = names.map((name) => GUIDE_CATALOG[name]!.content.trim()).join('\n\n---\n\n')
   return { ok: true, content }
 }
+
+// Hints only select documentation. They never grant permission or generate edits.
+// The loop also calls this formatter to fold old messages with the snapshot removed.
+export function formatWorkbookMessage(instruction: string, context: string): string {
+  if (!context) return instruction
+  const message = instruction + '\n\n' + context
+  if (!/^Active sheet: /m.test(context) || instruction.length > 1500) return message
+
+  const names: string[] = []
+  if (
+    /\b(?:bold|italic|underline|strikethrough|format(?:ting)?|colou?r|borders?|align|wrap text)\b|굵[게은]|진하게|볼드|기울임|밑줄|테두리|서식|배경색|글자색|가운데 정렬|줄 바꿈/i.test(
+      instruction,
+    )
+  ) {
+    names.push('formatting')
+  }
+  if (
+    /\b(?:column width|row height|freeze|merge cells|unmerge|sort)\b|열\s*(?:너비|넓이)|행\s*높이|틀\s*고정|셀\s*병합|오름차순|내림차순/i.test(
+      instruction,
+    )
+  ) {
+    names.push('layout')
+  }
+  if (
+    /\b(?:formulas?|fill down|copy range|set_range)\b|수식|채우기|범위\s*복사/i.test(instruction)
+  ) {
+    names.push('writing')
+  }
+  if (!names.length) return message
+  const selected = names.slice(0, 2)
+  const guides = loadGuides(selected)
+  return guides.ok
+    ? message + '\n\nAlready loaded for this turn: ' + selected.join(', ') + '\n' + guides.content
+    : message
+}

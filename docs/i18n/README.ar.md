@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>هذه ترجمة. إذا اختلفت عن ملف README باللغة الإنجليزية، فالنسخة الإنجليزية هي المعتمدة.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="أيقونة Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="أيقونة Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -28,21 +26,32 @@
 
 <div dir="rtl">
 
-غيّر اسم الفعالية في الخطة والميزانية والعرض التقديمي ضمن محادثة واحدة. راجع كل ملف واحفظه على حدة.
+Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لسطح المكتب تعمل على macOS وWindows وLinux. تفتح ملفات `.docx` و`.xlsx` و`.pptx` الحقيقية وتحفظها، وتحرّر ملفات PDF وMarkdown وHTML، وتمنحك محادثة واحدة تعمل عبر كل المستندات المفتوحة لديك.
+
+انخفضت ميزانية تجديد المكتب المنزلي من 2,500 إلى 2,000 دولار. احتفظ بالمكتب القابل لتعديل الارتفاع والكرسي، وحدّث دليل التصميم وجدول الميزانية والعرض التقديمي بطلب واحد.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="غيّر اسم الفعالية في الخطة والميزانية والعرض التقديمي ضمن محادثة واحدة. راجع كل ملف واحفظه على حدة." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">شاهد العرض · 16 s</a> · <sub>ردود النموذج معدّة مسبقًا</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">شاهد العرض بالإنجليزية · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">تنزيل الملفات الثمانية (ZIP)</a> ·
+  <a href="../DEMO.md">دليل التجربة</a>
+</p>
 
-Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لسطح المكتب تعمل على macOS وWindows وLinux. تفتح ملفات `.docx` و`.xlsx` و`.pptx` الحقيقية وتحفظها، وتحرّر ملفات PDF وMarkdown وHTML، وتمنحك محادثة واحدة تعمل عبر كل المستندات المفتوحة لديك.
+<sub>هذه ترجمة. إذا اختلفت عن ملف README باللغة الإنجليزية، فالنسخة الإنجليزية هي المعتمدة.</sub>
 
 ## لماذا Onyou Office
 
-**محادثة واحدة لكل المستندات.** توجد المحادثة في الصفحة الرئيسية وتُفتح بجانب أي شيء تعمل عليه (**Show the chat** في شريط علامات التبويب). تقرأ المستندات المفتوحة لديك، وتعدّلها في مكانها، وتنشئ مستندات جديدة. عند تفعيل **Track changes**، تصل تعديلات Docs على هيئة مراجعات بأسلوب Word؛ ويحصل Sheets على صيغ حيّة لا أرقام ملصقة؛ وتبقى الشرائح قابلة للتحرير بالكامل.
+**قارن التغييرات قبل الحفظ.** افتح ملفًا لم تحفظه بعد لمعاينة مقتطفات من النص أو قيم الخلايا قبل تعديل الذكاء الاصطناعي وبعده. راجع التنسيق في المحرر، ثم احفظ التغييرات أو تراجع عن تعديلات الذكاء الاصطناعي لكل ملف على حدة.
 
-**استخدم الوكلاء الذين تعتمد عليهم بالفعل.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · اضغط على `+` بجانب المستند لبدء محادثة جديدة. عُد إلى المحادثة السابقة من علامة التبويب المجاورة أو افتح القائمة عبر `⌄`. اختر **عرض المحادثة فقط** لتوسيعها واضغط على علامة تبويب الملف للعودة إلى المحرر.
 
 **ملفات Office حقيقية، محليًا أولًا.** يمكنك تعديل الملفات محليًا دون حساب. عند استخدام نموذج سحابي، يُرسل المحتوى اللازم إلى مزوّد الخدمة الذي تختاره.
 
@@ -51,28 +60,32 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> تخطيط Word والتعليقات والتغييرات المتعقَّبة، محفوظة دون فقد عند الفتح والحفظ. اطلب تعديلًا من المحادثة وراجعه على هيئة مراجعات.</p>
+      <img src="../assets/readme/docs.webp" alt="دليل من خمس صفحات لخمس مناطق عمل">
+      <p><b>Docs</b> · دليل من خمس صفحات لخمس مناطق عمل</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> صيغ حيّة وجداول محورية ومخططات في ملف <code>.xlsx</code> حقيقي، يدعمها محرك أصلي مكتوب بلغة Rust.</p>
+      <img src="../assets/readme/sheets.webp" alt="٣٦ بندًا ورسمان بيانيان للتكاليف">
+      <p><b>Sheets</b> · ٣٦ بندًا ورسمان بيانيان للتكاليف</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> عروض تقديمية تُرسم على اللوحة كملفات <code>.pptx</code> حقيقية، مع الشرائح الرئيسية والتخطيطات والأدلة الذكية.</p>
+      <img src="../assets/readme/slides.webp" alt="ثماني شرائح تعرض خطة الأسابيع الأربعة">
+      <p><b>Slides</b> · ثماني شرائح تعرض خطة الأسابيع الأربعة</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>الصفحة الرئيسية.</b> صِف ما تحتاجه، أو افتح مجلد عمل. يعثر البحث في الملفات على المستندات حسب ما تحتويه.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="مقارنة الميزانيتين قبل الحفظ">
+      <p>مقارنة الميزانيتين قبل الحفظ</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>فاتح أو داكن أو حسب النظام.</b> تغيّر السمات مظهر التطبيق، لا مستندك أبدًا: تحتفظ عمليات التصدير والطباعة بألوان الملف نفسه.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="قائمة المهام قبل التعبئة وبعدها">
+      <p>قائمة المهام قبل التعبئة وبعدها</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="غلاف العرض في الوضع الداكن">
+      <p>غلاف العرض في الوضع الداكن</p>
     </td>
   </tr>
 </table>
@@ -101,7 +114,7 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 | **Windows** (x64)                 | Windows 10+                                           | [أحدث مثبّت `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [أحدث الحزم](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · تحقق من التنزيل باستخدام [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+تحقق من التنزيل باستخدام [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -124,7 +137,7 @@ chmod +x OnyouOffice-<version>.AppImage && ./OnyouOffice-<version>.AppImage   # 
 يثبّت Onyou Office سطر الأوامر `onyouoffice` الذي يشغّل المحركات نفسها التي تستخدمها التطبيقات، دون فتح أي نافذة. يستخدمه وكلاء البرمجة عبر مهارة (skill) مرفقة أو كخادم MCP.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -135,12 +148,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>مزيد من الأوامر</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 يطبع كل أمر ملخصًا من سطر واحد، أو كائن JSON واحدًا مع `--json`. التعديلات ذرّية: العملية المرفوضة تترك الملف دون تغيير. لا يحدث أي استدعاء لنموذج داخل `onyouoffice`؛ فقط `search` و`image` و`media` تستخدم المزوّد المضبوط في التطبيق. المرجع الكامل موجود في [packages/cli/README.md](../../packages/cli/README.md).

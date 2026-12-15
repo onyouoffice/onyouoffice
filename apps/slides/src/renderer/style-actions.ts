@@ -3,6 +3,7 @@
  * format, fill/stroke, background, theme, table style, and chart edits.
  * Functions read the latest App state through ActionCtx.
  */
+import { flushSync } from 'react-dom'
 import { targetCellRefs } from './table-actions'
 import { fontTargets } from './selection-targets'
 import { pickedSmartArtNode } from './smartart-design'
@@ -14,7 +15,9 @@ import type {
   EditStrokeOp,
   EditTableStyleOp,
   GradientFillSpec,
+  SchemeFillSpec,
 } from '../shared/ipc'
+import type { ThemeColorPick } from '@genoffice/ui'
 import type { FontSizeStep } from '@genoffice/pptx-ops/font-size'
 import type { ActionCtx } from './action-context'
 import { FIT_WIDTH } from './app-constants'
@@ -169,7 +172,7 @@ export function onTextToggle(
 }
 
 // Change font color directly on a selected element (editing mode goes through execCommand on the selection)
-export function onElementTextColor(ctx: ActionCtx, hex: string): void {
+export function onElementTextColor(ctx: ActionCtx, hex: string, theme?: ThemeColorPick): void {
   if (!ctx.selectedIds.length) return
   const groupId = ctx.groupIdOf(ctx.selectedIds[0]!)
   const cells = targetCellRefs(ctx)
@@ -177,7 +180,7 @@ export function onElementTextColor(ctx: ActionCtx, hex: string): void {
     .setElementFont({
       slideIndex: ctx.current,
       ...fontTargets(ctx),
-      color: hex,
+      ...(theme ? { colorScheme: theme } : { color: hex }),
       ...(groupId ? { groupId } : {}),
       ...(cells ? { cells } : {}),
     })
@@ -299,7 +302,7 @@ export function onParagraphFormat(ctx: ActionCtx, patch: ParagraphFormatPatch): 
 export async function onFill(
   ctx: ActionCtx,
   sourceId: string,
-  fill: string | GradientFillSpec,
+  fill: string | GradientFillSpec | SchemeFillSpec,
 ): Promise<void> {
   const groupId = ctx.groupIdOf(sourceId)
   const updated = await window.slidesApi.editFill({
@@ -435,22 +438,36 @@ export async function onEditChart(
   op: Omit<EditChartOp, 'slideIndex' | 'sourceId'>,
 ): Promise<string | null> {
   if (!ctx.selectedNode || ctx.selectedNode.type !== 'chart') return null
+  const groupId = ctx.groupIdOf(ctx.selectedNode.sourceId)
   const result = await window.slidesApi.editChart({
     ...op,
     slideIndex: ctx.current,
     sourceId: ctx.selectedNode.sourceId,
+    ...(groupId ? { groupId } : {}),
   })
   if (!result) return null
-  ctx.applySlide(ctx.current, result.slide)
-  // Element ids change after reparse: re-select so the "Chart Design" tab doesn't jump away
-  if (result.sourceId) ctx.setSelectedIds([result.sourceId])
-  return result.sourceId
+  // A new click can reach the canvas before a deferred render commits. Replace the hit
+  // targets and their selection together so that click always sees the reparsed ids.
+  const { sourceId, groupId: newGroupId } = result
+  flushSync(() => {
+    ctx.applySlide(ctx.current, result.slide)
+    if (newGroupId) ctx.setEnteredGroupId(newGroupId)
+    if (!sourceId) return
+    ctx.setSelectedIds([sourceId])
+    if (ctx.chartPick && (op.seriesColors || op.pointColors || op.seriesShapes)) {
+      ctx.setChartPick((pick) =>
+        pick && pick.sourceId === ctx.chartPick?.sourceId ? { ...pick, sourceId } : pick,
+      )
+    }
+  })
+  return sourceId
 }
 
 /** Open the chart data edit dialog */
 export async function openChartDataDialog(ctx: ActionCtx): Promise<void> {
   if (!ctx.selectedNode || ctx.selectedNode.type !== 'chart') return
-  const data = await window.slidesApi.getChartData(ctx.current, ctx.selectedNode.sourceId)
+  const { sourceId } = ctx.selectedNode
+  const data = await window.slidesApi.getChartData(ctx.current, sourceId, ctx.groupIdOf(sourceId))
   if (data) {
     ctx.setChartDataDialogInit(data)
     ctx.setChartDataDialogOpen(true)

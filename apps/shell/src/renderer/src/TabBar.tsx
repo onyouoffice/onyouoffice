@@ -1,4 +1,8 @@
+import { GitHubMark } from './GitHubMark'
+import { useUpdateState } from './use-update-state'
+import { FileBadge } from './file-badge'
 import { useEffect, useMemo, useRef, useState } from 'react'
+
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement } from 'react'
 import type { TabsApi, TabSummary } from '../../shared/tabs-api'
 import {
@@ -159,6 +163,7 @@ const KIND_ICON: Record<TabSummary['kind'], ReactElement> = {
   pdf: <PdfIcon />,
   markdown: <MarkdownIcon />,
   html: <HtmlIcon />,
+  whiteboard: <FileBadge ext="whiteboard" size={18} />,
   help: <HelpIcon />,
 }
 
@@ -237,6 +242,42 @@ function SplitToggleButton({ tabs }: { tabs: readonly TabSummary[] }) {
         />
         <path d="M12 3v18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
+    </button>
+  )
+}
+
+function UpdateButton({ onHome }: { onHome: boolean }) {
+  const { t } = useI18n()
+  const update = useUpdateState()
+  if (!update) return null
+  const ready = update.phase === 'downloaded'
+  if (!ready && !(onHome && update.phase === 'manual')) return null
+  const label = t(ready ? 'updateReady' : 'setUpdateAvailableLabel')
+  const hint =
+    ready && update.installOnQuit
+      ? t('updateOnQuit', { version: update.version })
+      : t('setUpdateTo', { version: update.version })
+  return (
+    <button
+      type="button"
+      className={`tab-action-pill ${ready ? 'tab-update-ready' : 'tab-update-available'}`}
+      title={hint}
+      aria-label={label}
+      aria-description={hint}
+      aria-haspopup="dialog"
+      onClick={() => void window.aiOffice.openUpdateDialog()}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path
+          d="M8 12V4m-3.5 3.5L8 4l3.5 3.5"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+      <span className="tab-action-label">{label}</span>
     </button>
   )
 }
@@ -571,6 +612,26 @@ export function TabBar() {
     return () => strip.removeEventListener('wheel', onWheel)
   }, [])
 
+  // Home sticks at the strip's start (genoffice#2990): scrolling a tab into
+  // view keeps it clear of Home instead of parking it underneath. The tabs
+  // arrive after mount, so this waits for Home to be in the strip.
+  const hasHome = tabs.some((tab) => tab.kind === 'home')
+  useEffect(() => {
+    const strip = stripRef.current
+    const home = strip?.querySelector<HTMLElement>('.tab-item.tab-home')
+    if (!strip || !home) return
+    const pad = (): void => {
+      strip.style.scrollPaddingInlineStart = `calc(${home.offsetWidth}px + var(--tab-gap))`
+    }
+    pad()
+    const observer = new ResizeObserver(pad)
+    observer.observe(home)
+    return () => {
+      observer.disconnect()
+      strip.style.removeProperty('scroll-padding-inline-start')
+    }
+  }, [hasHome])
+
   // keep the active tab in view — new tabs open at the far end of the strip
   const activeId = tabs.find((tab) => tab.active)?.id
   useEffect(() => {
@@ -807,11 +868,12 @@ export function TabBar() {
       {!onHome && <ChatColumnToggleButton tabs={tabs} />}
       <SplitToggleButton tabs={tabs} />
       {AGENT_PANEL_ENABLED && !onHome && <AgentToggleButton />}
+      <UpdateButton onHome={onHome} />
       {/* feedback stays on every screen, Home included: a native menu with
           "Email support" and "Report a problem on GitHub" (main process) */}
       <button
         type="button"
-        className="tab-feedback-btn"
+        className="tab-action-pill tab-feedback-btn"
         title={t('sendFeedback')}
         aria-label={t('sendFeedback')}
         aria-haspopup="menu"
@@ -830,9 +892,19 @@ export function TabBar() {
             strokeLinejoin="round"
           />
         </svg>
-        <span className="tab-feedback-label">{t('feedbackButton')}</span>
+        <span className="tab-action-label tab-feedback-label">{t('feedbackButton')}</span>
       </button>
-      {!onHome && (
+      {onHome ? (
+        <button
+          type="button"
+          className="tab-action-pill tab-github-btn"
+          title={t('viewOnGitHub')}
+          aria-label={t('viewOnGitHub')}
+          onClick={() => void window.aiOffice.openGitHubRepo().catch(() => {})}
+        >
+          <GitHubMark />
+        </button>
+      ) : (
         <button
           className="tab-overflow-btn"
           title={t('tabList')}

@@ -79,6 +79,57 @@ describe('AiSkillsMenu', () => {
     ])
   })
 
+  it('fits the menu at the right edge and follows the button when the window changes', () => {
+    mount({ onAddFile: vi.fn() })
+    const trigger = host.querySelector<HTMLButtonElement>('.ai-plus-btn')!
+    const bounds = (left: number, top: number, w: number, h: number) => new DOMRect(left, top, w, h)
+    let anchor = bounds(window.innerWidth - 36, 48, 26, 24)
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return this === trigger ? anchor : bounds(0, 0, 280, 82)
+      })
+    try {
+      click(trigger)
+      const menu = host.querySelector<HTMLElement>('.ai-plus-pop')!
+      expect(parseFloat(menu.style.left) + 280).toBeLessThanOrEqual(window.innerWidth - 8)
+      expect(parseFloat(menu.style.top)).toBeGreaterThan(anchor.bottom)
+      anchor = bounds(60, window.innerHeight - 72, 26, 24)
+      act(() => {
+        window.dispatchEvent(new Event('resize'))
+      })
+      expect(menu.style.left).toBe('60px')
+      expect(menu.style.top).toBe('')
+      expect(parseFloat(menu.style.bottom)).toBeGreaterThan(72)
+    } finally {
+      rect.mockRestore()
+    }
+  })
+
+  it('lets the IME handle Escape before closing the menu and restoring focus', async () => {
+    mount()
+    const button = host.querySelector('.ai-plus-btn')
+    click(button)
+    await settle()
+    const search = host.querySelector<HTMLInputElement>('.ai-plus-search')!
+    expect(document.activeElement).toBe(search)
+    const escape = (isComposing: boolean) =>
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, isComposing })
+    const composing = escape(true)
+    act(() => {
+      search.dispatchEvent(composing)
+    })
+    expect(composing.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(search)
+    const key = escape(false)
+    act(() => {
+      search.dispatchEvent(key)
+    })
+    expect(key.defaultPrevented).toBe(true)
+    expect(host.querySelector('.ai-plus-pop')).toBeNull()
+    expect(document.activeElement).toBe(button)
+  })
+
   it('filters by name or description and toggles a skill without closing', async () => {
     const { onToggle } = mount()
     click(host.querySelector('.ai-plus-btn'))

@@ -1,7 +1,7 @@
-import { mkdtempSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ControlReply, ControlRequest } from '@genoffice/cli/control-protocol'
 import { controlHandler, type ControlHost } from '../src/main/control-handlers'
@@ -63,6 +63,41 @@ describe('control server', () => {
     expect(garbage.reply).toBe('')
     expect(seen).toHaveLength(1)
   })
+
+  it.skipIf(process.platform === 'win32')(
+    'supports long UTF-8 profiles without sharing a socket or leaving temporary files',
+    async () => {
+      const root = mkdtempSync(join(tmpdir(), 'office-'))
+      const active: ControlServer[] = []
+      try {
+        for (const name of ['가', '나']) {
+          const dir = join(root, name.repeat(38))
+          mkdirSync(dir)
+          const server = await startControlServer(dir, async () => ({ ok: true, result: name }))
+          active.push(server)
+          const { endpoint, token } = server.endpoint
+          expect(Buffer.byteLength(endpoint)).toBeLessThanOrEqual(103)
+          expect(statSync(dirname(endpoint)).mode & 0o777).toBe(0o700)
+          expect(statSync(endpoint).mode & 0o777).toBe(0o600)
+          expect(JSON.parse(readFileSync(join(dir, 'control.json'), 'utf8'))).toEqual(
+            server.endpoint,
+          )
+          const query = JSON.stringify({ token, request: { cmd: 'selection', path: '/문서.docx' } })
+          const { reply } = await roundTrip(endpoint, query + '\n')
+          expect(JSON.parse(reply)).toEqual({ ok: true, result: name })
+        }
+        expect(active[0]!.endpoint.endpoint).not.toEqual(active[1]!.endpoint.endpoint)
+        for (const server of active) {
+          server.close()
+          expect(existsSync(dirname(server.endpoint.endpoint))).toBe(false)
+        }
+        active.length = 0
+      } finally {
+        for (const server of active) server.close()
+        rmSync(root, { recursive: true, force: true })
+      }
+    },
+  )
 
   it('rejects envelopes that are not a known command', () => {
     expect(parseEnvelope('{"token":"t","request":{"cmd":"rm","path":"/x"}}')).toBeNull()

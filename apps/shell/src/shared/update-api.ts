@@ -39,6 +39,8 @@ export interface UpdateUiState {
   phase: UpdatePhase
   version: string
   currentVersion: string
+  /** The downloaded package can be installed on normal quit. */
+  installOnQuit?: boolean
   /** 0-100, meaningful while downloading */
   percent: number
   /** BCP-47 tag for documentElement.lang (drives CJK font selection) */
@@ -49,7 +51,7 @@ export interface UpdateUiState {
 /** Settings → About reads the update state and re-opens the dialog on demand */
 export interface UpdateSettingsApi {
   getUpdateState(): Promise<UpdateUiState | null>
-  onUpdateStateChanged(handler: (state: UpdateUiState) => void): () => void
+  onUpdateStateChanged(handler: (state: UpdateUiState | null) => void): () => void
   /** re-open the update dialog; a download that has not started also starts */
   openUpdateDialog(): Promise<boolean>
 }

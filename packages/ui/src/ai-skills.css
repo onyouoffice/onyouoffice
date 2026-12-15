@@ -42,7 +42,9 @@
   display: flex;
   flex-direction: column;
   width: 280px;
-  max-height: min(420px, 70vh);
+  box-sizing: border-box;
+  max-height: min(420px, 70vh, var(--composer-popover-room, 100vh));
+  overflow-y: auto;
   padding: 4px;
   background: var(--surface);
   border: 1px solid var(--border-strong);

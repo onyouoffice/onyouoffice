@@ -1,6 +1,36 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import type { ToolNote } from '../ask-tool-notes'
-import { workStepCount, workStepsOpen, type LivePhase } from './chat-view'
+import { useI18n } from '../locale'
+import { formatWorkDuration, workStepCount, workStepsOpen, type LivePhase } from './chat-view'
+
+interface WorkTiming {
+  startedAt?: number
+  finishedAt?: number
+}
+
+// Keep the tick local to this label. Home and the document sidebar share
+// the turn's start time even when they mount different progress rows.
+export function WorkElapsed({ startedAt, finishedAt }: WorkTiming) {
+  const { dateLocale } = useI18n()
+  const [now, setNow] = useState(() => performance.now())
+  useEffect(() => {
+    if (startedAt === undefined || finishedAt !== undefined) return
+    let timeout: number
+    const tick = () => {
+      const time = performance.now()
+      setNow(time)
+      timeout = window.setTimeout(tick, 1000 - ((time - startedAt) % 1000))
+    }
+    tick()
+    return () => window.clearTimeout(timeout)
+  }, [startedAt, finishedAt])
+  if (startedAt === undefined) return null
+  return (
+    <span className="kb-ask-elapsed" role="timer" aria-live="off">
+      {formatWorkDuration((finishedAt ?? now) - startedAt, dateLocale)}
+    </span>
+  )
+}
 
 export interface WorkStepsText {
   phaseThinking: string
@@ -19,11 +49,13 @@ export interface WorkStepsText {
 export function WorkSteps({
   notes,
   phase,
+  startedAt,
+  finishedAt,
   running,
   failed,
   text,
   icon,
-}: {
+}: WorkTiming & {
   notes: readonly ToolNote[]
   phase: LivePhase | undefined
   running: boolean
@@ -84,6 +116,7 @@ export function WorkSteps({
         <span className="kb-ask-steps-summary" aria-live={running ? 'polite' : undefined}>
           {summary}
         </span>
+        <WorkElapsed startedAt={startedAt} finishedAt={finishedAt} />
         {running && steps > 0 && <span className="kb-ask-steps-count">{steps}</span>}
       </button>
       {open && (

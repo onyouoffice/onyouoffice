@@ -1,7 +1,7 @@
 # Modified upstream files
 
 Onyou Office modified the following files from the GenOffice source at
-upstream commit `a8c8adc02`.
+upstream commit `fa5b3a04a`.
 The changes cover the product identity, installers and updates, the removal of
 the upstream account and telemetry services, Onyou Office features and fixes,
 user documentation, AI prompt text and their tests.
@@ -40,6 +40,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/src/renderer/ai/AiPanel.tsx`
 - `apps/docs/src/renderer/ai/doc-writer.ts`
 - `apps/docs/src/renderer/ai/docs-skill.ts`
+- `apps/docs/src/renderer/ai/ops.ts`
 - `apps/docs/src/renderer/ai/protocol.ts`
 - `apps/docs/src/renderer/ai/skills-skill.ts`
 - `apps/docs/src/renderer/ai/tools.ts`
@@ -55,8 +56,9 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/src/renderer/components/toast.tsx`
 - `apps/docs/src/renderer/editor/convert.ts`
 - `apps/docs/src/renderer/editor/extensions.ts`
+- `apps/docs/src/renderer/editor/pagination-gaps.ts`
+- `apps/docs/src/renderer/editor/wrap-obstacles.ts`
 - `apps/docs/src/renderer/file-actions.ts`
-- `apps/docs/src/renderer/font-check.ts`
 - `apps/docs/src/renderer/i18n/ai/ar.ts`
 - `apps/docs/src/renderer/i18n/ai/cs.ts`
 - `apps/docs/src/renderer/i18n/ai/de.ts`
@@ -128,7 +130,12 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/src/renderer/i18n/ribbon/zh.ts`
 - `apps/docs/src/renderer/index.html`
 - `apps/docs/src/renderer/keybindings.ts`
+- `apps/docs/src/renderer/line-metrics.ts`
 - `apps/docs/src/renderer/main.tsx`
+- `apps/docs/src/renderer/pagination-cuts.ts`
+- `apps/docs/src/renderer/pagination-plan.ts`
+- `apps/docs/src/renderer/pagination-slices.ts`
+- `apps/docs/src/renderer/pagination-types.ts`
 - `apps/docs/src/renderer/shortcuts.ts`
 - `apps/docs/src/renderer/styles.css`
 - `apps/docs/src/shared/commands.ts`
@@ -142,12 +149,16 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/tests/doc-keymaps.test.ts`
 - `apps/docs/tests/doc-mode-cluster.test.ts`
 - `apps/docs/tests/file-naming.test.ts`
+- `apps/docs/tests/fixtures/font-metrics/line-factors.json`
 - `apps/docs/tests/font-check.test.ts`
 - `apps/docs/tests/grammar-stories.test.ts`
 - `apps/docs/tests/keybindings.test.ts`
+- `apps/docs/tests/line-metrics.test.ts`
 - `apps/docs/tests/menu-commands.test.ts`
 - `apps/docs/tests/nested-table-edit.test.ts`
 - `apps/docs/tests/open-file.test.ts`
+- `apps/docs/tests/pagination-plan.test.ts`
+- `apps/docs/tests/pagination.test.ts`
 - `apps/docs/tests/recent-startup.test.ts`
 - `apps/docs/tests/redact-ui.test.ts`
 - `apps/docs/tests/ribbon-collapse.test.ts`
@@ -249,9 +260,11 @@ paths. New Onyou Office files have no upstream version.
 - `apps/pdf/src/renderer/ai/pdf-skill.ts`
 - `apps/pdf/src/renderer/ai/tools.ts`
 - `apps/pdf/src/renderer/form-catalog.ts`
+- `apps/pdf/src/renderer/i18n/cert-sign-strings.ts`
 - `apps/pdf/src/renderer/i18n/strings.ts`
 - `apps/pdf/src/renderer/index.html`
 - `apps/pdf/src/renderer/main.tsx`
+- `apps/pdf/src/renderer/modal-dialog.ts`
 - `apps/pdf/src/renderer/spread.ts`
 - `apps/pdf/src/renderer/styles.css`
 - `apps/pdf/src/shared/ipc.ts`
@@ -270,6 +283,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/pdf/tests/redaction-workflow.test.ts`
 - `apps/pdf/tests/save-pdf.test.ts`
 - `apps/pdf/tests/spread.test.ts`
+- `apps/pdf/tests/text-insert-font-group.test.ts`
 - `apps/sheets/README.md`
 - `apps/sheets/electron.vite.config.ts`
 - `apps/sheets/native/xlsx-engine/src/odf.rs`
@@ -281,6 +295,8 @@ paths. New Onyou Office files have no upstream version.
 - `apps/sheets/src/renderer/App.tsx`
 - `apps/sheets/src/renderer/ExcelShell.tsx`
 - `apps/sheets/src/renderer/ai/AiChatPanel.tsx`
+- `apps/sheets/src/renderer/ai/guides.ts`
+- `apps/sheets/src/renderer/ai/prompts/base.md`
 - `apps/sheets/src/renderer/ai/tools.ts`
 - `apps/sheets/src/renderer/ai/workbook-skill.ts`
 - `apps/sheets/src/renderer/assets/app-icon.png`
@@ -345,6 +361,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/sheets/src/renderer/save-scheduler.ts`
 - `apps/sheets/src/renderer/threaded-comments.ts`
 - `apps/sheets/src/renderer/undo-carry.ts`
+- `apps/sheets/src/renderer/univer-state.ts`
 - `apps/sheets/src/renderer/univer-sync.ts`
 - `apps/sheets/src/renderer/visual-actions.ts`
 - `apps/sheets/src/shared/desktop-api.ts`
@@ -358,6 +375,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/sheets/tests/save-recovery-mode.test.ts`
 - `apps/sheets/tests/save-request-schema.test.ts`
 - `apps/sheets/tests/save-scheduler.test.ts`
+- `apps/sheets/tests/workbook-dsl.test.ts`
 - `apps/sheets/tests/workbook-skill-tools.test.ts`
 - `apps/shell/build/icon-mac.png`
 - `apps/shell/build/icon.icns`
@@ -382,17 +400,17 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/src/main/atomic-write.ts`
 - `apps/shell/src/main/cli-link.ts`
 - `apps/shell/src/main/control-handlers.ts`
+- `apps/shell/src/main/control-server.ts`
 - `apps/shell/src/main/detached-windows.ts`
 - `apps/shell/src/main/dropped-files.ts`
+- `apps/shell/src/main/file-index/decider.ts`
 - `apps/shell/src/main/file-index/store.ts`
 - `apps/shell/src/main/folder-roots.ts`
-- `apps/shell/src/main/folder-tree.ts`
 - `apps/shell/src/main/home-cli.ts`
 - `apps/shell/src/main/index.ts`
 - `apps/shell/src/main/integrations-ipc.ts`
 - `apps/shell/src/main/knowledge-base.ts`
 - `apps/shell/src/main/last-session.ts`
-- `apps/shell/src/main/launch-paths.ts`
 - `apps/shell/src/main/mcp/app-mcp.ts`
 - `apps/shell/src/main/mcp/cli-runner.ts`
 - `apps/shell/src/main/mcp/docs-bridge.ts`
@@ -404,9 +422,10 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/src/main/mcp/tools/formats.ts`
 - `apps/shell/src/main/mcp/tools/open-documents-tools.ts`
 - `apps/shell/src/main/mcp/tools/session-tools.ts`
-- `apps/shell/src/main/recent-files.ts`
+- `apps/shell/src/main/mcp/tools/sheets-tools.ts`
 - `apps/shell/src/main/tab-manager.ts`
 - `apps/shell/src/main/tab-menu.ts`
+- `apps/shell/src/main/update-window.ts`
 - `apps/shell/src/main/updater.ts`
 - `apps/shell/src/main/user-cli.ts`
 - `apps/shell/src/main/window-background.ts`
@@ -414,6 +433,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/src/renderer/index.html`
 - `apps/shell/src/renderer/pdf-password.html`
 - `apps/shell/src/renderer/src/AppFrame.tsx`
+- `apps/shell/src/renderer/src/ConfirmDialog.tsx`
 - `apps/shell/src/renderer/src/FoundSkills.tsx`
 - `apps/shell/src/renderer/src/Home.tsx`
 - `apps/shell/src/renderer/src/IntegrationsPane.tsx`
@@ -762,6 +782,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/src/renderer/src/onboarding.css`
 - `apps/shell/src/renderer/src/settings-skin.css`
 - `apps/shell/src/renderer/src/settings.css`
+- `apps/shell/src/renderer/src/star-prompt.css`
 - `apps/shell/src/renderer/src/strings.ts`
 - `apps/shell/src/renderer/src/tabbar.css`
 - `apps/shell/src/renderer/update.html`
@@ -776,6 +797,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/tests/ask-tool-notes.test.ts`
 - `apps/shell/tests/cli-link.test.ts`
 - `apps/shell/tests/cloud-projects.test.ts`
+- `apps/shell/tests/control-server.test.ts`
 - `apps/shell/tests/detached-windows.test.ts`
 - `apps/shell/tests/dropped-files.test.ts`
 - `apps/shell/tests/file-associations.test.ts`
@@ -798,6 +820,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/tests/mcp/open-documents-tools.test.ts`
 - `apps/shell/tests/mcp/real-cli.ts`
 - `apps/shell/tests/onboarding.test.ts`
+- `apps/shell/tests/openable-files.test.ts`
 - `apps/shell/tests/packaged-cli-version.test.ts`
 - `apps/shell/tests/privacy-doc.test.ts`
 - `apps/shell/tests/settings-ai-panel.test.ts`
@@ -813,6 +836,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/tests/tab-manager.test.ts`
 - `apps/shell/tests/tab-menu.test.ts`
 - `apps/shell/tests/update-channel.test.ts`
+- `apps/shell/tests/update-window.test.ts`
 - `apps/shell/tests/updater.test.ts`
 - `apps/shell/tests/user-cli.test.ts`
 - `apps/shell/tests/window-background.test.ts`
@@ -827,12 +851,16 @@ paths. New Onyou Office files have no upstream version.
 - `apps/slides/src/main/slides-main.ts`
 - `apps/slides/src/preload/index.ts`
 - `apps/slides/src/renderer/App.tsx`
+- `apps/slides/src/renderer/MotionPathHandles.tsx`
 - `apps/slides/src/renderer/ai/AiPanel.tsx`
 - `apps/slides/src/renderer/ai/prompts/system.md`
 - `apps/slides/src/renderer/ai/slides-skill.ts`
 - `apps/slides/src/renderer/assets/app-icon.png`
 - `apps/slides/src/renderer/assets/thesaurus-en.txt`
 - `apps/slides/src/renderer/commands/menu-commands.ts`
+- `apps/slides/src/renderer/components/ContextMenu.tsx`
+- `apps/slides/src/renderer/components/FormatPane.tsx`
+- `apps/slides/src/renderer/components/RecordAudioDialog.tsx`
 - `apps/slides/src/renderer/components/Ribbon.tsx`
 - `apps/slides/src/renderer/components/RibbonHomeTab.tsx`
 - `apps/slides/src/renderer/components/icons.tsx`
@@ -909,8 +937,13 @@ paths. New Onyou Office files have no upstream version.
 - `apps/slides/src/renderer/i18n/ribbon/zh-TW.ts`
 - `apps/slides/src/renderer/i18n/ribbon/zh.ts`
 - `apps/slides/src/renderer/index.html`
+- `apps/slides/src/renderer/insert-actions.ts`
 - `apps/slides/src/renderer/keyboard-actions.ts`
 - `apps/slides/src/renderer/main.tsx`
+- `apps/slides/src/renderer/narration/recorder.ts`
+- `apps/slides/src/renderer/narration/use-recording.ts`
+- `apps/slides/src/renderer/style-actions.ts`
+- `apps/slides/src/renderer/styles.css`
 - `apps/slides/src/renderer/thesaurus.ts`
 - `apps/slides/src/shared/ipc.ts`
 - `apps/slides/tests/context-menu-parity.test.ts`
@@ -930,6 +963,9 @@ paths. New Onyou Office files have no upstream version.
 - `apps/slides/tests/slide-media-ipc.test.ts`
 - `apps/slides/tests/slide-qc.test.ts`
 - `apps/slides/tests/system-fonts.test.ts`
+- `apps/whiteboard/src/preload/index.ts`
+- `apps/whiteboard/src/renderer/main.tsx`
+- `apps/whiteboard/src/shared/api.ts`
 - `docs/assets/readme/cli-deck-in-app.webp`
 - `docs/assets/readme/cli-integrations.webp`
 - `docs/assets/readme/cli-slides-grid.webp`
@@ -990,6 +1026,7 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/baselines/docs-menu-tree.json`
 - `e2e/baselines/docs-ribbon-structure.json`
 - `e2e/docs-ai-grammar-marks.spec.ts`
+- `e2e/docs-ai-selection-only.spec.ts`
 - `e2e/docs-context-menu-word-items.spec.ts`
 - `e2e/docs-context-menus-proofing-notes.spec.ts`
 - `e2e/docs-design-theme-files.spec.ts`
@@ -1004,18 +1041,24 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/docs-page-level-undo.spec.ts`
 - `e2e/docs-paste-options.spec.ts`
 - `e2e/docs-paste-split-button.spec.ts`
-- `e2e/docs-ribbon-group-menus.spec.ts`
 - `e2e/docs-ribbon-structure.spec.ts`
 - `e2e/docs-ribbon-width-ladder.spec.ts`
 - `e2e/docs-save-as-formats.spec.ts`
 - `e2e/docs-spell-suggestions.spec.ts`
 - `e2e/docs-spellcheck-reenable.spec.ts`
+- `e2e/docs-spelling-marks.spec.ts`
 - `e2e/docs-style-gallery.spec.ts`
 - `e2e/docs-synonyms-submenu.spec.ts`
 - `e2e/docs-table-gap-flicker.spec.ts`
 - `e2e/docs-textbox-draw.spec.ts`
+- `e2e/docs-vertical-text-box.spec.ts`
 - `e2e/docs-web-paste-font.spec.ts`
+- `e2e/docs-word-acceptance-kit.ts`
+- `e2e/docs-word-acceptance-review.spec.ts`
 - `e2e/docs-word-interaction-smoke.spec.ts`
+- `e2e/docs-word-keys-leftovers.spec.ts`
+- `e2e/docs-word-mac-keys.spec.ts`
+- `e2e/docs-word-mac-shortcuts.spec.ts`
 - `e2e/docs-zoom-status-bar.spec.ts`
 - `e2e/helpers.ts`
 - `e2e/home-ask-attachments.spec.ts`
@@ -1028,6 +1071,7 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/mcp-sheet-values.spec.ts`
 - `e2e/new-file-tab.spec.ts`
 - `e2e/onboarding.spec.ts`
+- `e2e/pdf-ai-region.spec.ts`
 - `e2e/pdf-form-design.spec.ts`
 - `e2e/playwright.config.ts`
 - `e2e/rtl-document-direction.spec.ts`
@@ -1037,11 +1081,16 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/settings-media-search.spec.ts`
 - `e2e/sheets-arrow-collapse.spec.ts`
 - `e2e/sheets-ctrl-drag-fill.spec.ts`
+- `e2e/sheets-dayfirst-dates.spec.ts`
 - `e2e/sheets-excel-shortcuts-batch2.spec.ts`
 - `e2e/sheets-filter-outline.spec.ts`
 - `e2e/sheets-filter-reopen.spec.ts`
+- `e2e/sheets-find-replace.spec.ts`
+- `e2e/sheets-freeze-streaming.spec.ts`
 - `e2e/sheets-function-arguments.spec.ts`
+- `e2e/sheets-function-preview.spec.ts`
 - `e2e/sheets-jump-scroll.spec.ts`
+- `e2e/sheets-leading-sign-formula.spec.ts`
 - `e2e/sheets-menu-input-enter.spec.ts`
 - `e2e/sheets-new-blank.spec.ts`
 - `e2e/sheets-number-separators.spec.ts`
@@ -1050,17 +1099,38 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/sheets-paste-special.spec.ts`
 - `e2e/sheets-rtl-toggle.spec.ts`
 - `e2e/sheets-superscript.spec.ts`
+- `e2e/shell-close-window-docs-command-state.spec.ts`
+- `e2e/shell-home-tab-stays.spec.ts`
+- `e2e/slides-anim-builds-paths-notes.spec.ts`
+- `e2e/slides-arrange-guides.spec.ts`
+- `e2e/slides-canvas-show-keys.spec.ts`
+- `e2e/slides-convert-smartart.spec.ts`
 - `e2e/slides-design-variants-templates.spec.ts`
 - `e2e/slides-file-tools.spec.ts`
 - `e2e/slides-format-leftovers.spec.ts`
+- `e2e/slides-insert-review.spec.ts`
 - `e2e/slides-paste-painter-preview.spec.ts`
 - `e2e/slides-reuse-slides-outline.spec.ts`
 - `e2e/slides-style-pick-keeps-text-edit.spec.ts`
 - `e2e/tab-middle-click-close.spec.ts`
 - `e2e/theme-visual-slides.spec.ts`
 - `e2e/theme-visual.spec.ts`
+- `e2e/whiteboard-auto-save.spec.ts`
+- `e2e/whiteboard-context-menu.spec.ts`
+- `e2e/whiteboard-copy-as-image.spec.ts`
+- `e2e/whiteboard-copy-style.spec.ts`
+- `e2e/whiteboard-cross-board-paste.spec.ts`
+- `e2e/whiteboard-curved-connector.spec.ts`
+- `e2e/whiteboard-edit-in-place.spec.ts`
+- `e2e/whiteboard-import-diagram.spec.ts`
+- `e2e/whiteboard-insert-into-docs-slides.spec.ts`
+- `e2e/whiteboard-object-link.spec.ts`
+- `e2e/whiteboard-open-vsdx.spec.ts`
+- `e2e/whiteboard-rotate.spec.ts`
+- `e2e/whiteboard-style.spec.ts`
 - `ee/LICENSE`
 - `ee/README.md`
+- `native/xlsx-engine/target/release`
 - `package-lock.json`
 - `package.json`
 - `packages/agent-core/package.json`
@@ -1090,6 +1160,7 @@ paths. New Onyou Office files have no upstream version.
 - `packages/ai-provider/src/registry.ts`
 - `packages/ai-provider/src/search-settings.ts`
 - `packages/ai-provider/src/stream.ts`
+- `packages/ai-provider/src/thinking-effort.ts`
 - `packages/ai-provider/src/types.ts`
 - `packages/ai-provider/tests/ai-settings-guard.test.ts`
 - `packages/ai-provider/tests/anthropic-prompt-cache.test.ts`
@@ -1103,6 +1174,7 @@ paths. New Onyou Office files have no upstream version.
 - `packages/ai-provider/tests/registry.test.ts`
 - `packages/ai-provider/tests/search-settings.test.ts`
 - `packages/ai-provider/tests/stream.test.ts`
+- `packages/ai-provider/tests/thinking-effort.test.ts`
 - `packages/ai-search/package.json`
 - `packages/ai-search/src/genoffice-auth.ts`
 - `packages/ai-search/src/gsk.ts`
@@ -1146,12 +1218,15 @@ paths. New Onyou Office files have no upstream version.
 - `packages/cli/src/commands/sheet.ts`
 - `packages/cli/src/commands/skill.ts`
 - `packages/cli/src/commands/slides.ts`
+- `packages/cli/src/commands/whiteboard.ts`
 - `packages/cli/src/control.ts`
 - `packages/cli/src/dom.ts`
 - `packages/cli/src/formats/app-export.ts`
 - `packages/cli/src/formats/docx-check.ts`
+- `packages/cli/src/formats/docx-story-text.ts`
 - `packages/cli/src/formats/docx.ts`
 - `packages/cli/src/formats/slide-spec.ts`
+- `packages/cli/src/formats/whiteboard.ts`
 - `packages/cli/src/formats/xlsx-catalog.ts`
 - `packages/cli/src/formats/xlsx-dsl.ts`
 - `packages/cli/src/formats/xlsx-gateway-ops.ts`
@@ -1177,6 +1252,7 @@ paths. New Onyou Office files have no upstream version.
 - `packages/cli/tests/control.test.ts`
 - `packages/cli/tests/dev-profile-dir.test.ts`
 - `packages/cli/tests/docs-compare.test.ts`
+- `packages/cli/tests/docs-find-replace-parts.test.ts`
 - `packages/cli/tests/docs-properties.test.ts`
 - `packages/cli/tests/errors.test.ts`
 - `packages/cli/tests/guard.test.ts`
@@ -1204,9 +1280,9 @@ paths. New Onyou Office files have no upstream version.
 - `packages/electron-utils/src/app-menu.ts`
 - `packages/electron-utils/src/atomic-write.ts`
 - `packages/electron-utils/src/default-save-dir.ts`
-- `packages/electron-utils/src/drop-open.ts`
 - `packages/electron-utils/src/github-menu.ts`
 - `packages/electron-utils/src/index.ts`
+- `packages/electron-utils/src/openable-files.ts`
 - `packages/electron-utils/src/remote-image.ts`
 - `packages/electron-utils/src/safe-external-url.ts`
 - `packages/electron-utils/tests/app-menu.test.ts`
@@ -1233,11 +1309,14 @@ paths. New Onyou Office files have no upstream version.
 - `packages/ui/package.json`
 - `packages/ui/src/AiComposer.tsx`
 - `packages/ui/src/AiModelPicker.tsx`
+- `packages/ui/src/AiSkillsMenu.tsx`
+- `packages/ui/src/GensparkPanel.tsx`
 - `packages/ui/src/Markdown.tsx`
 - `packages/ui/src/ai-model-picker-options.ts`
 - `packages/ui/src/ai-model-picker.css`
 - `packages/ui/src/ai-panel-prefs-store.ts`
 - `packages/ui/src/ai-panel-prefs.ts`
+- `packages/ui/src/ai-skills.css`
 - `packages/ui/src/auto-save-pref.ts`
 - `packages/ui/src/env.d.ts`
 - `packages/ui/src/index.ts`
@@ -1249,7 +1328,9 @@ paths. New Onyou Office files have no upstream version.
 - `packages/ui/src/strings-ai-model-picker.ts`
 - `packages/ui/src/tokens.css`
 - `packages/ui/tests/ai-model-picker-options.test.ts`
+- `packages/ui/tests/ai-skills-menu.test.ts`
 - `packages/ui/tests/screentip.test.ts`
+- `packages/xlsx-gateway/src/domain/workbook-dsl.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-gateway.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-package-io.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-redaction.ts`

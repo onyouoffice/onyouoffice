@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react'
 export interface HostedRunRequest {
   requestId: string
   instruction: string
+  sheetDraft?: string
   /** the reader's own message, passed on as typed (the chat column's direct route) */
   direct?: boolean
   /**
@@ -76,7 +77,10 @@ export interface HostedRunner {
   /** nothing is running or about to run (the loop, a queued send, a follow-up pass) */
   canStart(): boolean
   /** start the instruction through the panel's own send path; false when it did not start */
-  start(instruction: string, request?: { direct: boolean; thread?: string }): boolean
+  start(
+    instruction: string,
+    request?: { direct: boolean; thread?: string; sheetDraft?: string },
+  ): boolean
   /** stop the run in flight */
   cancel(): void
 }
@@ -267,6 +271,7 @@ export function createHostedRunGate(
     try {
       started = runner.start(request.instruction, {
         direct: request.direct === true,
+        ...(request.sheetDraft && !request.direct ? { sheetDraft: request.sheetDraft } : {}),
         ...(request.thread ? { thread: request.thread } : {}),
       })
     } catch {
@@ -322,6 +327,7 @@ export function createHostedRunGate(
           held = {
             requestId: request.requestId,
             instruction: request.instruction.trim(),
+            ...(request.sheetDraft && !request.direct ? { sheetDraft: request.sheetDraft } : {}),
             ...(request.direct === true ? { direct: true } : {}),
             ...(request.direct === true && typeof request.thread === 'string' && request.thread
               ? { thread: request.thread }

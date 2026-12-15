@@ -257,6 +257,13 @@ async function ribbonControl(page: Page, group: string, label: RegExp) {
   return control
 }
 
+/** a narrow window has the folded group's panel open under the menu: one more Escape each */
+async function closeRibbonPanels(page: Page): Promise<void> {
+  const open = page.locator('.ribbon-body .rb-drop')
+  for (let i = 0; i < 3 && (await open.count()) > 0; i++) await page.keyboard.press('Escape')
+  await expect(open).toHaveCount(0)
+}
+
 async function drag(page: Page, from: [number, number], to: [number, number]): Promise<void> {
   await page.mouse.move(...from)
   await page.mouse.down()
@@ -366,6 +373,35 @@ test('an effect the file builds by letter keeps its build and plays letter after
   }
 })
 
+test('refitting the slide during a vertical drag preserves the horizontal motion path coordinates', async () => {
+  const { app, page, dir } = await openDeck()
+  try {
+    await selectMover(page)
+    await openTab(page, 'Animations')
+    const stage = page.locator('.stage-wrap .konvajs-content').first()
+    await expect(stage).toBeVisible()
+    const from = await slidePoint(page, MOVER.x + 0.125, MOVER.y)
+    const to = await slidePoint(page, MOVER.x + 0.125, MOVER.y + 0.2)
+    await page.mouse.move(...from)
+    await page.mouse.down()
+    await page.mouse.move(from[0], from[1] + 8)
+    const before = await stage.boundingBox()
+    await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]!.setContentSize(1550, 960),
+    )
+    await expect.poll(async () => (await stage.boundingBox())?.width).not.toBe(before!.width)
+    await page.mouse.move(from[0], to[1], { steps: 6 })
+    await page.mouse.up()
+    await expect
+      .poll(async () => (await pathOf(page)).map((v) => Math.round(v * 100) / 100))
+      .toEqual([0, 0.2, 0.25, 0.2])
+    expect(await clickMenu(app, 'Edit', 'Undo')).toBe(true)
+    await expect.poll(() => pathOf(page)).toEqual([0, 0, 0.25, 0])
+  } finally {
+    await endDeck(app, dir)
+  }
+})
+
 test("the picked effect's motion path is drawn on the slide: dragging it moves it, Effect Options > Edit Points moves its points, and each change undoes", async () => {
   test.setTimeout(240_000)
   const { app, page, dir, pptx } = await openDeck()
@@ -401,14 +437,25 @@ test("the picked effect's motion path is drawn on the slide: dragging it moves i
 
     await options.click({ timeout: 15_000 })
     await expect(menu.locator('button[data-anim-path-edit]')).toHaveClass(/active/)
-    await options.click({ timeout: 15_000 })
-    await expect(menu).toHaveCount(0)
-    // Escape leaves Edit Points and the effect stays picked
+    // Escape with the menu open closes the menu: Edit Points stays on, the selection stays as it is
+    const formatTab = page.locator('.ribbon-tab').filter({ hasText: /Format$/ })
+    const selected = await formatTab.count()
     await page.keyboard.press('Escape')
-    await options.click({ timeout: 15_000 })
-    await expect(menu.locator('button[data-anim-path-edit]')).not.toHaveClass(/active/)
-    await options.click({ timeout: 15_000 })
     await expect(menu).toHaveCount(0)
+    await closeRibbonPanels(page)
+    await expect(formatTab).toHaveCount(selected)
+    await (await ribbonControl(page, 'animAdvanced', /^Effect Options$/)).click({ timeout: 15_000 })
+    await expect(menu.locator('button[data-anim-path-edit]')).toHaveClass(/active/)
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await closeRibbonPanels(page)
+    // with no menu open Escape leaves Edit Points and the effect stays picked
+    await page.keyboard.press('Escape')
+    await (await ribbonControl(page, 'animAdvanced', /^Effect Options$/)).click({ timeout: 15_000 })
+    await expect(menu.locator('button[data-anim-path-edit]')).not.toHaveClass(/active/)
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await closeRibbonPanels(page)
 
     expect((await page.evaluate(() => window.slidesApi.save())).ok).toBe(true)
     const xml = await (

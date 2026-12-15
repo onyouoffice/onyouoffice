@@ -121,6 +121,38 @@ describe('chat-only enforcement', () => {
 })
 
 describe('streamAntigravityStep', () => {
+  it.each(['medium', 'max', undefined])(
+    'sends a supported Neon effort after model selection (%s)',
+    async (level) => {
+      const { spawnImpl, children } = fakeSpawn(
+        scriptedAgy((frame, agy) => {
+          update(agy, {
+            sessionUpdate: 'agent_message_chunk',
+            content: { type: 'text', text: 'Hi' },
+          })
+          agy.reply(frame, { stopReason: 'end_turn' })
+        }),
+      )
+      const model = 'gemini-4-neon'
+      await streamAntigravityStep(
+        { ...config(), model, thinking: level ? { [model]: level } : undefined },
+        '',
+        [{ role: 'user', text: 'hi' }],
+        [],
+        256,
+        callbacks().cb,
+        deps(spawnImpl),
+      )
+      const picks = children[0]!.received
+        .filter((f) => f.method === 'session/set_config_option')
+        .map((f) => [f.params.configId, f.params.value])
+      expect(picks).toEqual([
+        ['model', model],
+        ...(level === 'medium' ? [['thought_level', level]] : []),
+      ])
+    },
+  )
+
   it('streams a text-only step with the system prompt appended', async () => {
     const { spawnImpl, children } = fakeSpawn(
       scriptedAgy((frame, agy) => {

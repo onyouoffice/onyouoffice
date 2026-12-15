@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canRetry,
   failedAnswer,
+  formatWorkDuration,
   joinFollowUp,
   livePhase,
   nextPinned,
@@ -14,6 +15,14 @@ import {
 } from '../src/renderer/src/ask-chat/chat-view'
 
 describe('work-steps line', () => {
+  it('shows whole seconds and rolls minutes and hours over in the UI language', () => {
+    expect(formatWorkDuration(-10, 'ko-KR')).toBe('0초')
+    expect(formatWorkDuration(59999, 'ko-KR')).toBe('59초')
+    expect(formatWorkDuration(60000, 'ko-KR')).toBe('1분 0초')
+    expect(formatWorkDuration(72700, 'en-US')).toBe('1m 12s')
+    expect(formatWorkDuration(3601000, 'ko-KR')).toBe('1시간 0분 1초')
+  })
+
   it('names the phase from the model stream and from a direct turn alike', () => {
     expect(livePhase('requesting')).toBe('thinking')
     expect(livePhase('thinking')).toBe('thinking')
@@ -111,7 +120,8 @@ describe('Step 2 review fixes', () => {
 
   it('leaving a thread always frees the composer, not only after a direct turn', () => {
     const src = readFileSync(resolve(__dirname, '../src/renderer/src/KbAskPanel.tsx'), 'utf8')
-    const body = /const leaveThread = \(\): void => \{([\s\S]*?)\n {2}\}\n/.exec(src)?.[1] ?? ''
+    const body =
+      /const leaveThread = \([^)]*\): void => \{([\s\S]*?)\n {2}\}\n/.exec(src)?.[1] ?? ''
     const direct = body.indexOf('if (directAbortRef.current || directLookupRef.current) {')
     const directEnd = body.indexOf('}', direct)
     const free = body.indexOf('setBusy(false)')

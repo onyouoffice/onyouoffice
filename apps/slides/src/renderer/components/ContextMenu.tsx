@@ -33,6 +33,16 @@ interface Props {
   keepEdit?: boolean
 }
 
+// Overlap the host by one pixel on either side. A gap would fire mouseleave
+// on a slow crossing and dismiss the menu before the pointer reaches it.
+function flyoutStyle(anchor: DOMRect, panel: DOMRect): React.CSSProperties {
+  const right = anchor.right - 1
+  const left =
+    right + panel.width > window.innerWidth ? Math.max(0, anchor.left - panel.width + 1) : right
+  const top = Math.max(4, Math.min(anchor.top - 5, window.innerHeight - panel.height - 4))
+  return { position: 'fixed', left, top, margin: 0 }
+}
+
 export function ContextMenu({ x, y, items, onClose, keepEdit }: Props) {
   useEscOverlay(true)
   const ref = useRef<HTMLDivElement>(null)
@@ -54,13 +64,7 @@ export function ContextMenu({ x, y, items, onClose, keepEdit }: Props) {
     const el = subRef.current
     const anchor = subAnchor.current
     if (openSub == null || !el || !anchor) return
-    const r = el.getBoundingClientRect()
-    const left =
-      anchor.right + 2 + r.width > window.innerWidth
-        ? Math.max(0, anchor.left - r.width - 2)
-        : anchor.right + 2
-    const top = Math.max(4, Math.min(anchor.top - 5, window.innerHeight - r.height - 4))
-    setSubStyle({ position: 'fixed', left, top, margin: 0 })
+    setSubStyle(flyoutStyle(anchor, el.getBoundingClientRect()))
   }, [openSub])
 
   useLayoutEffect(() => {
@@ -211,13 +215,7 @@ function NestedSub({
     const el = fly.current
     const anchor = host.current?.getBoundingClientRect()
     if (!open || !el || !anchor) return
-    const r = el.getBoundingClientRect()
-    const left =
-      anchor.right + 2 + r.width > window.innerWidth
-        ? Math.max(0, anchor.left - r.width - 2)
-        : anchor.right + 2
-    const top = Math.max(4, Math.min(anchor.top - 5, window.innerHeight - r.height - 4))
-    setStyle({ position: 'fixed', left, top, margin: 0 })
+    setStyle(flyoutStyle(anchor, el.getBoundingClientRect()))
   }, [open])
   return (
     <div

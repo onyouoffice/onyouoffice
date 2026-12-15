@@ -17,6 +17,7 @@
  * workbook is saved.
  */
 import type { EditJournal } from './edit-journal'
+import type { LazyWorkbookState } from './univer-state'
 
 /// 53-bit FNV-1a-style digest; long strings (picture data) enter the
 /// signature as length + digest so it stays small yet changes with any edit.
@@ -84,6 +85,15 @@ export interface UncarriedContext {
       }[]
     | undefined
   readonly protectedRanges?: ReadonlyMap<string, unknown> | undefined
+}
+
+// Saving and reviewing a workbook must both distinguish recalculated
+// chart values from a change to the underlying series references.
+export function uncarriedSignature(state: LazyWorkbookState): string {
+  return uncarriedJournalSignature(state.editJournal, {
+    fileVisuals: state.file.visuals,
+    protectedRanges: state.sheetProtectedRanges,
+  })
 }
 
 /// Everything the reopen does not carry, as one comparable string. Equal

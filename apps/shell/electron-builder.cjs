@@ -253,6 +253,7 @@ function assertModuleTreesPresent() {
     '../pdf/out',
     '../markdown/out',
     '../html/out',
+    '../whiteboard/out',
     '../../packages/cli/dist/onyouoffice.cjs',
     '../../packages/cli/dist/node_modules/jsdom',
   ]) {
@@ -342,7 +343,32 @@ function ensureThirdPartyNotices() {
 // 97-2003 .doc/.dot it would hijack the system editor, so Windows leaves those
 // out (mac/Linux still declare them for Open With). GenOffice opens .doc/.dot
 // through its own Open dialog on every platform.
-const WIN_OPEN_WITH_ONLY_EXTS = new Set(['rtf', 'txt', 'json', 'doc', 'dot', 'ppt'])
+const WIN_OPEN_WITH_ONLY_EXTS = new Set(['rtf', 'txt', 'json', 'doc', 'dot', 'ppt', 'vsdx', 'vsdm'])
+// Keep in step with WHITEBOARD_ENABLED in packages/electron-utils/src/openable-files.ts:
+// while the editor is switched off the installer claims none of its file types.
+const WHITEBOARD_ENABLED = false
+const WHITEBOARD_ASSOCIATIONS = [
+  {
+    ext: 'whiteboard',
+    name: 'Whiteboard Document',
+    role: 'Editor',
+    mimeType: 'application/x-genoffice-whiteboard',
+  },
+  {
+    // import-only: opens as an unsaved whiteboard; Visio files are never written
+    ext: 'vsdx',
+    name: 'Visio Drawing',
+    role: 'Viewer',
+    mimeType: 'application/vnd.ms-visio.drawing',
+  },
+  {
+    ext: 'vsdm',
+    name: 'Visio Macro-Enabled Drawing',
+    role: 'Viewer',
+    mimeType: 'application/vnd.ms-visio.drawing.macroEnabled.12',
+  },
+]
+
 const FILE_ASSOCIATIONS = [
   {
     ext: 'docx',
@@ -543,6 +569,7 @@ const FILE_ASSOCIATIONS = [
     icon: 'html',
     mimeType: 'text/html',
   },
+  ...(WHITEBOARD_ENABLED ? WHITEBOARD_ASSOCIATIONS : []),
 ]
 
 const config = {
@@ -598,6 +625,7 @@ const config = {
       from: '../html/out',
       to: 'modules/html',
     },
+    { from: '../whiteboard/out', to: 'modules/whiteboard' },
     // PDF text editing engines: the bundled main resolves these under
     // Resources/wasm when node_modules is absent (apps/pdf/src/main/wasm-path.ts)
     {
@@ -918,23 +946,19 @@ const config = {
     require(join(__dirname, 'build/notarize-dmg.js')).default(result),
 }
 
-// Windows in-package code signing. Security features that judge every PE
-// individually (Smart App Control, WDAC/AppLocker, AV heuristics) block
-// unsigned child processes — the unsigned xlsx-sidecar.exe died with
-// "spawn UNKNOWN" on such machines even though the installer itself was
-// signed. Release builds are signed outside electron-builder, by the
-// pipeline's signing jobs, so nothing is configured here for them.
-// GENOFFICE_WIN_SIGN_MODE=test is the alpha path for every other CI build:
-// each binary electron-builder signs for win (GenOffice.exe, the NSIS
-// uninstaller, elevate.exe and the installer) goes through
-// scripts/win-sign.cjs with the self-signed PFX, and the workflow signs the
-// static extraResources binaries before packaging, since electron-builder
-// does not sign those. Unset (release, local and fork builds):
-// electron-builder has no signing config and packages everything unsigned.
+// Azure signs the packaged app, helpers and installer. Test signatures are
+// separate. Unset leaves development and fork builds unsigned.
 const winSignMode = process.env.GENOFFICE_WIN_SIGN_MODE
-if (winSignMode) {
+if (winSignMode === 'azure') {
+  if (process.platform !== 'win32' || winArch !== 'x64') {
+    throw new Error('Use a Windows host and x64 target for the Azure signing build')
+  }
+  require('./build/windows-release.cjs').configureWindowsRelease(config, process.env)
+} else if (winSignMode) {
   if (winSignMode !== 'test') {
-    throw new Error(`GENOFFICE_WIN_SIGN_MODE must be "test" or unset, got "${winSignMode}"`)
+    throw new Error(
+      `GENOFFICE_WIN_SIGN_MODE must be "azure", "test" or unset, got "${winSignMode}"`,
+    )
   }
   config.win.signtoolOptions = {
     // Single pass per file: the sha1+sha256 dual-signing default is a

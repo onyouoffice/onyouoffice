@@ -103,11 +103,13 @@ describe('thinkingShapeFor', () => {
     }
   })
 
-  it('minimax m3.1 takes the documented effort rungs, without an off; plain m3 stays knobless', () => {
-    // the vendor guide documents reasoning_effort for M3.1-Flash only; the
-    // plain M3 has no documented surface, so per the module rule it waits
+  it('exposes the documented MiniMax effort levels for M4 and M3.1', () => {
     expect(thinkingShapeFor('MiniMax-M3')).toEqual({ kind: 'openai-effort', levels: [] })
     expect(thinkingShapeFor('minimax-m3.1-flash')).toEqual({
+      kind: 'openai-effort',
+      levels: ['low', 'medium', 'high', 'xhigh', 'max'],
+    })
+    expect(thinkingShapeFor('MiniMax-M4')).toEqual({
       kind: 'openai-effort',
       levels: ['low', 'medium', 'high', 'xhigh', 'max'],
     })
@@ -115,6 +117,13 @@ describe('thinkingShapeFor', () => {
       kind: 'openai-effort',
       levels: ['low', 'medium', 'high', 'xhigh', 'max'],
     })
+    expect(thinkingShapeFor('minimax/minimax-m4').levels).toEqual([
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+      'max',
+    ])
   })
 
   it('deepseek takes the OpenAI effort ladder on both id spellings, every rung probed', () => {
@@ -488,5 +497,52 @@ describe('sanitizeAiSettings keeps a valid thinking map', () => {
       },
     })
     expect(settings?.providers.openai.thinking).toEqual({ 'gpt-6.1-terra': 'max' })
+  })
+})
+
+describe('subscription and gateway effort', () => {
+  it('offers only known model and transport combinations', () => {
+    expect(thinkingShapeFor('gemini-4-neon', 'antigravity-acp').levels).toEqual([
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+    ])
+    expect(thinkingShapeFor('gemini-4-carbon', 'antigravity-acp').levels).toEqual([
+      'low',
+      'medium',
+      'high',
+    ])
+    expect(thinkingShapeFor('gemini-4-neon-medium', 'antigravity-acp').levels).toEqual([])
+    expect(thinkingShapeFor('', 'codex-app-server').levels).toEqual([])
+    expect(thinkingShapeFor('gpt-6.3-astra', 'codex-app-server').levels).toEqual([
+      'low',
+      'medium',
+      'high',
+      'xhigh',
+      'max',
+    ])
+    expect(
+      resolveThinkingEffort(
+        { model: 'gpt-6.3-astra', thinking: { 'gpt-6.3-astra': 'none' } },
+        'codex-app-server',
+      ),
+    ).toBeUndefined()
+  })
+
+  it('sends a Gemini pick in the OpenRouter reasoning object', async () => {
+    const mock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ choices: [{ message: { content: 'ok' } }] }))
+    vi.stubGlobal('fetch', mock)
+    const model = 'google/gemini-4-neon'
+    await chatForProvider(
+      'openrouter',
+      { apiKey: 'k', model, thinking: { [model]: 'medium' } },
+      'sys',
+      'hi',
+    )
+    expect(lastBody(mock).reasoning).toEqual({ effort: 'medium' })
+    expect(lastBody(mock).reasoning_effort).toBeUndefined()
   })
 })

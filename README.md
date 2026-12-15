@@ -9,7 +9,7 @@
 
 </details>
 
-<img src="apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office icon" width="96" height="96">
+<img src="apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office icon" width="72" height="72">
 
 # Onyou Office
 
@@ -24,22 +24,39 @@
 
 </div>
 
-Change an event name across a brief, a budget and a slide deck in one chat. Review and save each file separately.
+**One chat, three editable files.** Plan a home office makeover with a five-page design guide, an itemized workbook and an eight-slide presentation. When the budget drops by $500, revise all three together.
+
+> Cut the total budget from $2,500 to $2,000, but keep the electric standing desk and ergonomic chair. Update the makeover guide, recalculate the budget workbook formulas, and update the briefing deck together.
 
 <p align="center">
-  <a href="docs/DEMO.md"><img src="docs/assets/readme/hero-chat.webp" alt="Change an event name across a brief, a budget and a slide deck in one chat. Review and save each file separately." width="960"></a>
+  <a href="docs/DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/hero-chat.webp">
+      <img src="docs/assets/readme/home-office-makeover.webp" alt="Home Office Makeover · A single request updates the guide, budget and slides after a $500 cut" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="docs/DEMO.md">Watch the demo · 16 s</a> · <sub>Scripted model responses</sub></p>
+<p align="center">
+  <a href="docs/assets/readme/home-office-makeover.mp4?raw=1">Watch the demo · 19.4 s</a> ·
+  <a href="docs/assets/readme/home-office-makeover-samples.zip?raw=1">Download all 8 files (ZIP)</a> ·
+  <a href="docs/DEMO.md">Prompts and guide</a>
+</p>
 
 Onyou Office is a free, open-source desktop suite for macOS, Windows and Linux.
 Edit Word documents, spreadsheets, presentations, PDFs, Markdown and HTML with or without AI.
 
 ## Why Onyou Office
 
-**Review changes file by file.** Open the files you want to work on and ask for a change in chat. Select each file under **Unsaved files** to review it. Save the edits you want or use **Undo AI edits**. Drag a tab to the edge of the workspace to compare files side by side.
+**Plan across three files.** In Home, ask for a design guide, an itemized budget and a slide deck. When the spending limit changes, keep all three open and ask for the revision in the same chat.
 
-**Connect your tools.** Use Codex with your ChatGPT plan, Google AI through Antigravity, your own API key or a local model. Claude Code, Cursor and other agents can work with your files through the CLI and MCP.
+**Fill an existing template.** Open a copy of the [blank checklist](docs/DEMO.md#fill-a-checklist) and ask for the tasks and completion checks. Keep the headings, row order and table colors.
+
+**Compare edits before saving.** Open a file under **Unsaved files** and choose **Compare changes** to preview supported edits. Check formulas, charts and formatting in the editor. Save or undo changes for each file separately. Drag a tab to the edge of the workspace to compare files side by side.
+
+**Switch between chats.** Start another chat with `+` beside a document. Select the previous tab to return, or use `⌄` for the full list. Choose **Show chat only** to focus on the conversation. Select a file tab to bring the editor back.
+
+**Connect your tools.** Choose a supported subscription, an API key or a local model. You can also work with your files through the CLI and MCP.
 
 **Work locally.** No Onyou Office account is required. Opening, editing and saving files happens on your device. When you use a cloud model, relevant content is sent to the provider you choose.
 
@@ -48,28 +65,32 @@ Edit Word documents, spreadsheets, presentations, PDFs, Markdown and HTML with o
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Word layout, comments and tracked changes, round-tripped. Ask the chat for an edit and review it as revisions.</p>
+      <img src="docs/assets/readme/docs.webp" alt="Five pages map out the room, from desk placement to the final walkthrough.">
+      <p><b>Docs</b> · Five pages map out the room, from desk placement to the final walkthrough.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Live formulas, pivot tables and charts in a real <code>.xlsx</code>, backed by a native Rust engine.</p>
+      <img src="docs/assets/readme/sheets.webp" alt="Two charts break down 36 purchases by category and by zone.">
+      <p><b>Sheets</b> · Two charts break down 36 purchases by category and by zone.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Decks drawn onto the canvas as real <code>.pptx</code>, with masters, layouts and smart guides.</p>
+      <img src="docs/assets/readme/slides.webp" alt="Eight slides take you from a floor plan to a four-week schedule.">
+      <p><b>Slides</b> · Eight slides take you from a floor plan to a four-week schedule.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Home.</b> Describe what you need, or open a work folder. File search finds documents by what they say.</p>
+      <img src="docs/assets/readme/compare-changes.webp" alt="Compare the two budgets before saving each file.">
+      <p>Compare the two budgets before saving each file.</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="docs/assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Light, dark or system.</b> Themes change the app, never your document: exports and prints keep the file's own colors.</p>
+    <td width="50%" valign="top">
+      <img src="docs/assets/readme/template-fill.webp" alt="See the same checklist before and after filling in eight tasks.">
+      <p>See the same checklist before and after filling in eight tasks.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/readme/dark-mode.webp" alt="Review the illustrated cover in dark mode.">
+      <p>Review the illustrated cover in dark mode.</p>
     </td>
   </tr>
 </table>
@@ -101,9 +122,9 @@ HWP and HWPX files open as DOCX copies. Save changes to the copy. Direct editing
 | **Windows** (x64)                 | Windows 10+                                           | [Latest `.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Latest packages](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Verify the download against [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Verify the download against [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-The macOS beta uses an ad hoc signature without Apple notarization. The Windows installer is unsigned. Both systems may warn you at launch. Verify the checksum before installing.
+The macOS beta uses an ad hoc signature without Apple notarization. The Windows installer is unsigned. Both systems may warn you at launch. Verify the checksum before installing. [Installation and verification guide](https://onyouoffice.com/en/help/install/)
 
 <details>
 <summary><b>Installing on Linux</b></summary>
@@ -127,7 +148,7 @@ as the apps, with no window open. Coding agents use it through a bundled skill
 or as an MCP server.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -139,12 +160,12 @@ the skill with one click and shows the MCP setup for each client.
 <summary><b>More commands</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Every command prints a one-line summary, or one JSON object with `--json`.

@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Dit is een vertaling. Als deze afwijkt van de Engelse README, geldt de Engelse versie.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Pictogram van Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Pictogram van Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Wijzig in één chat de evenementnaam in het plan, de begroting en de presentatie. Controleer en bewaar elk bestand apart.
+Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, Windows en Linux. Het opent en bewaart echte `.docx`-, `.xlsx`- en `.pptx`-bestanden, bewerkt PDF, Markdown en HTML, en geeft je één chat die werkt met alle documenten die je open hebt.
+
+Het budget voor de thuiswerkplek daalt van 2.500 naar 2.000 dollar. Behoud het zit-stabureau en de stoel en werk met één verzoek de inrichtingsgids, begroting en presentatie bij.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Wijzig in één chat de evenementnaam in het plan, de begroting en de presentatie. Controleer en bewaar elk bestand apart." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Demo bekijken · 16 s</a> · <sub>Vooraf geschreven modelantwoorden</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Engelstalige demo · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Alle 8 bestanden downloaden (ZIP)</a> ·
+  <a href="../DEMO.md">Handleiding</a>
+</p>
 
-Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, Windows en Linux. Het opent en bewaart echte `.docx`-, `.xlsx`- en `.pptx`-bestanden, bewerkt PDF, Markdown en HTML, en geeft je één chat die werkt met alle documenten die je open hebt.
+<sub>Dit is een vertaling. Als deze afwijkt van de Engelse README, geldt de Engelse versie.</sub>
 
 ## Waarom Onyou Office
 
-**Eén chat voor al je documenten.** De chat staat op Start en opent naast waar je ook mee bezig bent (**Show the chat** in de tabbalk). Hij leest de documenten die je open hebt, bewerkt ze ter plekke en maakt nieuwe. Met **Track changes** aan komen bewerkingen in Docs binnen als revisies zoals in Word; Sheets krijgt werkende formules, geen geplakte getallen; dia's blijven volledig bewerkbaar.
+**Vergelijk wijzigingen voordat je opslaat.** Open een niet-opgeslagen bestand om tekstfragmenten of celwaarden vóór en na de AI-bewerking te vergelijken. Controleer de opmaak in de editor. Sla de AI-bewerkingen per bestand op of maak ze ongedaan.
 
-**Gebruik de agents die je al hebt.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Start met `+` naast het document een nieuwe chat. Ga via het tabblad ernaast terug naar de vorige chat of open de lijst met `⌄`. Kies **Alleen chat** om het gesprek te vergroten en klik op het bestandstabblad om terug te gaan naar de editor.
 
 **Echte Office-bestanden, lokaal voorop.** Je kunt bestanden lokaal bewerken zonder account. Bij gebruik van een cloudmodel gaat de benodigde inhoud naar de aanbieder die je kiest.
 
@@ -49,28 +58,32 @@ Onyou Office is een gratis, opensource kantoorsuite voor de desktop voor macOS, 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Word-opmaak, opmerkingen en bijgehouden wijzigingen, zonder verlies heen en terug. Vraag de chat om een bewerking en beoordeel die als revisies.</p>
+      <img src="../assets/readme/docs.webp" alt="Vijf pagina’s over de vijf zones van de werkkamer">
+      <p><b>Docs</b> · Vijf pagina’s over de vijf zones van de werkkamer</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Werkende formules, draaitabellen en grafieken in een echt <code>.xlsx</code>-bestand, aangedreven door een native engine in Rust.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 posten en twee kostengrafieken">
+      <p><b>Sheets</b> · 36 posten en twee kostengrafieken</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Presentaties op het canvas getekend als echte <code>.pptx</code>, met modellen, indelingen en slimme hulplijnen.</p>
+      <img src="../assets/readme/slides.webp" alt="Een plan voor vier weken op acht dia’s">
+      <p><b>Slides</b> · Een plan voor vier weken op acht dia’s</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Start.</b> Beschrijf wat je nodig hebt of open een werkmap. Bestanden zoeken vindt documenten op wat erin staat.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="Vergelijk de begrotingen voor het opslaan">
+      <p>Vergelijk de begrotingen voor het opslaan</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Licht, donker of systeem.</b> Thema's veranderen de app, nooit je document: exports en afdrukken houden de eigen kleuren van het bestand.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Lege en ingevulde checklist naast elkaar">
+      <p>Lege en ingevulde checklist naast elkaar</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Titeldia in donkere modus">
+      <p>Titeldia in donkere modus</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Ook inbegrepen: **PDF** (tekst in de pagina bewerken, PDF op het apparaat zelf c
 | **Windows** (x64)                 | Windows 10+                                           | [Nieuwste `.exe`-installatieprogramma](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nieuwste pakketten](https://github.com/onyouoffice/onyouoffice/releases/latest)                   |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Controleer de download met [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Controleer de download met [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Op een Chromebook draaien dezelfde pakketten binnen de Linux-omgeving; zie [docs
 Onyou Office installeert een opdrachtregel `onyouoffice` die dezelfde engines gebruikt als de apps, zonder dat er een venster opengaat. Programmeeragents gebruiken hem via een meegeleverde skill of als MCP-server.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Meer opdrachten</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Elke opdracht toont een samenvatting van één regel, of één JSON-object met `--json`. Bewerkingen zijn atomair: een geweigerde bewerking laat het bestand ongemoeid. Binnen `onyouoffice` wordt geen model aangeroepen; alleen `search`, `image` en `media` gebruiken de provider die in de app is ingesteld. De volledige referentie staat in [packages/cli/README.md](../../packages/cli/README.md).

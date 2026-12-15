@@ -1,11 +1,11 @@
-/* "Star us on GitHub" invitation card: non-modal, bottom-right over home.
+/* "Star us on GitHub" invitation card: non-modal, at the trailing edge of Home.
  * Chrome-colored via semantic tokens (light/dark follow the UI theme). */
 
 .star-prompt {
   position: fixed;
-  right: 20px;
+  inset-inline-end: 20px;
   bottom: 20px;
-  z-index: 60;
+  z-index: 40;
   width: 320px;
   padding: 16px 16px 14px;
   background: var(--surface);
@@ -13,6 +13,12 @@
   border-radius: 12px;
   box-shadow: var(--shadow-modal-strong);
   animation: star-prompt-in 0.25s ease-out;
+}
+
+/* Keep the invitation out of dialogs, conversations and connection choices. */
+.app-frame:not(:has(.home-chat-view:not([aria-hidden='true']) .kb-ask-home)) .star-prompt,
+.app-frame:has([aria-modal='true'], .kb-ask-home .ai-setup-actions) .star-prompt {
+  display: none;
 }
 
 @keyframes star-prompt-in {
@@ -29,7 +35,7 @@
 .star-prompt-close {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -51,6 +57,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-inline-end: 22px;
   margin-bottom: 8px;
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { collectLaunchPaths } from '../src/main/launch-paths'
+import { WHITEBOARD_ENABLED } from '@genoffice/electron-utils/openable-files'
 
 describe('collectLaunchPaths', () => {
   it('collects supported argv files in order and removes duplicates', () => {
@@ -57,6 +58,30 @@ describe('collectLaunchPaths', () => {
     expect(
       collectLaunchPaths(['GenOffice.exe'], { launchPaths: ['/notes.txt'] }, () => true),
     ).toEqual(['/notes.txt'])
+  })
+
+  // Visio drawings open in the whiteboard editor, which WHITEBOARD_ENABLED switches
+  it.runIf(WHITEBOARD_ENABLED)(
+    'accepts Visio drawings and passes a legacy .vsd on to be explained',
+    () => {
+      expect(
+        collectLaunchPaths(
+          ['GenOffice.app', '/tmp/flow.vsdx', '/tmp/MACROS.VSDM'],
+          undefined,
+          () => true,
+        ),
+      ).toEqual(['/tmp/flow.vsdx', '/tmp/MACROS.VSDM'])
+      expect(collectLaunchPaths(['GenOffice.app', '/tmp/old.vsd'], undefined, () => true)).toEqual([
+        '/tmp/old.vsd',
+      ])
+    },
+  )
+
+  it.skipIf(WHITEBOARD_ENABLED)('keeps whiteboards and Visio out of a disabled build', () => {
+    const files = ['drawing.whiteboard', 'flow.vsdx', 'macro.vsdm', 'old.vsd', 'keep.xlsx']
+    expect(collectLaunchPaths(['OnyouOffice.app', ...files], undefined, () => true)).toEqual([
+      'keep.xlsx',
+    ])
   })
 
   it('still drops a path nothing opens', () => {

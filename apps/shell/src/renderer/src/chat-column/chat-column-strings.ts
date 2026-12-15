@@ -15,6 +15,7 @@ export interface ChatColumnStrings {
   /** the column's close button; the conversation stays and comes back with the toggle */
   close: string
   expand: string
+  history: string
   /** the drag handle on the column's edge */
   resize: string
 }
@@ -25,7 +26,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: '显示对话',
     hide: '隐藏对话',
     close: '关闭对话',
-    expand: '展开对话',
+    expand: '只看对话',
+    history: '对话列表',
     resize: '调整对话栏宽度',
   },
   en: {
@@ -33,7 +35,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Show the chat',
     hide: 'Hide the chat',
     close: 'Close the chat',
-    expand: 'Expand chat',
+    expand: 'Show chat only',
+    history: 'All conversations',
     resize: 'Resize the chat',
   },
   ja: {
@@ -41,7 +44,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'チャットを表示',
     hide: 'チャットを隠す',
     close: 'チャットを閉じる',
-    expand: 'チャットを広げる',
+    expand: 'チャットのみ表示',
+    history: '会話一覧',
     resize: 'チャットの幅を変更',
   },
   ko: {
@@ -49,7 +53,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: '채팅 보기',
     hide: '채팅 숨기기',
     close: '채팅 닫기',
-    expand: '채팅 확장',
+    expand: '채팅만 보기',
+    history: '대화 목록',
     resize: '채팅 너비 조절',
   },
   fr: {
@@ -57,7 +62,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Afficher la discussion',
     hide: 'Masquer la discussion',
     close: 'Fermer la discussion',
-    expand: 'Agrandir la discussion',
+    expand: 'Voir le chat seul',
+    history: 'Toutes les conversations',
     resize: 'Redimensionner la discussion',
   },
   de: {
@@ -65,7 +71,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Chat anzeigen',
     hide: 'Chat ausblenden',
     close: 'Chat schließen',
-    expand: 'Chat vergrößern',
+    expand: 'Nur Chat anzeigen',
+    history: 'Alle Unterhaltungen',
     resize: 'Chatbreite ändern',
   },
   es: {
@@ -73,7 +80,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Mostrar el chat',
     hide: 'Ocultar el chat',
     close: 'Cerrar el chat',
-    expand: 'Ampliar chat',
+    expand: 'Ver solo el chat',
+    history: 'Todas las conversaciones',
     resize: 'Cambiar el ancho del chat',
   },
   th: {
@@ -81,7 +89,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'แสดงแชท',
     hide: 'ซ่อนแชท',
     close: 'ปิดแชท',
-    expand: 'ขยายแชท',
+    expand: 'แสดงเฉพาะแชท',
+    history: 'การสนทนาทั้งหมด',
     resize: 'ปรับความกว้างแชท',
   },
   id: {
@@ -89,7 +98,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Tampilkan obrolan',
     hide: 'Sembunyikan obrolan',
     close: 'Tutup obrolan',
-    expand: 'Perluas obrolan',
+    expand: 'Hanya obrolan',
+    history: 'Semua percakapan',
     resize: 'Ubah lebar obrolan',
   },
   ru: {
@@ -97,7 +107,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Показать чат',
     hide: 'Скрыть чат',
     close: 'Закрыть чат',
-    expand: 'Развернуть чат',
+    expand: 'Только чат',
+    history: 'Все чаты',
     resize: 'Изменить ширину чата',
   },
   ar: {
@@ -105,7 +116,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'إظهار الدردشة',
     hide: 'إخفاء الدردشة',
     close: 'إغلاق الدردشة',
-    expand: 'توسيع المحادثة',
+    expand: 'عرض المحادثة فقط',
+    history: 'كل المحادثات',
     resize: 'تغيير عرض الدردشة',
   },
   pt: {
@@ -113,7 +125,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Mostrar o chat',
     hide: 'Ocultar o chat',
     close: 'Fechar o chat',
-    expand: 'Expandir conversa',
+    expand: 'Ver só a conversa',
+    history: 'Todas as conversas',
     resize: 'Redimensionar o chat',
   },
   it: {
@@ -121,7 +134,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Mostra la chat',
     hide: 'Nascondi la chat',
     close: 'Chiudi la chat',
-    expand: 'Espandi chat',
+    expand: 'Solo chat',
+    history: 'Tutte le conversazioni',
     resize: 'Ridimensiona la chat',
   },
   pl: {
@@ -129,7 +143,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Pokaż czat',
     hide: 'Ukryj czat',
     close: 'Zamknij czat',
-    expand: 'Rozwiń czat',
+    expand: 'Pokaż tylko czat',
+    history: 'Wszystkie rozmowy',
     resize: 'Zmień szerokość czatu',
   },
   cs: {
@@ -137,7 +152,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Zobrazit chat',
     hide: 'Skrýt chat',
     close: 'Zavřít chat',
-    expand: 'Rozbalit chat',
+    expand: 'Zobrazit jen chat',
+    history: 'Všechny konverzace',
     resize: 'Změnit šířku chatu',
   },
   nl: {
@@ -145,7 +161,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Chat tonen',
     hide: 'Chat verbergen',
     close: 'Chat sluiten',
-    expand: 'Chat vergroten',
+    expand: 'Alleen chat',
+    history: 'Alle gesprekken',
     resize: 'Breedte van de chat aanpassen',
   },
   ms: {
@@ -153,7 +170,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Tunjukkan sembang',
     hide: 'Sembunyikan sembang',
     close: 'Tutup sembang',
-    expand: 'Besarkan sembang',
+    expand: 'Sembang sahaja',
+    history: 'Semua perbualan',
     resize: 'Ubah lebar sembang',
   },
   he: {
@@ -161,7 +179,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: "הצגת הצ'אט",
     hide: "הסתרת הצ'אט",
     close: "סגירת הצ'אט",
-    expand: 'הרחבת הצ׳אט',
+    expand: 'הצגת הצ׳אט בלבד',
+    history: 'כל השיחות',
     resize: "שינוי רוחב הצ'אט",
   },
   hi: {
@@ -169,7 +188,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'चैट दिखाएँ',
     hide: 'चैट छिपाएँ',
     close: 'चैट बंद करें',
-    expand: 'चैट फैलाएँ',
+    expand: 'सिर्फ़ चैट दिखाएँ',
+    history: 'सभी बातचीत',
     resize: 'चैट की चौड़ाई बदलें',
   },
   'zh-TW': {
@@ -177,7 +197,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: '顯示對話',
     hide: '隱藏對話',
     close: '關閉對話',
-    expand: '展開對話',
+    expand: '只看對話',
+    history: '對話清單',
     resize: '調整對話欄寬度',
   },
   vi: {
@@ -185,7 +206,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Hiện cuộc trò chuyện',
     hide: 'Ẩn cuộc trò chuyện',
     close: 'Đóng cuộc trò chuyện',
-    expand: 'Mở rộng cuộc trò chuyện',
+    expand: 'Chỉ xem trò chuyện',
+    history: 'Tất cả cuộc trò chuyện',
     resize: 'Đổi độ rộng khung trò chuyện',
   },
   tr: {
@@ -193,7 +215,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Sohbeti göster',
     hide: 'Sohbeti gizle',
     close: 'Sohbeti kapat',
-    expand: 'Sohbeti genişlet',
+    expand: 'Yalnızca sohbet',
+    history: 'Tüm sohbetler',
     resize: 'Sohbet genişliğini değiştir',
   },
   hu: {
@@ -201,7 +224,8 @@ export const CHAT_COLUMN_STRINGS: Record<Lang, ChatColumnStrings> = {
     show: 'Csevegés megjelenítése',
     hide: 'Csevegés elrejtése',
     close: 'Csevegés bezárása',
-    expand: 'Csevegés kibontása',
+    expand: 'Csak a csevegés',
+    history: 'Összes beszélgetés',
     resize: 'Csevegés szélességének módosítása',
   },
 }

@@ -23,6 +23,7 @@ import {
   useChatColumn,
 } from './chat-column-store'
 import { chatColumnStrings } from './chat-column-strings'
+import { ConversationTabs } from './ConversationTabs'
 import './chat-column.css'
 
 /** the interface scale the zoomed `.app-frame` is drawn at (src/main/ui-scale.ts) */
@@ -153,10 +154,11 @@ export function ChatColumn(): ReactElement | null {
     })
   }
   const startNew = (): void => {
-    homeChatsActions()?.start()
-    requestAnimationFrame(() =>
-      chatHostElement().querySelector<HTMLTextAreaElement>('textarea')?.focus(),
-    )
+    homeChatsActions()?.start({ view: 'chat' })
+    requestAnimationFrame(() => {
+      if (!document.querySelector('[aria-modal="true"]'))
+        chatHostElement().querySelector<HTMLTextAreaElement>('textarea')?.focus()
+    })
   }
   // the width the main process actually leaves free (a narrow window gives
   // the documents their minimum first), so the editors never cover the
@@ -170,7 +172,7 @@ export function ChatColumn(): ReactElement | null {
   )
   return (
     <aside className="chat-column" style={{ width: reserved / scale }} aria-label={s.title}>
-      <div className="chat-column-header">
+      <div className="chat-column-header" data-compact={reserved / scale < 340 || undefined}>
         {renaming ? (
           <input
             className="chat-column-rename"
@@ -197,9 +199,7 @@ export function ChatColumn(): ReactElement | null {
             onBlur={commitRename}
           />
         ) : (
-          <span className="chat-column-title" title={title} onDoubleClick={startRename}>
-            {title}
-          </span>
+          <ConversationTabs title={column.title} onRename={startRename} />
         )}
         {activeChat && !renaming && (
           <button
@@ -240,7 +240,7 @@ export function ChatColumn(): ReactElement | null {
         </button>
         <button
           type="button"
-          className="chat-column-close"
+          className="chat-column-close chat-column-expand"
           title={s.expand}
           aria-label={s.expand}
           data-testid="expand-chat"
@@ -255,6 +255,7 @@ export function ChatColumn(): ReactElement | null {
               strokeLinejoin="round"
             />
           </svg>
+          <span>{s.expand}</span>
         </button>
         <button
           type="button"

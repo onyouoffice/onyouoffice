@@ -84,6 +84,10 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Release $tag from ${GITHUB_SHA}"
 
+      - name: Verify release notes, localized guides and reviewed media
+        if: github.event_name == 'push' || !inputs.dry_run
+        run: node tools/release/check-content.mjs
+
       # a published release is never replaced, so building for it is wasted work
       - name: Check for a published release
         id: published
@@ -293,10 +297,13 @@ jobs:
             gh release upload "$TAG" ./* --clobber
           else
             rm -f is-draft.txt
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GH_REPO/contents/docs/RELEASE-NOTES.md?ref=$GITHUB_SHA" > ../release-notes.md
+            grep -Fxq "# Onyou Office $VERSION" ../release-notes.md
             gh release create "$TAG" ./* \
               --draft \
               --verify-tag \
-              --generate-notes \
+              --notes-file ../release-notes.md \
               --title "Onyou Office $VERSION"
           fi
           gh release view "$TAG" --json isDraft,assets --jq '{isDraft, assets: [.assets[].name]}'

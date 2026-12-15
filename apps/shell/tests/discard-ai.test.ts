@@ -50,3 +50,24 @@ describe('per-editor AI discard', () => {
     }
   })
 })
+
+it('accepts a bounded preview only from the requested main frame', async () => {
+  const { readReviewPreview } = await import('../src/main/review-preview')
+  const { editor, send, ipc } = fixture()
+  const result = readReviewPreview(editor)
+  const id = send.mock.calls[0]![1]
+  const data = { changes: [{ location: 'A1', before: '1', after: '2' }], limited: false }
+  const reply = (frame: unknown, request: number, value: unknown) =>
+    ipc.emit('review:preview-result', { sender: editor, senderFrame: frame }, request, value)
+  reply({}, id, null)
+  reply(editor.mainFrame, id + 1, null)
+  reply(editor.mainFrame, id, data)
+  expect(await result).toEqual(data)
+  expect(ipc.listenerCount('review:preview-result')).toBe(0)
+  const large = readReviewPreview(editor)
+  reply(editor.mainFrame, send.mock.calls[1]![1], {
+    ...data,
+    changes: Array(21).fill(data.changes[0]),
+  })
+  expect(await large).toBeNull()
+})

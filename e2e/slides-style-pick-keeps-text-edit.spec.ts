@@ -80,6 +80,7 @@ async function openDeck(
   size = { width: 1700, height: 950 },
   /** a `navigator.platform` to lay the ribbon out for, e.g. the one with the menu bar hidden */
   platform?: string,
+  lang = 'en',
 ): Promise<{ app: ElectronApplication; page: Page; dir: string }> {
   const dir = await mkdtemp(join(tmpdir(), 'genoffice-style-pick-'))
   const pptx = join(dir, 'deck.pptx')
@@ -93,7 +94,7 @@ async function openDeck(
       resolve('apps/slides'),
       pptx,
     ],
-    env: { ...env, GENOFFICE_USER_DATA: join(dir, 'user-data'), GENOFFICE_LANG: 'en' },
+    env: { ...env, GENOFFICE_USER_DATA: join(dir, 'user-data'), GENOFFICE_LANG: lang },
   })
   holdEvaluations(app)
   const page = await app.firstWindow()
@@ -180,7 +181,8 @@ test('a shape fill picked from Home while typing leaves the reader in the same t
     // an unsaved deck asks before closing, and nobody answers
     await page.evaluate(() => window.slidesApi.save())
   } finally {
-    await app.close().catch(() => {})
+    // a failed step leaves the deck unsaved: quitting would ask about it and hide the failure
+    app.process().kill('SIGKILL')
     await rm(dir, { recursive: true, force: true }).catch(() => {})
   }
 })
@@ -222,7 +224,7 @@ test('a quick style and an outline picked while typing leave the caret where it 
     await expect.poll(async () => (await boxOf(page)).text).toBe('acdeb')
     await page.evaluate(() => window.slidesApi.save())
   } finally {
-    await app.close().catch(() => {})
+    app.process().kill('SIGKILL')
     await rm(dir, { recursive: true, force: true }).catch(() => {})
   }
 })
@@ -284,7 +286,7 @@ for (const layout of LAYOUTS) {
       await expect.poll(async () => (await boxOf(page)).text).toBe('ab')
       await page.evaluate(() => window.slidesApi.save())
     } finally {
-      await app.close().catch(() => {})
+      app.process().kill('SIGKILL')
       await rm(dir, { recursive: true, force: true }).catch(() => {})
     }
   })
@@ -354,3 +356,24 @@ for (const layout of LAYOUTS) {
     }
   })
 }
+
+test('a right-to-left ribbon folds its groups at the narrowest width', async () => {
+  const { app, page, dir } = await openDeck({ width: 720, height: 700 }, undefined, 'ar')
+  try {
+    const band = page.locator('.ribbon-body')
+    const tabs = page.locator('.ribbon-tab-scroller .ribbon-tab')
+    await expect(band).toHaveCSS('direction', 'rtl')
+    await expect(tabs.first()).toHaveClass(/active/)
+    const count = await tabs.count()
+    expect(count).toBeGreaterThan(1)
+    for (let i = 0; i < count; i++) {
+      const tab = tabs.nth(i)
+      if (i > 0) await tab.click()
+      await expect(tab).toHaveClass(/active/)
+      await expect.poll(() => band.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    }
+  } finally {
+    app.process().kill('SIGKILL')
+    await rm(dir, { recursive: true, force: true }).catch(() => {})
+  }
+})

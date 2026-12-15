@@ -10,11 +10,13 @@ import {
   aiPanelFontPx,
   clampAiCustomFontSize,
   getVoiceBridge,
+  effortLabel,
   voiceT,
 } from '@genoffice/ui'
 import type { AiFontSize, AiPanelPrefs, AiPanelSide } from '@genoffice/ui'
+import { useUpdateState } from './use-update-state'
 import { CompanionSettings } from './CompanionPicker'
-import { getProviderAdapter, thinkingShapeFor } from '@genoffice/ai-provider/browser'
+import { liveModelList, providerThinkingLevels } from '@genoffice/ai-provider/browser'
 import type {
   DecisionEndpoint,
   DefaultAppStatus,
@@ -27,7 +29,7 @@ import {
   CSV_IMPORT_LIMIT_CHOICES_MB,
   isCloudflareEndpoint,
 } from '../../shared/home-api'
-import { BETA_UPDATES_OFFERED, type UpdateUiState } from '../../shared/update-api'
+import { BETA_UPDATES_OFFERED } from '../../shared/update-api'
 import {
   DEFAULT_MAX_OUTPUT_TOKENS,
   MAX_MAX_OUTPUT_TOKENS,
@@ -53,13 +55,12 @@ import type {
   AiMediaProviderId,
   AiMediaProviderMeta,
   AiMediaSettings,
-  AiProtocol,
   AiSearchProviderMeta,
   AiSearchSettings,
   AiSettings,
 } from '@genoffice/ai-provider'
 import { useI18n } from './locale'
-import { AI_SETUP_STRINGS } from './strings-ai-setup'
+import { AI_SETUP_STRINGS, mediaProviderHint } from './strings-ai-setup'
 import { FIRST_RUN_STRINGS } from './strings-first-run'
 import { SubscriptionCard } from './SubscriptionCard'
 import { SUBSCRIPTION_STRINGS } from './strings-subscription'
@@ -113,6 +114,7 @@ import {
 } from '@genoffice/ui/features'
 import { onyouT, tierName, type OnyouViewTier } from '@genoffice/ui/onyou-ai-ui'
 import { OnyouSettingsPane } from './onyou-ai/OnyouSettingsPane'
+import { PersonIcon } from './PersonIcon'
 import './settings.css'
 import './settings-skin.css'
 import './settings-fx.css'
@@ -379,12 +381,13 @@ function Field({
  */
 const CUSTOM_MODELS_DEBOUNCE_MS = 400
 
-/** replace one catalog entry's model list, leaving every other entry untouched */
-function foldModels(providerId: string, models: string[]) {
+/**
+ * Replace one catalog entry's model list, leaving every other entry untouched.
+ * `defaultModel` is cleared unless given: a live list carries no default to trust.
+ */
+function foldModels(providerId: string, models: string[], defaultModel = '') {
   return (current: AiCatalogEntry[]): AiCatalogEntry[] =>
-    current.map((entry) =>
-      entry.id === providerId ? { ...entry, models, defaultModel: '' } : entry,
-    )
+    current.map((entry) => (entry.id === providerId ? { ...entry, models, defaultModel } : entry))
 }
 
 /** AI model pane: provider / model / key / base URL, saved to userData/ai-settings.json */
@@ -519,6 +522,8 @@ function AiModelPane({
     (liveEntry?.liveModels ? liveEntry.defaultBaseUrl : '')
   /** the lists as shipped, restored when a live list is withdrawn */
   const shippedModelsRef = useRef(new Map(catalog.map((entry) => [entry.id, entry.models])))
+  /** the shipped defaults, kept where the live list keeps the shipped models (OpenAI) */
+  const shippedDefaultRef = useRef(new Map(catalog.map((entry) => [entry.id, entry.defaultModel])))
   const endpointApiKey = endpointConfig?.apiKey ?? ''
   // The probe speaks the endpoint's declared protocol: an Anthropic- or
   // Gemini-shaped gateway answers a different route, and the list it returns
@@ -543,7 +548,15 @@ function AiModelPane({
     if (listedForRef.current && listedForRef.current !== endpointBaseUrl) {
       listedForRef.current = ''
       probedProfilesRef.current = undefined
-      setCatalog(foldModels(endpointProvider, shippedModelsRef.current.get(endpointProvider) ?? []))
+      const shipped = shippedModelsRef.current.get(endpointProvider) ?? []
+      const { keepsShipped } = liveModelList(endpointProvider, shipped, [])
+      setCatalog(
+        foldModels(
+          endpointProvider,
+          shipped,
+          keepsShipped ? shippedDefaultRef.current.get(endpointProvider) : undefined,
+        ),
+      )
     }
     if (!endpointBaseUrl || !window.aiOffice.getCustomModels) return
     let cancelled = false
@@ -554,16 +567,26 @@ function AiModelPane({
           // A server that will not answer leaves the current list alone: a blip
           // must not wipe a picker mid-use.
           if (cancelled || !live || live.models.length === 0) return
+          const shipped = shippedModelsRef.current.get(endpointProvider) ?? []
+          const listed = liveModelList(endpointProvider, shipped, live.models)
           // A hand-typed id is pinned to the top so it never vanishes from the
           // picker. The catalog is the only thing written — writing settings
           // here would revert whatever the user typed while the probe was in
           // flight, since `updateConfig` rebuilds them from its own render.
           const selected = selectedModelRef.current.trim()
           const models =
-            selected && !live.models.includes(selected) ? [selected, ...live.models] : live.models
+            selected && !listed.models.includes(selected)
+              ? [selected, ...listed.models]
+              : listed.models
           listedForRef.current = endpointBaseUrl
           probedProfilesRef.current = live.profiles
-          setCatalog(foldModels(endpointProvider, models))
+          setCatalog(
+            foldModels(
+              endpointProvider,
+              models,
+              listed.keepsShipped ? shippedDefaultRef.current.get(endpointProvider) : undefined,
+            ),
+          )
         })
         .catch(() => undefined)
     }, CUSTOM_MODELS_DEBOUNCE_MS)
@@ -719,18 +742,7 @@ function AiModelPane({
     .map(([k, v]) => `${k}: ${v}`)
     .join('\n')
   const modelsText = JSON.stringify(endpoint?.modelProfiles ?? [], null, 2)
-  // The route the configured endpoint will actually take decides whether the
-  // two upper effort rungs are offerable: only the OpenAI Responses API takes
-  // `xhigh`/`max`, while chat-completions gateways 400 on them.
-  let thinkingProtocol: AiProtocol | undefined
-  try {
-    thinkingProtocol = getProviderAdapter(provider).resolveEndpoint(config).protocol
-  } catch {
-    thinkingProtocol = undefined
-  }
-  // the model's family effort surface: the field only renders for families
-  // with a knob (codex runs its own CLI, so its reasoning is not ours to set)
-  const thinkingLevels = cliProvider ? [] : thinkingShapeFor(config.model, thinkingProtocol).levels
+  const thinkingLevels = providerThinkingLevels(provider, config)
   const storedThinking = config.thinking?.[config.model]
   // a stored pick this family (or route) no longer offers reads as the model
   // default instead of showing an unsendable level as selected
@@ -922,7 +934,6 @@ function AiModelPane({
           </button>
         </div>
       </div>
-      <p className="set-pane-desc">{t('setAiModelSub')}</p>
       <div className="set-field">
         <div className="set-field-text">
           <label className="set-field-label">{t('setAiProvider')}</label>
@@ -957,7 +968,7 @@ function AiModelPane({
             ? t('setAiCodexHint')
             : isAntigravity
               ? subStrings.antigravityHint
-              : 'Chat uses your selected provider. Set up search and media separately.'}
+              : t('setAiChatProviderHint')}
       </div>
       {cliProvider && (
         <SubscriptionCard
@@ -1101,7 +1112,7 @@ function AiModelPane({
             <option value="">{t('setAiThinkingDefault')}</option>
             {thinkingLevels.map((level) => (
               <option key={level} value={level}>
-                {level === 'none' ? t('setAiSwitchOff') : level}
+                {level === 'none' ? t('setAiSwitchOff') : effortLabel(level)}
               </option>
             ))}
           </select>
@@ -1941,7 +1952,9 @@ function AiMediaPane({
         {subhead(cap, title)}
         {providerRow(title, id, options, pick)}
         <div className="set-field-desc set-ai-note">
-          {id === 'genspark' ? t('setAiMediaGensparkHint') : meta.description}
+          {id === 'genspark'
+            ? t('setAiMediaGensparkHint')
+            : mediaProviderHint(lang, id, meta.description)}
         </div>
         {id !== 'genspark' && (
           <>
@@ -2162,6 +2175,8 @@ export interface SettingsModalProps {
   /** device auth URL while waiting — rescue actions when the browser did not auto-open */
   loginUrl: string | null
   urlCopied: boolean
+  /** why the last sign-in did not finish (timeout, network…), shown on the account page */
+  loginErrorText?: string | null
   onOpenLoginUrl: () => void
   onCopyLoginUrl: () => void
   onClose: () => void
@@ -2183,6 +2198,7 @@ export function SettingsModal({
   loginWaiting,
   loginUrl,
   urlCopied,
+  loginErrorText = null,
   onOpenLoginUrl,
   onCopyLoginUrl,
   onClose,
@@ -2219,10 +2235,12 @@ export function SettingsModal({
   const [crashSaving, setCrashSaving] = useState(false)
   const [autoSaveOn, setAutoSaveOn] = useState(false)
   const [tabSleepOn, setTabSleepOn] = useState(true)
+  const [stayOnHomeOn, setStayOnHomeOn] = useState(false)
   const [restoreSessionOn, setRestoreSessionOn] = useState(true)
   const [excludedFolders, setExcludedFoldersList] = useState<string[]>([])
+  const [storeInstall, setStoreInstall] = useState(false)
   const [autoUpdateCheckOn, setAutoUpdateCheckOn] = useState(true)
-  const [silentInstallOn, setSilentInstallOn] = useState(false)
+  const [silentInstallOn, setSilentInstallOn] = useState(true)
   const [defaultApp, setDefaultApp] = useState<DefaultAppStatus | null>(null)
   const [defaultAppBusy, setDefaultAppBusy] = useState(false)
   const [defaultAppFailed, setDefaultAppFailed] = useState(false)
@@ -2233,7 +2251,7 @@ export function SettingsModal({
   const [channel, setChannel] = useState<'stable' | 'beta'>('stable')
   const [appVersion, setAppVersion] = useState('')
   const [githubStars, setGithubStars] = useState<number | null>(null)
-  const [updateState, setUpdateState] = useState<UpdateUiState | null>(null)
+  const updateState = useUpdateState()
 
   useEffect(() => {
     let alive = true
@@ -2267,6 +2285,9 @@ export function SettingsModal({
     void window.aiOffice.getTabSleepEnabled?.().then((on) => {
       if (alive) setTabSleepOn(on)
     })
+    void window.aiOffice.getStayOnHome?.().then((on) => {
+      if (alive) setStayOnHomeOn(on)
+    })
     void window.aiOffice.getCsvImportLimit?.().then((mb) => {
       if (alive && mb > 0) setCsvLimitMb(mb)
     })
@@ -2294,6 +2315,9 @@ export function SettingsModal({
     void window.aiOffice.getUpdateChannel?.().then((ch) => {
       if (alive) setChannel(ch)
     })
+    void window.aiOffice.isStoreInstall?.().then((store) => {
+      if (alive) setStoreInstall(store)
+    })
     void window.aiOffice.getAutoUpdateCheck?.().then((on) => {
       if (alive) setAutoUpdateCheckOn(on)
     })
@@ -2303,27 +2327,12 @@ export function SettingsModal({
     void window.aiOffice.getAppVersion?.().then((v) => {
       if (alive && v) setAppVersion(v)
     })
-    // a rejected invoke (main process not ready, a shell whose preload does
-    // not expose the channel) must not surface as an unhandled rejection;
-    // without a known state the About row simply stays hidden
-    void window.aiOffice
-      .getUpdateState?.()
-      .then((s) => {
-        if (alive) setUpdateState(s)
-      })
-      .catch(() => undefined)
     void window.aiOffice.githubStars?.().then((n) => {
       if (alive && n !== null) setGithubStars(n)
     })
     return () => {
       alive = false
     }
-  }, [])
-
-  // live update state: the About row offers the update as soon as one is known
-  useEffect(() => {
-    const off = window.aiOffice.onUpdateStateChanged?.((s) => setUpdateState(s))
-    return () => off?.()
   }, [])
 
   useEffect(() => {
@@ -2474,17 +2483,23 @@ export function SettingsModal({
                 onClick={() => setSection('account')}
               >
                 <span className="set-nav-avatar" aria-hidden="true">
-                  {(authorName.value || authorName.fallback || email || '?')
-                    .slice(0, 1)
-                    .toUpperCase()}
+                  {loggedIn ? (
+                    (authorName.value || authorName.fallback || email || '?')
+                      .slice(0, 1)
+                      .toUpperCase()
+                  ) : (
+                    <PersonIcon className="set-nav-avatar-person" />
+                  )}
                 </span>
                 <span className="set-nav-account-text">
                   <span className="set-nav-account-name">
-                    {authorName.value || authorName.fallback || t('setSecAccount')}
+                    {loggedIn
+                      ? authorName.value || authorName.fallback || t('setSecAccount')
+                      : loginWaiting
+                        ? t('waitingShort')
+                        : t('login')}
                   </span>
-                  <span className="set-nav-account-email">
-                    {loggedIn ? email : t('setNotLoggedIn')}
-                  </span>
+                  {loggedIn && <span className="set-nav-account-email">{email}</span>}
                 </span>
               </button>
             )}
@@ -2497,8 +2512,55 @@ export function SettingsModal({
             {UPSTREAM_CLOUD_ENABLED && section === 'account' && (
               <>
                 <h3 className="set-pane-title">{t('setSecAccount')}</h3>
-                <p className="set-pane-desc">{t('setAccountSub')}</p>
-                <Field label={t('setEmail')} value={loggedIn ? email : t('setNotLoggedIn')} />
+                {/* one row per sign-in state: a status line left, its actions right.
+                    The email / credits fields only appear once there is an account. */}
+                {loggedIn ? (
+                  <Field
+                    label={t('setEmail')}
+                    value={email}
+                    action={
+                      <button className="set-btn danger" disabled={loggingOut} onClick={onLogout}>
+                        {loggingOut ? t('loggingOut') : t('logout')}
+                      </button>
+                    }
+                  />
+                ) : (
+                  <div className="set-field set-acct-state">
+                    <div
+                      className={`set-acct-lead${!loginWaiting && loginErrorText ? ' err' : ''}`}
+                      role="status"
+                    >
+                      {loginWaiting ? (
+                        <>
+                          <span className="set-ai-spin" aria-hidden="true" />
+                          {t('accountWaitingLead')}
+                        </>
+                      ) : (
+                        (loginErrorText ?? t('accountSignInLead'))
+                      )}
+                    </div>
+                    <div className="set-acct-actions">
+                      {loginWaiting ? (
+                        <>
+                          {loginUrl && (
+                            <button className="set-btn" onClick={onCopyLoginUrl}>
+                              {urlCopied ? t('loginCopied') : t('loginCopyUrl')}
+                            </button>
+                          )}
+                          {/* the page's URL is known: open it again; not yet: relaunch the
+                              sign-in — and say so, since that closes Settings and restarts it */}
+                          <button className="set-btn" onClick={loginUrl ? onOpenLoginUrl : onLogin}>
+                            {loginUrl ? t('loginReopenPage') : t('loginRetry')}
+                          </button>
+                        </>
+                      ) : (
+                        <button className="set-btn primary" onClick={onLogin}>
+                          {loginErrorText ? t('loginRetry') : t('login')}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {loggedIn && (
                   <Field
                     label={t('credits')}
@@ -2523,29 +2585,6 @@ export function SettingsModal({
                     }
                   />
                 )}
-                <div className="set-pane-footer">
-                  {loggedIn ? (
-                    <button className="set-btn danger" disabled={loggingOut} onClick={onLogout}>
-                      {loggingOut ? t('loggingOut') : t('logout')}
-                    </button>
-                  ) : (
-                    <>
-                      {loginWaiting && loginUrl && (
-                        <>
-                          <button className="set-btn" onClick={onOpenLoginUrl}>
-                            {t('loginOpenManually')}
-                          </button>
-                          <button className="set-btn" onClick={onCopyLoginUrl}>
-                            {urlCopied ? t('loginCopied') : t('loginCopyUrl')}
-                          </button>
-                        </>
-                      )}
-                      <button className="set-btn primary" onClick={onLogin}>
-                        {loginWaiting ? t('waitingShort') : t('loginGenspark')}
-                      </button>
-                    </>
-                  )}
-                </div>
               </>
             )}
             {section === 'aiModel' && (
@@ -2997,6 +3036,25 @@ export function SettingsModal({
                     }}
                   />
                 </div>
+                <div className="set-field">
+                  <div className="set-field-text">
+                    <div className="set-field-stack">
+                      <div className="set-field-label">{t('setStayOnHome')}</div>
+                      <div className="set-field-desc">{t('setStayOnHomeDesc')}</div>
+                    </div>
+                  </div>
+                  <button
+                    className="set-switch"
+                    role="switch"
+                    aria-checked={stayOnHomeOn}
+                    aria-label={t('setStayOnHome')}
+                    onClick={() => {
+                      const next = !stayOnHomeOn
+                      setStayOnHomeOn(next)
+                      void window.aiOffice.setStayOnHome?.(next).catch(() => {})
+                    }}
+                  />
+                </div>
                 {crashReports?.available && (
                   <div className="set-field">
                     <div className="set-field-text">
@@ -3067,11 +3125,17 @@ export function SettingsModal({
               <>
                 <h3 className="set-pane-title">{t('setSecAbout')}</h3>
                 <p className="set-pane-desc">{PRODUCT_CONTACT_EMAIL}</p>
+
                 <Field label={t('versionLabel')} value={appVersion || '—'} />
                 {updateState && (
                   <div className="set-field">
                     <div className="set-field-text">
-                      <label className="set-field-label">{t('setUpdateAvailableLabel')}</label>
+                      <div className="set-field-stack">
+                        <label className="set-field-label">{t('setUpdateAvailableLabel')}</label>
+                        {updateState.phase === 'manual' && updateState.strings?.manualDesc && (
+                          <div className="set-field-desc">{updateState.strings.manualDesc}</div>
+                        )}
+                      </div>
                     </div>
                     {updateState.phase === 'downloading' ? (
                       <span className="set-field-value">
@@ -3090,65 +3154,69 @@ export function SettingsModal({
                     )}
                   </div>
                 )}
-                {SHOW_CHANNEL_CHOICE && (
-                  <div className="set-field">
-                    <div className="set-field-text">
-                      <label className="set-field-label">{t('updateChannel')}</label>
+                {!storeInstall && (
+                  <>
+                    {SHOW_CHANNEL_CHOICE && (
+                      <div className="set-field">
+                        <div className="set-field-text">
+                          <label className="set-field-label">{t('updateChannel')}</label>
+                        </div>
+                        <Dropdown
+                          className="set-dd"
+                          value={channel}
+                          ariaLabel={t('updateChannel')}
+                          options={CHANNEL_OPTIONS.map((opt) => ({
+                            value: opt.value,
+                            label: t(opt.labelKey),
+                          }))}
+                          onPick={(v) => {
+                            const next = v === 'beta' ? 'beta' : 'stable'
+                            setChannel(next)
+                            void window.aiOffice.setUpdateChannel(next)
+                          }}
+                        />
+                      </div>
+                    )}
+                    <div className="set-field">
+                      <div className="set-field-text">
+                        <div className="set-field-stack">
+                          <div className="set-field-label">{t('setAutoUpdateCheck')}</div>
+                          <div className="set-field-desc">{t('setAutoUpdateCheckDesc')}</div>
+                        </div>
+                      </div>
+                      <button
+                        className="set-switch"
+                        role="switch"
+                        aria-checked={autoUpdateCheckOn}
+                        aria-label={t('setAutoUpdateCheck')}
+                        onClick={() => {
+                          const next = !autoUpdateCheckOn
+                          setAutoUpdateCheckOn(next)
+                          void window.aiOffice.setAutoUpdateCheck?.(next).catch(() => {})
+                        }}
+                      />
                     </div>
-                    <Dropdown
-                      className="set-dd"
-                      value={channel}
-                      ariaLabel={t('updateChannel')}
-                      options={CHANNEL_OPTIONS.map((opt) => ({
-                        value: opt.value,
-                        label: t(opt.labelKey),
-                      }))}
-                      onPick={(v) => {
-                        const next = v === 'beta' ? 'beta' : 'stable'
-                        setChannel(next)
-                        void window.aiOffice.setUpdateChannel(next)
-                      }}
-                    />
-                  </div>
+                    <div className="set-field">
+                      <div className="set-field-text">
+                        <div className="set-field-stack">
+                          <div className="set-field-label">{t('setSilentInstall')}</div>
+                          <div className="set-field-desc">{t('setSilentInstallDesc')}</div>
+                        </div>
+                      </div>
+                      <button
+                        className="set-switch"
+                        role="switch"
+                        aria-checked={silentInstallOn}
+                        aria-label={t('setSilentInstall')}
+                        onClick={() => {
+                          const next = !silentInstallOn
+                          setSilentInstallOn(next)
+                          void window.aiOffice.setSilentInstallUpdate?.(next).catch(() => {})
+                        }}
+                      />
+                    </div>
+                  </>
                 )}
-                <div className="set-field">
-                  <div className="set-field-text">
-                    <div className="set-field-stack">
-                      <div className="set-field-label">{t('setAutoUpdateCheck')}</div>
-                      <div className="set-field-desc">{t('setAutoUpdateCheckDesc')}</div>
-                    </div>
-                  </div>
-                  <button
-                    className="set-switch"
-                    role="switch"
-                    aria-checked={autoUpdateCheckOn}
-                    aria-label={t('setAutoUpdateCheck')}
-                    onClick={() => {
-                      const next = !autoUpdateCheckOn
-                      setAutoUpdateCheckOn(next)
-                      void window.aiOffice.setAutoUpdateCheck?.(next).catch(() => {})
-                    }}
-                  />
-                </div>
-                <div className="set-field">
-                  <div className="set-field-text">
-                    <div className="set-field-stack">
-                      <div className="set-field-label">{t('setSilentInstall')}</div>
-                      <div className="set-field-desc">{t('setSilentInstallDesc')}</div>
-                    </div>
-                  </div>
-                  <button
-                    className="set-switch"
-                    role="switch"
-                    aria-checked={silentInstallOn}
-                    aria-label={t('setSilentInstall')}
-                    onClick={() => {
-                      const next = !silentInstallOn
-                      setSilentInstallOn(next)
-                      void window.aiOffice.setSilentInstallUpdate?.(next).catch(() => {})
-                    }}
-                  />
-                </div>
                 <Field
                   label={t('setGithub')}
                   value={

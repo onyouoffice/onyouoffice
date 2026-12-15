@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { chmodSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createServer, type Server, type Socket } from 'node:net'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   CONTROL_FILE,
@@ -14,8 +15,8 @@ import {
 
 /**
  * Local request/reply channel for the genoffice CLI (`open --slide`,
- * `selection`). Security model: the socket lives in userData (per-user
- * directory, 0600 on POSIX; a per-user named pipe on Windows), every request
+ * `selection`). The socket lives in userData or a private temporary
+ * directory (0600 on POSIX, a per-user named pipe on Windows). Every request
  * must carry the random token from userData/control.json (0600), one request
  * per connection, 64 KB cap, and the only commands are "show this spot" and
  * "read the selection" — nothing writes a file or runs code from the request.
@@ -56,52 +57,65 @@ function tokenMatches(given: string, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-export function startControlServer(
+export async function startControlServer(
   userData: string,
   handler: ControlHandler,
 ): Promise<ControlServer> {
-  const endpoint = controlEndpointPath(userData)
   const token = randomBytes(24).toString('hex')
   const file = join(userData, CONTROL_FILE)
+  let endpoint = controlEndpointPath(userData)
+  let privateDir: string | undefined
   if (process.platform !== 'win32') {
-    try {
-      unlinkSync(endpoint)
-    } catch {}
+    // macOS sockaddr_un has 104 bytes including the trailing NUL. A short
+    // display name can still exceed it in UTF-8. The CLI reads the exact
+    // endpoint from control.json, so only the socket needs a shorter path.
+    const maxBytes = 103
+    if (Buffer.byteLength(endpoint) > maxBytes) {
+      const prefix = join(tmpdir(), 'office-')
+      const fits = Buffer.byteLength(controlEndpointPath(prefix + 'XXXXXX')) <= maxBytes
+      privateDir = mkdtempSync(fits ? prefix : '/tmp/office-')
+      endpoint = controlEndpointPath(privateDir)
+    } else {
+      try {
+        unlinkSync(endpoint)
+      } catch {}
+    }
   }
   const server: Server = createServer((socket) => serve(socket, token, handler))
-  return new Promise((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(endpoint, () => {
-      server.removeListener('error', reject)
-      server.on('error', () => {})
-      if (process.platform !== 'win32') {
-        try {
-          chmodSync(endpoint, 0o600)
-        } catch {}
-      }
-      const info: ControlEndpoint = {
-        protocol: CONTROL_PROTOCOL,
-        pid: process.pid,
-        endpoint,
-        token,
-      }
-      writeFileSync(file, JSON.stringify(info), { mode: 0o600 })
-      resolve({
-        endpoint: info,
-        close() {
-          server.close()
-          try {
-            unlinkSync(file)
-          } catch {}
-          if (process.platform !== 'win32') {
-            try {
-              unlinkSync(endpoint)
-            } catch {}
-          }
-        },
+  const cleanup = (): void => {
+    if (server.listening) server.close()
+    if (privateDir) {
+      try {
+        rmdirSync(privateDir)
+      } catch {}
+    }
+  }
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(endpoint, () => {
+        server.removeListener('error', reject)
+        server.on('error', () => {})
+        resolve()
       })
     })
-  })
+    if (process.platform !== 'win32') chmodSync(endpoint, 0o600)
+    const info: ControlEndpoint = { protocol: CONTROL_PROTOCOL, pid: process.pid, endpoint, token }
+    writeFileSync(file, JSON.stringify(info), { mode: 0o600 })
+    return {
+      endpoint: info,
+      close() {
+        if (!server.listening) return
+        cleanup()
+        try {
+          unlinkSync(file)
+        } catch {}
+      },
+    }
+  } catch (err) {
+    cleanup()
+    throw err
+  }
 }
 
 function serve(socket: Socket, token: string, handler: ControlHandler): void {

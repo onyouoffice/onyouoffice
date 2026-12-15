@@ -107,7 +107,7 @@ export function Onboarding({ onDone }: OnboardingProps) {
   const companionLabels = COMPANION_LABELS[lang]
   const fr = FIRST_RUN_STRINGS[lang] ?? FIRST_RUN_STRINGS.en
   const free = FREE_AI_STRINGS[lang] ?? FREE_AI_STRINGS.en
-  const examples = (CHAT_HOME_STRINGS[lang] ?? CHAT_HOME_STRINGS.en).suggestions ?? []
+  const examples = (CHAT_HOME_STRINGS[lang] ?? CHAT_HOME_STRINGS.en).suggestions
   const slideTitle = (s: Slide | 'companion') =>
     s === 'companion'
       ? companionLabels.pickTitle
@@ -252,9 +252,9 @@ export function Onboarding({ onDone }: OnboardingProps) {
         if (!card) return
         // inactive slides stay mounted (stacked for the height lock) but are
         // inert — their buttons must not enter the tab cycle
-        const focusables = Array.from(card.querySelectorAll<HTMLElement>('button, input')).filter(
-          (el) => !el.closest('[inert]'),
-        )
+        const focusables = Array.from(
+          card.querySelectorAll<HTMLElement>('button:enabled, input:enabled'),
+        ).filter((el) => !el.closest('[inert]'))
         if (focusables.length === 0) return
         const first = focusables[0]
         const last = focusables[focusables.length - 1]
@@ -417,14 +417,6 @@ export function Onboarding({ onDone }: OnboardingProps) {
                       )}
                       <button
                         type="button"
-                        className="onb-choice"
-                        disabled={busy}
-                        onClick={() => finish()}
-                      >
-                        {fr.setUpLater}
-                      </button>
-                      <button
-                        type="button"
                         className="onb-setup-link"
                         disabled={busy}
                         onClick={openSettings}
@@ -480,14 +472,17 @@ export function Onboarding({ onDone }: OnboardingProps) {
                 className={`onb-dot${i === index ? ' active' : ''}`}
                 aria-label={t('onbStepAria', { n: i + 1, total: SLIDES.length })}
                 aria-current={i === index}
+                disabled={busy}
                 onClick={() => setIndex(i)}
               />
             ))}
           </div>
           <div className="onb-nav">
-            <button className="onb-skip" disabled={busy} onClick={() => finish()}>
-              {t('onbSkip')}
-            </button>
+            {!isLast && (
+              <button className="onb-skip" disabled={busy} onClick={() => finish()}>
+                {t('onbSkip')}
+              </button>
+            )}
             {index > 0 && (
               <button className="onb-back" disabled={busy} onClick={() => setIndex(index - 1)}>
                 {t('onbBack')}

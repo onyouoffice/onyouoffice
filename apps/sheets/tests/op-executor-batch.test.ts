@@ -24,6 +24,7 @@ import { AiReview } from '../src/renderer/ai-review'
 import { unionBounds } from '../src/renderer/chart-sync-pending'
 import {
   createEditJournal,
+  recordChartEdit,
   journalSize,
   recordSetRangeValues,
   toSaveEdits,
@@ -168,7 +169,7 @@ function workbook(options: { immediate?: boolean; afterWrite?: () => void } = {}
 describe('per-workbook AI rejection', () => {
   async function write(
     book: ReturnType<typeof workbook>,
-    value: number,
+    value: number | string,
     previous: AiReview | null = null,
   ): Promise<AiReview> {
     const plan = book.plan([{ op: 'set_cell', sheetId: 'data', address: 'A1', value }])
@@ -181,10 +182,42 @@ describe('per-workbook AI rejection', () => {
       },
     })
     expect(applied.ok).toBe(true)
-    const review = batch.review?.finish(book.runtime)
+    const review = batch.review?.finish(book.runtime, plan)
     expect(review).toBeTruthy()
     return review!
   }
+
+  it('keeps the review after a chart cache refresh but rejects a new series range', async () => {
+    const book = workbook()
+    const path = 'xl/charts/chart1.xml'
+    const valuesRef = 'Data!$A$1:$A$3'
+    Object.assign(book.state.file, {
+      visuals: [{ chartPath: path, chart: { series: [{ valuesRef }] } }],
+    })
+    const review = await write(book, 44)
+    recordChartEdit(book.state.editJournal, path, {
+      series: [{ index: 0, values: [44, 0, 9], valuesRef }],
+    })
+    expect(review.preview(book.runtime, book.state)?.changes).toEqual([
+      expect.objectContaining({ before: '3', after: '44' }),
+    ])
+    recordChartEdit(book.state.editJournal, path, {
+      series: [{ index: 0, values: [4, 5], valuesRef: 'Data!$B$1:$B$2' }],
+    })
+    expect(review.preview(book.runtime, book.state)).toBeNull()
+    expect(await review.discard(book.runtime, () => book.state)).toBe(false)
+  })
+
+  it('shows changes after a long common cell prefix', async () => {
+    const book = workbook()
+    const prefix = 'x'.repeat(600)
+    book.data.getRange('A1').setValue(prefix + 'old')
+    const review = await write(book, prefix + 'new')
+    expect(review.preview(book.runtime, book.state)).toMatchObject({
+      limited: true,
+      changes: [{ before: expect.stringMatching(/old$/), after: expect.stringMatching(/new$/) }],
+    })
+  })
 
   it('discards two AI batches and preserves a manual edit to the very same cell', async () => {
     const book = workbook()
@@ -193,12 +226,47 @@ describe('per-workbook AI rejection', () => {
     const manual = book.topUndo()
     const first = await write(book, 44)
     const second = await write(book, 66, first)
+    expect(second.preview(book.runtime, book.state)?.changes).toEqual([
+      expect.objectContaining({ before: '22', after: '66' }),
+    ])
     expect(await second.discard(book.runtime, () => book.state)).toBe(true)
     expect(book.data.getRange('A1').getValue()).toBe(22)
     expect(toSaveEdits(book.state.editJournal)).toEqual(before)
     expect(book.topUndo()).toBe(manual)
     expect(await book.undo()).toBe(true)
     expect(book.data.getRange('A1').getValue()).toBe(3)
+  })
+
+  it('rejects a single batch writing and styling the same cells without leaving intermediate values', async () => {
+    const book = workbook()
+    book.data.getRange('A1').setValue(22)
+    const before = toSaveEdits(book.state.editJournal)
+    const manual = book.topUndo()
+    const plan = book.plan([
+      { op: 'set_range', sheetId: 'data', start: 'A1', values: [['Revenue', 500]] },
+      { op: 'format_range', sheetId: 'data', range: 'A1:B1', format: { bold: true, italic: true } },
+    ])
+    const batch: { review: AiReview | null } = { review: null }
+    const applied = await book.apply(plan, {
+      beforeCellPass: () => {
+        batch.review = AiReview.begin(book.runtime, book.state, plan, null, false)
+      },
+    })
+    expect(applied.ok).toBe(true)
+    const review = batch.review?.finish(book.runtime, plan)
+    const range = book.data.getRange('A1:B1')
+    expect(range.getValues()).toEqual([['Revenue', 500]])
+    expect(await review?.discard(book.runtime, () => book.state)).toBe(true)
+    expect(range.getValues()).toEqual([[22, null]])
+    expect(book.data.getRange('A1').getCellStyleData()?.bl).not.toBe(BooleanNumber.TRUE)
+    expect(book.data.getRange('A1').getCellStyleData()?.it).not.toBe(BooleanNumber.TRUE)
+    expect(book.topUndo()).toBe(manual)
+    expect(toSaveEdits(book.state.editJournal)).toEqual(before)
+    expect(await book.redo()).toBe(true)
+    expect(range.getValues()).toEqual([['Revenue', 500]])
+    expect(book.data.getRange('A1').getCellStyleData()?.bl).toBe(BooleanNumber.TRUE)
+    expect(await book.undo()).toBe(true)
+    expect(range.getValues()).toEqual([[22, null]])
   })
 
   it('leaves no journal entries after rejecting the only changes', async () => {
@@ -216,6 +284,7 @@ describe('per-workbook AI rejection', () => {
     expect(await review.discard(book.runtime, () => ({ ...book.state }))).toBe(false)
     expect(await book.undo()).toBe(true)
     book.data.getRange('A1').setValue(55)
+    expect(review.preview(book.runtime, book.state)).toBeNull()
     expect(await review.discard(book.runtime, () => book.state)).toBe(false)
     expect(book.data.getRange('A1').getValue()).toBe(55)
   })

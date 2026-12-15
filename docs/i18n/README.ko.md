@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>이 문서는 번역본입니다. 영문 README와 내용이 다르면 영문판이 우선합니다.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office 아이콘" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office 아이콘" width="72" height="72">
 
 # Onyou Office
 
@@ -22,25 +20,42 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/onyouoffice/onyouoffice/ci.yml?branch=main&label=CI)](https://github.com/onyouoffice/onyouoffice/actions/workflows/ci.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/onyouoffice/onyouoffice/total?label=asset%20downloads&color=2563a7)](https://github.com/onyouoffice/onyouoffice/releases)
 
-[다운로드](#다운로드) · [시연 보기](DEMO.ko.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Discord](https://discord.gg/vmJN7ya43N) · [웹사이트](https://onyouoffice.com) · [개인정보](../../PRIVACY.md)
+[다운로드](#다운로드) · [시연 보기](../DEMO.md) · [Discussions](https://github.com/onyouoffice/onyouoffice/discussions) · [Discord](https://discord.gg/vmJN7ya43N) · [웹사이트](https://onyouoffice.com) · [개인정보](../../PRIVACY.md)
 
 </div>
 
-한 번의 대화로 기획서, 예산표, 발표자료의 행사명을 함께 바꾸고 파일별로 검토한 뒤 저장하세요.
+홈 오피스 예산이 2,500달러에서 2,000달러로 줄었습니다. 높이 조절 책상과 의자는 유지하고, 한 번의 요청으로 인테리어 가이드와 예산표, 발표 자료를 함께 수정해 보세요.
 
 <p align="center">
-  <a href="DEMO.ko.md"><img src="../assets/readme/hero-chat.webp" alt="한 번의 대화로 기획서, 예산표, 발표자료의 행사명을 함께 바꾸고 파일별로 검토한 뒤 저장하세요." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="DEMO.ko.md">시연 보기 · 16 s</a> · <sub>데모용으로 준비한 모델 응답 사용</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">영어 시연 보기 · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">예시 파일 8개 받기 (ZIP)</a> ·
+  <a href="../DEMO.md">따라 하기</a>
+</p>
 
-Onyou Office는 macOS, Windows, Linux용 무료 오픈소스 오피스입니다. AI를 연결하지 않아도 워드 문서, 스프레드시트, 발표자료, PDF, Markdown, HTML을 편집할 수 있습니다.
+<sub>이 문서는 번역본입니다. 영문 README와 내용이 다르면 영문판이 우선합니다.</sub>
 
-## 왜 Onyou Office인가
+온유오피스는 macOS, Windows, Linux용 무료 오픈소스 오피스입니다. AI를 연결하지 않아도 워드 문서, 스프레드시트, 발표자료, PDF, Markdown, HTML을 편집할 수 있습니다.
 
-**파일별로 검토하고 저장하세요.** 작업할 파일을 열고 채팅에서 변경할 내용을 알려 주세요. 저장하지 않은 파일 목록에서 각 파일을 열어 변경을 검토하고, 저장하거나 AI 편집을 취소할 수 있습니다. 탭을 화면 가장자리로 끌면 두 파일을 나란히 비교할 수 있습니다.
+## 온유오피스로 할 수 있는 일
 
-**사용하던 도구를 연결하세요.** ChatGPT 요금제의 Codex, Antigravity를 통한 Google AI, 개인 API 키나 로컬 모델을 사용할 수 있습니다. Claude Code와 Cursor 등은 CLI와 MCP를 통해 파일을 다룰 수 있습니다.
+**세 파일을 함께 수정하세요.** 홈에서 인테리어 가이드와 품목별 예산표, 발표 자료를 만들어 보세요. 예산이 바뀌면 세 파일을 연 채 같은 대화에서 수정을 요청하세요.
+
+**기존 양식을 채우세요.** [빈 체크리스트](../DEMO.md#fill-a-checklist) 사본을 열고 제목과 행 순서, 표 색상을 유지하면서 작업과 완료 기준을 채워 달라고 요청하세요.
+
+**저장하기 전에 달라진 부분을 확인하세요.** 채팅 아래의 **저장하지 않은 파일**에서 파일을 열고 **변경 전후 비교**를 누르면 바뀐 문구나 셀 값을 미리 볼 수 있습니다. 서식은 편집기에서 확인하세요. 저장과 수정 취소는 파일별로 적용됩니다. 두 파일을 나란히 보려면 탭을 화면 가장자리로 끌어 놓으세요.
+
+**다른 대화를 열어도 이어서 작업하세요.** 문서 옆 채팅에서 `+`로 새 대화를 시작하세요. 이전 대화는 옆 탭에서, 다른 대화는 `⌄` 목록에서 다시 열 수 있습니다. **채팅만 보기**를 누르면 대화가 넓어지고, 위쪽 파일 탭을 누르면 편집기로 돌아옵니다.
+
+**사용하던 도구를 연결하세요.** 지원되는 구독이나 개인 API 키, 로컬 모델을 선택하세요. CLI와 MCP로도 파일을 다룰 수 있습니다.
 
 **내 기기에서 작업하세요.** 온유오피스 계정 없이 파일을 열고 편집하고 저장할 수 있습니다. 클라우드 모델을 이용하면 작업에 필요한 내용이 선택한 제공자에게 전송됩니다.
 
@@ -49,28 +64,32 @@ Onyou Office는 macOS, Windows, Linux용 무료 오픈소스 오피스입니다.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Word 문서를 열고 메모를 남기세요. 변경 내용 추적을 켜면 채팅으로 요청한 수정도 검토할 수 있습니다.</p>
+      <img src="../assets/readme/docs.webp" alt="다섯 구역의 배치를 담은 5쪽짜리 가이드">
+      <p><b>Docs</b> · 다섯 구역의 배치를 담은 5쪽짜리 가이드</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> 실제 <code>.xlsx</code> 안의 살아 있는 수식, 피벗 테이블, 차트. 네이티브 Rust 엔진으로 동작합니다.</p>
+      <img src="../assets/readme/sheets.webp" alt="36개 품목의 비용을 보여 주는 차트 2개">
+      <p><b>Sheets</b> · 36개 품목의 비용을 보여 주는 차트 2개</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> 캔버스에 그려지는 실제 <code>.pptx</code> 프레젠테이션. 마스터, 레이아웃, 스마트 가이드를 지원합니다.</p>
+      <img src="../assets/readme/slides.webp" alt="슬라이드 8장으로 보는 4주 계획">
+      <p><b>Slides</b> · 슬라이드 8장으로 보는 4주 계획</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>홈.</b> 필요한 것을 설명하거나 작업 폴더를 여세요. 파일 검색은 문서에 담긴 내용으로 문서를 찾습니다.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="저장 전 예산 변경 내역 비교">
+      <p>저장 전 예산 변경 내역 비교</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>라이트, 다크, 시스템.</b> 테마는 앱만 바꾸고 문서는 바꾸지 않습니다. 내보내기와 인쇄에는 파일 본래의 색이 유지됩니다.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="나란히 보는 빈 체크리스트와 작성한 사본">
+      <p>나란히 보는 빈 체크리스트와 작성한 사본</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="다크 모드로 본 표지 슬라이드">
+      <p>다크 모드로 본 표지 슬라이드</p>
     </td>
   </tr>
 </table>
@@ -102,9 +121,9 @@ PDF나 Word로 내보내기).
 | **Windows** (x64)                 | Windows 10 이상                                       | [최신 `.exe` 설치 프로그램](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [최신 패키지](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · 다운로드한 파일의 SHA-256 대조 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+다운로드한 파일의 SHA-256 대조 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS 베타는 임시 서명 상태이며 Apple 공증을 받지 않았습니다. Windows 설치 파일은 미서명 상태입니다. 설치 시 경고가 표시될 수 있으니 내려받은 파일의 SHA-256을 먼저 확인하세요.
+macOS 베타는 임시 서명 상태이며 Apple 공증을 받지 않았습니다. Windows 설치 파일은 미서명 상태입니다. 설치 시 경고가 표시될 수 있으니 내려받은 파일의 SHA-256을 먼저 확인하세요. [설치 및 검증 방법](https://onyouoffice.com/ko/help/install/)
 
 <details>
 <summary><b>Linux에 설치하기</b></summary>
@@ -128,7 +147,7 @@ Onyou Office는 `onyouoffice` 명령줄을 함께 설치합니다. 창을 열지
 서버로 이를 사용합니다.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -140,12 +159,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>추가 명령</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 모든 명령은 한 줄 요약을 출력하며, `--json`을 쓰면 JSON 객체 하나를

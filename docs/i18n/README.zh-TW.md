@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>本文為翻譯版本。如與英文 README 有出入，以英文版為準。</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office 圖示" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office 圖示" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-在同一段對話中修改企劃書、預算表和簡報的活動名稱，再逐一檢查並儲存檔案。
+Onyou Office 是一套免費、開放原始碼的桌面辦公室軟體，支援 macOS、Windows 和 Linux。它能開啟和儲存真正的 `.docx`、`.xlsx` 和 `.pptx` 檔案，編輯 PDF、Markdown 和 HTML，並提供一個能跨所有已開啟文件運作的聊天。
+
+居家辦公室的改造預算從 2,500 美元降到 2,000 美元。保留升降桌和人體工學椅，用一則指令同時更新設計指南、預算表和簡報。
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="在同一段對話中修改企劃書、預算表和簡報的活動名稱，再逐一檢查並儲存檔案。" width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">觀看示範 · 16 s</a> · <sub>使用預設的模型回覆</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">觀看英文示範 · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">下載全部 8 個檔案 (ZIP)</a> ·
+  <a href="../DEMO.md">操作指南</a>
+</p>
 
-Onyou Office 是一套免費、開放原始碼的桌面辦公室軟體，支援 macOS、Windows 和 Linux。它能開啟和儲存真正的 `.docx`、`.xlsx` 和 `.pptx` 檔案，編輯 PDF、Markdown 和 HTML，並提供一個能跨所有已開啟文件運作的聊天。
+<sub>本文為翻譯版本。如與英文 README 有出入，以英文版為準。</sub>
 
 ## 為什麼選擇 Onyou Office
 
-**一個聊天，串起所有文件。** 聊天位於首頁，也能在你手邊的工作旁邊開啟（分頁列中的 **Show the chat**）。它會讀取你已開啟的文件，直接就地編輯，也能建立新文件。開啟 **Track changes** 後，Docs 中的編輯會以 Word 式的修訂呈現；Sheets 拿到的是會即時計算的公式，而不是貼上的數字；投影片也始終可以完整編輯。
+**儲存前先比較變更。** 開啟尚未儲存的檔案，預覽 AI 修改前後的部分文字或儲存格值。在編輯器中確認格式，再逐一儲存檔案或復原 AI 的修改。
 
-**沿用你已經在用的代理程式。** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · 在文件旁的聊天欄按 `+` 開始新對話。按旁邊的分頁回到上次對話，或按 `⌄` 查看所有對話。選擇 **只看對話** 可展開對話，按檔案分頁即可回到編輯器。
 
 **真正的 Office 檔案，本機優先。** 無須帳號即可在本機編輯檔案。使用雲端模型時，工作所需的內容會傳送給你選擇的服務供應商。
 
@@ -49,28 +58,32 @@ Onyou Office 是一套免費、開放原始碼的桌面辦公室軟體，支援 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Word 版面配置、註解和追蹤修訂在開啟與儲存之間完整保留。請聊天幫你修改，再以修訂的形式審閱。</p>
+      <img src="../assets/readme/docs.webp" alt="用 5 頁介紹房間的 5 個區域">
+      <p><b>Docs</b> · 用 5 頁介紹房間的 5 個區域</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> 在真正的 <code>.xlsx</code> 中使用即時公式、樞紐分析表和圖表，由原生 Rust 引擎驅動。</p>
+      <img src="../assets/readme/sheets.webp" alt="36 筆支出和 2 張圖表">
+      <p><b>Sheets</b> · 36 筆支出和 2 張圖表</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> 在畫布上繪製的真正 <code>.pptx</code> 簡報，支援母片、版面配置和智慧參考線。</p>
+      <img src="../assets/readme/slides.webp" alt="用 8 張投影片呈現 4 週計畫">
+      <p><b>Slides</b> · 用 8 張投影片呈現 4 週計畫</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>首頁.</b> 描述你需要什麼，或開啟一個工作資料夾。檔案搜尋會依內容找到文件。</p>
+      <img src="../assets/readme/compare-changes.webp" alt="儲存前比較預算變化">
+      <p>儲存前比較預算變化</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>淺色、深色或依照系統.</b> 主題只會改變應用程式，絕不會改變你的文件：匯出和列印都會保留檔案本身的顏色。</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="並排檢視空白和填妥的檢查清單">
+      <p>並排檢視空白和填妥的檢查清單</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="深色模式下的封面投影片">
+      <p>深色模式下的封面投影片</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Onyou Office 是一套免費、開放原始碼的桌面辦公室軟體，支援 
 | **Windows** (x64)                 | Windows 10 以上                                       | [最新 `.exe` 安裝程式](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新套件](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · 下載檔案驗證清單 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+下載檔案驗證清單 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ chmod +x OnyouOffice-<version>.AppImage && ./OnyouOffice-<version>.AppImage   # 
 Onyou Office 會安裝 `onyouoffice` 命令列，它執行與應用程式相同的引擎，而且不必開啟任何視窗。程式開發代理程式可透過內建的技能（skill）使用它，或將它當作 MCP 伺服器使用。
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>更多指令</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 每個指令都會輸出一行摘要；加上 `--json` 時則輸出一個 JSON 物件。編輯具備原子性：只要有一個操作被拒絕，檔案就維持原狀。`onyouoffice` 內部不會呼叫任何模型；只有 `search`、`image` 和 `media` 會使用應用程式中設定的服務供應商。完整參考資料請見 [packages/cli/README.md](../../packages/cli/README.md)。

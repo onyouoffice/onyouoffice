@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { formatPropertyNames } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
 import { existsSync } from 'node:fs'
 import { basename, extname, isAbsolute } from 'node:path'
 import { createFileViaCli, sheetLinksViaCli } from '../headless-cli'
@@ -288,6 +289,7 @@ function createGridContentTools(deps: SheetsToolDeps, host: SessionHost): McpToo
         "by NAME with `sheet` (also `sourceSheet`/`targetSheet`) — the CLI's stable vocabulary — " +
         'or with `sheetId` from read_sheet; a name that is not in the workbook is rejected before ' +
         'anything applies. The target sheet is brought into view so the user sees the edit. ' +
+        `format_range accepts only these format keys: ${formatPropertyNames.join(', ')}. ` +
         'Addresses are A1. One batch applies as one undo step; a failed batch changes nothing.',
       inputSchema: {
         ops: z

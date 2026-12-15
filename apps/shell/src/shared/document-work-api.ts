@@ -72,6 +72,7 @@ export interface DocumentWorkAskRequest {
   tasks: WorkTask[]
   reportSettled?: boolean
   creation?: boolean
+  sheetDraft?: string
   /** the chat turn asking; main falls back to the sender's latest turn */
   turnId?: string
   /**

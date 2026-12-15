@@ -65,6 +65,8 @@ export function workDocumentsFrom(
   for (const doc of docs) {
     const tab = byId.get(doc.id)
     if (!tab) continue
+    // the chat has no whiteboard work yet: a board is not one of its documents
+    if (doc.kind === 'whiteboard') continue
     const position: WorkDocumentPosition = tab.split ?? (tab.active ? 'front' : 'background')
     result.push({
       id: doc.id,
@@ -292,6 +294,7 @@ interface Entry {
   requestId: string
   wcId: number
   instruction: string
+  sheetDraft?: string
   /** the chat turn that asked for this run (Onyou AI bills the editor's requests to it) */
   turnId?: string | undefined
   /** the reader's own message, passed on as typed: its reply is shown whole */
@@ -314,6 +317,7 @@ export const DIRECT_REPLY_MAX_CHARS = 32_000
 
 export interface HostedRunOptions {
   creation?: boolean
+  sheetDraft?: string
   /** the reader's own message for this document, not an instruction the chat's model wrote */
   direct?: boolean
   /** the chat conversation a direct message was typed in (the editor keeps each apart) */
@@ -408,6 +412,9 @@ export class HostedRunDispatcher {
         wcId,
         instruction,
         turnId,
+        ...(options?.creation && !options.direct && options.sheetDraft
+          ? { sheetDraft: options.sheetDraft }
+          : {}),
         direct: options?.direct === true,
         ...(options?.direct === true && options.thread ? { thread: options.thread } : {}),
         ...(options?.direct === true && options.onProgress
@@ -435,9 +442,13 @@ export class HostedRunDispatcher {
   }
 
   /** the editor's take: the head request when it may run now, else null */
-  take(
-    wcId: number,
-  ): { requestId: string; instruction: string; direct?: true; thread?: string } | null {
+  take(wcId: number): {
+    requestId: string
+    instruction: string
+    sheetDraft?: string
+    direct?: true
+    thread?: string
+  } | null {
     if (this.inFlight.has(wcId) || this.deps.initialPromptPending(wcId)) return null
     const queue = this.queues.get(wcId)
     const entry = queue?.shift()
@@ -452,6 +463,7 @@ export class HostedRunDispatcher {
     return {
       requestId: entry.requestId,
       instruction: entry.instruction,
+      ...(entry.sheetDraft ? { sheetDraft: entry.sheetDraft } : {}),
       ...(entry.direct ? { direct: true as const } : {}),
       ...(entry.direct && entry.thread ? { thread: entry.thread } : {}),
     }
@@ -763,6 +775,7 @@ export const NEW_FILE_EXTENSION: Record<DocumentTabKind, string> = {
   slides: '.pptx',
   markdown: '.md',
   html: '.html',
+  whiteboard: '.whiteboard',
   pdf: '.pdf',
 }
 

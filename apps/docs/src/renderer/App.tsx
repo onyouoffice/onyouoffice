@@ -76,6 +76,7 @@ import {
   useAiHosted,
   useInitialPrompt,
   chatColumnBridge,
+  isCommandKey,
 } from '@genoffice/ui'
 import { commentAnchors, commentIdsAt, wordRangeAtCaret } from './editor/comments'
 import { isCommandLetter } from './command-letter'
@@ -170,6 +171,7 @@ import {
   listStylesXml,
   styleRestoreUpserts,
   styleSetUpserts,
+  builtInTableStyle,
   styleSetXmlOf,
   themeOfXml,
   themedDocxBytes,
@@ -258,6 +260,7 @@ import {
 } from './hf-sections'
 import { installHfFloatEdit, tagHfFloatEl } from './editor/hf-float-edit'
 import { HF_MARGIN_SKIP, hfBandAt, pageMarginBands } from './editor/hf-margin-hit'
+import { loadBuiltInTableStyleInfos } from './editor/built-in-table-style-infos'
 import { hfFooterLine, hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from './hf-phantom'
 import { hfVariantHeightsPx, sectionHfHeights } from './hf-heights'
 import { makeGapNotesEl, measureNoteHeightDom, noteRowMetrics } from './editor/note-dom'
@@ -345,6 +348,8 @@ import {
   singleCutCell,
   columnLayoutSpecs,
   widthPassGate,
+  wrapKeys,
+  changedWrapBlocks,
   newWidthPassState,
   resetWidthPassHistory,
   vAlignShiftSpecs,
@@ -441,7 +446,7 @@ import {
 import { newObstacleShadow, obstaclePlanDiffs } from './editor/obstacle-plan'
 import { MultipageGrid, snapshotCanvas, type CanvasSnapshot } from './components/MultipageGrid'
 import { layoutMultipage, multipageColumns, multipageZoomForColumns } from './multipage'
-import { setColumnLayout } from './editor/column-layout'
+import { setColumnLayout, turnGap } from './editor/column-layout'
 import { pageMargins } from './page-margins'
 import { measurePageBoxes, publishPageBoxes } from './editor/page-boxes'
 import { syncLineNumbers } from './editor/line-numbers'
@@ -1801,6 +1806,8 @@ export function App() {
   const fontSettingsVersionRef = useRef(0)
   const fontSettingsPendingRef = useRef<Promise<void> | null>(null)
   const [styleUpserts, setStyleUpserts] = useState<Record<string, StyleUpsert>>({})
+  const styleUpsertsRef = useRef(styleUpserts)
+  styleUpsertsRef.current = styleUpserts
   const [comments, setCommentsState] = useState<CommentInfo[]>([])
   // Synchronous mirror of the comments state: an agent turn can run several
   // reply_comment calls with no render in between, and each id allocation
@@ -1929,6 +1936,17 @@ export function App() {
   const [themeFonts, setThemeFonts] = useState<ThemeFonts | null>(null)
   const [themeFontsDirty, setThemeFontsDirty] = useState(false)
   const [themeColors, setThemeColors] = useState<ThemeColors | null>(null)
+  // Word's built-in table styles under the document theme, for Table Design
+  const builtInTableStylesRef = useRef<Map<string, StyleInfo> | null>(null)
+  useEffect(() => {
+    let live = true
+    void loadBuiltInTableStyleInfos(themeColors).then((infos) => {
+      if (live) builtInTableStylesRef.current = infos
+    })
+    return () => {
+      live = false
+    }
+  }, [themeColors])
   const [themeColorsDirty, setThemeColorsDirty] = useState(false)
   const [themeFormat, setThemeFormat] = useState<ThemeFormat | null>(null)
   const [customSets, setCustomSets] = useState<CustomStyleSet[]>(customStyleSets)
@@ -2265,6 +2283,7 @@ export function App() {
 
   const editorRef = useRef<Editor | null>(null)
   const zoteroControllerRef = useRef<ZoteroDocumentController | null>(null)
+  const zoteroSessionGenerationRef = useRef<number | null>(null)
   const editor = useEditor({
     extensions: editorExtensions,
     content: { type: 'doc', content: [{ type: 'docParagraph' }] },
@@ -3221,7 +3240,10 @@ export function App() {
   // from the shell main process and run against the live ctx (refs refresh per render).
   useEffect(() => {
     if (tornDown || !editor) return
-    return installMcpBridge({ getCtx: () => fileCtxRef.current })
+    return installMcpBridge({
+      getCtx: () => fileCtxRef.current,
+      insertPictureAtSelection: (target, dataUrl) => insertImageFromDataUrl(target, dataUrl),
+    })
   }, [tornDown, editor])
 
   // Recompute the document-level line-height factor while editing:
@@ -4542,6 +4564,35 @@ export function App() {
   }, [editor, fieldValue, doc, layoutNow])
 
   // editorRef: lets the handlePaste closure (the useEditor config exists before the instance) reach the instance
+  /**
+   * A table style as drawn: the document's own, else Word's built-in one. A
+   * built-in style the gallery wrote into this document in this session reads
+   * as the built-in one (under the document's theme), so it looks the same
+   * before and after the document's style list is read again.
+   */
+  function tableStyleDisplayOf(styleId: string) {
+    const builtIn = builtInTableStylesRef.current?.get(styleId)?.tableDisplay
+    const pending = styleUpsertsRef.current[styleId]
+    if (builtIn && pending?.sourceXml === builtInTableStyle(styleId)?.xml) return builtIn
+    return ribbonStylesRef.current?.get(styleId)?.tableDisplay ?? builtIn
+  }
+
+  function defaultTableStyleId(): string | null {
+    const styles = ribbonStylesRef.current
+    const own = [...(styles?.values() ?? [])].find(
+      (info) =>
+        info.type === 'table' && (info.isDefault || info.name.toLowerCase() === 'normal table'),
+    )
+    if (own) return own.styleId
+    const pending = aiStyleUpsertsRef.current.TableNormal
+    return styles?.has('TableNormal') || (pending && !pending.remove) ? 'TableNormal' : null
+  }
+
+  // the table style layer reads the same table styles as the gallery's command
+  useEffect(() => {
+    if (!editor) return
+    editor.storage.tableStyleLayer.lookup = (styleId) => tableStyleDisplayOf(styleId)
+  }, [editor])
   useEffect(() => {
     editorRef.current = editor
     zoteroControllerRef.current = null
@@ -4553,6 +4604,15 @@ export function App() {
         try {
           const activeEditor = editorRef.current
           if (!activeEditor) throw new Error(`No active ${PRODUCT_NAME} document`)
+          // a session belongs to the document it started on: its field ids mean nothing in the next
+          const generation = currentDocGeneration()
+          if (request.command === 'Application_getActiveDocument')
+            zoteroSessionGenerationRef.current = generation
+          else if (request.command === 'Document_complete')
+            zoteroSessionGenerationRef.current = null
+          else if ((zoteroSessionGenerationRef.current ?? generation) !== generation)
+            throw new Error('The document was closed')
+
           const controller =
             zoteroControllerRef.current ??
             new ZoteroDocumentController(activeEditor, {
@@ -5423,6 +5483,7 @@ export function App() {
               text: fn?.text ?? '',
               ...(richParas ? { richParas } : {}),
               ...(fn?.noRefMark ? { noRefMark: true as const } : {}),
+              ...(fn?.bidi ? { bidi: true as const } : {}),
             },
             kind,
             contentW,
@@ -5741,6 +5802,7 @@ export function App() {
             text: fn.text,
             ...(richParas ? { richParas } : {}),
             ...(fn.noRefMark ? { noRefMark: true as const } : {}),
+            ...(fn.bidi ? { bidi: true as const } : {}),
             height: info.height,
             lineHeightPx: info.lineHeightPx,
             fontSizePt: info.fontSizePt,
@@ -5835,6 +5897,7 @@ export function App() {
         text: n.text,
         ...(richParas ? { richParas } : {}),
         ...(n.noRefMark ? { noRefMark: true as const } : {}),
+        ...(n.bidi ? { bidi: true as const } : {}),
         height: info.height,
         lineHeightPx: info.lineHeightPx,
         fontSizePt: info.fontSizePt,
@@ -6067,6 +6130,7 @@ export function App() {
     })
     let secWidthSig = ''
     let charSpaceSig = ''
+    let wrapApplied: ReadonlyMap<HTMLElement, string> | null = null
     const colWidthPass = newWidthPassState()
     // the body editor: an open first-page header editor is an earlier .ProseMirror
     const pmEl = () =>
@@ -6481,6 +6545,10 @@ export function App() {
           titlePg,
           // when the canvas column layout is inactive, measure as full-width single flow
           dropCols: colMode === 'none' || viewMode !== 'print',
+          seamCuts: colMode === 'mixed' && viewMode === 'print' && !readMode,
+          // a turn shape keeps one translate per paragraph: mirrored pages
+          // move every other page sideways, so their turns push whole
+          seamTurns: !mirrorMargins,
           blockMetaOf,
           ...(hasVertical ? { inlineExtraOf: blockInlineExtraPx } : {}),
           factor,
@@ -6612,6 +6680,10 @@ export function App() {
       const tGaps0 = performance.now()
       if (editor) {
         const gaps: PageGapSpec[] = []
+        // mid-paragraph gaps by their paragraph: a paragraph the column layout
+        // turns from a page's last column to the next page's first carries its
+        // gap at the tail's x and with the head's lift (turnGap below)
+        const lineGapOf = new Map<HTMLElement, PageGapSpec>()
         // in-table gap height per split floating table (its anchor paragraph
         // skips the same distance to start beside the last portion)
         const carryGaps = new Map<number, number>()
@@ -7252,8 +7324,9 @@ export function App() {
             }
             // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width
             const elRect = b.el.getBoundingClientRect()
-            gaps.push({
+            const lineGap: PageGapSpec = {
               pos,
+              leadInset: Math.max(0, (slice.leadAnchorY ?? slice.start) - slice.start),
               page: k + 1,
               boundaryY: slice.start,
               metrics: {
@@ -7264,7 +7337,9 @@ export function App() {
               ...(pullUp > 0.5 ? { pullUp } : {}),
               ...(notes ? { notes, notesKey } : {}),
               ...hfProps,
-            })
+            }
+            gaps.push(lineGap)
+            lineGapOf.set(b.el, lineGap)
             markShown()
           })
           // first page has no gap widget; its floating header images ride a
@@ -7444,16 +7519,30 @@ export function App() {
         const ledgered = cuts.some((c) => c.gap)
         setFloatVShifts(editor.view, floatVEls, layoutBatch)
         stage('floatV')
+        // mixed-column canvas: paint the engine's regions via per-block width/translate
+        // decorations. Built while the natural measuring state still holds: a paragraph
+        // cut at column seams resolves where its tail lines start in the plain flow
+        const colSpecs =
+          viewMode === 'print' && !readMode && colMode === 'mixed' && secList
+            ? columnLayoutSpecs(blocks, slices, secList, (el, off) =>
+                lineStartAnchor(el, off, factor, lineRectsOf),
+              )
+            : []
+        for (const spec of colSpecs) {
+          if (!spec.turn) continue
+          const gap = lineGapOf.get(spec.el)
+          if (gap) turnGap(gap, spec, spec.turn)
+          else {
+            // no gap inside the paragraph to carry the turn: paint it whole in the head's column
+            spec.dx += spec.turn.shiftPx
+            delete spec.turn
+          }
+        }
         pm.classList.remove('measuring-natural')
         setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
         stage('pageGaps')
         // Draft keeps what decides where lines wrap, so its page breaks are the print layout's
         const wrapsAsPrint = (viewMode === 'print' || viewMode === 'draft') && !readMode
-        // mixed-column canvas: paint the engine's regions via per-block width/translate decorations
-        const colSpecs =
-          viewMode === 'print' && !readMode && colMode === 'mixed' && secList
-            ? columnLayoutSpecs(blocks, slices, secList)
-            : []
         // unequal columns: a block's width follows the column it lands in,
         // which follows its measured height — one more pass per change, and a
         // block ping-ponging between columns is pinned to its narrower width
@@ -7699,7 +7788,21 @@ export function App() {
         }
         // the shrink loops measured line breaks the new widths just moved;
         // their re-decision rides the follow-up pass already scheduled
-        if (wrapWidthsChanged) document.dispatchEvent(new Event(WRAP_WIDTHS_COMMITTED_EVENT))
+        // once a pass has left every width where it was, a later pass (an edit adds or
+        // drops a block) re-wraps only the blocks whose own widths it moved; until then
+        // every block is measured against the widths still landing
+        const wrapNow = wrapKeys(
+          [...secWSpecs, ...colSpecs, ...vertSpecs, ...sectStartSpecs],
+          charSpecs,
+        )
+        const rewrapped = wrapApplied && changedWrapBlocks(wrapApplied, wrapNow)
+        if (wrapApplied || !wrapWidthsChanged) wrapApplied = wrapNow
+        if (wrapWidthsChanged)
+          document.dispatchEvent(
+            new CustomEvent(WRAP_WIDTHS_COMMITTED_EVENT, {
+              detail: rewrapped ? { blocks: rewrapped } : null,
+            }),
+          )
         // the last page paints as a full sheet like the ones above it:
         // extend the canvas to that page's paper bottom, measured from the last gap
         const bands = pagePaperEdges(cuts, mTopPx).filter((e) => e.gap.kind !== 'cut')
@@ -8560,7 +8663,7 @@ export function App() {
         // the looser tests below would also take these chords (Find answers any ⌘F)
         return
       }
-      if ((e.metaKey || e.ctrlKey) && isCommandLetter(e, 'o')) {
+      if (isCommandKey(e) && isCommandLetter(e, 'o')) {
         e.preventDefault()
         void openFile()
       }
@@ -8582,20 +8685,14 @@ export function App() {
         }
       }
       // Go To: ⌥⌘G on the Mac (Word for Mac), Ctrl+G elsewhere
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        !e.shiftKey &&
-        e.altKey === IS_MAC &&
-        e.code === 'KeyG' &&
-        doc
-      ) {
+      if (isCommandKey(e) && !e.shiftKey && e.altKey === IS_MAC && e.code === 'KeyG' && doc) {
         e.preventDefault()
         setShowFind(true)
         setFindFocusGoTo((n) => n + 1)
       }
       // Word dialog shortcuts: Font ⌘D / Paragraph ⌥⌘M / Hyperlink ⌘K
       if (
-        (e.metaKey || e.ctrlKey) &&
+        isCommandKey(e) &&
         !e.shiftKey &&
         !e.altKey &&
         isCommandLetter(e, 'd') &&
@@ -8605,12 +8702,12 @@ export function App() {
         e.preventDefault()
         setShowFontDialog(true)
       }
-      if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyM' && doc && canEdit) {
+      if (isCommandKey(e) && e.altKey && e.code === 'KeyM' && doc && canEdit) {
         e.preventDefault()
         setShowParaDialog(true)
       }
       if (
-        (e.metaKey || e.ctrlKey) &&
+        isCommandKey(e) &&
         !e.shiftKey &&
         !e.altKey &&
         isCommandLetter(e, 'k') &&
@@ -8645,14 +8742,7 @@ export function App() {
         r: 'right',
         j: 'justify',
       }
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        !e.shiftKey &&
-        !e.altKey &&
-        e.key in ALIGN_KEYS &&
-        editor &&
-        canEdit
-      ) {
+      if (isCommandKey(e) && !e.shiftKey && !e.altKey && e.key in ALIGN_KEYS && editor && canEdit) {
         e.preventDefault()
         // route into a focused textbox sub-editor, like the ribbon does
         const target = getActiveSubEditor() ?? editor
@@ -8662,7 +8752,7 @@ export function App() {
       // layouts (AZERTY) make e.key unreliable
       const SPACING_KEYS: Record<string, number> = { Digit1: 1, Digit2: 2, Digit5: 1.5 }
       if (
-        (e.metaKey || e.ctrlKey) &&
+        isCommandKey(e) &&
         !e.shiftKey &&
         !e.altKey &&
         e.code in SPACING_KEYS &&
@@ -8685,14 +8775,7 @@ export function App() {
         e.preventDefault()
         if (!getActiveSubEditor()) applyParagraphStyle(editor, 'p', ribbonStylesRef.current)
       }
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.altKey &&
-        !e.shiftKey &&
-        e.code in STYLE_KEYS &&
-        editor &&
-        canEdit
-      ) {
+      if (isCommandKey(e) && e.altKey && !e.shiftKey && e.code in STYLE_KEYS && editor && canEdit) {
         e.preventDefault()
         // textboxes have no heading nodes — same gate as the ribbon style gallery
         if (!getActiveSubEditor())
@@ -8700,7 +8783,7 @@ export function App() {
       }
       // Word grow/shrink font ⇧⌘. / ⇧⌘, — via the ribbon closure so bursts stay coalesced
       if (
-        (e.metaKey || e.ctrlKey) &&
+        isCommandKey(e) &&
         e.shiftKey &&
         !e.altKey &&
         (e.code === 'Period' || e.code === 'Comma') &&
@@ -8712,7 +8795,7 @@ export function App() {
       }
       // Word's one-point nudge ⌘] / ⌘[
       if (
-        (e.metaKey || e.ctrlKey) &&
+        isCommandKey(e) &&
         !e.shiftKey &&
         !e.altKey &&
         (e.code === 'BracketRight' || e.code === 'BracketLeft') &&
@@ -8738,7 +8821,7 @@ export function App() {
             : e.code === 'Comma'
               ? 'subscript'
               : null
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && vertAlign && editor && canEdit) {
+      if (isCommandKey(e) && !e.altKey && vertAlign && editor && canEdit) {
         e.preventDefault()
         runCommand(vertAlign)
       }
@@ -8764,7 +8847,7 @@ export function App() {
         const out = IS_MAC ? macOutdentKey : e.shiftKey
         if (!getActiveSubEditor()) stepParagraphIndent(editor, out ? -1 : 1)
       }
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyT' && editor && canEdit) {
+      if (isCommandKey(e) && !e.altKey && e.code === 'KeyT' && editor && canEdit) {
         e.preventDefault()
         if (!getActiveSubEditor()) stepHangingIndent(editor, e.shiftKey ? -1 : 1)
       }
@@ -8778,12 +8861,12 @@ export function App() {
         if (editor && !getActiveSubEditor()) clearParagraphFormatting(editor)
       }
       // Formatting marks: ⌘8 in Word for Mac, Ctrl+Shift+8 on Windows
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'Digit8' && doc) {
+      if (isCommandKey(e) && !e.altKey && e.code === 'Digit8' && doc) {
         e.preventDefault()
         runCommand('show-marks')
       }
       // Track changes ⇧⌘E; forced by an editing restriction it cannot be turned off
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyE' && doc) {
+      if (isCommandKey(e) && e.shiftKey && !e.altKey && e.code === 'KeyE' && doc) {
         e.preventDefault()
         if (!isProtected && !trackChangesForced) toggleTrackChangesByUser()
       }
@@ -8794,13 +8877,13 @@ export function App() {
       }
       // New comment ⌥⌘A (Word for Mac; Windows Word's Ctrl+Alt+M stays on the
       // Paragraph dialog here)
-      if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyA' && doc && canEdit) {
+      if (isCommandKey(e) && e.altKey && e.code === 'KeyA' && doc && canEdit) {
         e.preventDefault()
         runCommand('insert-comment')
       }
       // Footnote ⌥⌘F, endnote ⌥⌘E on the Mac / Ctrl+Alt+D on Windows. The
       // endnote key is platform-exclusive: ⌥⌘D belongs to the macOS Dock.
-      if ((e.metaKey || e.ctrlKey) && e.altKey && doc && canEdit) {
+      if (isCommandKey(e) && e.altKey && doc && canEdit) {
         const endnoteCode = IS_MAC ? 'KeyE' : 'KeyD'
         const note = e.code === 'KeyF' ? 'footnote' : e.code === endnoteCode ? 'endnote' : null
         if (note) {
@@ -9356,10 +9439,14 @@ export function App() {
     labelMainDocument: doc?.parsed.mailMergeMainType === 'mailingLabels',
     showTableDesignTab: () => setRibbonTabRequest({ tab: 'tableDesign', nonce: Date.now() }),
     defineTableStyle: (style) => {
-      upsertStyleDef(
-        ribbonStylesRef.current?.has('TableNormal') ? { ...style, basedOn: 'TableNormal' } : style,
-      )
+      const base = defaultTableStyleId()
+      upsertStyleDef(base && base !== style.styleId ? { ...style, basedOn: base } : style)
     },
+    defaultTableStyleId,
+    hasStyle: (styleId) =>
+      !!ribbonStylesRef.current?.has(styleId) ||
+      (!!aiStyleUpsertsRef.current[styleId] && !aiStyleUpsertsRef.current[styleId].remove),
+    tableStyleDisplay: (styleId) => tableStyleDisplayOf(styleId),
     showObjectFormatTab: () => {
       const tab = formatState.imageSelected
         ? 'pictureFormat'
@@ -9695,12 +9782,28 @@ export function App() {
       const hf =
         openHf && !openHf.isDestroyed && openHf.view.dom.contains(e.target as Node) ? openHf : null
       if (!bubble && !noteRow && !hf && !(e.target as HTMLElement).closest('.doc-page')) return
-      // no preventDefault: Blink must still request a context menu so the main
-      // process receives the misspelling data it relays to this menu
       const seq = ++ctxSeq.current
-      window.desktop.claimContextMenu?.(seq)
       // keyboard-invoked (Shift+F10 / menu key): no pointer, open at the caret
       const fromKeyboard = e.clientX === 0 && e.clientY === 0
+      const openMenu = (next: ContextMenuState) => {
+        // On macOS Blink can replace a cell or object selection with its own caret
+        // after the menu opens, even when mousedown was cancelled. Text still needs
+        // the native event for spelling suggestions. Only claim events we let through.
+        const selection = editor?.state.selection
+        if (
+          IS_MAC &&
+          !fromKeyboard &&
+          !next.story &&
+          !next.note &&
+          !next.balloon &&
+          (selection instanceof CellSelection || selection instanceof NodeSelection)
+        ) {
+          e.preventDefault()
+        } else {
+          window.desktop.claimContextMenu?.(seq)
+        }
+        setCtxMenu(next)
+      }
       let x = e.clientX
       let y = e.clientY
       let pos: number | null = null
@@ -9732,12 +9835,12 @@ export function App() {
               : TextSelection.near(doc.resolve(pos), 1)
           editor.view.dispatch(editor.state.tr.setSelection(sel))
         }
-        setCtxMenu({ x, y, seq, pos, imageSrc, link: null, commentId, balloon: true })
+        openMenu({ x, y, seq, pos, imageSrc, link: null, commentId, balloon: true })
         return
       }
       if (noteRow?.dataset.noteId) {
         const kind = noteRow.dataset.noteRow === 'endnote' ? 'endnote' : 'footnote'
-        setCtxMenu({ x, y, seq, note: { kind, id: noteRow.dataset.noteId, at: 'text' } })
+        openMenu({ x, y, seq, note: { kind, id: noteRow.dataset.noteId, at: 'text' } })
         return
       }
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
@@ -9841,7 +9944,7 @@ export function App() {
         }
         if (at !== undefined) story = { editor: sub, pos: at }
       }
-      setCtxMenu({ x, y, seq, pos, imageSrc, link, note, story })
+      openMenu({ x, y, seq, pos, imageSrc, link, note, story })
     },
     [readMode, bodyLocked, commentsAllowed, editor],
   )
@@ -12981,7 +13084,7 @@ export function App() {
                     aria-label={t('ribbonPrintLayout')}
                     onClick={() => switchView('print')}
                   >
-                    <IconPrintLayout size={14} />
+                    <IconPrintLayout size={14} paint={1.17} />
                   </button>
                   <button
                     className={`status-view-btn${viewMode === 'web' ? ' on' : ''}`}
@@ -12989,7 +13092,7 @@ export function App() {
                     aria-label={t('ribbonWebLayout')}
                     onClick={() => switchView('web')}
                   >
-                    <IconWebLayout size={14} />
+                    <IconWebLayout size={14} paint={1.17} />
                   </button>
                   <button
                     className={`status-view-btn${viewMode === 'outline' ? ' on' : ''}`}
@@ -12997,7 +13100,7 @@ export function App() {
                     aria-label={t('ribbonOutlineView')}
                     onClick={() => switchView('outline')}
                   >
-                    <IconOutlineView size={14} />
+                    <IconOutlineView size={14} paint={1.17} />
                   </button>
                   <button
                     className={`status-view-btn${viewMode === 'draft' ? ' on' : ''}`}
@@ -13005,7 +13108,7 @@ export function App() {
                     aria-label={t('ribbonDraft')}
                     onClick={() => switchView('draft')}
                   >
-                    <IconDraftView size={14} />
+                    <IconDraftView size={14} paint={1.17} />
                   </button>
                   <button
                     className={`status-view-btn${viewMode === 'story' ? ' on' : ''}`}
@@ -13013,7 +13116,7 @@ export function App() {
                     aria-label={t('ribbonStoryView')}
                     onClick={() => switchView('story')}
                   >
-                    <IconStoryView size={14} />
+                    <IconStoryView size={14} paint={1.17} />
                   </button>
                   <button
                     className={`status-view-btn${readMode ? ' on' : ''}`}
@@ -13021,7 +13124,7 @@ export function App() {
                     aria-label={t('ribbonReadMode')}
                     onClick={() => setReadModeExclusive(!readMode)}
                   >
-                    <IconReadMode size={14} />
+                    <IconReadMode size={14} paint={1.17} />
                   </button>
                 </div>
               )}

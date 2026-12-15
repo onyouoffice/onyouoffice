@@ -334,13 +334,14 @@ export async function runWorkbookDsl(
         continue
       }
       let plan: ChangePlan
+      const { __index: _index, ...operation } = op
       try {
         plan = adapter.plan({
           dslVersion: 1,
           transactionId: `onyouoffice-${Date.now()}-${position}`,
           baseRevision: adapter.getSnapshot().revision,
           summary: 'onyouoffice sheet apply',
-          operations: [op],
+          operations: [operation],
         })
       } catch (err) {
         const message = describeError(err)

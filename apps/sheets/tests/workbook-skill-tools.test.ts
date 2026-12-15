@@ -7,6 +7,9 @@ import {
   type SheetsSkillDeps,
   type ToolExecution,
 } from '../src/renderer/ai/tools'
+import { CONTEXT_OMITTED_NOTE, CONTEXT_SUPERSEDES_NOTE } from '@genoffice/agent-core'
+import { formatWorkbookMessage, GUIDE_CATALOG } from '../src/renderer/ai/guides'
+import { createWorkbookSkill } from '../src/renderer/ai/workbook-skill'
 import { getActiveSheetInfo } from '../src/renderer/ai/workbook-readers'
 import type { ChangePlan } from '@genoffice/xlsx-gateway/domain/workbook.types'
 
@@ -540,6 +543,57 @@ describe('executeWorkbookTool: read_range', () => {
     const result = execSync(call('read_range', { range: 'b2' }), fakeDeps({ readCells }))
     expect(result.output).toContain('7')
     expect(result.isError).toBeFalsy()
+  })
+})
+
+describe('workbook turn preparation', () => {
+  it('includes the same snapshot the refresh tool supplies and refreshes after a change', () => {
+    const deps = fakeDeps()
+    const skill = createWorkbookSkill(deps)
+    const initial = skill.buildContext!()
+    const refresh = () => execSync(call('get_workbook_context', {}), deps).output
+    expect(initial).toEqual(refresh())
+    const info = deps.getActiveSheetInfo()
+    deps.getActiveSheetInfo = () => ({ ...info, selection: 'E7' })
+    expect(refresh()).not.toEqual(initial)
+    expect(refresh()).toContain('E7')
+    expect(skill.buildContext!()).toEqual(refresh())
+  })
+
+  it.each([
+    ['A1:B1을 굵게 해 줘', 'formatting'],
+    ['Set the column width to 80px', 'layout'],
+    ['B2에 합계 수식을 넣어 줘', 'writing'],
+  ])('provides the existing guide for %s', (instruction, name) => {
+    const context = buildWorkbookContext(fakeDeps())
+    const message = formatWorkbookMessage(instruction, context)
+    expect(message).toBe(
+      instruction +
+        '\n\n' +
+        context +
+        '\n\nAlready loaded for this turn: ' +
+        name +
+        '\n' +
+        GUIDE_CATALOG[name]!.content.trim(),
+    )
+  })
+
+  it('bounds guide loading even with repeated hints and a superseding snapshot', () => {
+    const context = CONTEXT_SUPERSEDES_NOTE + '\n' + buildWorkbookContext(fakeDeps())
+    const message = formatWorkbookMessage('Bold, italic, freeze panes and fill down', context)
+    expect(message).toContain('Already loaded for this turn: formatting, layout\n')
+    expect(message).not.toContain(GUIDE_CATALOG.writing!.content.trim())
+    expect(message.split(GUIDE_CATALOG.formatting!.content.trim())).toHaveLength(2)
+  })
+
+  it('does not enrich unrelated requests, folded history or missing snapshots', () => {
+    const context = buildWorkbookContext(fakeDeps())
+    expect(formatWorkbookMessage('Count rows', context)).toBe('Count rows\n\n' + context)
+    for (const note of ['', CONTEXT_OMITTED_NOTE, 'No workbook is currently open.']) {
+      expect(formatWorkbookMessage('Bold', note)).toBe(note ? 'Bold\n\n' + note : 'Bold')
+    }
+    const long = 'Bold ' + 'x'.repeat(1500)
+    expect(formatWorkbookMessage(long, context)).toBe(long + '\n\n' + context)
   })
 })
 

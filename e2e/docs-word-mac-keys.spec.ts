@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { launchShell, closeAndSaveVideo, waitForPageWithUrl, type LaunchedApp } from './helpers'
 import { docxWith, para } from './docs-objects-fixture'
+import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 
 const VIDEO_DIR = 'docs-word-mac-keys'
 const IS_MAC = process.platform === 'darwin'
@@ -521,10 +522,12 @@ test('the Word for Mac chords Docs lacked work on a document', async () => {
     await page.keyboard.press('Meta+KeyZ')
     await expect(rows).toHaveCount(2)
 
-    // the caret is in no word: Thesaurus asks for one
+    // Only the editor AI panel provides a Thesaurus command.
     await selectIn(page, '')
     await page.keyboard.press('Shift+F7')
-    await expect(page.locator('.status-msg')).toContainText('Select a word or a short phrase first')
+    const prompt = 'Select a word or a short phrase first'
+    if (EDITOR_AI_ENTRIES_ENABLED) await expect(page.locator('.status-msg')).toContainText(prompt)
+    else await expect(page.locator('.status-msg')).not.toContainText(prompt)
 
     // ---- fields ----
     await selectIn(page, '')

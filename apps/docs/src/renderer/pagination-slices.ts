@@ -476,7 +476,12 @@ export function computeSectionedSlicesF2(
 
   type ColEntry = { y: number; repeatHeader?: { top: number; height: number } }
   type Region = { top: number; height: number; section: number; cols: number; entries: ColEntry[] }
-  const pages: Array<{ section: number; regions: Region[]; continued?: true }> = []
+  const pages: Array<{
+    section: number
+    regions: Region[]
+    continued?: true
+    leadAnchorY?: number
+  }> = []
   // flow Y where a section began below the top of a page it does not own: its
   // later pages are not its "first page" (Word ties titlePg to the page a
   // section starts on, and that page keeps the host section's header/footer)
@@ -681,6 +686,13 @@ export function computeSectionedSlicesF2(
     openRegion(y, section, headerH, headerTop)
     pageNoteSepPx = curBlockNotes || opened?.withNotes ? noteSeparatorPx('footnote') : 0
     pageFloatBottom = 0
+  }
+  // The paper can start above the first line (retained spacing) or at
+  // a cleared float edge. Find the insertion point at the actual content.
+  const startAtBreak = (y: number, section: number, anchorY = y) => {
+    const edge = breakY(y)
+    startPage(edge, section)
+    if (Math.abs(anchorY - edge) > 0.5) pages[pages.length - 1].leadAnchorY = anchorY
   }
   // advance on overflow: change column if not the last, turn the page on the last (headerH/headerTop: table header repeated at column top after a table break)
   const newColumn = (y: number, section: number, headerH = 0, headerTop = 0) => {
@@ -956,10 +968,29 @@ export function computeSectionedSlicesF2(
           )
     return fresh - (curBlockNotes ? noteSeparatorPx('footnote') : 0)
   }
+  // equal-width column seams the canvas cannot paint a line cut at push the
+  // paragraph whole (see _placeParaBlock). A seamCuts section cuts like Word
+  // at a seam inside the page (the mixed-column painter shows the paragraph
+  // as one multicol box), a seamTurns one also at the page turn from its last
+  // column to the next page's first (the painter's turn shape); a block the
+  // painter has no cut shape for (noSeamCut) moves whole at both
+  const noCutColH = (block: BlockBox): (() => number) | undefined => {
+    const g = geomOf(curSection)
+    const painted = g.seamCuts && !block.noSeamCut && (colIdx + 1 < colCount || g.seamTurns)
+    return colCount > 1 && g.colWidths === undefined && !painted
+      ? () => Math.min(capColH(), freshColH())
+      : undefined
+  }
   // whether height h fits in the current column (runaway degrade: everything fits)
   const fits = (h: number): boolean => runaway || usedInCol + h <= capColH() + 0.01
   // whether the current column is empty (just changed columns or at column top)
   const colEmpty = () => usedInCol <= 0.01
+  // a fresh top: the column is empty AND nothing sits above it on this page. A
+  // continuous section moves its column top below the text above it, so its
+  // start is empty but not fresh: a block that does not fit there turns the page
+  // instead of running off it (Word: continuous sections that run off a page go
+  // onto the next; only a block with nothing above it on the page overflows)
+  const freshTop = () => usedInCol <= 0.01 && regionTop <= 0.01
   // whether the current page is entirely blank (guards forced breaks against empty pages)
   // a zero-height break carrier (floating anchor paragraph) still owns its page
   let pagePlaced = false
@@ -1046,7 +1077,7 @@ export function computeSectionedSlicesF2(
       for (let s = curSection + 1; s < bSection; s++) {
         const gs = geomOf(s)
         if (gs.forceBreak && (pageOccupied() || emptySectionClaimsPage(s))) {
-          startPage(breakY(block.top), s)
+          startAtBreak(block.top, s)
           claimed = true
         }
       }
@@ -1059,7 +1090,7 @@ export function computeSectionedSlicesF2(
       // that overflow opened (not one an empty section claimed, nor one already
       // holding the previous section's float) takes it over
       if (g.forceBreak && (pageOccupied() || emptySectionClaimsPage(bSection))) {
-        startPage(breakY(block.top), bSection)
+        startAtBreak(block.top, bSection)
       } else if (pageBlank() && !claimed && pageFloatBottom <= 0) {
         const page = pages[pages.length - 1]
         page.section = bSection
@@ -1130,7 +1161,7 @@ export function computeSectionedSlicesF2(
     // a pending w:br plus this block's own leading w:br are two distinct break
     // characters: both turn the page, leaving a deliberate blank sheet between
     const doubleBreak = pendingBreak && block.breakBeforeBr && !pageBlank()
-    if (doubleBreak) startPage(breakY(block.top), curSection)
+    if (doubleBreak) startAtBreak(block.top, curSection)
     // a leading w:br on the document's first content still breaks (Word keeps the
     // blank first page); breaks landing on a later blank page stay suppressed
     if (
@@ -1140,12 +1171,12 @@ export function computeSectionedSlicesF2(
         !pageBlank() ||
         (block.breakBeforeBr && !anyContent && pages.length === 1 && !resume))
     ) {
-      startPage(breakY(block.top), curSection)
+      startAtBreak(block.top, curSection)
     }
     // further break characters in either run always turn the page (Word keeps
     // one blank sheet per extra break, e.g. two Ctrl+Enter in a row)
     const extraBreaks = pendingExtraBreaks + (block.extraBreaksBefore ?? 0)
-    for (let k = 0; k < extraBreaks; k++) startPage(breakY(block.top), curSection)
+    for (let k = 0; k < extraBreaks; k++) startAtBreak(block.top, curSection)
     pendingBreak = false
     pendingForce = false
     pendingExtraBreaks = 0
@@ -1429,7 +1460,7 @@ export function computeSectionedSlicesF2(
       const boxTop = block.floatBottom - block.top - block.floatMaxH
       const over = () => usedInCol + (block.floatBottom! - block.top) - capColH()
       if (block.modernFloatTurn && over() > 0.01 && !colEmpty() && !fits(block.floatMaxH)) {
-        startPage(breakY(block.top), curSection)
+        startAtBreak(block.top, curSection)
       }
       const slack = block.modernFloatTurn ? 0 : bottomSlack()
       const pullUp = Math.max(0, Math.min(over() - slack, usedInCol + boxTop))
@@ -1492,7 +1523,15 @@ export function computeSectionedSlicesF2(
       // a keepNext chain placed just above must keep its anchor: stay and clip
       // into the remainder (the chain head already pushed the pair together)
       const keptWithPrev = bi > 0 && blocks[bi - 1].keepNext === true
-      if (!keptWithPrev && !colEmpty() && !fits(block.height - (block.spaceAfterPx ?? 0))) {
+      // a column below a continuous break is not a fresh top: move on until one is
+      for (
+        let turns = 0;
+        !keptWithPrev &&
+        !freshTop() &&
+        !fits(block.height - (block.spaceAfterPx ?? 0)) &&
+        turns < 64;
+        turns++
+      ) {
         advance(block.top, curSection)
       }
       out?.oversizeClips?.push({
@@ -1659,9 +1698,15 @@ export function computeSectionedSlicesF2(
         for (let n = 0; n < ls.length - minL; n++) h += ls[n].height
         return b.height - h > freshColH() ? undefined : h
       }
+      // a column of a region opened mid-page (continuous column change) is no
+      // fresh column: Word keeps the chain together there and moves it on until
+      // a column at the page top takes it (probe 2026-12-05: a keepNext heading
+      // 50px above the footer in a two-column region opens the next page with
+      // its paragraph instead of staying alone in the left column)
+      const fullCol = () => regionTop <= 0.01
       let avail = capColH() - usedInCol
       let used = 0
-      let colTop = colEmpty()
+      let colTop = colEmpty() && fullCol()
       let segStart = bi
       chain: for (let k = bi; k <= effectiveChainEnd; k++) {
         const b = blocks[k]
@@ -1710,12 +1755,12 @@ export function computeSectionedSlicesF2(
             break chain
           }
           // the chain head opens the column: its padded space-before is dropped
-          const moved = !colEmpty()
+          const moved = !colEmpty() || !fullCol()
           if (moved) advancePastPad()
-          avail = freshColH()
+          avail = fullCol() ? freshColH() : capColH()
           used = moved ? -(block.padBeforePx ?? 0) : 0
           for (let j = bi; j < k; j++) used += blocks[j].height
-          colTop = true
+          colTop = fullCol()
         }
         // the run already opens its column: the keep is dropped here
         if (used + b.height - (b.spaceAfterPx ?? 0) - (b.lineLeadPx ?? 0) <= avail + 0.01) {
@@ -1753,10 +1798,8 @@ export function computeSectionedSlicesF2(
           advance,
           curSection,
           colCount > 1,
-          (y, section) => startPage(breakY(y), section),
-          colCount > 1 && geomOf(curSection).colWidths === undefined
-            ? () => Math.min(capColH(), freshColH())
-            : undefined,
+          startAtBreak,
+          noCutColH(block),
         )
         queueBreakAfter(block)
         if (block.colBreakAfter) pendingColBreak = true
@@ -1771,7 +1814,11 @@ export function computeSectionedSlicesF2(
     // 2026-09-05, sas2 079 p5)
     if (block.keepLines && !innerBroken(block)) {
       const textH = block.height - spaceAfterPx - (block.lineLeadPx ?? 0)
-      if (!fits(textH) && textH <= freshColH() && !colEmpty()) {
+      for (
+        let turns = 0;
+        !fits(textH) && textH <= freshColH() && !freshTop() && turns < 64;
+        turns++
+      ) {
         advancePastPad()
       }
       if (!fits(textH)) {
@@ -1817,14 +1864,12 @@ export function computeSectionedSlicesF2(
       freshColH(),
       fits,
       place,
-      colEmpty,
+      freshTop,
       advance,
       curSection,
       colCount > 1,
-      (y, section) => startPage(breakY(y), section),
-      colCount > 1 && geomOf(curSection).colWidths === undefined
-        ? () => Math.min(capColH(), freshColH())
-        : undefined,
+      startAtBreak,
+      noCutColH(block),
     )
     queueBreakAfter(block)
     if (block.colBreakAfter) pendingColBreak = true
@@ -1861,6 +1906,7 @@ export function computeSectionedSlicesF2(
     )
     return {
       start: first.y,
+      ...(p.leadAnchorY !== undefined ? { leadAnchorY: p.leadAnchorY } : {}),
       end: endOf.get(entries[entries.length - 1])!,
       section: p.section,
       ...(p.continued ? { continuedSection: true } : {}),
@@ -2589,9 +2635,11 @@ function _placeParaBlock(
   newPage: (y: number, section: number) => void,
   curSection: number,
   multiCol = false,
-  forcePage?: (y: number, section: number) => void,
+  forcePage?: (y: number, section: number, anchorY?: number) => void,
   /** live capacity of the column a whole push would land in, when line cuts must
-   *  be avoided (equal-width multi-column seams: the painter has no cut realization) */
+   *  be avoided (equal-width multi-column seams the painter cannot realize a cut
+   *  at: every seam of a uniform-multicol canvas, a page turn of a mixed one
+   *  without seamTurns) */
   noCutColH?: () => number,
 ) {
   if (
@@ -2627,7 +2675,12 @@ function _placeParaBlock(
     place(-pad)
   }
   const pushWhole = (): void => {
-    if (!pageEmpty()) newPagePastPad()
+    // the next column can sit below a continuous break too: move on until the
+    // paragraph fits or the column top is fresh
+    for (let turns = 0; !pageEmpty() && turns < 64; turns++) {
+      newPagePastPad()
+      if (fits(totalH - spaceAfterPx - lead)) break
+    }
     place(totalH)
   }
 
@@ -2770,10 +2823,9 @@ function _placeParaBlock(
     splitLine = bottomLineWhole(lineBoxes, splitLine, widowOn ? 2 : 1)
   }
 
-  // equal-width column seam: the mixed-column painter places blocks whole into
-  // the column containing their top (column-layout v1), so a line cut here has
-  // no paint realization — the head column's tail runs under the seam band and
-  // the next column opens with a hole where the tail was reserved. Push the
+  // equal-width column seam without a paint realization for a line cut (see
+  // noCutColH): the head column's tail would run under the seam band and the
+  // next column open with a hole where the tail was reserved. Push the
   // paragraph whole instead when it fits an empty column of this region
   // (otherwise the cut stays: a push could never fit and would only recreate
   // the overflow). Unequal-width cuts stay: columnLineSplits paints those.
@@ -2819,7 +2871,7 @@ function _placeBrokenPara(
   newPage: (y: number, section: number) => void,
   curSection: number,
   multiCol: boolean,
-  forcePage: (y: number, section: number) => void,
+  forcePage: (y: number, section: number, anchorY?: number) => void,
   noCutColH?: () => number,
 ): boolean {
   const footnoteExtra = block.footnoteExtraPx ?? 0
@@ -2875,7 +2927,7 @@ function _placeBrokenPara(
           )
         : 0
     if (!first && !pageEmpty()) {
-      forcePage(seg.top - lead, curSection)
+      forcePage(seg.top - lead, curSection, seg.top)
       if (lead > 0) place(lead)
     }
     // a leading break's own line never pushes the paragraph: Word ends the

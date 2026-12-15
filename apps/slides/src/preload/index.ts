@@ -7,6 +7,7 @@ import { createHostedRunBridge } from '@genoffice/ui/hosted-run-bridge'
 import { createChatColumnBridge } from '@genoffice/ui/chat-column-bridge'
 import type { IpcRendererEvent } from 'electron'
 import { toCommandMenuState, type CommandMenuState } from '../shared/commands'
+import type { PictureAlternates } from '../shared/picture-alternates'
 import type { ProjectApi } from '@genoffice/project-store'
 import { installDropOpenBridge } from '@genoffice/electron-utils/drop-open'
 import { exposeOnyouProjectsBridge } from '@genoffice/electron-utils/onyou-projects-bridge'
@@ -16,6 +17,7 @@ import type {
   AddElementOp,
   InsertEquationOp,
   EquationPlace,
+  ExternalPictureRequest,
   AiRunFailure,
   ApplyEditScriptOp,
   ApplyTxnOp,
@@ -220,11 +222,20 @@ const api: SlidesApi = {
       atIndex,
       deckName,
     ),
+  imageThumbs: (urls: string[]) => ipcRenderer.invoke('slides:image-thumbs', urls),
   localGeneratePage: (op: {
     specJson: string
     size?: { cx: number; cy: number }
     style?: string
+    imageAlternates?: PictureAlternates
   }) => ipcRenderer.invoke('slides:local-page-generate', op),
+  localPageDraft: (op: {
+    partial: string
+    have: number
+    fitWidthPx: number
+    size?: { cx: number; cy: number }
+    style?: string
+  }) => ipcRenderer.invoke('slides:local-page-draft', op),
   editText: (op: EditTextOp) => ipcRenderer.invoke('slides:edit-text', op),
   setElementFont: (op: SetElementFontOp) => ipcRenderer.invoke('slides:set-element-font', op),
   setElementParagraphFormat: (op: SetElementParagraphFormatOp) =>
@@ -384,8 +395,8 @@ const api: SlidesApi = {
   editTableStyle: (op: EditTableStyleOp) => ipcRenderer.invoke('slides:edit-table-style', op),
   editChart: (op: EditChartOp) => ipcRenderer.invoke('slides:edit-chart', op),
   getChartColorSchemes: () => ipcRenderer.invoke('slides:chart-color-schemes'),
-  getChartData: (slideIndex: number, sourceId: string) =>
-    ipcRenderer.invoke('slides:get-chart-data', slideIndex, sourceId),
+  getChartData: (slideIndex: number, sourceId: string, groupId?: string) =>
+    ipcRenderer.invoke('slides:get-chart-data', slideIndex, sourceId, groupId),
   copyElements: (op: CopyElementsOp) => ipcRenderer.invoke('slides:copy-elements', op),
   copyElementsImage: (clipboardToken: string, pngBase64: string) =>
     ipcRenderer.invoke('slides:copy-elements-image', clipboardToken, pngBase64),
@@ -440,6 +451,8 @@ const api: SlidesApi = {
   listReplaceableFonts: () => ipcRenderer.invoke('slides:list-replaceable-fonts'),
   replaceFont: (op: ReplaceFontOp) => ipcRenderer.invoke('slides:replace-font', op),
   getThemeColors: () => ipcRenderer.invoke('slides:get-theme-colors'),
+  getThemePalette: (slideIndex: number) =>
+    ipcRenderer.invoke('slides:get-theme-palette', slideIndex),
   setThemeColors: (op: SetThemeColorsOp) => ipcRenderer.invoke('slides:set-theme-colors', op),
   saveAsTemplate: (defaultName: string, previewPng?: string) =>
     ipcRenderer.invoke('slides:save-as-template', defaultName, previewPng),
@@ -464,8 +477,8 @@ const api: SlidesApi = {
     ipcRenderer.invoke('slides:set-custom-shows', shows),
   setTransition: (op: SetTransitionOp) => ipcRenderer.invoke('slides:set-transition', op),
   getTransition: (slideIndex: number) => ipcRenderer.invoke('slides:get-transition', slideIndex),
-  getTransitionInfo: (slideIndex: number) =>
-    ipcRenderer.invoke('slides:get-transition-info', slideIndex),
+  getTransitionInfo: (slideIndex: number, show?: true) =>
+    ipcRenderer.invoke('slides:get-transition-info', slideIndex, show),
   setTransitionOptions: (op: SetTransitionOptionsOp) =>
     ipcRenderer.invoke('slides:set-transition-options', op),
   applyTransitionToAll: (slideIndex: number) =>
@@ -475,6 +488,11 @@ const api: SlidesApi = {
   pickSoundFile: (title: string) => ipcRenderer.invoke('slides:pick-sound-file', title),
   pickActionFile: (kind, labels) => ipcRenderer.invoke('slides:pick-action-file', kind, labels),
   openActionFile: (target, labels) => ipcRenderer.invoke('slides:open-action-file', target, labels),
+  openLinkedDeck: (link, labels) => ipcRenderer.invoke('slides:open-linked-deck', link, labels),
+  activateLinkedDeck: () => ipcRenderer.invoke('slides:activate-linked-deck'),
+  closeLinkedDeck: (pendingOnly) => ipcRenderer.invoke('slides:close-linked-deck', pendingOnly),
+  keepLinkedDeckInk: (op) => ipcRenderer.invoke('slides:keep-linked-deck-ink', op),
+  getLinkedDeckSlides: () => ipcRenderer.invoke('slides:linked-deck-slides'),
   getTransitionSoundUrl: (slideIndex: number) =>
     ipcRenderer.invoke('slides:get-transition-sound-url', slideIndex),
   getShowTiming: (slideIndex: number) => ipcRenderer.invoke('slides:get-show-timing', slideIndex),
@@ -483,8 +501,10 @@ const api: SlidesApi = {
   clearNarration: (slideIndexes: number[]) =>
     ipcRenderer.invoke('slides:clear-narration', slideIndexes),
   microphoneAccess: () => ipcRenderer.invoke('slides:microphone-access'),
-  getAnimations: (slideIndex: number) => ipcRenderer.invoke('slides:get-animations', slideIndex),
-  getShapeKeys: (slideIndex: number) => ipcRenderer.invoke('slides:get-shape-keys', slideIndex),
+  getAnimations: (slideIndex: number, show?: true) =>
+    ipcRenderer.invoke('slides:get-animations', slideIndex, show),
+  getShapeKeys: (slideIndex: number, show?: true) =>
+    ipcRenderer.invoke('slides:get-shape-keys', slideIndex, show),
   setAnimations: (op: SetAnimationsOp) => ipcRenderer.invoke('slides:set-animations', op),
   setSlideHidden: (op: SetSlideHiddenOp) => ipcRenderer.invoke('slides:set-hidden', op),
   setSlidesHidden: (op: SetSlidesHiddenOp) => ipcRenderer.invoke('slides:set-slides-hidden', op),
@@ -620,6 +640,13 @@ const api: SlidesApi = {
   },
   reportCommandState: (state: CommandMenuState) =>
     ipcRenderer.send('slides:command-state', toCommandMenuState(state)),
+  onExternalPicture: (handler: (request: ExternalPictureRequest) => void) => {
+    const listener = (_e: IpcRendererEvent, request: ExternalPictureRequest) => handler(request)
+    ipcRenderer.on('slides:external-picture', listener)
+    return () => ipcRenderer.removeListener('slides:external-picture', listener)
+  },
+  reportExternalPicture: (requestId: string, ok: boolean) =>
+    ipcRenderer.send('slides:external-picture-result', requestId, ok === true),
   onOpened: (handler: (result: OpenResult) => void) => {
     const listener = (_e: IpcRendererEvent, result: OpenResult) => handler(result)
     ipcRenderer.on('slides:opened', listener)

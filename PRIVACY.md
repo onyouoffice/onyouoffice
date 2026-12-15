@@ -1,6 +1,6 @@
 # Onyou Office Privacy
 
-Last updated: December 13, 2026
+Last updated: December 15, 2026
 
 You can open, edit and save documents with Onyou Office on your own computer,
 offline and without an account. There is no Onyou Office server that receives
@@ -175,10 +175,12 @@ names, paths, your user name or anything you typed in the app.
 On installed versions, the app checks GitHub Releases for a new version about
 15 seconds after launch and every 4 hours while it runs. GitHub receives your
 IP address, the app version and a random update ID stored with this
-installation. You can turn scheduled checks off in Settings; checking
-manually or changing the update channel still contacts GitHub. Updates
-download in the background only if you turn that on. Opening Settings also
-reads the project's public star count from GitHub.
+installation. On supported installations, the app downloads updates from
+GitHub in the background by default and installs them when you quit.
+In Settings → About, you can turn off automatic installation to be asked
+before downloading, or turn off scheduled checks altogether. Checking
+manually or changing the update channel still contacts GitHub. Opening
+Settings also reads the project's public star count from GitHub.
 
 ## Crash reports
 

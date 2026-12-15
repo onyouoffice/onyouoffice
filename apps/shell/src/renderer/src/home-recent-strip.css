@@ -43,11 +43,35 @@
   padding: 0;
 }
 
+.home-recent-list > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.home-recent-remove {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.home-recent-remove:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
 .home-recent-list > li + li {
   border-top: 1px solid var(--border-subtle);
 }
 
 .home-recent-row {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -68,6 +92,7 @@
   background: var(--hover);
 }
 
+.home-recent-remove:focus-visible,
 .home-recent-row:focus-visible,
 .home-recent-see-all:focus-visible {
   outline: 2px solid var(--accent);

@@ -1,4 +1,5 @@
 import { McpServerService, DEFAULT_MCP_PORT, type McpToolDefinition } from './mcp-server'
+import { WHITEBOARD_ENABLED } from '@genoffice/electron-utils/openable-files'
 import { McpLogger } from './mcp-logger'
 import type { CliRunner } from './cli-runner'
 import { createDocumentTools, documentDriver, type DocsControl } from './tools/document-tools'
@@ -12,6 +13,11 @@ import {
   type TargetResolver,
 } from './tools/session-tools'
 import { createOpenDocumentTools, type OpenDocumentsControl } from './tools/open-documents-tools'
+import {
+  createWhiteboardTools,
+  type WhiteboardControl,
+  type WhiteboardTargetResolver,
+} from './tools/whiteboard-tools'
 
 /**
  * Main-process wiring for the MCP server.
@@ -35,6 +41,10 @@ export interface McpRuntimeDeps {
   slidesControl?: SlidesControl
   /** drive a visible sheets grid (renderer workbook session); absent in headless runs */
   sheetsControl?: SheetsControl
+  /** read and change an open whiteboard tab; absent in headless runs */
+  whiteboardControl?: WhiteboardControl
+  /** resolves the whiteboard tools' `document` argument to an open whiteboard tab */
+  resolveWhiteboardTarget?: WhiteboardTargetResolver
   /** the bundled genoffice CLI, backing the headless create/read tools; absent when unavailable */
   cliRunner?: CliRunner
   /**
@@ -178,6 +188,13 @@ function buildTools(): McpToolDefinition[] {
     // pdf workspace is bundled in, which the shell always does
     ...createPdfTools(),
     // documents the user has open, independent of the session above
+    // offered only while the whiteboard editor is switched on (WHITEBOARD_ENABLED)
+    ...(WHITEBOARD_ENABLED
+      ? createWhiteboardTools({
+          whiteboard: deps.whiteboardControl,
+          resolveTarget: deps.resolveWhiteboardTarget,
+        })
+      : []),
     ...createOpenDocumentTools({
       defaultSaveDir: deps.defaultSaveDir,
       ...(deps.openDocumentsControl ? { control: deps.openDocumentsControl } : {}),
@@ -257,6 +274,7 @@ export function mcpStatus(): McpStatus {
       'docs',
       ...(deps?.slidesControl ? ['slides'] : []),
       ...(deps?.sheetsControl ? ['sheets'] : []),
+      ...(WHITEBOARD_ENABLED && deps?.whiteboardControl ? ['whiteboard'] : []),
       // read_pdf is headless and always registered, so the family is always
       // visible (read-only until the pdf editor is driven)
       'pdf',

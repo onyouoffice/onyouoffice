@@ -1,14 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { Lang } from '@genoffice/i18n'
-import { useDismissablePopover, useEscapeToClose } from '../popover-dismiss'
+import { useDismissablePopover, useEscapeLayer, useEscapeToClose } from '../popover-dismiss'
+import { useComposerPopover } from '../use-composer-popover'
 import { LiveWaveform } from './LiveWaveform'
 import { LocalWhisperPicker } from './LocalWhisperPicker'
 import { MicPermissionWarning } from './MicPermissionWarning'
@@ -81,9 +74,6 @@ function IconMic({ size = 16 }: { size?: number }) {
   )
 }
 
-/** keep in sync with `.ai-voice-pop` width in voice-dictation.css */
-const VOICE_POP_WIDTH = 300
-
 /** Settings changed the dictation shortcut: composers in this window re-read it */
 export const VOICE_SHORTCUT_CHANGED_EVENT = 'onyou-voice-shortcut-changed'
 
@@ -145,7 +135,7 @@ export function VoiceDictationButton({
   const [progress, setProgress] = useState<VoiceDownloadProgress | null>(null)
   const groupRef = useRef<HTMLDivElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
-  const [popStyle, setPopStyle] = useState<CSSProperties>({})
+  const caretRef = useRef<HTMLButtonElement | null>(null)
   const pressRef = useRef<{ at: number; started: boolean } | null>(null)
   const [waveBars, setWaveBars] = useState(24)
 
@@ -173,19 +163,7 @@ export function VoiceDictationButton({
     return onyou?.onChange(() => void refresh())
   }, [refresh])
 
-  const openPanel = useCallback((next: Panel) => {
-    const rect = groupRef.current?.getBoundingClientRect()
-    // the composer sits at the panel bottom: open upwards, pinned to the right edge,
-    // shifted right when a panel docked at the window's left edge would cut it off
-    if (rect) {
-      const fit = window.innerWidth - VOICE_POP_WIDTH - 8
-      setPopStyle({
-        right: Math.max(8, Math.min(window.innerWidth - rect.right, fit)),
-        bottom: window.innerHeight - rect.top + 6,
-      })
-    }
-    setPanel(next)
-  }, [])
+  useComposerPopover(panel !== null, groupRef, popRef, 'end')
 
   const close = useCallback(() => {
     setPanel(null)
@@ -193,7 +171,10 @@ export function VoiceDictationButton({
   }, [])
   useDismissablePopover(panel !== null, close, {
     inside: () => [groupRef.current, popRef.current],
-    escape: true,
+  })
+  useEscapeLayer(panel !== null, () => {
+    close()
+    caretRef.current?.focus({ preventScroll: true })
   })
 
   const recording = useAudioRecording({
@@ -205,24 +186,24 @@ export function VoiceDictationButton({
     },
     onFailure: (failure) => {
       if (failure === 'mic') {
-        openPanel('mic')
+        setPanel('mic')
         return
       }
       if (failure === 'no-model') {
         void refresh()
-        openPanel('setup')
+        setPanel('setup')
         return
       }
       setNotice(
         failure === 'auth' && status?.engine === 'onyou' ? 'errOnyouSignIn' : FAILURE_KEY[failure],
       )
-      openPanel(failure === 'no-server' ? 'setup' : 'settings')
+      setPanel(failure === 'no-server' ? 'setup' : 'settings')
       // a key or address may have changed in another window
       void refresh()
     },
     onLimitReached: () => {
       setNotice('recordingLimit')
-      openPanel('settings')
+      setPanel('settings')
     },
   })
 
@@ -251,19 +232,19 @@ export function VoiceDictationButton({
     if (current.engine === 'onyou') {
       if (current.onyou?.signedIn) return true
       setNotice('errOnyouSignIn')
-      openPanel('settings')
+      setPanel('settings')
       return false
     }
     if (current.engine === 'api') {
       const missing = apiNotReady(current)
       if (!missing) return true
       setNotice(missing)
-      openPanel('settings')
+      setPanel('settings')
       return false
     }
     if (!current.serverAvailable) {
       setNotice('errNoServer')
-      openPanel('setup')
+      setPanel('setup')
       return false
     }
     const chosen = current.models.find((m) => m.id === current.selectedModel)
@@ -275,9 +256,9 @@ export function VoiceDictationButton({
       return true
     }
     setNotice(null)
-    openPanel('setup')
+    setPanel('setup')
     return false
-  }, [bridge, status, refresh, openPanel])
+  }, [bridge, status, refresh])
 
   const download = useCallback(
     async (id: string) => {
@@ -448,6 +429,7 @@ export function VoiceDictationButton({
       <button
         type="button"
         className={`ai-voice-caret${panel ? ' open' : ''}`}
+        ref={caretRef}
         aria-label={voiceT(lang, 'settingsTitle')}
         data-tip={voiceT(lang, 'settingsTitle')}
         aria-haspopup="dialog"
@@ -458,7 +440,7 @@ export function VoiceDictationButton({
           if (panel) close()
           else {
             void refresh()
-            openPanel(ready ? 'settings' : 'setup')
+            setPanel(ready ? 'settings' : 'setup')
           }
         }}
       >
@@ -477,7 +459,6 @@ export function VoiceDictationButton({
         <div
           ref={popRef}
           className="ai-voice-pop"
-          style={popStyle}
           role="dialog"
           aria-label={voiceT(lang, 'setupTitle')}
         >

@@ -9,7 +9,8 @@ import {
   type ProjectSkill,
 } from '@genoffice/agent-core'
 import { PROJECTS_LABELS } from './strings-projects'
-import { useDismissablePopover } from './popover-dismiss'
+import { useDismissablePopover, useEscapeLayer } from './popover-dismiss'
+import { useComposerPopover } from './use-composer-popover'
 import './ai-skills.css'
 import './ai-project.css'
 
@@ -213,11 +214,15 @@ export function AiProjectChip({ lang }: { readonly lang: Lang }): React.JSX.Elem
   const L = PROJECTS_LABELS[lang]
   const { projects, activeId } = useProjectsState()
   const [open, setOpen] = useState(false)
-  const [popStyle, setPopStyle] = useState<React.CSSProperties>({})
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
   const close = useCallback(() => setOpen(false), [])
+  useComposerPopover(open, btnRef, popRef)
   useDismissablePopover(open, close, { inside: () => [btnRef.current, popRef.current] })
+  useEscapeLayer(open, () => {
+    close()
+    btnRef.current?.focus({ preventScroll: true })
+  })
   const bridge = projectsBridge()
   if (!bridge) return null
   const active = projects.find((p) => p.id === activeId)
@@ -231,8 +236,6 @@ export function AiProjectChip({ lang }: { readonly lang: Lang }): React.JSX.Elem
   const toggle = () => {
     if (!open) {
       void refreshProjects()
-      const rect = btnRef.current?.getBoundingClientRect()
-      if (rect) setPopStyle({ left: rect.left, bottom: window.innerHeight - rect.top + 6 })
     }
     setOpen((v) => !v)
   }
@@ -253,7 +256,7 @@ export function AiProjectChip({ lang }: { readonly lang: Lang }): React.JSX.Elem
         {active && <span className="ai-project-chip-label">{active.name}</span>}
       </button>
       {open && (
-        <div ref={popRef} className="ai-plus-pop ai-project-pop" role="menu" style={popStyle}>
+        <div ref={popRef} className="ai-plus-pop ai-project-pop" role="menu">
           <button
             type="button"
             role="menuitemradio"

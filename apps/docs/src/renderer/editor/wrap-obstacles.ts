@@ -189,6 +189,8 @@ interface FloatSpec {
   height: number
   /** flow px between the previous float of the paragraph (or its first line top) and this one */
   lead?: number
+  /** The drawing extends past the paragraph's measured bottom. */
+  clipped?: boolean
 }
 
 /** header obstacles of a page (hfBodyObstacles): column px, y from the page's body top */
@@ -339,6 +341,7 @@ export function syncWrapObstacles(
   /** header drawings reaching into each page's body: seeded at every page start */
   headerObstaclesOf?: HeaderObstaclesOf,
   pageBoxes?: PageBoxObstacles,
+  refit = true,
 ): boolean {
   const pmRect = pm.getBoundingClientRect()
   const rel = (r: DOMRect): ObstacleRect => ({
@@ -494,6 +497,21 @@ export function syncWrapObstacles(
   if (prevKeys !== nextKeys) {
     const next = DecorationSet.create(view.state.doc, decos)
     view.dispatch(view.state.tr.setMeta(key, next).setMeta('addToHistory', false))
+    // A float can force a short paragraph onto another line, uncovering
+    // more of the drawing. Refit it once before measuring page cuts.
+    if (refit && lineFloats.some((f) => f.clipped)) {
+      syncWrapObstacles(
+        pm,
+        factor,
+        view,
+        planOf,
+        shadow,
+        pageLeads,
+        headerObstaclesOf,
+        pageBoxes,
+        false,
+      )
+    }
     changed = true
   }
   return changed
@@ -1076,9 +1094,10 @@ function placeParagraph(
     const side = p.left > colLeft ? 'left' : p.right < colRight ? 'right' : null
     if (side) {
       const paraBottom = r.bottom - (parseFloat(cs.borderBottomWidth) || 0)
-      const height = Math.min(Math.max(...hits.map((o) => o.bottom)), paraBottom) - top
+      const bottom = Math.max(...hits.map((o) => o.bottom))
+      const height = Math.min(bottom, paraBottom) - top
       const width = side === 'left' ? p.left - colLeft : colRight - p.right
-      lineFloats.push({ el, side, width, height })
+      lineFloats.push({ el, side, width, height, clipped: bottom > paraBottom })
       return true
     }
   }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import { EDITOR_AI_ENTRIES_ENABLED } from '@genoffice/ui/features'
 import { ChatRibbonButton } from '@genoffice/ui'
 import {
@@ -136,8 +136,9 @@ const TABLE_PICKER_COLS = 10
 
 const ICON = 20
 
-export function Ribbon(p: Props) {
+export const Ribbon = memo(function Ribbon(p: Props) {
   const { t, lang } = useI18n()
+
   const collapse = useRibbonCollapse('htmlapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -623,4 +624,4 @@ export function Ribbon(p: Props) {
       <RibbonCollapseButton state={collapse} label={t('ribbonCollapse')} />
     </div>
   )
-}
+})

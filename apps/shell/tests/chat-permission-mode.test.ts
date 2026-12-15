@@ -72,14 +72,13 @@ describe('permission mode persistence', () => {
     expect(() => saveChatPermissionMode('plan', broken)).not.toThrow()
   })
 
-  it('has English and Korean labels for all four modes', () => {
+  it('has localized labels for all four modes', () => {
     expect(permissionStrings('en').modes.plan.label).toBe('Plan')
     expect(permissionStrings('en').modes['auto-edit'].label).toBe('Auto-edit')
     expect(permissionStrings('en').modes.full.label).toBe('Full auto')
     expect(permissionStrings('ko').modes.ask.label).toBe('묻고 실행')
     expect(permissionStrings('ko').modes.full.description).toBe('확인 없이 바로 실행')
-    // a language without its own strings falls back to English
-    expect(permissionStrings('ja').modes.ask.label).toBe('Ask')
+    expect(permissionStrings('ja').modes.ask.label).toBe('確認する')
   })
 })
 

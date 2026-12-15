@@ -14,6 +14,7 @@ import {
   useChatRunQueue,
   AiProjectChip,
   createBridgedProjectSkill,
+  getProjectsState,
   refreshProjects,
   useHostedRuns,
   AiPreviousChat,
@@ -101,24 +102,28 @@ import { createFilesSkill } from './files-skill'
 import { createSkillsSkill } from './skills-skill'
 import { boundChatHistory } from './chat-retention'
 import { clearEchoedSummary } from './echoed-summary'
-import { applyExactReplace, parseExactReplace } from './exact-replace'
-import { carryAiBody } from './save-guard'
+import { parseExactTextEdit } from '@genoffice/agent-core'
+import { applyExactReplace } from './exact-replace'
+import { chatColumnBridge } from '@genoffice/ui'
+import { carryAiBody, previewAiBody } from './save-guard'
 import { createElectronTransport } from './transport'
 import { PANEL_RUN_CONTEXT, directRunContext, runContextSwitchResets } from './run-context'
 import { hostedToolEffect } from './hosted-tool-effect'
 import { useI18n, t as tModule, aiLangDirective, type StringKey } from '../i18n/locale'
 import { createFileNav, Markdown } from '@genoffice/ui'
-import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@genoffice/ui'
 import {
-  CompanionGreeting,
-  CompanionPanelTitle,
-  CompanionPerch,
-  useCompanionRunState,
+  GensparkChat,
+  GensparkComposer,
+  GensparkEmptyState,
+  GensparkLoginButton,
+  GensparkPanel,
+  GensparkRetryIcon,
+  AiScopeQuote,
+  AiTypingIndicator,
+  type AiScopeQuoteData,
 } from '@genoffice/ui'
+import { CompanionGreeting, CompanionPerch, useCompanionRunState } from '@genoffice/ui'
 import { AiMark } from '../components/icons'
-import sendEnterOn from '../assets/send-enter-on.png'
-import sendEnterOff from '../assets/send-enter-off.png'
-import sendStop from '../assets/send-stop.png'
 import { IconNewChat, IconSidebarCollapse } from '../components/icons'
 
 const jsonByDoc = new WeakMap<object, RedactableNode>()
@@ -201,6 +206,13 @@ async function insertSvgAsPng(
 const PERSIST_TOOL_FIELD_MAX = 16_000
 
 /** Tool args → JSON string (truncated; returns undefined on serialization failure, doesn't block persistence) */
+/** the selection as the scope chip quotes it; empty when nothing with text is selected */
+function scopeSelectionText(editor: Editor): string {
+  const { from, to, empty } = editor.state.selection
+  if (empty) return ''
+  return redactTextBetween(redactableDoc(editor), from, to, '\n').replace(/\s+/g, ' ').trim()
+}
+
 function safeJsonInput(input: unknown): string | undefined {
   try {
     const s = JSON.stringify(input)
@@ -640,6 +652,12 @@ export function AiPanel({
   trackChangesRef.current = trackChanges
   const trackChangesLockedRef = useRef(trackChangesLocked)
   trackChangesLockedRef.current = trackChangesLocked
+  /** "Selection only" (genoffice#3161): off by default; a send with a selection then carries only that selection */
+  const [selectionOnly, setSelectionOnly] = useState(false)
+  const selectionOnlyRef = useRef(selectionOnly)
+  selectionOnlyRef.current = selectionOnly
+  /** the run about to start is limited to the selection; read by the docs skill as its context is built */
+  const scopedRunRef = useRef(false)
   const commentsAccessRef = useRef(commentsAccess)
   commentsAccessRef.current = commentsAccess
   const hfAccessRef = useRef(hfAccess)
@@ -894,6 +912,21 @@ export function AiPanel({
   const loopRef = useRef<AgentLoop<PmNode> | null>(null)
   useEffect(
     () =>
+      chatColumnBridge()?.onReviewPreview?.(() => {
+        if (
+          busy ||
+          loopRef.current?.busy ||
+          pendingSendRef.current ||
+          editor.isDestroyed ||
+          editor.view.composing
+        )
+          return null
+        return previewAiBody(editor.state.doc)
+      }),
+    [busy, editor],
+  )
+  useEffect(
+    () =>
       window.desktop?.onDiscardAi?.(() => {
         if (busy || loopRef.current?.busy || pendingSendRef.current || !onDiscardAi?.())
           return false
@@ -945,6 +978,7 @@ export function AiPanel({
           () => docExtrasRef.current,
           () => notesAccessRef.current,
           () => mediaAnalysisAvailable(settingsRef.current, gskLoggedInRef.current),
+          () => scopedRunRef.current,
           () => hostedRuns.current?.active === true && !hostedRuns.current.direct,
         ),
         createFilesSkill(availableAttachments),
@@ -1153,12 +1187,7 @@ export function AiPanel({
   }, [editor])
 
   // scope chip data, recomputed per render (the scope tick above keeps it fresh)
-  const liveSelection = editor.state.selection
-  const selectionText = liveSelection.empty
-    ? ''
-    : redactTextBetween(redactableDoc(editor), liveSelection.from, liveSelection.to, '\n')
-        .replace(/\s+/g, ' ')
-        .trim()
+  const selectionText = scopeSelectionText(editor)
   const hasScopeSelection = selectionText.length > 0
 
   /** the × on the scope chip: collapse the selection so the run targets the whole document */
@@ -1171,8 +1200,11 @@ export function AiPanel({
     if (empty) return undefined
     const text = redactTextBetween(redactableDoc(editor), from, to, ' ').replace(/\s+/g, ' ').trim()
     if (!text) return undefined
+    const words = countWords(text)
     return {
-      label: t('aiScopeSelection', { words: countWords(text) }),
+      label: selectionOnlyRef.current
+        ? t('aiScopeOnlyQuote', { words })
+        : t('aiScopeSelection', { words }),
       text: text.length > SCOPE_TEXT_MAX ? `${text.slice(0, SCOPE_TEXT_MAX)}…` : text,
     }
   }
@@ -1314,12 +1346,13 @@ export function AiPanel({
     const direct = hostedRuns.current?.direct === true
     const exact =
       (attachSkills || direct) &&
+      !getProjectsState().activeId &&
       !scope &&
       editor.state.selection.empty &&
       !sentAtts.length &&
       !sentSkills.length &&
       !editQueue.length
-        ? parseExactReplace(instruction)
+        ? parseExactTextEdit(instruction)
         : null
     const before = editor.state.doc
     // a direct turn is stored by the shell's chat, in its own conversation: the
@@ -1380,7 +1413,13 @@ export function AiPanel({
           hostedRuns.current?.finish({ text })
           return
         }
-        return loop.run(await withSkillBodies(instruction, sentSkills), images)
+        const body = await withSkillBodies(instruction, sentSkills)
+        // decided in the same tick the skill builds its context, from the same selection.
+        // Only a selection the scope chip shows (one with text) scopes the run.
+        const scopedRun =
+          selectionOnlyRef.current && scopeSelectionText(editorRef.current).length > 0
+        scopedRunRef.current = scopedRun
+        return loop.run(body, images, scopedRun ? { isolated: true } : undefined)
       })
   }
 
@@ -1641,11 +1680,12 @@ export function AiPanel({
   }
 
   return (
-    <aside
+    <GensparkPanel
       ref={asideRef}
+      title={t('aiPanelTitle')}
       style={{ width: '100%' }}
       dir={isRtl ? 'rtl' : undefined}
-      className={`ai-panel${dragOver ? ' ai-panel-dragover' : ''}${resizing ? ' ai-panel-resizing' : ''}`}
+      className={`${dragOver ? 'ai-panel-dragover' : ''}${resizing ? ' ai-panel-resizing' : ''}`}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) {
           e.preventDefault()
@@ -1657,19 +1697,17 @@ export function AiPanel({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false)
       }}
       onDrop={onDrop}
-    >
-      <div
-        className="ai-panel-resizer"
-        onPointerDown={startResize}
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={t('aiPanelTitle')}
-      />
-      <div className="ai-panel-header">
-        <span className="ai-panel-title">
-          <CompanionPanelTitle title={t('aiPanelTitle')} />
-        </span>
-        <div className="ai-panel-header-actions">
+      leading={
+        <div
+          className="ai-panel-resizer"
+          onPointerDown={startResize}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t('aiPanelTitle')}
+        />
+      }
+      actions={
+        <>
           <AiPanelSideButton
             lang={lang}
             onMove={(side) => window.desktop.setAiPanelPrefs({ side })}
@@ -1694,10 +1732,10 @@ export function AiPanel({
               <IconSidebarCollapse size={15} />
             </button>
           )}
-        </div>
-      </div>
-
-      <div ref={logRef} className="ai-chat" onScroll={onLogScroll}>
+        </>
+      }
+    >
+      <GensparkChat ref={logRef} onScroll={onLogScroll}>
         <AiPreviousChat
           chat={previousChat}
           labels={AI_PREVIOUS_CHAT_LABELS[lang]}
@@ -1727,31 +1765,24 @@ export function AiPanel({
           </>
         )}
         {chat.length === 0 && historicChat.length === 0 && (
-          <div className="ai-chat-empty">
-            <CompanionGreeting lang={lang} />
-            <div className="ai-chat-empty-title">
-              {t(docEmpty ? 'aiEmptyDraftTitle' : 'aiEmptyTitle')}
-            </div>
-            <div className="ai-chat-empty-body">
-              {t(docEmpty ? 'aiEmptyDraftBody1' : 'aiEmptyBody1')}
-              <br />
-              {t(docEmpty ? 'aiEmptyDraftBody2' : 'aiEmptyBody2')}
-            </div>
-            <div className="ai-starter-list">
-              {(docEmpty ? DRAFT_STARTER_PROMPTS : EDIT_STARTER_PROMPTS).map((p) => (
-                <button
-                  key={p}
-                  className="ai-starter"
-                  onClick={() => {
-                    setInput(t(p))
-                    inputRef.current?.focus()
-                  }}
-                >
-                  {t(p)}
-                </button>
-              ))}
-            </div>
-          </div>
+          <GensparkEmptyState
+            lead={<CompanionGreeting lang={lang} />}
+            title={t(docEmpty ? 'aiEmptyDraftTitle' : 'aiEmptyTitle')}
+            body={
+              <>
+                {t(docEmpty ? 'aiEmptyDraftBody1' : 'aiEmptyBody1')}
+                <br />
+                {t(docEmpty ? 'aiEmptyDraftBody2' : 'aiEmptyBody2')}
+              </>
+            }
+            prompts={(docEmpty ? DRAFT_STARTER_PROMPTS : EDIT_STARTER_PROMPTS).map((p) => ({
+              label: t(p),
+              onSelect: () => {
+                setInput(t(p))
+                inputRef.current?.focus()
+              },
+            }))}
+          />
         )}
         {chat.map((entry, i) => {
           if (
@@ -1832,9 +1863,9 @@ export function AiPanel({
                 <div className="ai-msg-error">{t('aiErrorPrefix', { error: entry.error })}</div>
               )}
               {entry.loginRequired && (
-                <button className="ai-login-btn" onClick={() => void window.desktop.aiGskLogin()}>
+                <GensparkLoginButton onClick={() => void window.desktop.aiGskLogin()}>
                   {t('aiGskLoginBtn')}
-                </button>
+                </GensparkLoginButton>
               )}
               {showToolbar && (
                 <div className="ai-msg-toolbar">
@@ -1875,23 +1906,7 @@ export function AiPanel({
                       aria-label={t('aiRegenerateTitle')}
                       data-tip={t('aiRegenerateTitle')}
                     >
-                      {/* 24-canvas glyph at 18px (near-full-bleed paths, sized for optical
-                          parity with the copy icon): stroke 1.5 paints 1.125px (1:16) */}
-                      <svg
-                        style={{ width: 18, height: 18 }}
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden
-                      >
-                        <path d="M3.68881 9.85339C4.1791 8.0054 5.28205 6.30704 6.9459 5.09101C10.8046 2.27085 16.2188 3.11279 19.0389 6.97147C19.7242 7.90904 20.1932 8.93842 20.4553 10.0001" />
-                        <path d="M2.00452 8.46411L2.87229 10.7059C2.96814 10.9535 3.24658 11.0765 3.4942 10.9807L5.73594 10.1129" />
-                        <path d="M20.3308 14.4908C19.8405 16.3388 18.7376 18.0372 17.0738 19.2532C13.215 22.0734 7.80083 21.2314 4.98071 17.3728C4.22167 16.3342 3.72792 15.183 3.48686 13.9999" />
-                        <path d="M22.0151 15.8801L21.1474 13.6384C21.0515 13.3908 20.7731 13.2677 20.5255 13.3636L18.2837 14.2314" />
-                      </svg>
+                      <GensparkRetryIcon />
                     </button>
                   )}
                   {entry.snapshot && (
@@ -1915,7 +1930,7 @@ export function AiPanel({
             </div>
           )
         })}
-      </div>
+      </GensparkChat>
 
       <div className="ai-composer">
         {chat.length > 0 && <CompanionPerch state={companionRun.state} />}
@@ -2037,8 +2052,9 @@ export function AiPanel({
           onSend={sendQueue}
           onFocus={(qid) => onQueueFocus?.(qid)}
         />
-        <AiComposer
+        <GensparkComposer
           lang={lang}
+
           queueStrip={
             <AiQueueStrip
               items={msgQueue.queued}
@@ -2084,6 +2100,16 @@ export function AiPanel({
                         </svg>
                       </button>
                     </span>
+                    <button
+                      type="button"
+                      className={`ai-track-btn ai-scope-only-btn${selectionOnly ? ' on' : ''}`}
+                      onClick={() => setSelectionOnly((v) => !v)}
+                      aria-pressed={selectionOnly}
+                      data-tip={t(selectionOnly ? 'aiScopeOnlyOnTitle' : 'aiScopeOnlyOffTitle')}
+                    >
+                      <span className="ai-track-dot" aria-hidden />
+                      <span className="ai-track-label">{t('aiScopeOnly')}</span>
+                    </button>
                     {scopePreviewOpen && (
                       <div className="ai-scope-preview">
                         {selectionText.length > 400
@@ -2165,10 +2191,6 @@ export function AiPanel({
           hintIdleTitle={t('aiHintIdleTitle')}
           sendLabel={t('aiSend')}
           stopLabel={t('aiStop')}
-          iconOnly
-          sendIconEnabled={<img src={sendEnterOn} alt="" aria-hidden />}
-          sendIconDisabled={<img src={sendEnterOff} alt="" aria-hidden />}
-          stopIcon={<img src={sendStop} alt="" aria-hidden />}
           textareaRef={inputRef}
           onChange={setInput}
           onSend={run}
@@ -2203,7 +2225,7 @@ export function AiPanel({
           }
         />
       </div>
-    </aside>
+    </GensparkPanel>
   )
 }
 

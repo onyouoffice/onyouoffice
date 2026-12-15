@@ -13,6 +13,7 @@ import {
   anthropicThinkingFields,
   geminiThinkingLevelFor,
   openAiEffortFor,
+  openRouterThinkingBody,
   toggleThinkingBodyFor,
 } from './thinking-effort'
 import type { AiProviderConfig, AiProviderId } from './types'
@@ -73,7 +74,11 @@ export async function streamForProvider(
           omitTemperature: endpoint.omitTemperature,
           useMaxCompletionTokens: endpoint.useMaxCompletionTokens,
           // a stored pick outranks the profile's own body extras
-          bodyExtras: { ...endpoint.bodyExtras, ...toggleThinkingBodyFor(config) },
+          bodyExtras: {
+            ...endpoint.bodyExtras,
+            ...toggleThinkingBodyFor(config),
+            ...(provider === 'openrouter' ? openRouterThinkingBody(config) : {}),
+          },
           echoReasoning: endpoint.echoReasoning,
           headers: endpoint.headers,
           idleTimeoutMs: endpoint.idleTimeoutMs,

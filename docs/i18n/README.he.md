@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>זהו תרגום. אם הוא שונה מקובץ ה-README באנגלית, הגרסה האנגלית היא הקובעת.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="הסמל של Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="הסמל של Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -28,21 +26,32 @@
 
 <div dir="rtl">
 
-שנו את שם האירוע בתוכנית, בתקציב ובמצגת בשיחה אחת. בדקו ושמרו כל קובץ בנפרד.
+Onyou Office היא חבילה משרדית חינמית בקוד פתוח למחשבים שולחניים, עבור macOS, Windows ו-Linux. היא פותחת ושומרת קובצי `.docx`, `.xlsx` ו-`.pptx` אמיתיים, עורכת PDF, Markdown ו-HTML, ונותנת לכם צ'אט אחד שעובד על פני כל המסמכים הפתוחים.
+
+התקציב לשדרוג המשרד הביתי ירד מ־2,500 ל־2,000 דולר. השאירו את השולחן המתכוונן ואת הכיסא ועדכנו את המדריך, גיליון התקציב והמצגת בבקשה אחת.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="שנו את שם האירוע בתוכנית, בתקציב ובמצגת בשיחה אחת. בדקו ושמרו כל קובץ בנפרד." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">צפייה בהדגמה · 16 s</a> · <sub>תשובות המודל הוכנו מראש</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">הדגמה באנגלית · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">הורדת 8 הקבצים (ZIP)</a> ·
+  <a href="../DEMO.md">מדריך</a>
+</p>
 
-Onyou Office היא חבילה משרדית חינמית בקוד פתוח למחשבים שולחניים, עבור macOS, Windows ו-Linux. היא פותחת ושומרת קובצי `.docx`, `.xlsx` ו-`.pptx` אמיתיים, עורכת PDF, Markdown ו-HTML, ונותנת לכם צ'אט אחד שעובד על פני כל המסמכים הפתוחים.
+<sub>זהו תרגום. אם הוא שונה מקובץ ה-README באנגלית, הגרסה האנגלית היא הקובעת.</sub>
 
 ## למה Onyou Office
 
-**צ'אט אחד לכל המסמכים.** הצ'אט נמצא במסך הבית ונפתח לצד כל מה שאתם עובדים עליו (**Show the chat** בשורת הכרטיסיות). הוא קורא את המסמכים הפתוחים, עורך אותם במקום ויוצר מסמכים חדשים. כש-**Track changes** מופעל, עריכות ב-Docs מגיעות כשינויים מסומנים בסגנון Word; ב-Sheets מתקבלות נוסחאות חיות ולא מספרים מודבקים; והשקפים נשארים ניתנים לעריכה מלאה.
+**השוו את השינויים לפני השמירה.** פתחו קובץ שטרם נשמר כדי להשוות קטעי טקסט או ערכי תאים לפני העריכה של הבינה המלאכותית ואחריה. בדקו את העיצוב בעורך. אפשר לשמור או לבטל את עריכות הבינה המלאכותית בכל קובץ בנפרד.
 
-**הביאו את הסוכנים שאתם כבר משתמשים בהם.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · לחצו על `+` ליד המסמך כדי לפתוח שיחה חדשה. חזרו לשיחה הקודמת דרך הלשונית הסמוכה או פתחו את הרשימה בעזרת `⌄`. בחרו **הצגת הצ׳אט בלבד** להרחבת השיחה ולחצו על לשונית הקובץ כדי לחזור לעריכה.
 
 **קובצי Office אמיתיים, מקומי קודם כול.** אפשר לערוך קבצים במכשיר ללא חשבון. בשימוש במודל בענן, התוכן הנדרש נשלח לספק שבחרת.
 
@@ -51,28 +60,32 @@ Onyou Office היא חבילה משרדית חינמית בקוד פתוח למ�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> פריסת Word, הערות ושינויים במעקב, נשמרים במלואם בפתיחה ובשמירה. בקשו מהצ'אט עריכה ובדקו אותה כשינויים מסומנים.</p>
+      <img src="../assets/readme/docs.webp" alt="חמישה עמודים על חמשת אזורי החדר">
+      <p><b>Docs</b> · חמישה עמודים על חמשת אזורי החדר</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> נוסחאות חיות, טבלאות ציר ותרשימים בקובץ <code>.xlsx</code> אמיתי, על גבי מנוע Rust מקורי.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 סעיפי הוצאה ושני תרשימים">
+      <p><b>Sheets</b> · 36 סעיפי הוצאה ושני תרשימים</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> מצגות שמצוירות על הקנבס כקובצי <code>.pptx</code> אמיתיים, עם תבניות בסיס, פריסות וקווי עזר חכמים.</p>
+      <img src="../assets/readme/slides.webp" alt="תוכנית לארבעה שבועות בשמונה שקופיות">
+      <p><b>Slides</b> · תוכנית לארבעה שבועות בשמונה שקופיות</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>בית.</b> תארו מה אתם צריכים, או פתחו תיקיית עבודה. חיפוש הקבצים מוצא מסמכים לפי מה שכתוב בהם.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="השוואת התקציבים לפני השמירה">
+      <p>השוואת התקציבים לפני השמירה</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>בהיר, כהה או לפי המערכת.</b> ערכות נושא משנות את האפליקציה, אף פעם לא את המסמך: ייצוא והדפסה שומרים על הצבעים של הקובץ עצמו.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="רשימת המשימות לפני המילוי ואחריו">
+      <p>רשימת המשימות לפני המילוי ואחריו</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="שקופית הפתיחה במצב כהה">
+      <p>שקופית הפתיחה במצב כהה</p>
     </td>
   </tr>
 </table>
@@ -101,7 +114,7 @@ Onyou Office היא חבילה משרדית חינמית בקוד פתוח למ�
 | **Windows** (x64)                 | Windows 10+                                           | [מתקין `.exe` האחרון](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [החבילות האחרונות](https://github.com/onyouoffice/onyouoffice/releases/latest)    |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · אימות ההורדה באמצעות [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+אימות ההורדה באמצעות [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -124,7 +137,7 @@ chmod +x OnyouOffice-<version>.AppImage && ./OnyouOffice-<version>.AppImage   # 
 Onyou Office מתקינה את שורת הפקודה `onyouoffice`, שמריצה את אותם מנועים כמו האפליקציות, בלי לפתוח חלון. סוכני תכנות משתמשים בה דרך skill מצורף או כשרת MCP.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -135,12 +148,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>פקודות נוספות</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 כל פקודה מדפיסה סיכום בשורה אחת, או אובייקט JSON יחיד עם `--json`. העריכות אטומיות: פעולה שנדחתה משאירה את הקובץ ללא שינוי. אין קריאה למודל בתוך `onyouoffice`; רק `search`, `image` ו-`media` משתמשות בספק שהוגדר באפליקציה. התיעוד המלא נמצא ב-[packages/cli/README.md](../../packages/cli/README.md).

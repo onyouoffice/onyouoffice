@@ -1,3 +1,5 @@
+import { REVIEW_CHARS, reviewExcerpt, type ReviewPreview } from '@genoffice/ui/chat-column-bridge'
+import { REDACT_MARK } from './redact'
 import type { Editor } from '@tiptap/core'
 import type { Node } from '@tiptap/pm/model'
 
@@ -36,6 +38,42 @@ export function carryAiBody(before: Node, after: Node): void {
 
 export function discardableBody(current: Node): BodyEdit | undefined {
   return writes.size === 0 && checkpoint?.after === current ? checkpoint : undefined
+}
+
+/** Compare just the changed span. A long manuscript never crosses IPC. */
+export function previewAiBody(current: Node): ReviewPreview | null {
+  const edit = discardableBody(current)
+  if (!edit) return null
+  const { before, after } = edit
+  const start = before.content.findDiffStart(after.content)
+  const end = before.content.findDiffEnd(after.content)
+  if (start === null || !end) return null
+  // Repeated text can make the common prefix and suffix overlap.
+  const overlap = Math.max(0, start - Math.min(end.a, end.b))
+  // Keep the context inside the affected paragraphs. A change to a title
+  // should not include a fragment of the time or date on the next line.
+  const left = before.resolve(start)
+  const from = left.parent.isTextblock ? Math.max(left.start(), start - 24) : start
+  const read = (doc: Node, to: number) => {
+    const right = doc.resolve(to + overlap)
+    const contextEnd = right.parent.isTextblock ? Math.min(right.end(), right.pos + 24) : right.pos
+    const stop = Math.min(contextEnd, from + REVIEW_CHARS + 1)
+    let text = ''
+    doc.nodesBetween(from, stop, (node, pos) => {
+      if (node.isTextblock && text) text += '\n'
+      if (!node.isText || node.marks.some((m) => m.type.name === 'del' || m.attrs.vanish)) return
+      if (node.marks.some((m) => m.type.name === REDACT_MARK)) text += '•••'
+      else text += node.text!.slice(Math.max(0, from - pos), stop - pos)
+    })
+    return text
+  }
+  const a = read(before, end.a)
+  const b = read(after, end.b)
+  const limited =
+    Math.max(a.length, b.length) > REVIEW_CHARS ||
+    Math.max(end.a, end.b) + overlap - from > REVIEW_CHARS
+  const change = { location: '', before: reviewExcerpt(a), after: reviewExcerpt(b) }
+  return change.before === change.after ? null : { changes: [change], limited }
 }
 
 export function onAutoSavePauseChange(listener: () => void): () => void {

@@ -19,6 +19,12 @@ const DISMISS_KEY = 'onyou.aiSetup.dismissed'
 type Offer = { kind: 'plan'; plans: Plan[] } | { kind: 'free'; local: LocalAiServer[] } | null
 type FreeState = 'idle' | 'waiting' | 'failed' | 'timeout'
 
+// The connection actions can extend below a short window. Reveal the whole
+// card only when it opens, leaving the draft and its keyboard focus intact.
+export function revealSetup(el: HTMLDivElement | null): void {
+  el?.scrollIntoView?.({ block: 'nearest' })
+}
+
 function dismissed(): boolean {
   try {
     return localStorage.getItem(DISMISS_KEY) === '1'
@@ -35,7 +41,16 @@ function dismissed(): boolean {
  * Settings › AI Model. A working configuration hides it, and once dismissed it
  * looks for nothing.
  */
-export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElement | null {
+export function AiSetupBanner({
+  onSetUp,
+  fallback,
+  onDismiss,
+}: {
+  onSetUp: () => void
+  /** An explicit send needs a way to connect even if the quiet banner was dismissed. */
+  fallback?: ReactElement | null
+  onDismiss?: () => void
+}): ReactElement | null {
   const { lang } = useI18n()
   const s = AI_SETUP_STRINGS[lang] ?? AI_SETUP_STRINGS.en
   const f = FREE_AI_STRINGS[lang] ?? FREE_AI_STRINGS.en
@@ -75,7 +90,7 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
       .then(() => setPlanSearch('done'))
   }
 
-  if (hidden || !offer) return null
+  if (hidden || !offer) return fallback ?? null
 
   const pickPlan = (plan: Plan) => {
     if (!settings) return
@@ -117,7 +132,7 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
                 ? f.localFound
                 : planSearch === 'done'
                   ? fr.setupNone
-                  : s.none
+                  : fr.setupAsk
               : s.planFound
 
   const notNow = () => {
@@ -127,9 +142,10 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
       // private profiles: hide for this session only
     }
     setHidden(true)
+    onDismiss?.()
   }
 
-  if (!open && plans.length === 0 && freeState === 'idle') {
+  if (!open && !fallback && plans.length === 0 && freeState === 'idle') {
     return (
       <div className="ai-setup ai-setup-compact" role="status">
         <span className="ai-setup-text">{hint}</span>
@@ -150,7 +166,7 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
   }
 
   return (
-    <div className="ai-setup" role="status">
+    <div className="ai-setup" role="status" ref={revealSetup}>
       <span className="ai-setup-text">{text}</span>
       <span className="ai-setup-actions">
         {plans.length > 0 ? (
@@ -203,11 +219,11 @@ export function AiSetupBanner({ onSetUp }: { onSetUp: () => void }): ReactElemen
                 {fr.findPlans}
               </button>
             )}
-            <button type="button" className="ai-setup-secondary" onClick={onSetUp}>
-              {fr.moreInSettings}
-            </button>
           </>
         )}
+        <button type="button" className="ai-setup-secondary" onClick={onSetUp}>
+          {fr.moreInSettings}
+        </button>
         <button type="button" className="ai-setup-secondary" onClick={notNow}>
           {s.notNow}
         </button>

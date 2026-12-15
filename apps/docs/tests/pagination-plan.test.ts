@@ -287,6 +287,29 @@ describe('buildBlockPlan: P2 space before', () => {
     expect(c.spaceBeforePt).toBe(14)
   })
 
+  it('uses the hidden section mark for spacing only at the new section', () => {
+    const marker = {
+      type: 'docProtected',
+      attrs: { blockType: 'passthrough', label: 'Section break paragraph', docxIndex: 1 },
+    }
+    const eff = {
+      spacing: { before: 0, after: 0, beforeAuto: false, afterAuto: false },
+      source: {},
+    } as unknown as NonNullable<ReturnType<PlanProps['paraEffective']>>
+    const plans = plansOf(
+      [
+        para([text('cover')], { docxIndex: 0, spaceAfter: 200 }),
+        marker,
+        para([text('first')], { docxIndex: 2, spaceBefore: 480, spaceAfter: 240 }),
+        para([text('next')], { docxIndex: 3, spaceBefore: 480 }),
+      ],
+      { ...PROPS, paraEffective: () => eff, forcedSectionStarts: new Set([2, 3]) },
+    )
+    expect(plans).toHaveLength(3)
+    expect(plans[1].sectionLeadSpacePt).toBe(24)
+    expect(plans[2].sectionLeadSpacePt).toBe(12)
+  })
+
   it('the first paragraph of a forced section start keeps the excess over the previous after', () => {
     const eff = {
       spacing: { before: 0, after: 200, beforeAuto: false, afterAuto: false },

@@ -44,6 +44,20 @@ async function apply(path: string, ops: unknown[], extra: string[] = []) {
 }
 
 describe('genoffice sheet apply --ops: gateway-written features', () => {
+  it('refuses a partially supported format without modifying the file', async () => {
+    const path = await book(tempDir())
+    const before = readFileSync(path)
+    const op = { op: 'format_range', range: 'A1:B1', format: { bold: true, skew: 30 } }
+    for (const args of [['--dry-run'], []]) {
+      const rejected = await apply(path, [op], args)
+      expect(rejected.code).not.toBe(0)
+      expect(rejected.json().message).toContain('skew')
+      expect(rejected.json().message).not.toContain('__index')
+      expect(readFileSync(path)).toEqual(before)
+    }
+    expect((await apply(path, [{ ...op, format: { bold: true, italic: true } }])).code).toBe(0)
+  })
+
   it('writes freeze panes, hidden rows/cols, page setup, hyperlinks and a note', async () => {
     const dir = tempDir()
     const out = await book(dir)

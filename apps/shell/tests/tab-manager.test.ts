@@ -175,6 +175,16 @@ vi.mock('../../html/src/main/html-main', () => ({
   requestHtmlClose: (...args: unknown[]) => requestHtmlClose(...(args as [])),
 }))
 
+const createWhiteboardView = vi.fn(() => makeFakeView())
+const whiteboardIsDirty = vi.fn(() => false)
+const requestWhiteboardClose = vi.fn(() => Promise.resolve(true))
+
+vi.mock('../../whiteboard/src/main/whiteboard-main', () => ({
+  createWhiteboardView: (...args: unknown[]) => createWhiteboardView(...(args as [])),
+  whiteboardIsDirty: (...args: unknown[]) => whiteboardIsDirty(...(args as [])),
+  requestWhiteboardClose: (...args: unknown[]) => requestWhiteboardClose(...(args as [])),
+}))
+
 import { TabManager } from '../src/main/tab-manager'
 import type { TabKind } from '../src/shared/tabs-api'
 
@@ -250,6 +260,97 @@ describe('initial state', () => {
   })
 })
 
+describe('Home chat and spreadsheet transitions', () => {
+  const width = CHAT_COLUMN_MIN_WIDTH
+  const sheet = {
+    x: width,
+    y: TAB_STRIP_HEIGHT,
+    width: WINDOW_WIDTH - width,
+    height: WINDOW_HEIGHT - TAB_STRIP_HEIGHT,
+  }
+  function open(ready: () => Promise<void>, motion = true) {
+    manager.sheetHandoff = { ready, motion: () => motion }
+    const id = manager.openSheetsTab(undefined, { fromChat: true })
+    const view = lastCreatedView(createSheetsView)
+    Object.assign(view, { getBounds: () => sheet })
+    manager.setChatColumnWidth(width)
+    return { id, view }
+  }
+
+  it('keeps the loading view outside the window and uses the latest chat width when ready', async () => {
+    const { id, view } = open(() => Promise.resolve())
+    manager.activateTab(id)
+    expect(manager.list().find((t) => t.active)?.preparingSheet).toBe(true)
+    expect(view.setBounds.mock.calls.every(([rect]) => rect.x === WINDOW_WIDTH)).toBe(true)
+    expect(view.webContents.focus).not.toHaveBeenCalled()
+    await Promise.resolve()
+    expect(manager.list().find((t) => t.active)?.preparingSheet).toBeUndefined()
+    expect(view.setBounds).toHaveBeenLastCalledWith(sheet, {
+      animate: { duration: 260, easing: 'ease-out' },
+    })
+  })
+
+  it('ignores the earlier wait after switching away and reopening the same sheet', async () => {
+    const resolve: (() => void)[] = []
+    const { id, view } = open(() => new Promise<void>((done) => resolve.push(done)))
+    manager.activateTab('home')
+    manager.activateTab(id)
+    resolve[0]()
+    await Promise.resolve()
+    expect(view.setBounds).toHaveBeenLastCalledWith({ ...sheet, x: WINDOW_WIDTH })
+    expect(manager.list().find((t) => t.active)?.preparingSheet).toBe(true)
+    resolve[1]()
+    await Promise.resolve()
+    expect(view.setBounds.mock.calls.at(-1)?.[0]).toEqual(sheet)
+  })
+
+  it('waits even with reduced motion and reveals an error without animating', async () => {
+    const { view } = open(() => Promise.reject(new Error('workbook unavailable')), false)
+    expect(view.setBounds).toHaveBeenLastCalledWith({ ...sheet, x: WINDOW_WIDTH })
+    await Promise.resolve()
+    expect(view.setBounds).toHaveBeenLastCalledWith(sheet)
+    manager.activateTab('home')
+    expect(view.setVisible).toHaveBeenLastCalledWith(false)
+  })
+
+  it('keeps a reopened sheet visible when its earlier exit would have finished', async () => {
+    vi.useFakeTimers()
+    try {
+      const { id, view } = open(() => Promise.resolve())
+      await Promise.resolve()
+      manager.activateTab('home')
+      expect(view.setVisible).toHaveBeenLastCalledWith(true)
+      expect(view.setBounds).toHaveBeenLastCalledWith(
+        { ...sheet, x: WINDOW_WIDTH },
+        { animate: { duration: 210, easing: 'ease-in-out' } },
+      )
+      manager.activateTab(id)
+      await Promise.resolve()
+      vi.advanceTimersByTime(300)
+      expect(view.setVisible).toHaveBeenLastCalledWith(true)
+      expect(view.webContents.close).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('removes a closed tab immediately and releases the outgoing view exactly once', async () => {
+    vi.useFakeTimers()
+    try {
+      const { id, view } = open(() => Promise.resolve())
+      await Promise.resolve()
+      manager.closeTabWithoutPrompt(id)
+      expect(manager.list().map((t) => t.id)).toEqual(['home'])
+      expect(view.webContents.close).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(300)
+      expect(shellWindow.contentView.removeChildView).toHaveBeenCalledWith(view)
+      expect(view.webContents.close).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe('opening tabs', () => {
   it('focuses the help tab already open instead of opening a second one', () => {
     // F1 is a toggle-shaped key in practice: press it, read something, press it
@@ -279,6 +380,16 @@ describe('opening tabs', () => {
     const second = manager.openHelpTab()
     expect(second).not.toBe(first)
     expect(manager.list().filter((t) => t.kind === 'help')).toHaveLength(1)
+  })
+
+  it('drops a tab whose renderer died while its close prompt was still waiting', () => {
+    docsQueryDirty.mockImplementation(() => new Promise(() => {}))
+    const id = manager.openDocsTab()
+    void manager.closeTab(id)
+    expect(manager.closeTabWithoutPrompt(id)).toBe(false)
+    expect(manager.closeDeadTab(id)).toBe(true)
+    expect(manager.list().some((t) => t.id === id)).toBe(false)
+    expect(manager.closeDeadTab(id)).toBe(false)
   })
 
   it('opens a docs tab, activates it, and attaches its view to the window', () => {
@@ -737,6 +848,58 @@ describe('closing tabs', () => {
     expect(view.webContents.close).toHaveBeenCalledTimes(1)
   })
 
+  it('closes its active, background and spare renderers when the window closes', () => {
+    vi.useFakeTimers()
+    try {
+      manager.openDocsTab('/tmp/report.docx')
+      const docsView = lastCreatedView(createDocsView)
+      manager.openSheetsTab('/tmp/budget.xlsx')
+      const sheetsView = lastCreatedView(createSheetsView)
+      vi.runOnlyPendingTimers()
+      const spare = lastCreatedView(createSheetsView)
+      expect(spare).not.toBe(sheetsView)
+      finishLoading(spare)
+
+      shellWindow.isDestroyed.mockReturnValue(true)
+      const closedListeners = shellWindow.on.mock.calls
+        .filter(([event]) => event === 'closed')
+        .map(([, handler]) => handler as () => void)
+      for (const handler of closedListeners) handler()
+
+      expect(teardownDocsRenderer).toHaveBeenCalledWith(docsView.webContents)
+      for (const view of [docsView, sheetsView, spare]) {
+        expect(view.webContents.close).toHaveBeenCalledTimes(1)
+      }
+      expect(shellWindow.contentView.removeChildView).not.toHaveBeenCalled()
+      expect(manager.openFilePaths()).toEqual(['/tmp/report.docx', '/tmp/budget.xlsx'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('resolves no active docs renderer once the window closed under an active docs tab', () => {
+    manager.openDocsTab('/tmp/report.docx')
+    const docsView = lastCreatedView(createDocsView)
+    const resolve = setActiveDocsResolver.mock.calls.at(-1)![0] as () => unknown
+    expect(resolve()).toBe(docsView.webContents)
+
+    shellWindow.isDestroyed.mockReturnValue(true)
+    for (const [event, handler] of shellWindow.on.mock.calls) {
+      if (event === 'closed') (handler as () => void)()
+    }
+
+    expect(() => resolve()).not.toThrow()
+    expect(resolve()).toBeNull()
+  })
+
+  it('resolves no active docs renderer once its webContents is destroyed', () => {
+    manager.openDocsTab('/tmp/report.docx')
+    const docsView = lastCreatedView(createDocsView)
+    const resolve = setActiveDocsResolver.mock.calls.at(-1)![0] as () => unknown
+    docsView.webContents.isDestroyed.mockReturnValue(true)
+    expect(resolve()).toBeNull()
+  })
+
   it('tears down the docs bookkeeping, then destroys the docs renderer on close', async () => {
     const id = manager.openDocsTab()
     const view = lastCreatedView(createDocsView)
@@ -900,6 +1063,15 @@ describe('file path bookkeeping', () => {
         return lastCreatedView(createHtmlView)
       },
     },
+    {
+      kind: 'whiteboard',
+      file: '/tmp/one.whiteboard',
+      renamed: '/tmp/two.whiteboard',
+      open: () => {
+        manager.openWhiteboardTab('/tmp/one.whiteboard')
+        return lastCreatedView(createWhiteboardView)
+      },
+    },
   ]
 
   it.each(RENAMABLE)('a rename reports the $kind view', (c) => {
@@ -915,6 +1087,15 @@ describe('file path bookkeeping', () => {
     const tab = manager.list().find((t) => t.id === 't1')
     expect(tab?.filePath).toBe(c.renamed)
     expect(tab?.title).toBe('two' + c.file.slice(c.file.lastIndexOf('.')))
+  })
+
+  it('titles an imported Visio drawing without its extension, through a rename too', () => {
+    manager.openWhiteboardTab('/tmp/flow.vsdx')
+    const tab = () => manager.list().find((t) => t.id === 't1')
+    expect(tab()).toMatchObject({ title: 'flow', filePath: '/tmp/flow.vsdx' })
+    expect(manager.findWhiteboardTabByPath('/tmp/flow.vsdx')).toBe('t1')
+    manager.renameTabFile('/tmp/flow.vsdx', '/tmp/process.vsdx')
+    expect(tab()).toMatchObject({ title: 'process', filePath: '/tmp/process.vsdx' })
   })
 
   it('never claims the home tab, which has no file on disk', () => {

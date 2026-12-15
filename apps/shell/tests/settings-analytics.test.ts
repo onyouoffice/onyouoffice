@@ -35,6 +35,30 @@ async function click(button: HTMLButtonElement): Promise<void> {
   })
 }
 
+async function renderSettings(): Promise<void> {
+  await act(async () => {
+    root.render(
+      createElement(
+        LocaleProvider,
+        { initial: 'en' },
+        createElement(SettingsModal, {
+          status: null,
+          loggingOut: false,
+          loginWaiting: false,
+          loginUrl: null,
+          urlCopied: false,
+          onOpenLoginUrl: vi.fn(),
+          onCopyLoginUrl: vi.fn(),
+          onClose: vi.fn(),
+          onLogin: vi.fn(),
+          onLogout: vi.fn(),
+        }),
+      ),
+    )
+    await Promise.resolve()
+  })
+}
+
 describe('Settings analytics consent', () => {
   it('omits the disabled telemetry control', async () => {
     const persist = vi
@@ -53,27 +77,7 @@ describe('Settings analytics consent', () => {
       githubStars: async () => null,
     } as unknown as HomeApi
 
-    await act(async () => {
-      root.render(
-        createElement(
-          LocaleProvider,
-          { initial: 'en' },
-          createElement(SettingsModal, {
-            status: null,
-            loggingOut: false,
-            loginWaiting: false,
-            loginUrl: null,
-            urlCopied: false,
-            onOpenLoginUrl: vi.fn(),
-            onCopyLoginUrl: vi.fn(),
-            onClose: vi.fn(),
-            onLogin: vi.fn(),
-            onLogout: vi.fn(),
-          }),
-        ),
-      )
-      await Promise.resolve()
-    })
+    await renderSettings()
 
     const general = Array.from(host.querySelectorAll<HTMLButtonElement>('.set-nav-item')).find(
       (button) => button.textContent?.includes('General'),
@@ -104,27 +108,7 @@ describe('Settings AutoSave default', () => {
       githubStars: async () => null,
     } as unknown as HomeApi
 
-    await act(async () => {
-      root.render(
-        createElement(
-          LocaleProvider,
-          { initial: 'en' },
-          createElement(SettingsModal, {
-            status: null,
-            loggingOut: false,
-            loginWaiting: false,
-            loginUrl: null,
-            urlCopied: false,
-            onOpenLoginUrl: vi.fn(),
-            onCopyLoginUrl: vi.fn(),
-            onClose: vi.fn(),
-            onLogin: vi.fn(),
-            onLogout: vi.fn(),
-          }),
-        ),
-      )
-      await Promise.resolve()
-    })
+    await renderSettings()
 
     const general = Array.from(host.querySelectorAll<HTMLButtonElement>('.set-nav-item')).find(
       (button) => button.textContent?.includes('General'),
@@ -139,5 +123,39 @@ describe('Settings AutoSave default', () => {
     await click(toggle!)
     expect(persist).toHaveBeenLastCalledWith(false)
     expect(toggle?.getAttribute('aria-checked')).toBe('false')
+  })
+})
+
+describe('Settings update availability', () => {
+  it('explains manual installation and keeps the automatic update preference', async () => {
+    const openUpdateDialog = vi.fn().mockResolvedValue(true)
+    const reason = 'Download this version and install it manually.'
+    window.aiOffice = {
+      getTheme: async () => 'system',
+      getDefaultSaveDir: async () => '',
+      getUpdateChannel: async () => 'stable',
+      getAppVersion: async () => '1.0.0',
+      getSilentInstallUpdate: async () => true,
+      getUpdateState: async () => ({
+        phase: 'manual',
+        version: '1.1.0',
+        installOnQuit: false,
+        strings: { manualDesc: reason },
+      }),
+      openUpdateDialog,
+      githubStars: async () => null,
+    } as unknown as HomeApi
+    await renderSettings()
+    const about = Array.from(host.querySelectorAll<HTMLButtonElement>('.set-nav-item')).find(
+      (button) => button.textContent?.includes('About'),
+    )
+    await click(about!)
+    expect(host.textContent).toContain(reason)
+    expect(host.textContent).not.toContain('Restart & install')
+    const preference = host.querySelector('.set-switch[aria-label="Install updates silently"]')
+    expect(preference?.getAttribute('aria-checked')).toBe('true')
+    expect(openUpdateDialog).not.toHaveBeenCalled()
+    await click(host.querySelector<HTMLButtonElement>('.set-update-btn')!)
+    expect(openUpdateDialog).toHaveBeenCalledOnce()
   })
 })

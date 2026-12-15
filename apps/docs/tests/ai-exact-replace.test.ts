@@ -1,10 +1,13 @@
+import { parseExactTextEdit } from '@genoffice/agent-core'
 import { Editor } from '@tiptap/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyExactReplace, parseExactReplace } from '../src/renderer/ai/exact-replace'
+import { previewAiBody, resetAiEdits } from '../src/renderer/ai/save-guard'
 import { editorExtensions } from '../src/renderer/editor/extensions'
 
 const editors: Editor[] = []
 afterEach(() => {
+  resetAiEdits()
   for (const editor of editors.splice(0)) editor.destroy()
 })
 
@@ -87,6 +90,41 @@ describe('exact replacements in the Docs chat', () => {
     expect(editor.state.doc).toBe(before)
   })
 
+  it.each([false, true])(
+    'compares the live text and stops after manual typing (track %s)',
+    (track) => {
+      const editor = documentWith('Report Alpha')
+      expect(applyExactReplace(editor, request, editor.state.doc, false, track).changed).toBe(true)
+      expect(previewAiBody(editor.state.doc)?.changes).toEqual([
+        { location: '', before: 'Report Alpha', after: 'Report Beta' },
+      ])
+      editor.commands.insertContent('!')
+      expect(previewAiBody(editor.state.doc)).toBeNull()
+    },
+  )
+
+  it.each([false, true])(
+    'keeps adjacent paragraphs out of a one-line comparison (track %s)',
+    (track) => {
+      const editor = documentWith('Team notes', 'Room Alpha', 'Monday 10:00 – 10:30')
+      expect(applyExactReplace(editor, request, editor.state.doc, false, track).changed).toBe(true)
+      expect(previewAiBody(editor.state.doc)?.changes).toEqual([
+        { location: '', before: 'Room Alpha', after: 'Room Beta' },
+      ])
+    },
+  )
+
+  it('does not expose a withheld span adjacent to the change', () => {
+    const editor = documentWith('SECRET Alpha')
+    editor.commands.setTextSelection({ from: 1, to: 7 })
+    editor.commands.setRedaction('private')
+    editor.commands.setTextSelection(13)
+    expect(applyExactReplace(editor, request, editor.state.doc, false, false).changed).toBe(true)
+    const preview = previewAiBody(editor.state.doc)
+    expect(preview?.changes[0]?.after).toContain('Beta')
+    expect(JSON.stringify(preview)).not.toContain('SECRET')
+  })
+
   it('keeps the replacement reviewable with Track Changes on', () => {
     const editor = documentWith('Alpha')
     expect(applyExactReplace(editor, request, editor.state.doc, false, true).changed).toBe(true)
@@ -115,5 +153,44 @@ describe('exact replacements in the Docs chat', () => {
     ).toBe(true)
     editor.commands.undo()
     expect(editor.state.doc.eq(before)).toBe(true)
+  })
+})
+
+describe('explicit inline formatting', () => {
+  it.each([
+    ['"Alpha"를 굵게 해 줘.', 'bold'],
+    ['Make "Alpha" italic', 'italic'],
+    ['Make “Alpha” underlined.', 'underline'],
+  ])('styles and undoes just the quoted text in %s', (command, style) => {
+    const editor = documentWith('Intro Alpha note')
+    const before = editor.state.doc
+    const request = parseExactTextEdit(command)!
+    expect(request).toEqual({ find: 'Alpha', style })
+    expect(applyExactReplace(editor, request, before, false, false).changed).toBe(true)
+    const spans = editor.state.doc.child(0)
+    expect(spans.childCount).toBe(3)
+    expect(spans.child(1).text).toBe('Alpha')
+    expect(spans.child(1).marks.map((mark) => mark.type.name)).toContain(style)
+    expect(spans.firstChild?.marks).toHaveLength(0)
+    expect(spans.lastChild?.marks).toHaveLength(0)
+    editor.commands.undo()
+    expect(editor.state.doc.eq(before)).toBe(true)
+  })
+  it.each([
+    'Make "Alpha" bold and save',
+    '"Alpha"를 굵게 하지 마',
+    'Make Alpha italic',
+    'Make "Alpha" bold?',
+    '"Alpha"를 굵게 해제해 줘',
+  ])('leaves ambiguous text to the editor in %s', (command) =>
+    expect(parseExactTextEdit(command)).toBeNull(),
+  )
+  it('keeps repeated words unchanged', () => {
+    const editor = documentWith('Alpha Alpha')
+    const before = editor.state.doc
+    expect(
+      applyExactReplace(editor, { find: 'Alpha', style: 'bold' }, before, false, false).changed,
+    ).toBe(false)
+    expect(editor.state.doc).toBe(before)
   })
 })

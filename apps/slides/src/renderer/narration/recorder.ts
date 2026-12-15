@@ -13,15 +13,24 @@ export class NarrationRecorder {
     }
   }
 
-  static async start(): Promise<NarrationRecorder> {
+  static async start(signal?: AbortSignal): Promise<NarrationRecorder> {
+    signal?.throwIfAborted()
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true },
     })
-    const recording = new NarrationRecorder(stream, new MediaRecorder(stream))
-    // A timeslice keeps what was said if the show ends abruptly
-    recording.recorder.start(1000)
-    recording.runningSince = performance.now()
-    return recording
+    // getUserMedia cannot be cancelled. A late grant or an unavailable encoder
+    // must not leave the microphone active after the user closes the dialog.
+    try {
+      signal?.throwIfAborted()
+      const recording = new NarrationRecorder(stream, new MediaRecorder(stream))
+      // A timeslice keeps what was said if the show ends abruptly
+      recording.recorder.start(1000)
+      recording.runningSince = performance.now()
+      return recording
+    } catch (error) {
+      for (const track of stream.getTracks()) track.stop()
+      throw error
+    }
   }
 
   /** Recorded time so far, pauses excluded. */

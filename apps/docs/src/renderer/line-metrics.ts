@@ -784,6 +784,9 @@ export function symbolFallbackKind(
 ): SymbolFallback | null {
   const ch = String.fromCodePoint(cp)
   if (EMOJI_PRESENTATION_RE.test(ch)) return 'emoji'
+  // Unicode versions disagree on U+2605 being Extended_Pictographic.
+  // Word uses the symbol face for a plain black star (geometric-symbol-fallback-line).
+  if (cp === 0x2605) return nextCp === 0xfe0f ? 'emoji' : 'segoe'
   const pictograph = PICTOGRAPH_RE.test(ch)
   if (pictograph && nextCp === 0xfe0f) return 'emoji'
   // ballot boxes: Segoe UI Symbol with or without a declared face (probe 2026-11-07)

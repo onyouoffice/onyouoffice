@@ -23,6 +23,14 @@ function fakeIpc(takeResult: unknown = null) {
 }
 
 describe('createHostedRunBridge', () => {
+  it('passes a bounded draft only to a hosted creation', async () => {
+    const input = { requestId: 'r1', instruction: 'create', sheetDraft: '{}' }
+    const take = (raw: unknown) => createHostedRunBridge(fakeIpc(raw).ipc).takeHostedRun()
+    expect(await take(input)).toEqual(input)
+    expect(await take({ ...input, direct: true })).not.toHaveProperty('sheetDraft')
+    expect(await take({ ...input, sheetDraft: 'x'.repeat(6001) })).not.toHaveProperty('sheetDraft')
+  })
+
   it('passes the conversation of a direct take on, and only of a direct one', async () => {
     const take = (raw: unknown) => createHostedRunBridge(fakeIpc(raw).ipc).takeHostedRun()
     expect(

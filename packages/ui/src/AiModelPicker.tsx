@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@genoffice/i18n'
 import {
   modelDisplayName,
+  providerThinkingLevels,
   modelDisplayNames,
   type AiSettings,
 } from '@genoffice/ai-provider/browser'
@@ -9,13 +10,16 @@ import {
   aiModelPickerGroups,
   aiModelPickerSelection,
   withAiModelSelection,
+  withModelEffort,
+  effortLabel,
   type AiModelPickerSelection,
   type AiModelPickerSubscriptions,
 } from './ai-model-picker-options'
 import { tierName } from './onyou-ai/shared'
 import type { OnyouViewTier } from './onyou-ai/view-model'
 import { ProviderLogo } from './provider-logos'
-import { useDismissablePopover } from './popover-dismiss'
+import { useDismissablePopover, useEscapeLayer } from './popover-dismiss'
+import { useComposerPopover } from './use-composer-popover'
 import { AI_MODEL_PICKER_STRINGS } from './strings-ai-model-picker'
 
 /** the ids Onyou's models are stored as (packages/ai-provider ONYOU_LISTED_MODELS, plus a saved Auto) */
@@ -80,7 +84,6 @@ export function AiModelPicker({
   const [loggedIn, setLoggedIn] = useState(false)
   const [subscriptions, setSubscriptions] = useState<AiModelPickerSubscriptions>({})
   const [open, setOpen] = useState(false)
-  const [popStyle, setPopStyle] = useState<React.CSSProperties>({})
   const chipRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
 
@@ -119,8 +122,13 @@ export function AiModelPicker({
   }, [bridge, refresh])
 
   const close = useCallback(() => setOpen(false), [])
+  useComposerPopover(open, chipRef, popRef)
   useDismissablePopover(open, close, {
     inside: () => [chipRef.current, popRef.current],
+  })
+  useEscapeLayer(open, () => {
+    close()
+    chipRef.current?.focus({ preventScroll: true })
   })
 
   const groups = useMemo(
@@ -133,11 +141,6 @@ export function AiModelPicker({
   const currentUsable = groups.some(sameGroup)
 
   const toggle = () => {
-    if (!open) {
-      const rect = chipRef.current?.getBoundingClientRect()
-      // the composer sits at the panel bottom: open upwards, pinned to the chip
-      if (rect) setPopStyle({ left: rect.left, bottom: window.innerHeight - rect.top + 6 })
-    }
     setOpen((v) => !v)
   }
 
@@ -175,6 +178,16 @@ export function AiModelPicker({
         groupLabel(groups.find(sameGroup)?.label ?? '', current.provider)
       : (onyou?.chooseLabel ?? strings.choose)
   const needsChoice = Boolean(onyou) && !onyouActive && !currentUsable
+
+  const config =
+    currentUsable && current && !onyouActive ? settings.providers[current.provider] : undefined
+  const levels = config && current ? providerThinkingLevels(current.provider, config) : []
+  const effort = levels.find((level) => level === config?.thinking?.[config.model])
+  const changeEffort = (value: string) => {
+    const next = withModelEffort(settings, value)
+    setSettings(next)
+    void bridge.setSettings(next).catch(refresh)
+  }
 
   const providerList = (
     <div
@@ -229,16 +242,7 @@ export function AiModelPicker({
   )
 
   return (
-    <div
-      className="ai-model-picker"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
-          e.stopPropagation()
-          setOpen(false)
-          chipRef.current?.focus()
-        }
-      }}
-    >
+    <div className="ai-model-picker">
       <button
         ref={chipRef}
         type="button"
@@ -262,13 +266,53 @@ export function AiModelPicker({
           />
         </svg>
       </button>
+      {levels.length > 0 && (
+        <label
+          className="ai-effort"
+          title={strings.effort + ' · ' + (effort ? effortLabel(effort) : strings.effortDefault)}
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 14 14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M2 11V9m5 2V6m5 5V3" />
+          </svg>
+          <span aria-hidden>{effort ? effortLabel(effort) : 'Auto'}</span>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
+            <path
+              d="M2 4l3 3 3-3"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </svg>
+          <select
+            aria-label={strings.effort}
+            value={effort ?? ''}
+            onChange={(e) => changeEffort(e.target.value)}
+          >
+            <option value="">{strings.effortDefault}</option>
+            {levels.map((level) => (
+              <option key={level} value={level}>
+                {effortLabel(level)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {open && (
         <div
           ref={popRef}
           className={onyou ? 'ai-model-pop oy-pop' : 'ai-model-pop'}
           role={extraOption ? 'dialog' : 'listbox'}
           aria-label={strings.title}
-          style={popStyle}
         >
           {extraOption}
           {onyou?.renderSection(close)}

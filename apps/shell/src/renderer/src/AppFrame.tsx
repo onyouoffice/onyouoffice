@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Home } from './Home'
 import { Onboarding } from './Onboarding'
 import { SplitFrame } from './SplitFrame'
@@ -7,6 +8,7 @@ import { TabBar } from './TabBar'
 import { AgentPanel } from './agent-panel/AgentPanel'
 import { ChatColumn } from './chat-column/ChatColumn'
 import {
+  chatColumnState,
   isChatDocument,
   setChatHomeActive,
   showChatColumnForChatTab,
@@ -22,42 +24,87 @@ interface AppFrameProps {
 export function AppFrame({ initialOnboardingSeen }: AppFrameProps) {
   const [homeActive, setHomeActive] = useState(true)
   const [showOnboarding, setShowOnboarding] = useState(!initialOnboardingSeen)
-  const [starPromptDocOpens, setStarPromptDocOpens] = useState<number | null>(null)
+  // undefined: not yet requested. null: declined or not eligible this session.
+  const [starPromptDocOpens, setStarPromptDocOpens] = useState<number | null>()
+  const [roomForStar, setRoomForStar] = useState(false)
   const agentOpen = useAgentPanelOpen()
 
   useEffect(() => {
-    const applyTabs = (tabs: Awaited<ReturnType<typeof window.aiOfficeTabs.list>>) => {
+    type Tabs = Awaited<ReturnType<typeof window.aiOfficeTabs.list>>
+    let last: 'home' | 'sheet' | 'other' | undefined
+    let transition: ViewTransition | undefined
+    let revision = 0
+    const applyTabs = (tabs: Tabs) => {
       const active = tabs.find((tab) => tab.active)
-      const home = !active || active.kind === 'home'
-      setHomeActive(home)
-      // the conversation shows on Home there, and in the chat column beside documents
-      setChatHomeActive(home)
-      // a document the chat opened shows the chat beside it again
-      const chatTab = (
-        tab: { chat?: string; linkedChat?: string; filePath?: string } | undefined,
-      ): boolean =>
+      const home = !active || active.kind === 'home' || active.preparingSheet === true
+      const chatTab = (tab?: Tabs[number]): boolean =>
         !!tab &&
         (tab.chat !== undefined || tab.linkedChat !== undefined || isChatDocument(tab.filePath))
-      if (!home && (chatTab(active) || tabs.some((tab) => tab.split && chatTab(tab))))
+      if (
+        active &&
+        active.kind !== 'home' &&
+        (chatTab(active) || tabs.some((tab) => tab.split && chatTab(tab)))
+      )
         showChatColumnForChatTab()
+      const next = home ? 'home' : active?.kind === 'sheets' && !active.split ? 'sheet' : 'other'
+      if (next === last) return
+      const slide = (last === 'home' && next === 'sheet') || (last === 'sheet' && next === 'home')
+      last = next
+      const current = ++revision
+      const commit = () => {
+        if (current !== revision) return
+        setHomeActive(home)
+        setChatHomeActive(home)
+      }
+      transition?.skipTransition()
+      transition = undefined
+      if (
+        slide &&
+        chatColumnState().open &&
+        document.startViewTransition &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        // Capture the old layout before the same live chat host moves to its new slot.
+        transition = document.startViewTransition(() => flushSync(commit))
+        // Switching tabs again may skip a pending transition before its first frame.
+        void transition.ready.catch(() => {})
+      } else {
+        commit()
+      }
     }
-    void window.aiOfficeTabs.list().then(applyTabs)
-    return window.aiOfficeTabs.onChanged(applyTabs)
+    let current = true
+    void window.aiOfficeTabs.list().then((tabs) => {
+      if (current && last === undefined) applyTabs(tabs)
+    })
+    const off = window.aiOfficeTabs.onChanged(applyTabs)
+    return () => {
+      current = false
+      revision++
+      transition?.skipTransition()
+      off()
+    }
   }, [])
 
-  // The "star us" invitation is decided (and counted as shown) by the main
-  // process; ask once per session, and never while onboarding is up — a
-  // first-run user can't have met the value threshold anyway.
+  // The main process counts the invitation when queried. Wait for a Home
+  // window where the card leaves the quick-create and setup actions clear.
   useEffect(() => {
-    if (showOnboarding) return
+    const room = window.matchMedia('(min-width: 960px) and (min-height: 720px)')
+    const sync = () => setRoomForStar(room.matches)
+    sync()
+    room.addEventListener('change', sync)
+    return () => room.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (showOnboarding || !homeActive || !roomForStar || starPromptDocOpens !== undefined) return
     let alive = true
     void window.aiOffice.starPromptShouldShow?.().then((result) => {
-      if (alive && result.show) setStarPromptDocOpens(result.docOpens)
+      if (alive) setStarPromptDocOpens(result.show ? result.docOpens : null)
     })
     return () => {
       alive = false
     }
-  }, [showOnboarding])
+  }, [showOnboarding, homeActive, roomForStar, starPromptDocOpens])
 
   const finishOnboarding = async (): Promise<boolean> => {
     try {
@@ -91,7 +138,7 @@ export function AppFrame({ initialOnboardingSeen }: AppFrameProps) {
         {/* editor WebContentsViews paint above ALL shell DOM, so the overlay only
          * renders while the home tab is active — it comes back when home does */}
         {showOnboarding && homeActive && <Onboarding onDone={finishOnboarding} />}
-        {starPromptDocOpens !== null && !showOnboarding && homeActive && (
+        {starPromptDocOpens != null && roomForStar && !showOnboarding && homeActive && (
           <StarPromptCard
             docOpens={starPromptDocOpens}
             onClose={() => setStarPromptDocOpens(null)}

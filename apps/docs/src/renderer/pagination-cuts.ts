@@ -571,7 +571,7 @@ export function buildPageCuts(
           ? g.evenBodyHeight
           : (g.contentWidth ?? capacityPx)
       : capacityPx
-    const lead = leadOf(blocks, index, s.start, opts.floatSplits)
+    const lead = leadOf(blocks, index, s.leadAnchorY ?? s.start, opts.floatSplits)
     const lb = lead.kind === 'block' ? blocks[lead.block] : undefined
     const leadKeepsPx = lb?.leadMtPx
     const leadDrops =

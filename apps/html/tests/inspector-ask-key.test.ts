@@ -38,7 +38,8 @@ function frameWithSelection() {
   const press = (key: string) => {
     const e = new window.KeyboardEvent('keydown', {
       key,
-      metaKey: true,
+      // the frame's command key: Ctrl here, jsdom not being a Mac (⌘ on the Mac)
+      ctrlKey: true,
       bubbles: true,
       cancelable: true,
     })

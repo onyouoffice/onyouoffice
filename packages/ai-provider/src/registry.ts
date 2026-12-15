@@ -1,3 +1,4 @@
+import { thinkingShapeFor, type ThinkingEffort } from './thinking-effort'
 import { UPSTREAM_CLOUD_ENABLED } from '../../i18n/src/upstream-cloud'
 import { ANTHROPIC_BASE_URL } from './protocols/anthropic'
 import { GEMINI_BASE_URL } from './protocols/gemini'
@@ -434,5 +435,30 @@ export function endpointSupportsVision(settings: {
     return adapter.resolveEndpoint(config).vision ?? !modelLacksVision(config.model)
   } catch {
     return false
+  }
+}
+
+/** Only offer a control when the selected transport can send the choice. */
+export function providerThinkingLevels(
+  provider: AiProviderId,
+  config: AiProviderConfig,
+): readonly ThinkingEffort[] {
+  try {
+    const endpoint = getProviderAdapter(provider).resolveEndpoint(config)
+    const protocol = endpoint.protocol
+    const { kind, levels } = thinkingShapeFor(config.model, protocol)
+    if (protocol === 'onyou-relay' || (endpoint.model && endpoint.model !== config.model)) return []
+    if (
+      protocol === 'openai-compatible' &&
+      provider !== 'openrouter' &&
+      (kind === 'anthropic-adaptive' || kind === 'gemini-level')
+    )
+      return []
+    if (protocol === 'anthropic' && kind !== 'anthropic-adaptive') return []
+    if (protocol === 'gemini' && kind !== 'gemini-level') return []
+    if (protocol === 'openai-responses' && kind !== 'openai-effort') return []
+    return levels
+  } catch {
+    return []
   }
 }

@@ -2,7 +2,8 @@
  * The motion path of the effect picked on the Animations tab, drawn on the slide: a
  * dashed line from a green start to a red end. Dragging it moves the whole path; in
  * Edit Points its points and their curve handles are dragged, a double-click on the
- * line adds a point. Every change is one commit on release.
+ * line adds a point, Delete takes the picked point away, and a right-click opens
+ * PowerPoint's point menu. Every change is one commit on release.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, Line, Path, Rect, RegularPolygon } from 'react-konva'
@@ -10,21 +11,35 @@ import type Konva from 'konva'
 import { CANVAS_COLORS } from './canvas-colors'
 import {
   insertVertex,
-  moveControl,
   moveVertex,
   nearestOnPath,
   toSvgPath,
   vertices,
   type PathCmd,
 } from './edit-points'
+import { inTextField } from './keyboard-actions'
 import {
+  addMotionPathPoint,
+  closeMotionPath,
+  deleteMotionPathPoint,
   motionPathEnds,
   motionPathFromPx,
+  motionPathPointJoins,
+  motionPathPointKind,
   motionPathToPx,
   moveMotionPath,
+  moveMotionPathControl,
+  openMotionPath,
+  setMotionPathPointKind,
+  type PathPointKind,
+  type PathPointMenuRow,
 } from './motion-path-edit'
 
 const POINT_SIZE = 7
+
+function dragPointer(event?: MouseEvent | TouchEvent) {
+  return event && 'changedTouches' in event ? event.changedTouches[0] : event
+}
 
 export function MotionPathHandles({
   path,
@@ -35,6 +50,7 @@ export function MotionPathHandles({
   chromeScale,
   editing,
   onChange,
+  onMenu,
 }: {
   path: string
   /** the centre of the object the path moves (slide px) */
@@ -46,6 +62,8 @@ export function MotionPathHandles({
   /** Edit Points: the path shows its points */
   editing: boolean
   onChange: (path: string) => void
+  /** Edit Points: a right-click on a point or on the line (client px) */
+  onMenu?: (rows: PathPointMenuRow[], x: number, y: number) => void
 }) {
   const frame = useMemo(
     () => ({ x: origin.x, y: origin.y, w: slideW, h: slideH }),
@@ -54,14 +72,32 @@ export function MotionPathHandles({
   const base = useMemo(() => motionPathToPx(path, frame), [path, frame])
   const [live, setLive] = useState<PathCmd[] | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
+  const pressRef = useRef<{ x: number; y: number; scale: number } | null>(null)
   const dragRef = useRef<{ cmds: PathCmd[]; sx: number; sy: number } | null>(null)
   useEffect(() => {
     if (!dragRef.current) setLive(null)
   }, [base])
+  // Corner Point moves nothing, so the choice is kept here until the path's points change
+  const [corners, setCorners] = useState<ReadonlySet<number>>(new Set())
   useEffect(() => {
     if (!editing) setSelected(null)
   }, [editing])
   const cmds = live ?? base
+  const pointCount = cmds ? vertices(cmds).length : 0
+  useEffect(() => setCorners(new Set()), [pointCount, editing])
+  const removeRef = useRef<() => boolean>(() => false)
+  useEffect(() => {
+    if (!editing || selected == null) return
+    // ahead of the slide's own Delete, which would take the object away
+    const onKey = (e: KeyboardEvent): void => {
+      if ((e.key !== 'Delete' && e.key !== 'Backspace') || inTextField()) return
+      e.preventDefault()
+      e.stopPropagation()
+      removeRef.current()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [editing, selected])
   if (!cmds) return null
   const colors = CANVAS_COLORS.motionPath
   const z = Math.max(zoom, 0.1)
@@ -71,20 +107,51 @@ export function MotionPathHandles({
     setLive(next)
     onChange(motionPathFromPx(next, frame))
   }
-  const dragHandlers = (apply: (cmds: PathCmd[], dx: number, dy: number) => PathCmd[]) => ({
+  // Opening a pane or resizing the window can move and rescale the canvas
+  // mid-gesture. Measure travel in client pixels at the pointer-down scale
+  // so a stationary pointer never moves a path as the slide refits.
+  const rememberPress = (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const pointer = dragPointer(e.evt)
+    const stage = e.target.getStage()
+    const scale = stage && stage.getContent().getBoundingClientRect().width / stage.width()
+    pressRef.current = pointer
+      ? { x: pointer.clientX, y: pointer.clientY, scale: scale || z }
+      : null
+  }
+  const dragDelta = (e: Konva.KonvaEventObject<DragEvent>, d: { sx: number; sy: number }) => {
+    const start = pressRef.current
+    const pointer = dragPointer(e.evt)
+    return start && pointer
+      ? {
+          x: (pointer.clientX - start.x) / start.scale,
+          y: (pointer.clientY - start.y) / start.scale,
+        }
+      : { x: e.target.x() - d.sx, y: e.target.y() - d.sy }
+  }
+  const dragHandlers = (
+    apply: (cmds: PathCmd[], dx: number, dy: number) => PathCmd[],
+    whole = false,
+  ) => ({
     draggable: true,
     onDragStart: (e: Konva.KonvaEventObject<DragEvent>) => {
       dragRef.current = { cmds, sx: e.target.x(), sy: e.target.y() }
     },
     onDragMove: (e: Konva.KonvaEventObject<DragEvent>) => {
       const d = dragRef.current
-      if (d) setLive(apply(d.cmds, e.target.x() - d.sx, e.target.y() - d.sy))
+      if (!d) return
+      const { x, y } = dragDelta(e, d)
+      setLive(apply(d.cmds, x, y))
     },
     onDragEnd: (e: Konva.KonvaEventObject<DragEvent>) => {
       const d = dragRef.current
       if (!d) return
+      const { x, y } = dragDelta(e, d)
       dragRef.current = null
-      commit(apply(d.cmds, e.target.x() - d.sx, e.target.y() - d.sy))
+      pressRef.current = null
+      // The invisible grip is carried by Konva. Its new path has the move baked in.
+      if (whole) e.target.position({ x: 0, y: 0 })
+      if (x || y) commit(apply(d.cmds, x, y))
+      else setLive(null)
     },
   })
   const square = (p: { x: number; y: number }, fill: string, stroke: string) => ({
@@ -98,13 +165,72 @@ export function MotionPathHandles({
     stroke,
     strokeWidth: 1 / z,
   })
+  removeRef.current = () => {
+    const next = selected != null && !dragRef.current && deleteMotionPathPoint(cmds, selected)
+    if (!next) return false
+    setSelected(null)
+    commit(next)
+    return true
+  }
+  const kindOf = (c: PathCmd[], i: number): PathPointKind =>
+    corners.has(i) ? 'corner' : motionPathPointKind(c, i)
+  const openMenu = (e: Konva.KonvaEventObject<PointerEvent>, point: number | null): void => {
+    e.evt.preventDefault()
+    e.cancelBubble = true
+    if (!onMenu) return
+    const p = e.target.getRelativePointerPosition()
+    const hit = point == null && p ? nearestOnPath(cmds, p.x, p.y) : null
+    const change = (next: PathCmd[] | null) =>
+      next ? { run: () => commit(next) } : { disabled: true }
+    const joins = point != null && motionPathPointJoins(cmds, point)
+    const kind = joins ? kindOf(cmds, point!) : null
+    const tie = (id: PathPointKind): PathPointMenuRow => ({
+      id,
+      checked: kind === id,
+      disabled: !joins,
+      run: () => {
+        setCorners((had) => {
+          const next = new Set(had)
+          if (id === 'corner') next.add(point!)
+          else next.delete(point!)
+          return next
+        })
+        const next = setMotionPathPointKind(cmds, point!, id)
+        if (next !== cmds) commit(next)
+      },
+    })
+    if (point != null) setSelected(point)
+    onMenu(
+      [
+        {
+          id: 'add',
+          ...change(
+            point != null
+              ? addMotionPathPoint(cmds, point)
+              : hit
+                ? insertVertex(cmds, hit.cmd, hit.t)
+                : null,
+          ),
+        },
+        { id: 'delete', ...change(point != null ? deleteMotionPathPoint(cmds, point) : null) },
+        { id: 'open', ...change(openMotionPath(cmds)) },
+        { id: 'close', ...change(closeMotionPath(cmds)) },
+        { id: 'rule' },
+        tie('smooth'),
+        tie('straight'),
+        tie('corner'),
+      ],
+      e.evt.clientX,
+      e.evt.clientY,
+    )
+  }
   const data = toSvgPath(cmds)
   const ends = motionPathEnds(cmds)
   const verts = editing ? vertices(cmds) : []
   const sel = selected != null ? verts[selected] : undefined
   const deg = (rad: number) => (rad * 180) / Math.PI + 90
   return (
-    <Group name="motion-path">
+    <Group name="motion-path" onMouseDown={rememberPress} onTouchStart={rememberPress}>
       <Path
         data={data}
         stroke={colors.line}
@@ -152,9 +278,10 @@ export function MotionPathHandles({
                 commit(next)
                 setSelected(vertices(next).findIndex((v) => v.cmd === hit.cmd))
               },
+              onContextMenu: (e: Konva.KonvaEventObject<PointerEvent>) => openMenu(e, null),
             }
           : {
-              draggable: true,
+              ...dragHandlers(moveMotionPath, true),
               onMouseEnter: (e: Konva.KonvaEventObject<MouseEvent>) => {
                 const el = e.target.getStage()?.container()
                 if (el) el.style.cursor = 'move'
@@ -162,22 +289,6 @@ export function MotionPathHandles({
               onMouseLeave: (e: Konva.KonvaEventObject<MouseEvent>) => {
                 const el = e.target.getStage()?.container()
                 if (el) el.style.cursor = ''
-              },
-              onDragStart: () => {
-                dragRef.current = { cmds, sx: 0, sy: 0 }
-              },
-              // the grip itself is carried by the drag; the path drawn follows it and it is put back on release
-              onDragMove: (e: Konva.KonvaEventObject<DragEvent>) => {
-                const d = dragRef.current
-                if (d) setLive(moveMotionPath(d.cmds, e.target.x(), e.target.y()))
-              },
-              onDragEnd: (e: Konva.KonvaEventObject<DragEvent>) => {
-                const d = dragRef.current
-                if (!d) return
-                dragRef.current = null
-                const { x, y } = e.target.position()
-                e.target.position({ x: 0, y: 0 })
-                if (x || y) commit(moveMotionPath(d.cmds, x, y))
               },
             })}
       />
@@ -197,7 +308,7 @@ export function MotionPathHandles({
                 name="motion-path-control"
                 {...square(h, colors.control, colors.point)}
                 {...dragHandlers((c, dx, dy) =>
-                  moveControl(c, vertices(c)[selected!]!, which, dx, dy),
+                  moveMotionPathControl(c, selected!, which, dx, dy, kindOf(c, selected!)),
                 )}
               />
             </React.Fragment>
@@ -210,6 +321,7 @@ export function MotionPathHandles({
           {...square(v, colors.point, colors.control)}
           {...(i === selected ? { stroke: colors.line, strokeWidth: 2 / z } : {})}
           onMouseDown={() => setSelected(i)}
+          onContextMenu={(e: Konva.KonvaEventObject<PointerEvent>) => openMenu(e, i)}
           {...dragHandlers((c, dx, dy) => moveVertex(c, vertices(c)[i]!, dx, dy))}
         />
       ))}

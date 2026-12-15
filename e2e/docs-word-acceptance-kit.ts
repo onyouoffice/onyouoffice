@@ -206,6 +206,7 @@ export async function open(
   body: string,
   name: string,
   extra: Record<string, string> = {},
+  options: { englishSpelling?: boolean } = {},
 ): Promise<Session> {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'genoffice-e2e-acceptance-')))
   const docPath = join(dir, name)
@@ -218,6 +219,7 @@ export async function open(
     settings: { defaultSaveDir: dir },
     videoDir,
     openFile: docPath,
+    englishSpelling: options.englishSpelling,
   })
   const page = await waitForPageWithUrl(launched.app, '://docs/')
   return {

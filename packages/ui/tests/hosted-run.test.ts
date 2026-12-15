@@ -86,6 +86,25 @@ function fakeRunner() {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('createHostedRunGate', () => {
+  it('keeps a creation draft while waiting for the editor to settle', async () => {
+    const shell = fakeSource()
+    const timers = fakeTimers()
+    const gate = createHostedRunGate(shell.source, timers)
+    let draft: string | undefined
+    gate.setRunner({
+      ...fakeRunner().runner,
+      start: (_, request) => {
+        draft = request?.sheetDraft
+        return true
+      },
+    })
+    shell.queue({ requestId: 'r1', instruction: 'create', sheetDraft: '{}' })
+    await flush()
+    timers.run()
+    expect(draft).toBe('{}')
+    gate.dispose()
+  })
+
   it('takes only with a runner, starts after the settle delay, reports this run', async () => {
     const shell = fakeSource()
     const timers = fakeTimers()

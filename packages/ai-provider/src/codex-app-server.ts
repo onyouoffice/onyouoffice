@@ -13,6 +13,7 @@ import {
   throwIfToolJsonOverBudget,
   type StreamCallbacks,
 } from './protocols/shared'
+import { resolveThinkingEffort } from './thinking-effort'
 import { createStreamWatchdog } from './watchdog'
 
 interface CodexAppServerTurn {
@@ -821,8 +822,13 @@ function fingerprint(message: AgentMessage): string {
   return createHash('sha256').update(JSON.stringify(message)).digest('hex')
 }
 
-function sessionSignature(system: string, tools: AgentToolDef[], model: string): string {
-  return createHash('sha256').update(JSON.stringify({ system, tools, model })).digest('hex')
+function sessionSignature(
+  system: string,
+  tools: AgentToolDef[],
+  model: string,
+  effort?: string,
+): string {
+  return createHash('sha256').update(JSON.stringify({ system, tools, model, effort })).digest('hex')
 }
 
 function incrementalMessages(
@@ -1026,7 +1032,9 @@ async function runCodexAppServer(
   // their thread and temp dir are dropped as soon as the turn ends.
   const ephemeral = cb.sessionId === undefined
   await withClient(config.cliPath, async (client) => {
-    const signature = sessionSignature(system, tools, config.model.trim())
+    const effort = resolveThinkingEffort(config, 'codex-app-server')
+    // Changing effort (including resetting to Auto) must not reuse a sticky turn override.
+    const signature = sessionSignature(system, tools, config.model.trim(), effort)
     let session = client.getSession(nativeSessionId)
     let nextMessages = incrementalMessages(session, signature, messages)
     if (!session || nextMessages === null) {
@@ -1052,6 +1060,7 @@ async function runCodexAppServer(
         () =>
           client.request('turn/start', {
             threadId: session.threadId,
+            ...(effort ? { effort } : {}),
             input: [
               { type: 'text', text: prompt, text_elements: [] },
               ...imagePaths.map((path) => ({ type: 'localImage', path })),

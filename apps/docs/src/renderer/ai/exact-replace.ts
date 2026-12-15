@@ -1,3 +1,4 @@
+import { parseExactTextEdit, type ExactTextEdit } from '@genoffice/agent-core'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import type { Node } from '@tiptap/pm/model'
@@ -8,31 +9,9 @@ import { REDACT_MARK } from './redact'
 import { aiRevisionAuthor } from './revision-author'
 import { captureAiBody, noteAiEdit } from './save-guard'
 
-interface Replacement {
-  find: string
-  replace: string
-}
-
-/** Only a complete imperative with two short, balanced, literal arguments. */
-export function parseExactReplace(instruction: string): Replacement | null {
-  if (instruction.length > 600 || /[\r\n\t\\]/.test(instruction)) return null
-  const parts = instruction.trim().split(/("[^"]+"|'[^']+'|“[^”]+”|‘[^’]+’)/)
-  if (parts.length !== 5) return null
-  const [start, source, middle, target, end] = parts as [string, string, string, string, string]
-  const command = (start + '#' + middle + '#' + end).replace(/ +/g, ' ')
-  if (
-    !/^(?:please )?(?:replace # with #|change # to #)[.!]?$/i.test(command) &&
-    !/^# *(?:을|를)? *# *(?:으로|로) *(?:바꿔|변경해|교체해|수정해) *(?:줘|주세요)?[.!]?$/.test(
-      command,
-    )
-  )
-    return null
-  const find = source.slice(1, -1)
-  const replace = target.slice(1, -1)
-  if (find === replace || !find.trim() || !replace.trim() || /["'“”‘’]/.test(find + replace)) {
-    return null
-  }
-  return { find, replace }
+export function parseExactReplace(instruction: string) {
+  const edit = parseExactTextEdit(instruction)
+  return edit && 'replace' in edit ? edit : null
 }
 
 /**
@@ -42,12 +21,18 @@ export function parseExactReplace(instruction: string): Replacement | null {
  */
 export function applyExactReplace(
   editor: Editor,
-  request: Replacement,
+  request: ExactTextEdit,
   before: Node,
   locked: boolean,
   track: boolean,
 ): { changed: boolean; text: string } {
-  const unchanged = { changed: false, text: t('aiCmdReplacedCount', { count: 0 }) }
+  const unchanged = {
+    changed: false,
+    text:
+      'style' in request
+        ? t('aiCmdMatchedStyle', { count: 0, blocks: 0 })
+        : t('aiCmdReplacedCount', { count: 0 }),
+  }
   if (editor.isDestroyed || locked || !editor.isEditable) {
     return { changed: false, text: t('aiSumProtectedBlocked') }
   }
@@ -84,7 +69,11 @@ export function applyExactReplace(
   if (ambiguous) return unchanged
   if (index < 0) return { changed: false, text: t('aiCmdNone') }
 
-  const op = { op: 'findReplace', ...request, matchCase: true, target: { blockIndexes: [index] } }
+  const target = { blockIndexes: [index] }
+  const op =
+    'style' in request
+      ? { op: 'setMatchedFont', text: find, matchCase: true, target, [request.style]: true }
+      : { op: 'findReplace', ...request, matchCase: true, target }
   const snapshot = captureAiBody(editor)
   // Keep adjacent keystrokes out of this undo step, even on an instant reply.
   editor.view.dispatch(closeHistory(editor.state.tr))
@@ -96,5 +85,11 @@ export function applyExactReplace(
   noteAiEdit({ ...snapshot, after: editor.state.doc })
   editor.view.dispatch(closeHistory(editor.state.tr))
   flashAiEdit(editor, before)
-  return { changed: true, text: t('aiCmdReplacedCount', { count: 1 }) }
+  return {
+    changed: true,
+    text:
+      'style' in request
+        ? t('aiCmdMatchedStyle', { count: 1, blocks: 1 })
+        : t('aiCmdReplacedCount', { count: 1 }),
+  }
 }

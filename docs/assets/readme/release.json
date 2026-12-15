@@ -1,0 +1,40 @@
+{
+  "version": "0.9.6",
+  "languages": [
+    "en",
+    "ar",
+    "cs",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "hi",
+    "hu",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "ms",
+    "nl",
+    "pl",
+    "pt-BR",
+    "ru",
+    "th",
+    "tr",
+    "vi",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "sha256": {
+    "home-office-makeover.webp": "2a62c39df8fd981d5746f673037ff972990bce37ec72f4c2c8f91bd9448524c1",
+    "docs.webp": "285d80e215b8a196e3d8252466d1321d6280b15ddca03a467b9c56a74cba3d4d",
+    "sheets.webp": "3667b78af45ff371740c71f6abdd59fbfc11d7b5fba57914ea9502617a019fca",
+    "slides.webp": "8c237a3b252ea397d9de26520ba11f103f023defe64813fee412c39c5e21fceb",
+    "compare-changes.webp": "fb4958ea6c0f2ec7cde9d8f02bb33fea049a9f64387e5a06ad947e274073107e",
+    "template-fill.webp": "45cf3b7733166530eb513320fc3e94aacee35df942c32d254023df89e4e3f0b3",
+    "dark-mode.webp": "25f2cebac9707baf0e0a68372f799ac8b3abaacddf02cae7d0858c364fd541e6",
+    "home-office-makeover.mp4": "ddf0661aea14c0f97a64453cbb2a49688068e4a2be597cbc9ff0550f258e8448",
+    "home-office-makeover-samples.zip": "08b57783eb622a0fb1c84a713f93713368b20b687c0d7915eae7c495a98472c7",
+    "hero-chat.webp": "f72535e6c58fe4529532cf7ff6339ba970316b7cf30ba30b915d459f0569f10a"
+  }
+}

@@ -45,9 +45,21 @@ export {
 export type { ResolvedCustomProfile } from './custom-profile'
 /** Pure string module: never import ./antigravity/index (spawns processes) here. */
 export { ANTIGRAVITY_TERMS_NOTICE } from './antigravity/terms'
-export { endpointSupportsVision, getProviderAdapter, modelLacksVision } from './registry'
+export { isOpenAiChatModel, liveModelList } from './live-models'
+
+export {
+  endpointSupportsVision,
+  getProviderAdapter,
+  modelLacksVision,
+  providerThinkingLevels,
+} from './registry'
 export { thinkingShapeFor, type ThinkingEffort, type ThinkingShape } from './thinking-effort'
-export { AI_MEDIA_PROVIDERS, imageGenerationAvailable, mediaAnalysisAvailable } from './media'
+export {
+  AI_MEDIA_PROVIDERS,
+  activeMediaConfig,
+  imageGenerationAvailable,
+  mediaAnalysisAvailable,
+} from './media'
 export { AI_SEARCH_PROVIDERS } from './search-settings'
 export { freeModelIds, isFreeModel, pickFreeModel } from './free-models'
 export {

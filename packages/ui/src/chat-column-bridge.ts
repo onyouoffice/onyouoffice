@@ -16,7 +16,41 @@
  * column; a state without it (an older shell) shows the button.
  */
 
+/** Plain text only. Previews are produced on demand from live undo checkpoints. */
+export interface ReviewChange {
+  location: string
+  before: string
+  after: string
+}
+export interface ReviewPreview {
+  changes: ReviewChange[]
+  limited: boolean
+}
+
+export const REVIEW_LIMIT = 20
+export const REVIEW_CHARS = 480
+
+export function reviewExcerpt(text: string): string {
+  if (text.length <= REVIEW_CHARS) return text
+  const prefix = text.slice(0, REVIEW_CHARS - 1).replace(/[\uD800-\uDBFF]$/, '')
+  return prefix + '…'
+}
+
+/** Keep the first difference visible even in a long formula or slide. */
+export function reviewPair({ location, before: a, after: b }: ReviewChange) {
+  if (Math.max(a.length, b.length) <= REVIEW_CHARS)
+    return { limited: false, change: { location, before: a, after: b } }
+  let start = 0
+  while (start < a.length && a[start] === b[start]) start++
+  start = Math.max(0, start - 60)
+  if (start && /[\uDC00-\uDFFF]/.test(a[start] ?? b[start] ?? '')) start--
+  const limited = true
+  const excerpt = (s: string) => reviewExcerpt((start ? '…' : '') + s.slice(start))
+  return { limited, change: { location, before: excerpt(a), after: excerpt(b) } }
+}
+
 export interface ChatColumnBridge {
+  onReviewPreview?(read: () => ReviewPreview | null): () => void
   /** open the shell's chat column if it is closed, close it if it is open */
   toggleChatColumn(): void
   /**
@@ -29,6 +63,8 @@ export interface ChatColumnBridge {
 
 /** the channels; the main process imports these too (apps/shell/src/main/index.ts) */
 export const CHAT_COLUMN_BRIDGE_CHANNELS = {
+  preview: 'review:preview',
+  result: 'review:preview-result',
   toggle: 'chat-column:toggle',
   state: 'chat-column:state',
 } as const
@@ -49,7 +85,24 @@ export function createChatColumnBridge(ipc: ChatColumnIpc): ChatColumnBridge {
     showButton = show !== false
     for (const listener of [...listeners]) listener(open, showButton)
   })
+  let preview: (() => ReviewPreview | null) | undefined
+  ipc.on(C.preview, (_event, id) => {
+    if (typeof id !== 'number') return
+    let result: ReviewPreview | null = null
+    try {
+      result = preview?.() ?? null
+    } catch {
+      // An editor can close during a request.
+    }
+    ipc.send(C.result, id, result)
+  })
   return {
+    onReviewPreview(read) {
+      preview = read
+      return () => {
+        if (preview === read) preview = undefined
+      }
+    },
     toggleChatColumn() {
       ipc.send(C.toggle)
     },

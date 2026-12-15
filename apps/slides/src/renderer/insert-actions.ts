@@ -4,6 +4,7 @@
  * header/footer, equations, media, 3D models, and screen recording.
  * Functions take the ActionCtx built fresh per call.
  */
+import { flushSync } from 'react-dom'
 import { caretOffset, editCommitted, flushActiveEdit, restoreCaret } from './active-edit'
 import type { ActionOp, InsertKind, LinkTargetOp, PageHeaderFooter } from '../shared/ipc'
 import { actionButtonOf } from '../shared/action-buttons'
@@ -31,6 +32,7 @@ import { t } from './i18n/locale'
 import { isLineDrawKind, type DrawRect } from './draw-shape'
 import { equationInsertFrame, graphicFrameInsertFrame } from './insert-defaults'
 import { defaultShapeStyle, defaultTextBoxStyle } from './default-shape'
+import { fittedPictureFrame } from './picture-insert'
 import { tableInsertSpec } from './table-insert'
 import { textBoxInsertSpec } from './textbox-insert'
 import { WORDART_FONT_PT, wordArtInsertSpec } from './wordart-insert'
@@ -145,11 +147,14 @@ export async function applyActions(
     ctx.setStatus(t('ribbonStatusActionFailed'))
     return
   }
-  ctx.applySlide(ctx.current, updated.slide)
-  // the re-read gave the group a new id too: stay inside it, on the member
-  if (updated.groupId) ctx.setEnteredGroupId(updated.groupId)
-  ctx.setSelectedIds([updated.sourceId])
-  ctx.setStatus(t('ribbonStatusActionSet'))
+  // Commit the new hit targets before the next canvas click. The re-read also
+  // gives a containing group a new id, so stay inside it on the same member.
+  flushSync(() => {
+    ctx.applySlide(ctx.current, updated.slide)
+    if (updated.groupId) ctx.setEnteredGroupId(updated.groupId)
+    ctx.setSelectedIds([updated.sourceId])
+    ctx.setStatus(t('ribbonStatusActionSet'))
+  })
 }
 
 /**
@@ -228,6 +233,30 @@ export async function insertScreenshot(
     ctx.applySlide(slideIndex, r.slide)
     ctx.setSelectedIds([r.sourceId])
   }
+}
+
+/** A picture handed over by another tab: centered on the slide being shown, no larger than the slide. */
+export async function insertFittedPicture(
+  ctx: ActionCtx,
+  shot: { base64: string; width: number; height: number },
+): Promise<boolean> {
+  const { slide, current } = ctx
+  if (!slide) return false
+  const frame = fittedPictureFrame(shot, slide)
+  const r = await window.slidesApi.addImageBytes({
+    slideIndex: current,
+    base64: shot.base64,
+    ext: 'png',
+    xPx: frame.x,
+    yPx: frame.y,
+    wPx: frame.w,
+    hPx: frame.h,
+    fitWidthPx: FIT_WIDTH,
+  })
+  if (!r || 'error' in r) return false
+  ctx.applySlide(current, r.slide)
+  ctx.setSelectedIds([r.sourceId])
+  return true
 }
 
 /** Audio > Record Audio: the take as a WAV audio object on the slide. */

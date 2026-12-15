@@ -393,7 +393,7 @@ function paraSpaceBeforePt(
 /** The previous block's space after (pt) that a forced lead's margin merges with: a
  *  paragraph's direct / resolved / auto spacing, 0 for tables and protected blocks */
 function prevSpaceAfterPt(prev: PmNode | undefined, props: PlanProps): number {
-  if (!prev || !isParaNode(prev)) return 0
+  if (!prev || (!isParaNode(prev) && prev.attrs.label !== 'Section break paragraph')) return 0
   const a = prev.attrs
   const idx = typeof a.docxIndex === 'number' ? (a.docxIndex as number) : undefined
   const eff = idx === undefined ? undefined : props.paraEffective(idx)
@@ -417,9 +417,14 @@ export function buildBlockPlan(
 ): Map<PmNode, BlockPlan> {
   const plans = new Map<PmNode, BlockPlan>()
   let prev: PmNode | undefined
+  let sectionMarker: PmNode | undefined
   let index = 0
   doc.forEach((node, pos) => {
-    if (isSkippedProtected(node)) return
+    if (isSkippedProtected(node)) {
+      // A protected section mark contributes spacing without taking a line.
+      if (node.attrs.label === 'Section break paragraph') sectionMarker = node
+      return
+    }
     const docxIndex =
       typeof node.attrs.docxIndex === 'number' ? (node.attrs.docxIndex as number) : undefined
     const base = {
@@ -469,9 +474,13 @@ export function buildBlockPlan(
       const leadingBr = c.hasText && c.leading > 0 && !c.leadingCut
       const spaceBeforePt = paraSpaceBeforePt(node, eff, prev, index, props)
       const sectionFirst = docxIndex !== undefined && !!props.forcedSectionStarts?.has(docxIndex)
+      const spacingSource = sectionFirst && sectionMarker ? sectionMarker : prev
       const leadExcessPt =
         index > 0 && spaceBeforePt
-          ? Math.max(0, Math.round((spaceBeforePt - prevSpaceAfterPt(prev, props)) * 10) / 10)
+          ? Math.max(
+              0,
+              Math.round((spaceBeforePt - prevSpaceAfterPt(spacingSource, props)) * 10) / 10,
+            )
           : undefined
       const forcedLeadSpacePt =
         pageBreakBefore && props.pageBreakBeforeKeepsSpace ? leadExcessPt : undefined
@@ -550,6 +559,7 @@ export function buildBlockPlan(
     // the blocks around it
     if (node.attrs.invisibleMarker) return
     prev = node
+    sectionMarker = undefined
     index++
   })
   return plans

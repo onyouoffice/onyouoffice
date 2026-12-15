@@ -356,7 +356,7 @@
 /* the picker popover with the Onyou AI sections: wider, and it scrolls as a whole */
 .ai-model-pop.oy-pop {
   width: 300px;
-  max-height: min(560px, 80vh);
+  max-height: min(560px, 80vh, var(--composer-popover-room, 100vh));
   overflow-y: auto;
 }
 

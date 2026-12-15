@@ -1597,6 +1597,10 @@ describe('fallback glyph line factors (Word probe 2026-11-07)', () => {
   })
 
   it('fallbackGlyphRanges: per-glyph kinds, joiners stay with their glyph', () => {
+    expect(fallbackGlyphRanges('\u2605 \u2605\ufe0f', 'Calibri')).toEqual([
+      { from: 0, to: 1, kind: 'segoe' },
+      { from: 2, to: 4, kind: 'emoji' },
+    ])
     expect(fallbackGlyphRanges('Item \u25c6 x \u25b2 y', 'Calibri')).toEqual([
       { from: 5, to: 6, kind: 'segoe' },
       { from: 9, to: 10, kind: 'arial' },

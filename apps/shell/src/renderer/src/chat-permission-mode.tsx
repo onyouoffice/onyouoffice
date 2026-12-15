@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useDismissablePopover } from '@genoffice/ui'
+import { useComposerPopover, useDismissablePopover, useEscapeLayer } from '@genoffice/ui'
 import type { Lang } from '@genoffice/i18n'
 import type { AgentSkill } from '@genoffice/agent-core'
 import { CHAT_HOME_STRINGS, type ChatPermissionStrings } from './strings-chat-home'
@@ -342,7 +342,7 @@ export function parseDroppedInternalPaths(raw: string): string[] {
 }
 
 export function permissionStrings(lang: Lang): ChatPermissionStrings {
-  return CHAT_HOME_STRINGS[lang]?.permission ?? CHAT_HOME_STRINGS.en.permission!
+  return (CHAT_HOME_STRINGS[lang] ?? CHAT_HOME_STRINGS.en).permission
 }
 
 function ShieldIcon({ mode }: { mode: ChatPermissionMode }): React.JSX.Element {
@@ -394,16 +394,16 @@ export function ChatPermissionPill({
 }): React.JSX.Element {
   const L = permissionStrings(lang)
   const [open, setOpen] = useState(false)
-  const [popStyle, setPopStyle] = useState<React.CSSProperties>({})
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
   const close = useCallback(() => setOpen(false), [])
+  useComposerPopover(open, btnRef, popRef)
   useDismissablePopover(open, close, { inside: () => [btnRef.current, popRef.current] })
+  useEscapeLayer(open, () => {
+    close()
+    btnRef.current?.focus({ preventScroll: true })
+  })
   const toggle = (): void => {
-    if (!open) {
-      const rect = btnRef.current?.getBoundingClientRect()
-      if (rect) setPopStyle({ left: rect.left, bottom: window.innerHeight - rect.top + 6 })
-    }
     setOpen((v) => !v)
   }
   const current = L.modes[mode]
@@ -423,13 +423,7 @@ export function ChatPermissionPill({
         <span className="chat-perm-label">{current.label}</span>
       </button>
       {open && (
-        <div
-          ref={popRef}
-          className="ai-plus-pop chat-perm-pop"
-          role="menu"
-          aria-label={L.title}
-          style={popStyle}
-        >
+        <div ref={popRef} className="ai-plus-pop chat-perm-pop" role="menu" aria-label={L.title}>
           <div className="chat-perm-head">{L.title}</div>
           {CHAT_PERMISSION_MODES.map((m) => (
             <button

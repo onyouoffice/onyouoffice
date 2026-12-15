@@ -10,7 +10,7 @@ import { launchShell, closeAndSaveVideo, waitForPageWithUrl } from './helpers'
 process.env.GENOFFICE_DEBUG_HOOKS = '1'
 
 /**
- * Regression for gendesk #680: "a frozen top row unfreezes after scrolling".
+ * Regression: a frozen top row that unfroze after scrolling a streamed workbook.
  * On a workbook large enough to stream, the viewport eviction's "never evict
  * frozen rows" guard reads the freeze from the parsed file model — which an
  * in-session Freeze Top Row never used to reach, so the pinned row's cells
@@ -75,6 +75,8 @@ async function writeStreamingFixture(path: string): Promise<void> {
 interface HeaderState {
   a1: string | null
   ySplit: number
+  lastVisible: number
+  target: unknown
 }
 
 test.describe('sheets: frozen top row survives streamed scrolling', () => {
@@ -110,6 +112,7 @@ test.describe('sheets: frozen top row survives streamed scrolling', () => {
                   ): {
                     getCellData(): { v?: unknown } | null
                   }
+                  getVisibleRange(): { endRow: number }
                   getFreeze(): { ySplit: number }
                 }
               }
@@ -117,7 +120,12 @@ test.describe('sheets: frozen top row survives streamed scrolling', () => {
           }
           const ws = debug.univerAPI.getActiveWorkbook().getActiveSheet()
           const data = ws.getRange(0, 0, 1, 1).getCellData()
-          return { a1: data?.v == null ? null : String(data.v), ySplit: ws.getFreeze().ySplit }
+          return {
+            a1: data?.v == null ? null : String(data.v),
+            ySplit: ws.getFreeze().ySplit,
+            lastVisible: ws.getVisibleRange().endRow,
+            target: ws.getRange(59_999, 0, 1, 1).getCellData()?.v,
+          }
         })
       await expect(async () => {
         expect((await headerState()).a1).toBe('HEADER_A')
@@ -134,29 +142,24 @@ test.describe('sheets: frozen top row survives streamed scrolling', () => {
 
       // Jump far past the initial window; the advancing window evicts the old
       // one. Before the fix this null-wiped row 1 and A1 went blank.
-      await sheets.evaluate(() => {
-        const debug = (window as unknown as Record<string, unknown>).__genofficeDebug as {
-          univerAPI: {
-            getActiveWorkbook(): {
-              setActiveRange(range: unknown): void
-              getActiveSheet(): {
-                getRange(r: number, c: number): unknown
-                scrollToCell(row: number, column: number): void
-              }
-            }
-          }
-        }
-        const workbook = debug.univerAPI.getActiveWorkbook()
-        const ws = workbook.getActiveSheet()
-        workbook.setActiveRange(ws.getRange(59_999, 0))
-        ws.scrollToCell(59_999, 0)
-      })
-      await sheets.waitForTimeout(4_000)
+      // Use the name box after the grid renders. A workbook may be available
+      // before the renderer has installed its scroll controller.
+      const nameBox = sheets.locator('[data-u-comp="defined-name"] input')
+      await nameBox.fill('A60000')
+      await nameBox.press('Enter')
+      await expect(async () => {
+        const current = await headerState()
+        expect(current.lastVisible).toBeGreaterThanOrEqual(59_999)
+        expect(current.target).toBe(60_000)
+      }).toPass({ timeout: 30_000 })
+      const before = await headerState()
       await sheets.mouse.move(700, 400)
       await sheets.mouse.wheel(0, 2_000)
+      await expect
+        .poll(async () => (await headerState()).lastVisible)
+        .toBeGreaterThan(before.lastVisible)
 
-      // the frozen header keeps its content through the eviction
-      await sheets.waitForTimeout(4_000)
+      // The pinned header keeps its content after the new window loads.
       const after = await headerState()
       expect(after.ySplit).toBe(1)
       expect(after.a1).toBe('HEADER_A')

@@ -30,6 +30,9 @@ export type StructuralOp =
       readonly start: number
       readonly end: number
       readonly size: number | null
+      /// Rows only: the size is an auto-fit result, stored as Excel stores it
+      /// (ht without customHeight) so the row stays in auto mode.
+      readonly fitted?: boolean
     }
   | {
       readonly kind: 'set-rows-hidden' | 'set-cols-hidden'
@@ -148,7 +151,7 @@ function composeAttributes(
   if (!touches) return null
   const sameValue =
     'size' in op && 'size' in previous
-      ? op.size === previous.size
+      ? op.size === previous.size && (op.fitted === true) === (previous.fitted === true)
       : 'hidden' in op && 'hidden' in previous
         ? op.hidden === previous.hidden
         : 'level' in op && 'level' in previous
@@ -186,7 +189,7 @@ function foldAttribute(out: StructuralOp[], op: ValueAttributeOp): boolean {
 }
 
 /// Shortens a structural op list without changing what it does to the
-/// file: consecutive same-kind shifts that compose, merges undone right away,
+/// file: consecutive same-kind shifts that compose, a merge unmerged right away,
 /// repeated or adjacent attribute changes, repeated outline-summary changes.
 /// AI edits record one op per row or range; folding them keeps a save under
 /// the request cap and saves the gateway one full pass over the sheet per op
@@ -210,7 +213,9 @@ export function coalesceStructuralOps<T extends StructuralOp>(ops: readonly T[])
         previous.kind === 'merge-cells' &&
         sameArea((previous as MergeOp).range, op.range)
       ) {
-        out.pop()
+        // an unmerge drops every merge touching its range, the one just made
+        // and any that merge replaced: the unmerge alone does the same
+        out[out.length - 1] = op
         continue
       }
     } else if ('summaryBelow' in op) {
@@ -524,24 +529,51 @@ function toRef(range: CellArea): string {
 
 const MERGE_CELLS_SECTION = /<mergeCells\b[^>]*>[\s\S]*?<\/mergeCells>/
 
+function parseMergeArea(ref: string): CellArea | null {
+  const [startRef, endRef] = ref.split(':')
+  const start = parseA1(startRef ?? '')
+  const end = parseA1(endRef ?? startRef ?? '')
+  if (!start || !end) return null
+  return {
+    startRow: Math.min(start.row, end.row),
+    endRow: Math.max(start.row, end.row),
+    startColumn: Math.min(start.column, end.column),
+    endColumn: Math.max(start.column, end.column),
+  }
+}
+
+/// The mergeCells section without the merges that touch the area.
+function withoutIntersectingMergeCells(section: string, area: CellArea): string {
+  return section.replace(/<mergeCell\b[^>]*\bref="([^"]+)"[^>]*\/>/g, (full, ref: string) => {
+    const existing = parseMergeArea(ref)
+    return existing && areasOverlap(existing, area) ? '' : full
+  })
+}
+
 /// Applies merge/unmerge ops in order to the mergeCells section alone: the
-/// sheet is searched once for the section, not once per op. An unmerge drops
-/// the first mergeCell with the range's ref; a merge appends one. The section
-/// keeps its place (or is created where a first merge creates it) and goes
-/// away once empty.
+/// sheet is searched once for the section, not once per op. As in Excel, an
+/// unmerge drops every merge that touches the range, and a merge replaces
+/// the merges it touches; a 1x1 merge is never written. The section keeps
+/// its place (or is created where a first merge creates it) and goes away
+/// once empty.
 function applyMergeOps(xml: string, ops: readonly MergeOp[]): string {
   const found = MERGE_CELLS_SECTION.exec(xml)
   let section = found?.[0] ?? null
   for (const op of ops) {
-    const ref = toRef(op.range)
     if (op.kind === 'unmerge-cells') {
-      if (section !== null) {
-        section = section.replace(new RegExp(`<mergeCell\\b[^>]*\\bref="${ref}"[^>]*/>`), '')
-      }
+      if (section !== null) section = withoutIntersectingMergeCells(section, op.range)
       continue
     }
-    section ??= '<mergeCells count="1"></mergeCells>'
-    section = section.replace('</mergeCells>', () => `<mergeCell ref="${ref}"/></mergeCells>`)
+    // Never emit degenerate 1x1 <mergeCell> entries.
+    if (op.range.startRow === op.range.endRow && op.range.startColumn === op.range.endColumn) {
+      continue
+    }
+    section =
+      section === null
+        ? '<mergeCells count="1"></mergeCells>'
+        : withoutIntersectingMergeCells(section, op.range)
+    const element = `<mergeCell ref="${toRef(op.range)}"/>`
+    section = section.replace('</mergeCells>', () => `${element}</mergeCells>`)
   }
   if (section === null) return xml
   const refreshed = refreshMergeCount(section)
@@ -576,7 +608,10 @@ function patchRowAttributes(attributes: string, op: AxisAttributeOp): string {
   let patched = attributes
   if ('size' in op) {
     patched = patched.replace(/\s*ht="[^"]*"/, '').replace(/\s*customHeight="[^"]*"/, '')
-    if (op.size !== null) patched += ` ht="${formatSize(op.size)}" customHeight="1"`
+    // a fitted height is Excel's own auto height: stored without customHeight
+    if (op.size !== null) {
+      patched += ` ht="${formatSize(op.size)}"${op.fitted ? '' : ' customHeight="1"'}`
+    }
   } else if ('level' in op) {
     patched = patched.replace(/\s*outlineLevel="[^"]*"/, '')
     if (op.level > 0) patched += ` outlineLevel="${op.level}"`

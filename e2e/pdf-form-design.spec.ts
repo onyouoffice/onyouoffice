@@ -248,17 +248,19 @@ test('Form Design authors text, checkbox and signature fields that Done writes a
     const existingText = layer.locator('.pdf-formdesign-field.is-existing[title="text_1"]')
     const textBefore = await existingText.boundingBox()
     if (!textBefore) throw new Error('text box')
+    // Moving a fixed number of pixels can cover the checkbox at fit-width
+    // zoom. Leave room to select it with a normal click after the drag.
+    const checkbox = layer.locator('.pdf-formdesign-field.is-existing.is-checkbox')
+    const checkBoxBounds = await checkbox.boundingBox()
+    if (!checkBoxBounds) throw new Error('checkbox')
+    const dropY = Math.max(textBefore.y + 100, checkBoxBounds.y + checkBoxBounds.height + 12)
     await page.mouse.move(textBefore.x + textBefore.width / 2, textBefore.y + textBefore.height / 2)
     await page.mouse.down()
-    await page.mouse.move(
-      textBefore.x + textBefore.width / 2,
-      textBefore.y + textBefore.height / 2 + 100,
-      {
-        steps: 8,
-      },
-    )
+    await page.mouse.move(textBefore.x + textBefore.width / 2, dropY + textBefore.height / 2, {
+      steps: 8,
+    })
     await page.mouse.up()
-    await layer.locator('.pdf-formdesign-field.is-existing.is-checkbox').click()
+    await checkbox.click()
     await page.keyboard.press('Delete')
     await expect(layer.locator('.pdf-formdesign-field')).toHaveCount(6)
     await page.keyboard.press('ControlOrMeta+s')

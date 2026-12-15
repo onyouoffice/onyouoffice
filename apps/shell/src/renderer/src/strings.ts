@@ -1,3 +1,4 @@
+import { WHITEBOARD_NAME } from '../../../../whiteboard/src/shared/name'
 /** home-screen dictionary; zh defines the key set, en must match (type-checked) */
 export const strings = {
   zh: {
@@ -57,6 +58,7 @@ export const strings = {
     cloudSubtitle: '在网页端用 Genspark AI 创建的项目。编辑在浏览器中继续——点击任意项目即可打开。',
     cloudSearchPlaceholder: '搜索 {n} 个项目…',
     cloudNoResults: '没有匹配的项目。',
+    sortLastOpened: '最近打开',
     cloudSortRecent: '最近',
     cloudSortOldest: '最早',
     cloudRefresh: '刷新',
@@ -81,6 +83,7 @@ export const strings = {
     newSlide: '演示文稿',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: '打开本地文件',
     openFile: '打开文件',
@@ -120,6 +123,7 @@ export const strings = {
     moreActions: '更多操作',
     open: '打开',
     revealInFolder: '打开所在文件夹',
+    starFolderFiles: '星标此文件夹中的所有文件',
     copyPath: '复制路径',
     rename: '重命名',
     duplicate: '创建副本',
@@ -185,6 +189,10 @@ export const strings = {
     loginOpenManually: '浏览器没有打开?点此手动打开',
     loginOpenShort: '手动打开登录页',
     loginCopyUrl: '复制登录链接',
+    accountSignInLead: '登录 Genspark 账号，使用 AI 功能和积分',
+    accountWaitingLead: '正在等待浏览器登录…',
+    loginReopenPage: '重新打开登录页',
+    loginRetry: '重新登录',
     loginCopied: '已复制',
     loginNetworkError: '无法连接 Genspark,请检查网络或代理设置',
     loginExpired: '登录已过期,点击重试',
@@ -201,12 +209,15 @@ export const strings = {
     setUpdateTo: '更新到 {version}',
     setUpdateDownloading: '正在下载更新（{percent}%）',
     setUpdateRestart: '重启并安装',
+    viewOnGitHub: '在 GitHub 上查看',
+    updateReady: '更新已就绪',
+    updateOnQuit: '退出应用时将安装 v{version}',
     setAutoUpdateCheck: '自动检查更新',
     setAutoUpdateCheckDesc:
       '关闭后，启动时和后台都不再检查新版本；仍可在“帮助 › 检查更新”中手动检查。',
     setSilentInstall: '静默安装更新',
     setSilentInstallDesc:
-      '开启后，后台检查到新版本会静默下载，并在你退出应用时安装，使用过程中不会打扰或重启。关闭则弹出更新提示，由你决定何时更新。',
+      '支持自动安装的版本会在后台下载更新，并在你退出应用时安装。某些版本需要确认或手动安装。关闭此选项可在更新前收到提示。',
     updateChannel: '更新通道',
     channelStable: '稳定版',
     channelBeta: 'Beta 版',
@@ -233,6 +244,8 @@ export const strings = {
     setTabSleep: '休眠不活跃的标签页',
     setTabSleepDesc:
       '标签页多到一定数量后，长时间没有查看的会释放内存；回到它时会重新打开文件。有未保存修改或已固定的标签页不会休眠。',
+    setStayOnHome: '从首页打开文档时留在首页',
+    setStayOnHomeDesc: '从首页打开的文档在后台加入标签页，不切换过去；点击标签页时才加载。',
     tabSleeping: '已休眠',
     setAutoSave: '所有文档自动保存',
     setAutoSaveDesc: '在每个编辑器中默认开启自动保存，仍可在单个窗口中关闭。',
@@ -315,11 +328,6 @@ export const strings = {
     setMcpHealth: '健康检查',
     setMcpLogRefresh: '刷新',
     setMcpLogEmpty: '暂无日志',
-    setAccountSub: '管理账户和积分。',
-    setAiModelSub: '选择助手使用的 AI 服务商和模型。',
-    setAiMediaSub: '配置图像、媒体和网页搜索工具。',
-    setGeneralSub: '语言、主题、文档和启动偏好。',
-    setAboutSub: '版本、更新和应用信息。',
     setGrpInterface: '界面',
     setGrpAi: 'AI 助手',
     setGrpFiles: '文档与文件',
@@ -435,6 +443,7 @@ export const strings = {
     setAiCodexPath: 'Codex 可执行文件',
     setAiCodexPathHint: '仅自定义安装时填写；留空会自动检测。',
     setAiCodexAutoPlaceholder: '留空自动检测（推荐）',
+    setAiChatProviderHint: '聊天使用你选择的服务商。搜索和媒体需单独设置。',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -637,6 +646,7 @@ export const strings = {
       'Projects created on the web with Genspark AI. Editing continues in your browser — click any project to open it.',
     cloudSearchPlaceholder: 'Search {n} projects…',
     cloudNoResults: 'No matching projects.',
+    sortLastOpened: 'Last opened',
     cloudSortRecent: 'Recent',
     cloudSortOldest: 'Oldest',
     cloudRefresh: 'Refresh',
@@ -659,6 +669,7 @@ export const strings = {
     newSlide: 'Presentation',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Open Local File',
     openFile: 'Open file',
@@ -696,6 +707,7 @@ export const strings = {
     moreActions: 'More actions',
     open: 'Open',
     revealInFolder: 'Reveal in folder',
+    starFolderFiles: 'Star all files in this folder',
     copyPath: 'Copy path',
     rename: 'Rename',
     duplicate: 'Duplicate',
@@ -759,6 +771,10 @@ export const strings = {
     loginOpenManually: 'Browser did not open? Click to open manually',
     loginOpenShort: 'Open sign-in page manually',
     loginCopyUrl: 'Copy sign-in link',
+    accountSignInLead: 'Sign in to Genspark to use AI features and credits',
+    accountWaitingLead: 'Waiting for sign-in in your browser…',
+    loginReopenPage: 'Reopen sign-in page',
+    loginRetry: 'Sign in again',
     loginCopied: 'Copied',
     loginNetworkError: 'Cannot reach Genspark — check your network or proxy settings',
     loginExpired: 'Sign-in expired — click to retry',
@@ -777,12 +793,15 @@ export const strings = {
     setUpdateTo: 'Update to {version}',
     setUpdateDownloading: 'Downloading update ({percent}%)',
     setUpdateRestart: 'Restart & install',
+    viewOnGitHub: 'View on GitHub',
+    updateReady: 'Update ready',
+    updateOnQuit: 'Version {version} will install when you quit',
     setAutoUpdateCheck: 'Check for updates automatically',
     setAutoUpdateCheckDesc:
       'When off, GenOffice no longer checks for new versions at launch or in the background. You can still check from Help › Check for Updates.',
     setSilentInstall: 'Install updates silently',
     setSilentInstallDesc:
-      'When on, a new version found by the background check is downloaded quietly and installed when you quit GenOffice; nothing interrupts you while you work. When off, an update prompt lets you decide when to update.',
+      'Supported versions download updates in the background and install them when you quit. Some installations require confirmation or a manual download. Turn this off to get a prompt first.',
     updateChannel: 'Update Channel',
     channelStable: 'Stable',
     channelBeta: 'Beta',
@@ -811,6 +830,9 @@ export const strings = {
     setTabSleep: 'Sleep inactive tabs',
     setTabSleepDesc:
       'Once many tabs are open, ones you have not looked at for a while release their memory and reopen their file when you return. Tabs with unsaved changes or pinned tabs never sleep.',
+    setStayOnHome: 'Stay on Home when opening a document',
+    setStayOnHomeDesc:
+      'Documents opened from Home are added as tabs in the background instead of switching to them; each loads when you click its tab.',
     tabSleeping: 'Sleeping',
     setAutoSave: 'Auto-save all documents',
     setAutoSaveDesc:
@@ -896,11 +918,6 @@ export const strings = {
     setMcpHealth: 'Health check',
     setMcpLogRefresh: 'Refresh',
     setMcpLogEmpty: 'No log entries yet',
-    setAccountSub: 'Manage your account and credits.',
-    setAiModelSub: 'Choose the provider and model chats use.',
-    setAiMediaSub: 'Configure image, media and web search tools.',
-    setGeneralSub: 'Language, theme, documents and startup preferences.',
-    setAboutSub: 'Version, updates and app information.',
     setGrpInterface: 'Interface',
     setGrpAi: 'AI assistant',
     setGrpFiles: 'Documents & files',
@@ -1022,6 +1039,7 @@ export const strings = {
     setAiCodexPath: 'Codex executable',
     setAiCodexPathHint: 'Only set this for a custom install; leave blank to auto-detect.',
     setAiCodexAutoPlaceholder: 'Auto-detect (recommended)',
+    setAiChatProviderHint: 'Chat uses your selected provider. Set up search and media separately.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -1230,6 +1248,7 @@ export const strings = {
       'Các dự án được tạo trên web với Genspark AI. Tiếp tục chỉnh sửa trên trình duyệt của bạn — nhấp vào bất kỳ dự án nào để mở.',
     cloudSearchPlaceholder: 'Tìm kiếm {n} dự án…',
     cloudNoResults: 'Không có dự án phù hợp.',
+    sortLastOpened: 'Mở gần đây',
     cloudSortRecent: 'Gần đây',
     cloudSortOldest: 'Cũ nhất',
     cloudRefresh: 'Làm mới',
@@ -1252,6 +1271,7 @@ export const strings = {
     newSlide: 'Bản trình bày',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Mở tệp cục bộ',
     openFile: 'Mở tệp',
@@ -1289,6 +1309,7 @@ export const strings = {
     moreActions: 'Thao tác khác',
     open: 'Mở',
     revealInFolder: 'Hiển thị trong thư mục',
+    starFolderFiles: 'Gắn sao tất cả tệp trong thư mục này',
     copyPath: 'Sao chép đường dẫn',
     rename: 'Đổi tên',
     duplicate: 'Tạo bản sao',
@@ -1351,6 +1372,10 @@ export const strings = {
     loginOpenManually: 'Trình duyệt không mở? Nhấp để mở thủ công',
     loginOpenShort: 'Mở trang đăng nhập thủ công',
     loginCopyUrl: 'Sao chép liên kết đăng nhập',
+    accountSignInLead: 'Đăng nhập Genspark để dùng tính năng AI và tín dụng',
+    accountWaitingLead: 'Đang chờ đăng nhập trên trình duyệt…',
+    loginReopenPage: 'Mở lại trang đăng nhập',
+    loginRetry: 'Đăng nhập lại',
     loginCopied: 'Đã sao chép',
     loginNetworkError: 'Không thể kết nối tới Genspark — hãy kiểm tra cài đặt mạng hoặc proxy',
     loginExpired: 'Phiên đăng nhập đã hết hạn — nhấp để thử lại',
@@ -1369,12 +1394,15 @@ export const strings = {
     setUpdateTo: 'Cập nhật lên {version}',
     setUpdateDownloading: 'Đang tải bản cập nhật ({percent}%)',
     setUpdateRestart: 'Khởi động lại và cài đặt',
+    viewOnGitHub: 'Xem trên GitHub',
+    updateReady: 'Đã có bản cập nhật',
+    updateOnQuit: 'Phiên bản {version} sẽ được cài đặt khi bạn thoát',
     setAutoUpdateCheck: 'Tự động kiểm tra cập nhật',
     setAutoUpdateCheckDesc:
       'Khi tắt, GenOffice không còn kiểm tra phiên bản mới khi khởi động hoặc chạy nền. Bạn vẫn có thể kiểm tra trong Trợ giúp › Kiểm tra bản cập nhật.',
     setSilentInstall: 'Cài đặt cập nhật âm thầm',
     setSilentInstallDesc:
-      'Khi bật, phiên bản mới được phát hiện ở chế độ nền sẽ tự tải âm thầm và cài khi bạn thoát GenOffice; không làm gián đoạn khi bạn đang làm việc. Khi tắt, một lời nhắc cập nhật sẽ hiện để bạn tự quyết định.',
+      'Các phiên bản hỗ trợ sẽ tải bản cập nhật trong nền và cài đặt khi bạn thoát ứng dụng. Một số phiên bản cần bạn xác nhận hoặc tải xuống thủ công. Tắt tùy chọn này để được hỏi trước.',
     updateChannel: 'Kênh cập nhật',
     channelStable: 'Ổn định',
     channelBeta: 'Beta',
@@ -1403,6 +1431,9 @@ export const strings = {
     setTabSleep: 'Tạm ngủ các thẻ không hoạt động',
     setTabSleepDesc:
       'Khi mở nhiều thẻ, những thẻ lâu không xem sẽ giải phóng bộ nhớ và mở lại tệp khi bạn quay lại. Thẻ có thay đổi chưa lưu hoặc đã ghim sẽ không ngủ.',
+    setStayOnHome: 'Ở lại Trang chủ khi mở tài liệu',
+    setStayOnHomeDesc:
+      'Tài liệu mở từ Trang chủ được thêm thành tab ở chế độ nền thay vì chuyển sang; mỗi tab tải khi bạn nhấp vào.',
     tabSleeping: 'Đang ngủ',
     setAutoSave: 'Tự động lưu tất cả tài liệu',
     setAutoSaveDesc:
@@ -1488,11 +1519,6 @@ export const strings = {
     setMcpHealth: 'Kiểm tra tình trạng',
     setMcpLogRefresh: 'Làm mới',
     setMcpLogEmpty: 'Chưa có mục nhật ký nào',
-    setAccountSub: 'Quản lý tài khoản và tín dụng của bạn.',
-    setAiModelSub: 'Chọn nhà cung cấp AI và mô hình mà trợ lý sử dụng.',
-    setAiMediaSub: 'Cấu hình công cụ hình ảnh, phương tiện và tìm kiếm web.',
-    setGeneralSub: 'Ngôn ngữ, giao diện, tài liệu và tùy chọn khởi động.',
-    setAboutSub: 'Phiên bản, cập nhật và thông tin ứng dụng.',
     setGrpInterface: 'Giao diện',
     setGrpAi: 'Trợ lý AI',
     setGrpFiles: 'Tài liệu & tệp',
@@ -1617,6 +1643,8 @@ export const strings = {
     setAiCodexPath: 'Tệp thực thi Codex',
     setAiCodexPathHint: 'Chỉ đặt mục này nếu cài đặt tùy chỉnh; để trống để tự động phát hiện.',
     setAiCodexAutoPlaceholder: 'Tự động phát hiện (khuyến nghị)',
+    setAiChatProviderHint:
+      'Trò chuyện dùng nhà cung cấp đã chọn. Hãy thiết lập riêng cho tìm kiếm và phương tiện.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -1827,6 +1855,7 @@ export const strings = {
       'Genspark AI ile web’de oluşturulan projeler. Düzenleme tarayıcınızda devam eder — açmak için bir projeye tıklayın.',
     cloudSearchPlaceholder: '{n} projede ara…',
     cloudNoResults: 'Eşleşen proje yok.',
+    sortLastOpened: 'Son açılanlar',
     cloudSortRecent: 'En yeni',
     cloudSortOldest: 'En eski',
     cloudRefresh: 'Yenile',
@@ -1849,6 +1878,7 @@ export const strings = {
     newSlide: 'Sunu',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Yerel Dosya Aç',
     openFile: 'Dosya aç',
@@ -1886,6 +1916,7 @@ export const strings = {
     moreActions: 'Diğer eylemler',
     open: 'Aç',
     revealInFolder: 'Klasörde göster',
+    starFolderFiles: 'Bu klasördeki tüm dosyaları yıldızla',
     copyPath: 'Yolu kopyala',
     rename: 'Yeniden adlandır',
     duplicate: 'Çoğalt',
@@ -1948,6 +1979,11 @@ export const strings = {
     loginOpenManually: 'Tarayıcı açılmadı mı? Elle açmak için tıklayın',
     loginOpenShort: 'Giriş sayfasını elle aç',
     loginCopyUrl: 'Giriş bağlantısını kopyala',
+    accountSignInLead:
+      'Yapay zekâ özelliklerini ve kredileri kullanmak için Genspark’a giriş yapın',
+    accountWaitingLead: 'Tarayıcıda giriş bekleniyor…',
+    loginReopenPage: 'Giriş sayfasını yeniden aç',
+    loginRetry: 'Yeniden giriş yap',
     loginCopied: 'Kopyalandı',
     loginNetworkError: 'Genspark’a ulaşılamıyor — ağ veya proxy ayarlarınızı kontrol edin',
     loginExpired: 'Girişin süresi doldu — yeniden denemek için tıklayın',
@@ -1966,12 +2002,15 @@ export const strings = {
     setUpdateTo: '{version} sürümüne güncelle',
     setUpdateDownloading: 'Güncelleme indiriliyor (%{percent})',
     setUpdateRestart: 'Yeniden başlat ve yükle',
+    viewOnGitHub: 'GitHub’da görüntüle',
+    updateReady: 'Güncelleme hazır',
+    updateOnQuit: 'Çıktığınızda {version} sürümü yüklenecek',
     setAutoUpdateCheck: 'Güncellemeleri otomatik denetle',
     setAutoUpdateCheckDesc:
       'Kapalıyken GenOffice açılışta veya arka planda yeni sürümleri denetlemez. Yardım › Güncellemeleri Denetle üzerinden yine de denetleyebilirsiniz.',
     setSilentInstall: 'Güncellemeleri sessizce yükle',
     setSilentInstallDesc:
-      'Açıkken arka plan denetiminin bulduğu yeni sürüm sessizce indirilir ve GenOffice’ten çıkarken yüklenir; çalışırken hiçbir şey sizi kesmez. Kapalıyken bir güncelleme bildirimi ne zaman güncelleyeceğinize karar vermenizi sağlar.',
+      'Desteklenen sürümler güncellemeleri arka planda indirir ve uygulamadan çıktığınızda yükler. Bazı sürümlerde onay veya elle indirme gerekir. Önce bildirim almak için bu seçeneği kapatın.',
     updateChannel: 'Güncelleme Kanalı',
     channelStable: 'Kararlı',
     channelBeta: 'Beta',
@@ -2000,6 +2039,9 @@ export const strings = {
     setTabSleep: 'Etkin olmayan sekmeleri uyut',
     setTabSleepDesc:
       'Çok sayıda sekme açıkken bir süredir bakmadıklarınız belleklerini serbest bırakır ve geri döndüğünüzde dosyalarını yeniden açar. Kaydedilmemiş değişiklikleri olan veya sabitlenmiş sekmeler hiçbir zaman uyumaz.',
+    setStayOnHome: 'Belge açarken Ana sayfada kal',
+    setStayOnHomeDesc:
+      'Ana sayfadan açılan belgeler, sekmelerine geçilmeden arka planda sekme olarak eklenir; her biri sekmesine tıkladığınızda yüklenir.',
     tabSleeping: 'Uyuyor',
     setAutoSave: 'Tüm belgeleri otomatik kaydet',
     setAutoSaveDesc:
@@ -2086,11 +2128,6 @@ export const strings = {
     setMcpHealth: 'Sağlık denetimi',
     setMcpLogRefresh: 'Yenile',
     setMcpLogEmpty: 'Henüz günlük kaydı yok',
-    setAccountSub: 'Hesabınızı ve kredilerinizi yönetin.',
-    setAiModelSub: 'Asistanın kullandığı yapay zekâ sağlayıcısını ve modelini seçin.',
-    setAiMediaSub: 'Görsel, medya ve web arama araçlarını yapılandırın.',
-    setGeneralSub: 'Dil, tema, belge ve başlangıç tercihleri.',
-    setAboutSub: 'Sürüm, güncellemeler ve uygulama bilgileri.',
     setGrpInterface: 'Arayüz',
     setGrpAi: 'Yapay zekâ asistanı',
     setGrpFiles: 'Belgeler ve dosyalar',
@@ -2216,6 +2253,8 @@ export const strings = {
     setAiCodexPathHint:
       'Yalnızca özel bir kurulum için ayarlayın; otomatik algılama için boş bırakın.',
     setAiCodexAutoPlaceholder: 'Otomatik algıla (önerilen)',
+    setAiChatProviderHint:
+      'Sohbet, seçtiğiniz sağlayıcıyı kullanır. Arama ve medyayı ayrı olarak ayarlayın.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -2427,6 +2466,7 @@ export const strings = {
       'A weben, a Genspark AI segítségével létrehozott projektek. A szerkesztés a böngésződben folytatódik — kattints bármelyik projektre a megnyitásához.',
     cloudSearchPlaceholder: 'Keresés {n} projekt között…',
     cloudNoResults: 'Nincs egyező projekt.',
+    sortLastOpened: 'Utoljára megnyitva',
     cloudSortRecent: 'Legutóbbi',
     cloudSortOldest: 'Legrégebbi',
     cloudRefresh: 'Frissítés',
@@ -2450,6 +2490,7 @@ export const strings = {
     newSlide: 'Bemutató',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Helyi fájl megnyitása',
     openFile: 'Fájl megnyitása',
@@ -2487,6 +2528,7 @@ export const strings = {
     moreActions: 'További műveletek',
     open: 'Megnyitás',
     revealInFolder: 'Megjelenítés a mappában',
+    starFolderFiles: 'A mappa összes fájljának csillagozása',
     copyPath: 'Elérési út másolása',
     rename: 'Átnevezés',
     duplicate: 'Duplikálás',
@@ -2552,6 +2594,11 @@ export const strings = {
     loginOpenManually: 'Nem nyílt meg a böngésző? Kattints a kézi megnyitáshoz',
     loginOpenShort: 'Bejelentkezési oldal kézi megnyitása',
     loginCopyUrl: 'Bejelentkezési hivatkozás másolása',
+    accountSignInLead:
+      'Jelentkezzen be a Genspark-fiókjába az AI-funkciók és kreditek használatához',
+    accountWaitingLead: 'Várakozás a böngészőben történő bejelentkezésre…',
+    loginReopenPage: 'Bejelentkezési oldal újranyitása',
+    loginRetry: 'Bejelentkezés újra',
     loginCopied: 'Másolva',
     loginNetworkError: 'A Genspark nem érhető el — ellenőrizd a hálózati vagy proxybeállításokat',
     loginExpired: 'A bejelentkezés lejárt — kattints az újrapróbálkozáshoz',
@@ -2570,12 +2617,15 @@ export const strings = {
     setUpdateTo: 'Frissítés erre: {version}',
     setUpdateDownloading: 'Frissítés letöltése ({percent}%)',
     setUpdateRestart: 'Újraindítás és telepítés',
+    viewOnGitHub: 'Megtekintés a GitHubon',
+    updateReady: 'Frissítés kész',
+    updateOnQuit: 'Kilépéskor települ a(z) {version} verzió',
     setAutoUpdateCheck: 'Frissítések automatikus keresése',
     setAutoUpdateCheckDesc:
       'Ha kikapcsolod, a GenOffice nem keres új verziót indításkor és a háttérben sem. A frissítést továbbra is elindíthatod a Súgó › Frissítések keresése menüből.',
     setSilentInstall: 'Frissítések csendes telepítése',
     setSilentInstallDesc:
-      'Ha bekapcsolod, a háttérbeli ellenőrzés által megtalált új verzió csendben letöltődik, és a GenOffice bezárásakor települ; munka közben semmi sem zavar meg. Ha kikapcsolod, egy frissítési értesítésnél döntheted el, mikor telepítsd.',
+      'A támogatott verziók a háttérben töltik le a frissítéseket, és kilépéskor telepítik őket. Egyes verzióknál jóváhagyásra vagy kézi letöltésre van szükség. Ha előbb értesítést szeretnél kapni, kapcsold ki ezt a beállítást.',
     updateChannel: 'Frissítési csatorna',
     channelStable: 'Stabil',
     channelBeta: 'Béta',
@@ -2604,6 +2654,9 @@ export const strings = {
     setTabSleep: 'Inaktív lapok elaltatása',
     setTabSleepDesc:
       'Ha már sok lap van megnyitva, azok, amelyeket egy ideje nem néztél meg, felszabadítják a memóriájukat, és visszatéréskor újra betöltik a fájljukat. A mentetlen módosításokat tartalmazó lapok és a rögzített lapok soha nem kerülnek alvó állapotba.',
+    setStayOnHome: 'Kezdőlapon maradás dokumentum megnyitásakor',
+    setStayOnHomeDesc:
+      'A Kezdőlapról megnyitott dokumentumok a háttérben új lapként nyílnak meg, nem vált át rájuk; mindegyik akkor töltődik be, amikor a lapjára kattint.',
     tabSleeping: 'Alvó',
     setAutoSave: 'Összes dokumentum automatikus mentése',
     setAutoSaveDesc:
@@ -2692,11 +2745,6 @@ export const strings = {
     setMcpHealth: 'Állapotellenőrzés',
     setMcpLogRefresh: 'Frissítés',
     setMcpLogEmpty: 'Még nincsenek naplóbejegyzések',
-    setAccountSub: 'Fiók és kreditek kezelése.',
-    setAiModelSub: 'Az asszisztens által használt AI-szolgáltató és modell kiválasztása.',
-    setAiMediaSub: 'Kép-, média- és webes keresési eszközök beállítása.',
-    setGeneralSub: 'Nyelv, téma, dokumentumok és indítási beállítások.',
-    setAboutSub: 'Verzió, frissítések és alkalmazásinformációk.',
     setGrpInterface: 'Felület',
     setGrpAi: 'AI-asszisztens',
     setGrpFiles: 'Dokumentumok és fájlok',
@@ -2823,6 +2871,8 @@ export const strings = {
     setAiCodexPathHint:
       'Csak egyéni telepítés esetén állítsd be; az automatikus észleléshez hagyd üresen.',
     setAiCodexAutoPlaceholder: 'Automatikus észlelés (ajánlott)',
+    setAiChatProviderHint:
+      'A csevegés a kiválasztott szolgáltatót használja. A keresést és a médiát külön állíthatja be.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -3035,6 +3085,7 @@ export const strings = {
       'Web で Genspark AI を使って作成したプロジェクト。編集はブラウザで続行します。クリックで開きます。',
     cloudSearchPlaceholder: '{n} 件のプロジェクトを検索…',
     cloudNoResults: '一致するプロジェクトはありません。',
+    sortLastOpened: '最近開いた順',
     cloudSortRecent: '新しい順',
     cloudSortOldest: '古い順',
     cloudRefresh: '更新',
@@ -3060,6 +3111,7 @@ export const strings = {
     newSlide: 'プレゼン',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'ローカルファイルを開く',
     openFile: 'ファイルを開く',
@@ -3099,6 +3151,7 @@ export const strings = {
     moreActions: 'その他の操作',
     open: '開く',
     revealInFolder: 'フォルダーで表示',
+    starFolderFiles: 'このフォルダー内のすべてのファイルにスターを付ける',
     copyPath: 'パスをコピー',
     rename: '名前の変更',
     duplicate: '複製を作成',
@@ -3166,6 +3219,10 @@ export const strings = {
     loginOpenManually: 'ブラウザが開かない場合はこちらをクリック',
     loginOpenShort: 'ログインページを手動で開く',
     loginCopyUrl: 'ログインリンクをコピー',
+    accountSignInLead: 'Genspark にログインして AI 機能とクレジットを利用',
+    accountWaitingLead: 'ブラウザでのログインを待っています…',
+    loginReopenPage: 'ログインページを再度開く',
+    loginRetry: '再ログイン',
     loginCopied: 'コピーしました',
     loginNetworkError:
       'Genspark に接続できません。ネットワークまたはプロキシ設定を確認してください',
@@ -3184,12 +3241,15 @@ export const strings = {
     setUpdateTo: '{version} に更新する',
     setUpdateDownloading: '更新をダウンロード中（{percent}%）',
     setUpdateRestart: '再起動してインストール',
+    viewOnGitHub: 'GitHub で見る',
+    updateReady: '更新の準備完了',
+    updateOnQuit: 'アプリ終了時にバージョン {version} をインストールします',
     setAutoUpdateCheck: 'アップデートを自動で確認',
     setAutoUpdateCheckDesc:
       'オフにすると、起動時やバックグラウンドで新しいバージョンを確認しなくなります。「ヘルプ › 更新を確認」から手動で確認できます。',
     setSilentInstall: 'アップデートをサイレントインストール',
     setSilentInstallDesc:
-      'オンにすると、バックグラウンドで見つかった新バージョンをサイレントにダウンロードし、GenOffice の終了時にインストールします。作業中に中断や再起動はありません。オフの場合は更新の案内が表示され、更新のタイミングを自分で決められます。',
+      '対応するバージョンでは、更新をバックグラウンドでダウンロードし、アプリの終了時にインストールします。確認や手動でのダウンロードが必要な場合もあります。先に通知を受け取るにはオフにしてください。',
     updateChannel: '更新チャネル',
     channelStable: '安定版',
     channelBeta: 'ベータ版',
@@ -3218,6 +3278,9 @@ export const strings = {
     setTabSleep: '非アクティブなタブをスリープ',
     setTabSleepDesc:
       '多くのタブを開いているとき、しばらく見ていないタブはメモリを解放し、戻ったときにファイルを再度開きます。未保存の変更があるタブやピン留めしたタブはスリープしません。',
+    setStayOnHome: '文書を開いてもホームに留まる',
+    setStayOnHomeDesc:
+      'ホームから開いた文書は、切り替えずにバックグラウンドでタブとして追加され、タブをクリックしたときに読み込まれます。',
     tabSleeping: 'スリープ中',
     setAutoSave: 'すべてのドキュメントを自動保存',
     setAutoSaveDesc:
@@ -3304,11 +3367,6 @@ export const strings = {
     setMcpHealth: 'ヘルスチェック',
     setMcpLogRefresh: '更新',
     setMcpLogEmpty: 'ログはまだありません',
-    setAccountSub: 'アカウントとクレジットを管理します。',
-    setAiModelSub: 'アシスタントが使用する AI プロバイダーとモデルを選択します。',
-    setAiMediaSub: '画像・メディア・ウェブ検索ツールを設定します。',
-    setGeneralSub: '言語、テーマ、ドキュメント、起動時の設定。',
-    setAboutSub: 'バージョン、アップデート、アプリ情報。',
     setGrpInterface: 'インターフェース',
     setGrpAi: 'AI アシスタント',
     setGrpFiles: 'ドキュメントとファイル',
@@ -3433,6 +3491,8 @@ export const strings = {
     setAiCodexPath: 'Codex 実行ファイル',
     setAiCodexPathHint: 'カスタムインストール時のみ指定します。空欄なら自動検出します。',
     setAiCodexAutoPlaceholder: '自動検出（推奨）',
+    setAiChatProviderHint:
+      'チャットには選択したプロバイダーを使用します。検索とメディアは個別に設定してください。',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -3644,6 +3704,7 @@ export const strings = {
       'Genspark AI로 웹에서 만든 프로젝트입니다. 편집은 브라우저에서 계속됩니다. 프로젝트를 클릭하면 열립니다.',
     cloudSearchPlaceholder: '프로젝트 {n}개 검색…',
     cloudNoResults: '일치하는 프로젝트가 없습니다.',
+    sortLastOpened: '최근에 연 순서',
     cloudSortRecent: '최신순',
     cloudSortOldest: '오래된순',
     cloudRefresh: '새로고침',
@@ -3668,6 +3729,7 @@ export const strings = {
     newSlide: '프레젠테이션',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: '로컬 파일 열기',
     openFile: '파일 열기',
@@ -3707,6 +3769,7 @@ export const strings = {
     moreActions: '기타 작업',
     open: '열기',
     revealInFolder: '폴더에서 보기',
+    starFolderFiles: '이 폴더의 모든 파일에 별표',
     copyPath: '경로 복사',
     rename: '이름 바꾸기',
     duplicate: '복사본 만들기',
@@ -3772,6 +3835,10 @@ export const strings = {
     loginOpenManually: '브라우저가 열리지 않았나요? 여기를 클릭해 직접 열기',
     loginOpenShort: '로그인 페이지 직접 열기',
     loginCopyUrl: '로그인 링크 복사',
+    accountSignInLead: 'Genspark에 로그인하여 AI 기능과 크레딧 사용',
+    accountWaitingLead: '브라우저에서 로그인을 기다리는 중…',
+    loginReopenPage: '로그인 페이지 다시 열기',
+    loginRetry: '다시 로그인',
     loginCopied: '복사됨',
     loginNetworkError: 'Genspark에 연결할 수 없습니다. 네트워크 또는 프록시 설정을 확인하세요',
     loginExpired: '로그인이 만료되었습니다. 클릭하여 다시 시도',
@@ -3789,12 +3856,15 @@ export const strings = {
     setUpdateTo: '{version}(으)로 업데이트',
     setUpdateDownloading: '업데이트 다운로드 중({percent}%)',
     setUpdateRestart: '재시작 후 설치',
+    viewOnGitHub: 'GitHub에서 보기',
+    updateReady: '업데이트 준비 완료',
+    updateOnQuit: '앱을 종료하면 {version} 버전이 설치됩니다',
     setAutoUpdateCheck: '자동으로 업데이트 확인',
     setAutoUpdateCheckDesc:
       '끄면 실행 시나 백그라운드에서 새 버전을 확인하지 않습니다. 도움말 › 업데이트 확인에서 직접 확인할 수 있습니다.',
     setSilentInstall: '업데이트 자동 설치',
     setSilentInstallDesc:
-      '켜면 백그라운드 검사에서 발견된 새 버전을 조용히 다운로드하고 GenOffice를 종료할 때 설치합니다. 작업 중에는 방해하거나 다시 시작하지 않습니다. 끄면 업데이트 알림이 표시되어 직접 시점을 정할 수 있습니다.',
+      '자동 설치를 지원하는 버전은 백그라운드에서 업데이트를 내려받고 앱을 종료할 때 설치합니다. 설치 방식에 따라 확인을 누르거나 직접 내려받아야 할 수 있습니다. 이 옵션을 끄면 먼저 알림을 받습니다.',
     updateChannel: '업데이트 채널',
     channelStable: '안정 버전',
     channelBeta: '베타 버전',
@@ -3822,6 +3892,9 @@ export const strings = {
     setTabSleep: '비활성 탭 절전',
     setTabSleepDesc:
       '탭이 많이 열려 있으면 한동안 보지 않은 탭은 메모리를 해제하고 돌아올 때 파일을 다시 엽니다. 저장하지 않은 변경이 있거나 고정된 탭은 절전되지 않습니다.',
+    setStayOnHome: '문서를 열 때 홈에 머무르기',
+    setStayOnHomeDesc:
+      '홈에서 연 문서는 전환하지 않고 백그라운드 탭으로 추가되며, 탭을 클릭하면 불러옵니다.',
     tabSleeping: '절전 중',
     setAutoSave: '모든 문서 자동 저장',
     setAutoSaveDesc: '모든 편집기에서 자동 저장을 기본으로 켭니다. 개별 창에서는 끌 수 있습니다.',
@@ -3906,11 +3979,6 @@ export const strings = {
     setMcpHealth: '상태 확인',
     setMcpLogRefresh: '새로 고침',
     setMcpLogEmpty: '로그가 아직 없습니다',
-    setAccountSub: '계정과 크레딧을 관리합니다.',
-    setAiModelSub: '채팅에 쓸 제공업체와 모델을 선택합니다.',
-    setAiMediaSub: '이미지, 미디어 및 웹 검색 도구를 설정합니다.',
-    setGeneralSub: '언어, 테마, 문서 및 시작 환경설정.',
-    setAboutSub: '버전, 업데이트 및 앱 정보.',
     setGrpInterface: '인터페이스',
     setGrpAi: 'AI 어시스턴트',
     setGrpFiles: '문서 및 파일',
@@ -4031,6 +4099,8 @@ export const strings = {
     setAiCodexPath: 'Codex 실행 파일',
     setAiCodexPathHint: '사용자 지정 설치에만 입력하세요. 비워 두면 자동 감지합니다.',
     setAiCodexAutoPlaceholder: '자동 감지(권장)',
+    setAiChatProviderHint:
+      '채팅에는 여기서 선택한 제공업체를 사용해요. 검색과 미디어는 따로 설정할 수 있어요.',
     setAiCodexHint:
       '이 컴퓨터에 설치된 Codex를 사용해요. 로그인은 Codex에서 하고, 사용량은 내 ChatGPT 요금제에 포함돼요.',
     setAiByokNote:
@@ -4244,6 +4314,7 @@ export const strings = {
       "Projets créés sur le web avec Genspark AI. L'édition continue dans votre navigateur — cliquez sur un projet pour l'ouvrir.",
     cloudSearchPlaceholder: 'Rechercher parmi {n} projets…',
     cloudNoResults: 'Aucun projet correspondant.',
+    sortLastOpened: 'Dernière ouverture',
     cloudSortRecent: 'Récents',
     cloudSortOldest: 'Plus anciens',
     cloudRefresh: 'Actualiser',
@@ -4269,6 +4340,7 @@ export const strings = {
     newSlide: 'Présentation',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Ouvrir un fichier local',
     openFile: 'Ouvrir un fichier',
@@ -4308,6 +4380,7 @@ export const strings = {
     moreActions: 'Autres actions',
     open: 'Ouvrir',
     revealInFolder: 'Afficher dans le dossier',
+    starFolderFiles: 'Ajouter aux favoris tous les fichiers de ce dossier',
     copyPath: 'Copier le chemin',
     rename: 'Renommer',
     duplicate: 'Dupliquer',
@@ -4376,6 +4449,10 @@ export const strings = {
     loginOpenManually: 'Le navigateur ne s’est pas ouvert ? Cliquez pour ouvrir manuellement',
     loginOpenShort: 'Ouvrir la page de connexion',
     loginCopyUrl: 'Copier le lien de connexion',
+    accountSignInLead: 'Connectez-vous à Genspark pour utiliser les fonctions IA et les crédits',
+    accountWaitingLead: 'En attente de la connexion dans le navigateur…',
+    loginReopenPage: 'Rouvrir la page de connexion',
+    loginRetry: 'Se reconnecter',
     loginCopied: 'Copié',
     loginNetworkError:
       'Impossible de joindre Genspark — vérifiez votre réseau ou vos paramètres de proxy',
@@ -4394,12 +4471,15 @@ export const strings = {
     setUpdateTo: 'Mettre à jour vers {version}',
     setUpdateDownloading: 'Téléchargement ({percent} %)',
     setUpdateRestart: 'Redémarrer et installer',
+    viewOnGitHub: 'Voir sur GitHub',
+    updateReady: 'Mise à jour prête',
+    updateOnQuit: 'La version {version} sera installée à la fermeture',
     setAutoUpdateCheck: 'Rechercher automatiquement les mises à jour',
     setAutoUpdateCheckDesc:
       'Désactivé, GenOffice ne recherche plus de nouvelle version au démarrage ni en arrière-plan. Vous pouvez toujours vérifier via Aide › Rechercher des mises à jour.',
     setSilentInstall: 'Installer les mises à jour silencieusement',
     setSilentInstallDesc:
-      'Si activé, une nouvelle version détectée en arrière-plan est téléchargée silencieusement et installée à la fermeture de GenOffice ; rien ne vous interrompt pendant le travail. Sinon, une invite de mise à jour vous laisse choisir le moment.',
+      'Les versions compatibles téléchargent les mises à jour en arrière-plan et les installent à la fermeture de l’application. Certaines nécessitent une confirmation ou un téléchargement manuel. Désactivez cette option pour recevoir un avis au préalable.',
     updateChannel: 'Canal de mise à jour',
     channelStable: 'Stable',
     channelBeta: 'Bêta',
@@ -4428,6 +4508,9 @@ export const strings = {
     setTabSleep: 'Mettre en veille les onglets inactifs',
     setTabSleepDesc:
       'Lorsque de nombreux onglets sont ouverts, ceux que vous n’avez pas consultés depuis un moment libèrent leur mémoire et rouvrent leur fichier à votre retour. Les onglets avec des modifications non enregistrées ou épinglés ne sont jamais mis en veille.',
+    setStayOnHome: 'Rester sur l’accueil à l’ouverture d’un document',
+    setStayOnHomeDesc:
+      'Les documents ouverts depuis l’accueil sont ajoutés en onglets en arrière-plan, sans y basculer ; chacun se charge quand vous cliquez sur son onglet.',
     tabSleeping: 'En veille',
     setAutoSave: 'Enregistrer automatiquement tous les documents',
     setAutoSaveDesc:
@@ -4515,11 +4598,6 @@ export const strings = {
     setMcpHealth: 'Test de santé',
     setMcpLogRefresh: 'Actualiser',
     setMcpLogEmpty: 'Journal vide',
-    setAccountSub: 'Gérez votre compte et vos crédits.',
-    setAiModelSub: 'Choisissez le fournisseur d’IA et le modèle utilisés par l’assistant.',
-    setAiMediaSub: 'Configurez les outils d’image, de média et de recherche web.',
-    setGeneralSub: 'Langue, thème, documents et préférences de démarrage.',
-    setAboutSub: 'Version, mises à jour et informations sur l’application.',
     setGrpInterface: 'Interface',
     setGrpAi: 'Assistant IA',
     setGrpFiles: 'Documents et fichiers',
@@ -4646,6 +4724,8 @@ export const strings = {
     setAiCodexPathHint:
       'À renseigner uniquement pour une installation personnalisée ; sinon, détection automatique.',
     setAiCodexAutoPlaceholder: 'Détection auto (recommandé)',
+    setAiChatProviderHint:
+      'Le chat utilise le fournisseur sélectionné. Configurez la recherche et les médias séparément.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -4865,6 +4945,7 @@ export const strings = {
       'Mit Genspark AI im Web erstellte Projekte. Die Bearbeitung läuft im Browser weiter – klicken Sie auf ein Projekt, um es zu öffnen.',
     cloudSearchPlaceholder: '{n} Projekte durchsuchen…',
     cloudNoResults: 'Keine passenden Projekte.',
+    sortLastOpened: 'Zuletzt geöffnet',
     cloudSortRecent: 'Neueste',
     cloudSortOldest: 'Älteste',
     cloudRefresh: 'Aktualisieren',
@@ -4890,6 +4971,7 @@ export const strings = {
     newSlide: 'Präsentation',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Lokale Datei öffnen',
     openFile: 'Datei öffnen',
@@ -4929,6 +5011,7 @@ export const strings = {
     moreActions: 'Weitere Aktionen',
     open: 'Öffnen',
     revealInFolder: 'Im Ordner anzeigen',
+    starFolderFiles: 'Alle Dateien in diesem Ordner markieren',
     copyPath: 'Pfad kopieren',
     rename: 'Umbenennen',
     duplicate: 'Duplizieren',
@@ -5000,6 +5083,10 @@ export const strings = {
     loginOpenManually: 'Browser nicht geöffnet? Hier klicken, um manuell zu öffnen',
     loginOpenShort: 'Anmeldeseite manuell öffnen',
     loginCopyUrl: 'Anmeldelink kopieren',
+    accountSignInLead: 'Bei Genspark anmelden, um KI-Funktionen und Credits zu nutzen',
+    accountWaitingLead: 'Warte auf Anmeldung im Browser…',
+    loginReopenPage: 'Anmeldeseite erneut öffnen',
+    loginRetry: 'Erneut anmelden',
     loginCopied: 'Kopiert',
     loginNetworkError:
       'Genspark ist nicht erreichbar — prüfen Sie Netzwerk- oder Proxy-Einstellungen',
@@ -5018,12 +5105,15 @@ export const strings = {
     setUpdateTo: 'Auf {version} aktualisieren',
     setUpdateDownloading: 'Update wird geladen ({percent} %)',
     setUpdateRestart: 'Neustarten & installieren',
+    viewOnGitHub: 'Auf GitHub ansehen',
+    updateReady: 'Update bereit',
+    updateOnQuit: 'Version {version} wird beim Beenden installiert',
     setAutoUpdateCheck: 'Automatisch nach Updates suchen',
     setAutoUpdateCheckDesc:
       'Wenn aus, sucht GenOffice weder beim Start noch im Hintergrund nach neuen Versionen. Über Hilfe › Nach Updates suchen können Sie weiterhin selbst prüfen.',
     setSilentInstall: 'Updates still installieren',
     setSilentInstallDesc:
-      'Wenn aktiviert, wird eine im Hintergrund gefundene neue Version still heruntergeladen und beim Beenden von GenOffice installiert; nichts unterbricht Sie bei der Arbeit. Sonst lässt Sie eine Update-Meldung den Zeitpunkt selbst wählen.',
+      'Unterstützte Versionen laden Updates im Hintergrund herunter und installieren sie beim Beenden der App. Manche Versionen erfordern eine Bestätigung oder einen manuellen Download. Schalte diese Option aus, um vorher gefragt zu werden.',
     updateChannel: 'Update-Kanal',
     channelStable: 'Stabil',
     channelBeta: 'Beta',
@@ -5052,6 +5142,9 @@ export const strings = {
     setTabSleep: 'Inaktive Tabs schlafen legen',
     setTabSleepDesc:
       'Sind viele Tabs offen, geben länger nicht angesehene ihren Speicher frei und öffnen ihre Datei bei der Rückkehr neu. Tabs mit ungespeicherten Änderungen oder angeheftete Tabs schlafen nie.',
+    setStayOnHome: 'Beim Öffnen eines Dokuments auf der Startseite bleiben',
+    setStayOnHomeDesc:
+      'Von der Startseite geöffnete Dokumente werden im Hintergrund als Tabs hinzugefügt, ohne zu ihnen zu wechseln; jedes lädt, wenn Sie auf seinen Tab klicken.',
     tabSleeping: 'Schläft',
     setAutoSave: 'Alle Dokumente automatisch speichern',
     setAutoSaveDesc:
@@ -5138,11 +5231,6 @@ export const strings = {
     setMcpHealth: 'Zustandsprüfung',
     setMcpLogRefresh: 'Aktualisieren',
     setMcpLogEmpty: 'Keine Einträge',
-    setAccountSub: 'Verwalten Sie Ihr Konto und Ihre Credits.',
-    setAiModelSub: 'Wählen Sie den KI-Anbieter und das Modell für den Assistenten.',
-    setAiMediaSub: 'Bild-, Medien- und Websuche-Tools konfigurieren.',
-    setGeneralSub: 'Sprache, Design, Dokumente und Starteinstellungen.',
-    setAboutSub: 'Version, Updates und App-Informationen.',
     setGrpInterface: 'Oberfläche',
     setGrpAi: 'KI-Assistent',
     setGrpFiles: 'Dokumente & Dateien',
@@ -5269,6 +5357,8 @@ export const strings = {
     setAiCodexPathHint:
       'Nur bei einer benutzerdefinierten Installation angeben; leer lassen für automatische Erkennung.',
     setAiCodexAutoPlaceholder: 'Automatisch erkennen (empfohlen)',
+    setAiChatProviderHint:
+      'Der Chat verwendet den ausgewählten Anbieter. Suche und Medien werden separat eingerichtet.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -5482,6 +5572,7 @@ export const strings = {
       'Proyectos creados en la web con Genspark AI. La edición continúa en tu navegador: haz clic en un proyecto para abrirlo.',
     cloudSearchPlaceholder: 'Buscar entre {n} proyectos…',
     cloudNoResults: 'No hay proyectos coincidentes.',
+    sortLastOpened: 'Última apertura',
     cloudSortRecent: 'Recientes',
     cloudSortOldest: 'Más antiguos',
     cloudRefresh: 'Actualizar',
@@ -5507,6 +5598,7 @@ export const strings = {
     newSlide: 'Presentación',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Abrir archivo local',
     openFile: 'Abrir archivo',
@@ -5546,6 +5638,7 @@ export const strings = {
     moreActions: 'Más acciones',
     open: 'Abrir',
     revealInFolder: 'Mostrar en la carpeta',
+    starFolderFiles: 'Destacar todos los archivos de esta carpeta',
     copyPath: 'Copiar ruta',
     rename: 'Cambiar nombre',
     duplicate: 'Duplicar',
@@ -5615,6 +5708,10 @@ export const strings = {
     loginOpenManually: '¿No se abrió el navegador? Haga clic para abrirlo manualmente',
     loginOpenShort: 'Abrir página de inicio de sesión',
     loginCopyUrl: 'Copiar enlace de inicio de sesión',
+    accountSignInLead: 'Inicia sesión en Genspark para usar las funciones de IA y los créditos',
+    accountWaitingLead: 'Esperando el inicio de sesión en el navegador…',
+    loginReopenPage: 'Volver a abrir la página de inicio de sesión',
+    loginRetry: 'Volver a iniciar sesión',
     loginCopied: 'Copiado',
     loginNetworkError:
       'No se puede conectar con Genspark — compruebe su red o la configuración del proxy',
@@ -5633,12 +5730,15 @@ export const strings = {
     setUpdateTo: 'Actualizar a {version}',
     setUpdateDownloading: 'Descargando actualización ({percent} %)',
     setUpdateRestart: 'Reiniciar e instalar',
+    viewOnGitHub: 'Ver en GitHub',
+    updateReady: 'Actualización lista',
+    updateOnQuit: 'La versión {version} se instalará al salir',
     setAutoUpdateCheck: 'Buscar actualizaciones automáticamente',
     setAutoUpdateCheckDesc:
       'Si está desactivado, GenOffice deja de buscar nuevas versiones al iniciar y en segundo plano. Puede seguir comprobándolo en Ayuda › Buscar actualizaciones.',
     setSilentInstall: 'Instalar actualizaciones en silencio',
     setSilentInstallDesc:
-      'Si está activado, una nueva versión detectada en segundo plano se descarga en silencio y se instala al salir de GenOffice; nada te interrumpe mientras trabajas. Si está desactivado, un aviso de actualización te deja decidir cuándo actualizar.',
+      'Las versiones compatibles descargan las actualizaciones en segundo plano y las instalan al salir de la aplicación. Algunas requieren confirmación o una descarga manual. Desactiva esta opción para recibir un aviso previo.',
     updateChannel: 'Canal de actualización',
     channelStable: 'Estable',
     channelBeta: 'Beta',
@@ -5667,6 +5767,9 @@ export const strings = {
     setTabSleep: 'Suspender pestañas inactivas',
     setTabSleepDesc:
       'Con muchas pestañas abiertas, las que no has mirado durante un tiempo liberan su memoria y vuelven a abrir el archivo al regresar. Las pestañas con cambios sin guardar o fijadas nunca se suspenden.',
+    setStayOnHome: 'Quedarse en Inicio al abrir un documento',
+    setStayOnHomeDesc:
+      'Los documentos abiertos desde Inicio se añaden como pestañas en segundo plano sin cambiar a ellas; cada uno se carga al hacer clic en su pestaña.',
     tabSleeping: 'Suspendida',
     setAutoSave: 'Guardar automáticamente todos los documentos',
     setAutoSaveDesc:
@@ -5754,11 +5857,6 @@ export const strings = {
     setMcpHealth: 'Comprobación de estado',
     setMcpLogRefresh: 'Actualizar',
     setMcpLogEmpty: 'Aún sin entradas',
-    setAccountSub: 'Administra tu cuenta y tus créditos.',
-    setAiModelSub: 'Elige el proveedor de IA y el modelo que usa el asistente.',
-    setAiMediaSub: 'Configura las herramientas de imagen, multimedia y búsqueda web.',
-    setGeneralSub: 'Idioma, tema, documentos y preferencias de inicio.',
-    setAboutSub: 'Versión, actualizaciones e información de la aplicación.',
     setGrpInterface: 'Interfaz',
     setGrpAi: 'Asistente de IA',
     setGrpFiles: 'Documentos y archivos',
@@ -5883,6 +5981,8 @@ export const strings = {
     setAiCodexPathHint:
       'Indícalo solo para una instalación personalizada; déjalo vacío para detectarlo automáticamente.',
     setAiCodexAutoPlaceholder: 'Detección automática (recomendado)',
+    setAiChatProviderHint:
+      'El chat usa el proveedor seleccionado. Configura la búsqueda y los medios por separado.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -6096,6 +6196,7 @@ export const strings = {
       'โปรเจกต์ที่สร้างบนเว็บด้วย Genspark AI แก้ไขต่อได้ในเบราว์เซอร์ — คลิกโปรเจกต์เพื่อเปิด',
     cloudSearchPlaceholder: 'ค้นหา {n} โปรเจกต์…',
     cloudNoResults: 'ไม่มีโปรเจกต์ที่ตรงกัน',
+    sortLastOpened: 'เปิดล่าสุด',
     cloudSortRecent: 'ล่าสุด',
     cloudSortOldest: 'เก่าสุด',
     cloudRefresh: 'รีเฟรช',
@@ -6120,6 +6221,7 @@ export const strings = {
     newSlide: 'งานนำเสนอ',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'เปิดไฟล์ในเครื่อง',
     openFile: 'เปิดไฟล์',
@@ -6159,6 +6261,7 @@ export const strings = {
     moreActions: 'การดำเนินการเพิ่มเติม',
     open: 'เปิด',
     revealInFolder: 'แสดงในโฟลเดอร์',
+    starFolderFiles: 'ติดดาวไฟล์ทั้งหมดในโฟลเดอร์นี้',
     copyPath: 'คัดลอกเส้นทาง',
     rename: 'เปลี่ยนชื่อ',
     duplicate: 'สร้างสำเนา',
@@ -6224,6 +6327,10 @@ export const strings = {
     loginOpenManually: 'เบราว์เซอร์ไม่เปิด? คลิกที่นี่เพื่อเปิดด้วยตนเอง',
     loginOpenShort: 'เปิดหน้าเข้าสู่ระบบด้วยตนเอง',
     loginCopyUrl: 'คัดลอกลิงก์เข้าสู่ระบบ',
+    accountSignInLead: 'เข้าสู่ระบบ Genspark เพื่อใช้ฟีเจอร์ AI และเครดิต',
+    accountWaitingLead: 'กำลังรอการเข้าสู่ระบบในเบราว์เซอร์…',
+    loginReopenPage: 'เปิดหน้าเข้าสู่ระบบอีกครั้ง',
+    loginRetry: 'เข้าสู่ระบบอีกครั้ง',
     loginCopied: 'คัดลอกแล้ว',
     loginNetworkError: 'ไม่สามารถเชื่อมต่อ Genspark ได้ โปรดตรวจสอบเครือข่ายหรือการตั้งค่าพร็อกซี',
     loginExpired: 'การอนุญาตหมดอายุ — คลิกเพื่อลองอีกครั้ง',
@@ -6240,12 +6347,15 @@ export const strings = {
     setUpdateTo: 'อัปเดตเป็น {version}',
     setUpdateDownloading: 'กำลังดาวน์โหลด ({percent}%)',
     setUpdateRestart: 'รีสตาร์ตและติดตั้ง',
+    viewOnGitHub: 'ดูบน GitHub',
+    updateReady: 'พร้อมอัปเดต',
+    updateOnQuit: 'จะติดตั้งเวอร์ชัน {version} เมื่อออกจากแอป',
     setAutoUpdateCheck: 'ตรวจหาอัปเดตโดยอัตโนมัติ',
     setAutoUpdateCheckDesc:
       'เมื่อปิด GenOffice จะไม่ตรวจหาเวอร์ชันใหม่ตอนเปิดโปรแกรมหรือในเบื้องหลัง คุณยังตรวจเองได้จาก วิธีใช้ › ตรวจหาการอัปเดต',
     setSilentInstall: 'ติดตั้งอัปเดตแบบเงียบ',
     setSilentInstallDesc:
-      'เมื่อเปิด เวอร์ชันใหม่ที่ตรวจพบเบื้องหลังจะถูกดาวน์โหลดแบบเงียบและติดตั้งเมื่อคุณออกจาก GenOffice โดยไม่รบกวนระหว่างทำงาน เมื่อปิด จะมีข้อความแจ้งอัปเดตให้คุณตัดสินใจเอง',
+      'รุ่นที่รองรับจะดาวน์โหลดอัปเดตในเบื้องหลังและติดตั้งเมื่อคุณออกจากแอป บางรุ่นต้องให้คุณยืนยันหรือดาวน์โหลดเอง ปิดตัวเลือกนี้เพื่อรับการแจ้งเตือนก่อน',
     updateChannel: 'ช่องทางอัปเดต',
     channelStable: 'เสถียร',
     channelBeta: 'เบต้า',
@@ -6274,6 +6384,9 @@ export const strings = {
     setTabSleep: 'พักแท็บที่ไม่ได้ใช้งาน',
     setTabSleepDesc:
       'เมื่อเปิดแท็บจำนวนมาก แท็บที่ไม่ได้ดูสักพักจะคืนหน่วยความจำและเปิดไฟล์ใหม่เมื่อคุณกลับมา แท็บที่มีการเปลี่ยนแปลงที่ยังไม่บันทึกหรือปักหมุดไว้จะไม่พัก',
+    setStayOnHome: 'อยู่ที่หน้าแรกเมื่อเปิดเอกสาร',
+    setStayOnHomeDesc:
+      'เอกสารที่เปิดจากหน้าแรกจะถูกเพิ่มเป็นแท็บในเบื้องหลังโดยไม่สลับไป แต่ละแท็บจะโหลดเมื่อคุณคลิก',
     tabSleeping: 'พักอยู่',
     setAutoSave: 'บันทึกอัตโนมัติทุกเอกสาร',
     setAutoSaveDesc: 'เปิดบันทึกอัตโนมัติเป็นค่าเริ่มต้นในทุกตัวแก้ไข คุณยังปิดได้ในแต่ละหน้าต่าง',
@@ -6357,11 +6470,6 @@ export const strings = {
     setMcpHealth: 'ตรวจสอบสถานะ',
     setMcpLogRefresh: 'รีเฟรช',
     setMcpLogEmpty: 'ยังไม่มีปูม',
-    setAccountSub: 'จัดการบัญชีและเครดิตของคุณ',
-    setAiModelSub: 'เลือกผู้ให้บริการ AI และโมเดลที่ผู้ช่วยใช้',
-    setAiMediaSub: 'ตั้งค่าเครื่องมือรูปภาพ สื่อ และการค้นหาเว็บ',
-    setGeneralSub: 'ภาษา ธีม เอกสาร และการตั้งค่าการเริ่มต้น',
-    setAboutSub: 'เวอร์ชัน การอัปเดต และข้อมูลแอป',
     setGrpInterface: 'อินเทอร์เฟซ',
     setGrpAi: 'ผู้ช่วย AI',
     setGrpFiles: 'เอกสารและไฟล์',
@@ -6481,6 +6589,7 @@ export const strings = {
     setAiCodexPath: 'ไฟล์ปฏิบัติการ Codex',
     setAiCodexPathHint: 'กรอกเฉพาะเมื่อติดตั้งแบบกำหนดเอง เว้นว่างไว้เพื่อค้นหาอัตโนมัติ',
     setAiCodexAutoPlaceholder: 'ค้นหาอัตโนมัติ (แนะนำ)',
+    setAiChatProviderHint: 'แชตใช้ผู้ให้บริการที่คุณเลือก โปรดตั้งค่าการค้นหาและสื่อแยกกัน',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -6692,6 +6801,7 @@ export const strings = {
       'Proyek yang dibuat di web dengan Genspark AI. Pengeditan berlanjut di browser — klik proyek untuk membukanya.',
     cloudSearchPlaceholder: 'Cari {n} proyek…',
     cloudNoResults: 'Tidak ada proyek yang cocok.',
+    sortLastOpened: 'Terakhir dibuka',
     cloudSortRecent: 'Terbaru',
     cloudSortOldest: 'Terlama',
     cloudRefresh: 'Segarkan',
@@ -6716,6 +6826,7 @@ export const strings = {
     newSlide: 'Presentasi',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Buka File Lokal',
     openFile: 'Buka file',
@@ -6755,6 +6866,7 @@ export const strings = {
     moreActions: 'Tindakan lainnya',
     open: 'Buka',
     revealInFolder: 'Tampilkan di folder',
+    starFolderFiles: 'Beri bintang semua file di folder ini',
     copyPath: 'Salin jalur',
     rename: 'Ganti nama',
     duplicate: 'Duplikat',
@@ -6822,6 +6934,10 @@ export const strings = {
     loginOpenManually: 'Browser tidak terbuka? Klik untuk membuka secara manual',
     loginOpenShort: 'Buka halaman login secara manual',
     loginCopyUrl: 'Salin tautan login',
+    accountSignInLead: 'Masuk ke Genspark untuk memakai fitur AI dan kredit',
+    accountWaitingLead: 'Menunggu login di browser…',
+    loginReopenPage: 'Buka ulang halaman login',
+    loginRetry: 'Login ulang',
     loginCopied: 'Disalin',
     loginNetworkError:
       'Tidak dapat terhubung ke Genspark — periksa jaringan atau pengaturan proxy Anda',
@@ -6840,12 +6956,15 @@ export const strings = {
     setUpdateTo: 'Perbarui ke {version}',
     setUpdateDownloading: 'Mengunduh pembaruan ({percent}%)',
     setUpdateRestart: 'Mulai ulang & instal',
+    viewOnGitHub: 'Lihat di GitHub',
+    updateReady: 'Pembaruan siap',
+    updateOnQuit: 'Versi {version} akan diinstal saat Anda keluar',
     setAutoUpdateCheck: 'Periksa pembaruan secara otomatis',
     setAutoUpdateCheckDesc:
       'Jika dimatikan, GenOffice tidak lagi memeriksa versi baru saat dijalankan atau di latar belakang. Anda tetap bisa memeriksa dari Bantuan › Periksa Pembaruan.',
     setSilentInstall: 'Pasang pembaruan secara senyap',
     setSilentInstallDesc:
-      'Jika aktif, versi baru yang ditemukan di latar belakang diunduh secara senyap dan dipasang saat Anda keluar dari GenOffice; tidak ada yang mengganggu saat bekerja. Jika nonaktif, sebuah pemberitahuan pembaruan membiarkan Anda menentukan waktunya.',
+      'Versi yang mendukung fitur ini mengunduh pembaruan di latar belakang dan memasangnya saat Anda keluar dari aplikasi. Beberapa versi memerlukan konfirmasi atau unduhan manual. Nonaktifkan opsi ini untuk menerima pemberitahuan terlebih dahulu.',
     updateChannel: 'Saluran Pembaruan',
     channelStable: 'Stabil',
     channelBeta: 'Beta',
@@ -6874,6 +6993,9 @@ export const strings = {
     setTabSleep: 'Tidurkan tab tidak aktif',
     setTabSleepDesc:
       'Saat banyak tab terbuka, tab yang lama tidak dilihat melepaskan memorinya dan membuka kembali berkasnya saat Anda kembali. Tab dengan perubahan belum disimpan atau yang disematkan tidak pernah tidur.',
+    setStayOnHome: 'Tetap di Beranda saat membuka dokumen',
+    setStayOnHomeDesc:
+      'Dokumen yang dibuka dari Beranda ditambahkan sebagai tab di latar belakang tanpa beralih ke sana; masing-masing dimuat saat Anda mengeklik tabnya.',
     tabSleeping: 'Tidur',
     setAutoSave: 'Simpan otomatis semua dokumen',
     setAutoSaveDesc:
@@ -6959,11 +7081,6 @@ export const strings = {
     setMcpHealth: 'Pemeriksaan kesehatan',
     setMcpLogRefresh: 'Segarkan',
     setMcpLogEmpty: 'Belum ada log',
-    setAccountSub: 'Kelola akun dan kredit Anda.',
-    setAiModelSub: 'Pilih penyedia AI dan model yang digunakan asisten.',
-    setAiMediaSub: 'Atur alat gambar, media, dan pencarian web.',
-    setGeneralSub: 'Bahasa, tema, dokumen, dan preferensi saat mulai.',
-    setAboutSub: 'Versi, pembaruan, dan informasi aplikasi.',
     setGrpInterface: 'Antarmuka',
     setGrpAi: 'Asisten AI',
     setGrpFiles: 'Dokumen & file',
@@ -7086,6 +7203,8 @@ export const strings = {
     setAiCodexPath: 'Berkas eksekusi Codex',
     setAiCodexPathHint: 'Isi hanya untuk instalasi khusus; kosongkan agar terdeteksi otomatis.',
     setAiCodexAutoPlaceholder: 'Deteksi otomatis (disarankan)',
+    setAiChatProviderHint:
+      'Obrolan menggunakan penyedia yang Anda pilih. Atur pencarian dan media secara terpisah.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -7299,6 +7418,7 @@ export const strings = {
       'Проекты, созданные в вебе с Genspark AI. Редактирование продолжается в браузере — нажмите на проект, чтобы открыть его.',
     cloudSearchPlaceholder: 'Поиск среди {n} проектов…',
     cloudNoResults: 'Нет подходящих проектов.',
+    sortLastOpened: 'Недавно открытые',
     cloudSortRecent: 'Сначала новые',
     cloudSortOldest: 'Сначала старые',
     cloudRefresh: 'Обновить',
@@ -7323,6 +7443,7 @@ export const strings = {
     newSlide: 'Презентация',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Открыть локальный файл',
     openFile: 'Открыть файл',
@@ -7362,6 +7483,7 @@ export const strings = {
     moreActions: 'Другие действия',
     open: 'Открыть',
     revealInFolder: 'Показать в папке',
+    starFolderFiles: 'Отметить звёздочкой все файлы в этой папке',
     copyPath: 'Скопировать путь',
     rename: 'Переименовать',
     duplicate: 'Создать копию',
@@ -7428,6 +7550,10 @@ export const strings = {
     loginOpenManually: 'Браузер не открылся? Нажмите, чтобы открыть вручную',
     loginOpenShort: 'Открыть страницу входа вручную',
     loginCopyUrl: 'Скопировать ссылку для входа',
+    accountSignInLead: 'Войдите в Genspark, чтобы пользоваться функциями ИИ и кредитами',
+    accountWaitingLead: 'Ожидание входа в браузере…',
+    loginReopenPage: 'Снова открыть страницу входа',
+    loginRetry: 'Войти снова',
     loginCopied: 'Скопировано',
     loginNetworkError: 'Не удаётся подключиться к Genspark — проверьте сеть или настройки прокси',
     loginExpired: 'Срок авторизации истёк — нажмите, чтобы повторить',
@@ -7445,12 +7571,15 @@ export const strings = {
     setUpdateTo: 'Обновить до {version}',
     setUpdateDownloading: 'Загрузка обновления ({percent}%)',
     setUpdateRestart: 'Перезапустить и установить',
+    viewOnGitHub: 'Посмотреть на GitHub',
+    updateReady: 'Обновление готово',
+    updateOnQuit: 'Версия {version} будет установлена при выходе',
     setAutoUpdateCheck: 'Автоматически проверять обновления',
     setAutoUpdateCheckDesc:
       'Если выключено, GenOffice не проверяет новые версии при запуске и в фоне. Проверить вручную можно через Справка › Проверить обновления.',
     setSilentInstall: 'Устанавливать обновления автоматически',
     setSilentInstallDesc:
-      'Если включено, новая версия, найденная фоновой проверкой, скачивается незаметно и устанавливается при выходе из GenOffice; во время работы ничто вас не прерывает. Если выключено, появляется предложение обновиться, и вы решаете сами.',
+      'Поддерживаемые версии загружают обновления в фоновом режиме и устанавливают их при выходе из приложения. Иногда требуется подтверждение или загрузка вручную. Отключите эту настройку, чтобы сначала получать уведомление.',
     updateChannel: 'Канал обновлений',
     channelStable: 'Стабильный',
     channelBeta: 'Бета',
@@ -7479,6 +7608,9 @@ export const strings = {
     setTabSleep: 'Усыплять неактивные вкладки',
     setTabSleepDesc:
       'Когда открыто много вкладок, давно не просматриваемые освобождают память и заново открывают файл при возврате. Вкладки с несохранёнными изменениями и закреплённые не усыпляются.',
+    setStayOnHome: 'Оставаться на главной при открытии документа',
+    setStayOnHomeDesc:
+      'Документы, открытые с главной, добавляются как вкладки в фоне без переключения на них; каждая загружается при щелчке по её вкладке.',
     tabSleeping: 'Спит',
     setAutoSave: 'Автосохранение всех документов',
     setAutoSaveDesc:
@@ -7564,11 +7696,6 @@ export const strings = {
     setMcpHealth: 'Проверка состояния',
     setMcpLogRefresh: 'Обновить',
     setMcpLogEmpty: 'Записей пока нет',
-    setAccountSub: 'Управление аккаунтом и кредитами.',
-    setAiModelSub: 'Выберите поставщика ИИ и модель для ассистента.',
-    setAiMediaSub: 'Настройка инструментов изображений, медиа и веб-поиска.',
-    setGeneralSub: 'Язык, тема, документы и параметры запуска.',
-    setAboutSub: 'Версия, обновления и сведения о приложении.',
     setGrpInterface: 'Интерфейс',
     setGrpAi: 'ИИ-ассистент',
     setGrpFiles: 'Документы и файлы',
@@ -7692,6 +7819,8 @@ export const strings = {
     setAiCodexPathHint:
       'Указывайте только для нестандартной установки; оставьте пустым для автоопределения.',
     setAiCodexAutoPlaceholder: 'Автоопределение (рекомендуется)',
+    setAiChatProviderHint:
+      'Чат использует выбранного провайдера. Настройте поиск и медиа отдельно.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -7906,6 +8035,7 @@ export const strings = {
       'مشاريع أُنشئت على الويب باستخدام Genspark AI. يستمر التحرير في المتصفح — انقر على أي مشروع لفتحه.',
     cloudSearchPlaceholder: 'ابحث في {n} مشروعًا…',
     cloudNoResults: 'لا توجد مشاريع مطابقة.',
+    sortLastOpened: 'آخر فتح',
     cloudSortRecent: 'الأحدث',
     cloudSortOldest: 'الأقدم',
     cloudRefresh: 'تحديث',
@@ -7930,6 +8060,7 @@ export const strings = {
     newSlide: 'عرض تقديمي',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'فتح ملف محلي',
     openFile: 'فتح ملف',
@@ -7969,6 +8100,7 @@ export const strings = {
     moreActions: 'إجراءات أخرى',
     open: 'فتح',
     revealInFolder: 'إظهار في المجلد',
+    starFolderFiles: 'تمييز كل الملفات في هذا المجلد بنجمة',
     copyPath: 'نسخ المسار',
     rename: 'إعادة تسمية',
     duplicate: 'إنشاء نسخة',
@@ -8034,6 +8166,10 @@ export const strings = {
     loginOpenManually: 'لم يفتح المتصفح؟ انقر هنا للفتح يدويًا',
     loginOpenShort: 'فتح صفحة تسجيل الدخول يدويًا',
     loginCopyUrl: 'نسخ رابط تسجيل الدخول',
+    accountSignInLead: 'سجّل الدخول إلى Genspark لاستخدام ميزات الذكاء الاصطناعي والأرصدة',
+    accountWaitingLead: 'في انتظار تسجيل الدخول في المتصفح…',
+    loginReopenPage: 'إعادة فتح صفحة تسجيل الدخول',
+    loginRetry: 'تسجيل الدخول مجددًا',
     loginCopied: 'تم النسخ',
     loginNetworkError: 'تعذّر الاتصال بـ Genspark — تحقق من الشبكة أو إعدادات الوكيل',
     loginExpired: 'انتهت صلاحية التفويض — انقر لإعادة المحاولة',
@@ -8051,12 +8187,15 @@ export const strings = {
     setUpdateTo: 'تحديث إلى {version}',
     setUpdateDownloading: 'جارٍ تنزيل التحديث ({percent}%)',
     setUpdateRestart: 'إعادة التشغيل والتثبيت',
+    viewOnGitHub: 'عرض على GitHub',
+    updateReady: 'التحديث جاهز',
+    updateOnQuit: 'سيتم تثبيت الإصدار {version} عند الخروج',
     setAutoUpdateCheck: 'التحقق من التحديثات تلقائيًا',
     setAutoUpdateCheckDesc:
       'عند الإيقاف، لن يتحقق GenOffice من الإصدارات الجديدة عند التشغيل أو في الخلفية. يمكنك التحقق يدويًا من تعليمات › التحقق من التحديثات.',
     setSilentInstall: 'تثبيت التحديثات بصمت',
     setSilentInstallDesc:
-      'عند التفعيل، يُحمَّل الإصدار الجديد الذي يكتشفه الفحص في الخلفية بصمت ويُثبَّت عند الخروج من GenOffice، دون أي مقاطعة أثناء العمل. عند الإيقاف، يظهر تنبيه تحديث لتقرر أنت موعد التحديث.',
+      'تنزّل الإصدارات المدعومة التحديثات في الخلفية وتثبّتها عند الخروج من التطبيق. تتطلب بعض الإصدارات تأكيدًا أو تنزيلًا يدويًا. أوقف هذا الخيار لتلقي إشعار مسبق.',
     updateChannel: 'قناة التحديث',
     channelStable: 'مستقر',
     channelBeta: 'تجريبي',
@@ -8085,6 +8224,9 @@ export const strings = {
     setTabSleep: 'إسبات علامات التبويب غير النشطة',
     setTabSleepDesc:
       'عند فتح علامات تبويب كثيرة، تحرّر التي لم تطّلع عليها منذ فترة ذاكرتها وتعيد فتح ملفها عند عودتك. علامات التبويب ذات التغييرات غير المحفوظة أو المثبّتة لا تُسبَت أبدًا.',
+    setStayOnHome: 'البقاء في الصفحة الرئيسية عند فتح مستند',
+    setStayOnHomeDesc:
+      'تُضاف المستندات المفتوحة من الصفحة الرئيسية كعلامات تبويب في الخلفية دون الانتقال إليها، ويُحمَّل كل منها عند النقر على علامة تبويبه.',
     tabSleeping: 'في وضع الإسبات',
     setAutoSave: 'حفظ جميع المستندات تلقائيًا',
     setAutoSaveDesc:
@@ -8171,11 +8313,6 @@ export const strings = {
     setMcpHealth: 'فحص الحالة',
     setMcpLogRefresh: 'تحديث',
     setMcpLogEmpty: 'لا توجد سجلات بعد',
-    setAccountSub: 'إدارة حسابك ورصيدك.',
-    setAiModelSub: 'اختر مزوّد الذكاء الاصطناعي والنموذج الذي يستخدمه المساعد.',
-    setAiMediaSub: 'اضبط أدوات الصور والوسائط والبحث على الويب.',
-    setGeneralSub: 'اللغة والسمة والمستندات وتفضيلات بدء التشغيل.',
-    setAboutSub: 'الإصدار والتحديثات ومعلومات التطبيق.',
     setGrpInterface: 'الواجهة',
     setGrpAi: 'مساعد الذكاء الاصطناعي',
     setGrpFiles: 'المستندات والملفات',
@@ -8295,6 +8432,8 @@ export const strings = {
     setAiCodexPath: 'ملف Codex التنفيذي',
     setAiCodexPathHint: 'حدده فقط للتثبيت المخصص؛ اتركه فارغًا للاكتشاف التلقائي.',
     setAiCodexAutoPlaceholder: 'اكتشاف تلقائي (موصى به)',
+    setAiChatProviderHint:
+      'تستخدم الدردشة مزوّد الخدمة الذي اخترته. اضبط البحث والوسائط بشكل منفصل.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -8505,6 +8644,7 @@ export const strings = {
       'Projetos criados na web com o Genspark AI. A edição continua no navegador — clique em um projeto para abri-lo.',
     cloudSearchPlaceholder: 'Pesquisar {n} projetos…',
     cloudNoResults: 'Nenhum projeto correspondente.',
+    sortLastOpened: 'Última abertura',
     cloudSortRecent: 'Recentes',
     cloudSortOldest: 'Mais antigos',
     cloudRefresh: 'Atualizar',
@@ -8527,6 +8667,7 @@ export const strings = {
     newSlide: 'Apresentação',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Abrir arquivo local',
     openFile: 'Abrir arquivo',
@@ -8564,6 +8705,7 @@ export const strings = {
     moreActions: 'Mais ações',
     open: 'Abrir',
     revealInFolder: 'Mostrar na pasta',
+    starFolderFiles: 'Marcar com estrela todos os arquivos desta pasta',
     copyPath: 'Copiar caminho',
     rename: 'Renomear',
     duplicate: 'Duplicar',
@@ -8629,6 +8771,10 @@ export const strings = {
     loginOpenManually: 'O navegador não abriu? Clique para abrir manualmente',
     loginOpenShort: 'Abrir página de login manualmente',
     loginCopyUrl: 'Copiar link de login',
+    accountSignInLead: 'Entre no Genspark para usar os recursos de IA e os créditos',
+    accountWaitingLead: 'Aguardando o login no navegador…',
+    loginReopenPage: 'Reabrir página de login',
+    loginRetry: 'Entrar novamente',
     loginCopied: 'Copiado',
     loginNetworkError:
       'Não foi possível conectar ao Genspark — verifique sua rede ou as configurações de proxy',
@@ -8647,12 +8793,15 @@ export const strings = {
     setUpdateTo: 'Atualizar para {version}',
     setUpdateDownloading: 'Baixando atualização ({percent}%)',
     setUpdateRestart: 'Reiniciar e instalar',
+    viewOnGitHub: 'Ver no GitHub',
+    updateReady: 'Atualização pronta',
+    updateOnQuit: 'A versão {version} será instalada ao sair',
     setAutoUpdateCheck: 'Verificar atualizações automaticamente',
     setAutoUpdateCheckDesc:
       'Desligado, o GenOffice deixa de procurar novas versões ao iniciar e em segundo plano. Você ainda pode verificar em Ajuda › Procurar atualizações.',
     setSilentInstall: 'Instalar atualizações silenciosamente',
     setSilentInstallDesc:
-      'Quando ativado, uma nova versão encontrada em segundo plano é baixada silenciosamente e instalada ao sair do GenOffice; nada interrompe seu trabalho. Quando desativado, um aviso de atualização deixa você decidir quando atualizar.',
+      'As versões compatíveis baixam as atualizações em segundo plano e as instalam quando você sai do aplicativo. Algumas exigem confirmação ou download manual. Desative esta opção para receber um aviso primeiro.',
     updateChannel: 'Canal de atualização',
     channelStable: 'Estável',
     channelBeta: 'Beta',
@@ -8681,6 +8830,9 @@ export const strings = {
     setTabSleep: 'Suspender guias inativas',
     setTabSleepDesc:
       'As guias que você não acessa há algum tempo liberam memória e reabrem o arquivo quando você volta. Guias fixadas ou com alterações não salvas nunca são suspensas.',
+    setStayOnHome: 'Ficar no Início ao abrir um documento',
+    setStayOnHomeDesc:
+      'Os documentos abertos a partir do Início são adicionados como abas em segundo plano, sem mudar para elas; cada um carrega quando você clica na aba.',
     tabSleeping: 'Suspenso',
     setAutoSave: 'Salvar automaticamente todos os documentos',
     setAutoSaveDesc:
@@ -8768,11 +8920,6 @@ export const strings = {
     setMcpHealth: 'Verificação de integridade',
     setMcpLogRefresh: 'Atualizar',
     setMcpLogEmpty: 'Ainda sem registros',
-    setAccountSub: 'Gerencie sua conta e seus créditos.',
-    setAiModelSub: 'Escolha o provedor de IA e o modelo usados pelo assistente.',
-    setAiMediaSub: 'Configure as ferramentas de imagem, mídia e pesquisa na web.',
-    setGeneralSub: 'Idioma, tema, documentos e preferências de inicialização.',
-    setAboutSub: 'Versão, atualizações e informações do aplicativo.',
     setGrpInterface: 'Interface',
     setGrpAi: 'Assistente de IA',
     setGrpFiles: 'Documentos e arquivos',
@@ -8897,6 +9044,8 @@ export const strings = {
     setAiCodexPathHint:
       'Preencha apenas para uma instalação personalizada; deixe em branco para detectar automaticamente.',
     setAiCodexAutoPlaceholder: 'Detectar automaticamente (recomendado)',
+    setAiChatProviderHint:
+      'O chat usa o provedor selecionado. Configure a pesquisa e a mídia separadamente.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -9109,6 +9258,7 @@ export const strings = {
       'Progetti creati sul web con Genspark AI. La modifica continua nel browser: fai clic su un progetto per aprirlo.',
     cloudSearchPlaceholder: 'Cerca tra {n} progetti…',
     cloudNoResults: 'Nessun progetto corrispondente.',
+    sortLastOpened: 'Ultima apertura',
     cloudSortRecent: 'Recenti',
     cloudSortOldest: 'Meno recenti',
     cloudRefresh: 'Aggiorna',
@@ -9131,6 +9281,7 @@ export const strings = {
     newSlide: 'Presentazione',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Apri file locale',
     openFile: 'Apri file',
@@ -9168,6 +9319,7 @@ export const strings = {
     moreActions: 'Altre azioni',
     open: 'Apri',
     revealInFolder: 'Mostra nella cartella',
+    starFolderFiles: 'Aggiungi a Speciali tutti i file di questa cartella',
     copyPath: 'Copia percorso',
     rename: 'Rinomina',
     duplicate: 'Duplica',
@@ -9233,6 +9385,10 @@ export const strings = {
     loginOpenManually: 'Il browser non si è aperto? Fai clic per aprirlo manualmente',
     loginOpenShort: 'Apri la pagina di accesso',
     loginCopyUrl: 'Copia il link di accesso',
+    accountSignInLead: 'Accedi a Genspark per usare le funzioni IA e i crediti',
+    accountWaitingLead: 'In attesa dell’accesso nel browser…',
+    loginReopenPage: 'Riapri la pagina di accesso',
+    loginRetry: 'Accedi di nuovo',
     loginCopied: 'Copiato',
     loginNetworkError:
       'Impossibile raggiungere Genspark — controlla la rete o le impostazioni del proxy',
@@ -9251,12 +9407,15 @@ export const strings = {
     setUpdateTo: 'Aggiorna alla versione {version}',
     setUpdateDownloading: 'Download aggiornamento ({percent}%)',
     setUpdateRestart: 'Riavvia e installa',
+    viewOnGitHub: 'Visualizza su GitHub',
+    updateReady: 'Aggiornamento pronto',
+    updateOnQuit: 'La versione {version} verrà installata alla chiusura',
     setAutoUpdateCheck: 'Controlla automaticamente gli aggiornamenti',
     setAutoUpdateCheckDesc:
       "Se disattivato, GenOffice non cerca più nuove versioni all'avvio o in background. Puoi comunque controllare da Aiuto › Controlla aggiornamenti.",
     setSilentInstall: 'Installa gli aggiornamenti in silenzio',
     setSilentInstallDesc:
-      'Se attivo, una nuova versione trovata in background viene scaricata in silenzio e installata alla chiusura di GenOffice; nulla ti interrompe mentre lavori. Se disattivato, un avviso di aggiornamento ti lascia decidere quando aggiornare.',
+      'Le versioni compatibili scaricano gli aggiornamenti in background e li installano quando esci dall’app. Alcune richiedono una conferma o il download manuale. Disattiva questa opzione per ricevere prima un avviso.',
     updateChannel: 'Canale di aggiornamento',
     channelStable: 'Stabile',
     channelBeta: 'Beta',
@@ -9285,6 +9444,9 @@ export const strings = {
     setTabSleep: 'Sospendi le schede inattive',
     setTabSleepDesc:
       'Con molte schede aperte, quelle che non guardi da un po’ liberano la memoria e riaprono il file al tuo ritorno. Le schede con modifiche non salvate o fissate non vengono mai sospese.',
+    setStayOnHome: 'Resta nella Home all’apertura di un documento',
+    setStayOnHomeDesc:
+      'I documenti aperti dalla Home vengono aggiunti come schede in background senza passarvi; ognuno si carica quando fai clic sulla sua scheda.',
     tabSleeping: 'Sospesa',
     setAutoSave: 'Salva automaticamente tutti i documenti',
     setAutoSaveDesc:
@@ -9372,11 +9534,6 @@ export const strings = {
     setMcpHealth: 'Controllo di integrità',
     setMcpLogRefresh: 'Aggiorna',
     setMcpLogEmpty: 'Nessuna voce di registro',
-    setAccountSub: 'Gestisci il tuo account e i crediti.',
-    setAiModelSub: 'Scegli il provider di IA e il modello usati dall’assistente.',
-    setAiMediaSub: 'Configura gli strumenti per immagini, media e ricerca web.',
-    setGeneralSub: 'Lingua, tema, documenti e preferenze di avvio.',
-    setAboutSub: 'Versione, aggiornamenti e informazioni sull’app.',
     setGrpInterface: 'Interfaccia',
     setGrpAi: 'Assistente IA',
     setGrpFiles: 'Documenti e file',
@@ -9501,6 +9658,8 @@ export const strings = {
     setAiCodexPathHint:
       'Compila solo per un’installazione personalizzata; lascia vuoto per il rilevamento automatico.',
     setAiCodexAutoPlaceholder: 'Rilevamento automatico (consigliato)',
+    setAiChatProviderHint:
+      'La chat usa il fornitore selezionato. Configura la ricerca e i contenuti multimediali separatamente.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -9712,6 +9871,7 @@ export const strings = {
       'Projekty utworzone w sieci za pomocą Genspark AI. Edycja jest kontynuowana w przeglądarce — kliknij projekt, aby go otworzyć.',
     cloudSearchPlaceholder: 'Szukaj wśród {n} projektów…',
     cloudNoResults: 'Brak pasujących projektów.',
+    sortLastOpened: 'Ostatnio otwierane',
     cloudSortRecent: 'Najnowsze',
     cloudSortOldest: 'Najstarsze',
     cloudRefresh: 'Odśwież',
@@ -9734,6 +9894,7 @@ export const strings = {
     newSlide: 'Prezentacja',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Otwórz plik lokalny',
     openFile: 'Otwórz plik',
@@ -9771,6 +9932,7 @@ export const strings = {
     moreActions: 'Więcej działań',
     open: 'Otwórz',
     revealInFolder: 'Pokaż w folderze',
+    starFolderFiles: 'Oznacz gwiazdką wszystkie pliki w tym folderze',
     copyPath: 'Kopiuj ścieżkę',
     rename: 'Zmień nazwę',
     duplicate: 'Utwórz kopię',
@@ -9837,6 +9999,10 @@ export const strings = {
     loginOpenManually: 'Przeglądarka się nie otworzyła? Kliknij, aby otworzyć ręcznie',
     loginOpenShort: 'Otwórz stronę logowania ręcznie',
     loginCopyUrl: 'Kopiuj link logowania',
+    accountSignInLead: 'Zaloguj się do Genspark, aby korzystać z funkcji AI i kredytów',
+    accountWaitingLead: 'Oczekiwanie na logowanie w przeglądarce…',
+    loginReopenPage: 'Otwórz ponownie stronę logowania',
+    loginRetry: 'Zaloguj się ponownie',
     loginCopied: 'Skopiowano',
     loginNetworkError: 'Nie można połączyć się z Genspark — sprawdź sieć lub ustawienia proxy',
     loginExpired: 'Autoryzacja wygasła — kliknij, aby spróbować ponownie',
@@ -9854,12 +10020,15 @@ export const strings = {
     setUpdateTo: 'Zaktualizuj do {version}',
     setUpdateDownloading: 'Pobieranie aktualizacji ({percent}%)',
     setUpdateRestart: 'Uruchom ponownie i zainstaluj',
+    viewOnGitHub: 'Zobacz w GitHub',
+    updateReady: 'Aktualizacja gotowa',
+    updateOnQuit: 'Wersja {version} zostanie zainstalowana przy zamykaniu aplikacji',
     setAutoUpdateCheck: 'Automatycznie sprawdzaj aktualizacje',
     setAutoUpdateCheckDesc:
       'Po wyłączeniu GenOffice nie sprawdza nowych wersji przy uruchomieniu ani w tle. Nadal możesz sprawdzić ręcznie w Pomoc › Sprawdź aktualizacje.',
     setSilentInstall: 'Instaluj aktualizacje po cichu',
     setSilentInstallDesc:
-      'Gdy włączone, nowa wersja znaleziona w tle jest pobierana po cichu i instalowana przy wyjściu z GenOffice; nic nie przerywa pracy. Gdy wyłączone, monit o aktualizacji pozwala samodzielnie wybrać moment.',
+      'Obsługiwane wersje pobierają aktualizacje w tle i instalują je przy zamykaniu aplikacji. Niektóre wymagają potwierdzenia lub ręcznego pobrania. Wyłącz tę opcję, aby najpierw otrzymać powiadomienie.',
     updateChannel: 'Kanał aktualizacji',
     channelStable: 'Stabilny',
     channelBeta: 'Beta',
@@ -9888,6 +10057,9 @@ export const strings = {
     setTabSleep: 'Usypiaj nieaktywne karty',
     setTabSleepDesc:
       'Gdy otwartych jest wiele kart, te dawno nieoglądane zwalniają pamięć i ponownie otwierają plik po powrocie. Karty z niezapisanymi zmianami lub przypięte nigdy nie są usypiane.',
+    setStayOnHome: 'Pozostań na stronie głównej przy otwieraniu dokumentu',
+    setStayOnHomeDesc:
+      'Dokumenty otwierane ze strony głównej są dodawane jako karty w tle bez przełączania na nie; każdy wczytuje się po kliknięciu jego karty.',
     tabSleeping: 'Uśpiona',
     setAutoSave: 'Automatycznie zapisuj wszystkie dokumenty',
     setAutoSaveDesc:
@@ -9974,11 +10146,6 @@ export const strings = {
     setMcpHealth: 'Sprawdzenie stanu',
     setMcpLogRefresh: 'Odśwież',
     setMcpLogEmpty: 'Brak wpisów',
-    setAccountSub: 'Zarządzaj kontem i kredytami.',
-    setAiModelSub: 'Wybierz dostawcę AI i model używany przez asystenta.',
-    setAiMediaSub: 'Skonfiguruj narzędzia obrazów, multimediów i wyszukiwania w sieci.',
-    setGeneralSub: 'Język, motyw, dokumenty i preferencje uruchamiania.',
-    setAboutSub: 'Wersja, aktualizacje i informacje o aplikacji.',
     setGrpInterface: 'Interfejs',
     setGrpAi: 'Asystent AI',
     setGrpFiles: 'Dokumenty i pliki',
@@ -10102,6 +10269,8 @@ export const strings = {
     setAiCodexPathHint:
       'Ustaw tylko dla instalacji niestandardowej; pozostaw puste, aby wykryć automatycznie.',
     setAiCodexAutoPlaceholder: 'Wykryj automatycznie (zalecane)',
+    setAiChatProviderHint:
+      'Czat korzysta z wybranego dostawcy. Wyszukiwanie i multimedia skonfiguruj osobno.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -10312,6 +10481,7 @@ export const strings = {
       'Projekty vytvořené na webu pomocí Genspark AI. Úpravy pokračují v prohlížeči — klikněte na projekt a otevřete ho.',
     cloudSearchPlaceholder: 'Hledat mezi {n} projekty…',
     cloudNoResults: 'Žádné odpovídající projekty.',
+    sortLastOpened: 'Naposledy otevřené',
     cloudSortRecent: 'Nejnovější',
     cloudSortOldest: 'Nejstarší',
     cloudRefresh: 'Obnovit',
@@ -10335,6 +10505,7 @@ export const strings = {
     newSlide: 'Prezentace',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Otevřít místní soubor',
     openFile: 'Otevřít soubor',
@@ -10372,6 +10543,7 @@ export const strings = {
     moreActions: 'Další akce',
     open: 'Otevřít',
     revealInFolder: 'Zobrazit ve složce',
+    starFolderFiles: 'Označit hvězdičkou všechny soubory v této složce',
     copyPath: 'Kopírovat cestu',
     rename: 'Přejmenovat',
     duplicate: 'Duplikovat',
@@ -10435,6 +10607,10 @@ export const strings = {
     loginOpenManually: 'Prohlížeč se neotevřel? Kliknutím ho otevřete ručně',
     loginOpenShort: 'Otevřít přihlašovací stránku ručně',
     loginCopyUrl: 'Kopírovat přihlašovací odkaz',
+    accountSignInLead: 'Přihlaste se do Genspark a používejte funkce AI a kredity',
+    accountWaitingLead: 'Čekání na přihlášení v prohlížeči…',
+    loginReopenPage: 'Znovu otevřít přihlašovací stránku',
+    loginRetry: 'Přihlásit se znovu',
     loginCopied: 'Zkopírováno',
     loginNetworkError: 'Genspark není dostupný — zkontrolujte síť nebo nastavení proxy',
     loginExpired: 'Přihlášení vypršelo — kliknutím to zkusíte znovu',
@@ -10453,12 +10629,15 @@ export const strings = {
     setUpdateTo: 'Aktualizovat na {version}',
     setUpdateDownloading: 'Stahování aktualizace ({percent} %)',
     setUpdateRestart: 'Restartovat a nainstalovat',
+    viewOnGitHub: 'Zobrazit na GitHubu',
+    updateReady: 'Aktualizace připravena',
+    updateOnQuit: 'Při ukončení se nainstaluje verze {version}',
     setAutoUpdateCheck: 'Automaticky kontrolovat aktualizace',
     setAutoUpdateCheckDesc:
       'Po vypnutí GenOffice nekontroluje nové verze při spuštění ani na pozadí. Ručně můžete zkontrolovat v Nápověda › Zkontrolovat aktualizace.',
     setSilentInstall: 'Instalovat aktualizace tiše',
     setSilentInstallDesc:
-      'Je-li zapnuto, nová verze nalezená na pozadí se tiše stáhne a nainstaluje při ukončení GenOffice; při práci vás nic nepřeruší. Je-li vypnuto, výzva k aktualizaci vám nechá rozhodnout kdy.',
+      'Podporované verze stahují aktualizace na pozadí a instalují je při ukončení aplikace. Některé vyžadují potvrzení nebo ruční stažení. Pokud chcete nejprve dostat upozornění, vypněte tuto možnost.',
     updateChannel: 'Kanál aktualizací',
     channelStable: 'Stabilní',
     channelBeta: 'Beta',
@@ -10506,11 +10685,6 @@ export const strings = {
     setMcpHealth: 'Kontrola stavu',
     setMcpLogRefresh: 'Obnovit',
     setMcpLogEmpty: 'Zatím žádné záznamy',
-    setAccountSub: 'Spravujte svůj účet a kredity.',
-    setAiModelSub: 'Vyberte poskytovatele AI a model, který asistent používá.',
-    setAiMediaSub: 'Nastavte nástroje pro obrázky, média a vyhledávání na webu.',
-    setGeneralSub: 'Jazyk, motiv, dokumenty a předvolby spouštění.',
-    setAboutSub: 'Verze, aktualizace a informace o aplikaci.',
     setGrpInterface: 'Rozhraní',
     setGrpAi: 'AI asistent',
     setGrpFiles: 'Dokumenty a soubory',
@@ -10633,6 +10807,8 @@ export const strings = {
     setAiCodexPathHint:
       'Vyplňte jen u vlastní instalace; prázdné pole znamená automatickou detekci.',
     setAiCodexAutoPlaceholder: 'Nechte prázdné pro automatickou detekci (doporučeno)',
+    setAiChatProviderHint:
+      'Chat používá vybraného poskytovatele. Vyhledávání a média nastavte samostatně.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -10721,6 +10897,9 @@ export const strings = {
     setTabSleep: 'Uspávat neaktivní karty',
     setTabSleepDesc:
       'Když je otevřeno mnoho karet, ty dlouho nezobrazené uvolní paměť a při návratu znovu otevřou soubor. Karty s neuloženými změnami nebo připnuté se nikdy neuspí.',
+    setStayOnHome: 'Při otevírání dokumentu zůstat na Domů',
+    setStayOnHomeDesc:
+      'Dokumenty otevřené z Domů se přidají jako karty na pozadí, aniž by se na ně přepnulo; každý se načte, až kliknete na jeho kartu.',
     tabSleeping: 'Uspaná',
     setAutoSave: 'Automaticky ukládat všechny dokumenty',
     setAutoSaveDesc:
@@ -10907,6 +11086,7 @@ export const strings = {
       'Projecten gemaakt op het web met Genspark AI. Bewerken gaat verder in je browser — klik op een project om het te openen.',
     cloudSearchPlaceholder: 'Zoek in {n} projecten…',
     cloudNoResults: 'Geen overeenkomende projecten.',
+    sortLastOpened: 'Laatst geopend',
     cloudSortRecent: 'Recent',
     cloudSortOldest: 'Oudste',
     cloudRefresh: 'Vernieuwen',
@@ -10930,6 +11110,7 @@ export const strings = {
     newSlide: 'Presentatie',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Lokaal bestand openen',
     openFile: 'Bestand openen',
@@ -10967,6 +11148,7 @@ export const strings = {
     moreActions: 'Meer acties',
     open: 'Openen',
     revealInFolder: 'Tonen in map',
+    starFolderFiles: 'Alle bestanden in deze map een ster geven',
     copyPath: 'Pad kopiëren',
     rename: 'Naam wijzigen',
     duplicate: 'Dupliceren',
@@ -11031,6 +11213,10 @@ export const strings = {
     loginOpenManually: 'Browser niet geopend? Klik om handmatig te openen',
     loginOpenShort: 'Inlogpagina handmatig openen',
     loginCopyUrl: 'Inloglink kopiëren',
+    accountSignInLead: 'Log in bij Genspark om AI-functies en credits te gebruiken',
+    accountWaitingLead: 'Wachten op inloggen in de browser…',
+    loginReopenPage: 'Inlogpagina opnieuw openen',
+    loginRetry: 'Opnieuw inloggen',
     loginCopied: 'Gekopieerd',
     loginNetworkError: 'Kan Genspark niet bereiken — controleer uw netwerk of proxyinstellingen',
     loginExpired: 'Autorisatie verlopen — klik om het opnieuw te proberen',
@@ -11048,12 +11234,15 @@ export const strings = {
     setUpdateTo: 'Bijwerken naar {version}',
     setUpdateDownloading: 'Update downloaden ({percent}%)',
     setUpdateRestart: 'Herstarten en installeren',
+    viewOnGitHub: 'Bekijken op GitHub',
+    updateReady: 'Update gereed',
+    updateOnQuit: 'Versie {version} wordt geïnstalleerd bij het afsluiten',
     setAutoUpdateCheck: 'Automatisch controleren op updates',
     setAutoUpdateCheckDesc:
       'Uitgeschakeld controleert GenOffice niet meer op nieuwe versies bij het starten of op de achtergrond. Je kunt nog steeds controleren via Help › Controleren op updates.',
     setSilentInstall: 'Updates stil installeren',
     setSilentInstallDesc:
-      'Indien aan, wordt een nieuwe versie die op de achtergrond is gevonden stil gedownload en geïnstalleerd wanneer u GenOffice afsluit; niets onderbreekt u tijdens het werk. Indien uit, laat een updatemelding u zelf kiezen wanneer.',
+      'Ondersteunde versies downloaden updates op de achtergrond en installeren ze als je de app afsluit. Soms moet je de installatie bevestigen of de update zelf downloaden. Zet deze optie uit als je eerst een melding wilt ontvangen.',
     updateChannel: 'Updatekanaal',
     channelStable: 'Stabiel',
     channelBeta: 'Bèta',
@@ -11082,6 +11271,9 @@ export const strings = {
     setTabSleep: 'Inactieve tabbladen laten slapen',
     setTabSleepDesc:
       'Als er veel tabbladen open zijn, geven tabbladen die u een tijd niet hebt bekeken hun geheugen vrij en openen ze het bestand opnieuw als u terugkeert. Tabbladen met niet-opgeslagen wijzigingen of vastgemaakte tabbladen slapen nooit.',
+    setStayOnHome: 'Op Start blijven bij het openen van een document',
+    setStayOnHomeDesc:
+      'Documenten die vanaf Start worden geopend, worden op de achtergrond als tabbladen toegevoegd zonder ernaar over te schakelen; elk laadt zodra je op het tabblad klikt.',
     tabSleeping: 'Slaapt',
     setAutoSave: 'Alle documenten automatisch opslaan',
     setAutoSaveDesc:
@@ -11168,11 +11360,6 @@ export const strings = {
     setMcpHealth: 'Statuscontrole',
     setMcpLogRefresh: 'Vernieuwen',
     setMcpLogEmpty: 'Nog geen logregels',
-    setAccountSub: 'Beheer je account en tegoed.',
-    setAiModelSub: 'Kies de AI-provider en het model dat de assistent gebruikt.',
-    setAiMediaSub: 'Stel tools voor afbeeldingen, media en zoeken op het web in.',
-    setGeneralSub: 'Taal, thema, documenten en opstartvoorkeuren.',
-    setAboutSub: 'Versie, updates en app-informatie.',
     setGrpInterface: 'Interface',
     setGrpAi: 'AI-assistent',
     setGrpFiles: 'Documenten en bestanden',
@@ -11296,6 +11483,8 @@ export const strings = {
     setAiCodexPathHint:
       'Alleen invullen voor een aangepaste installatie; laat leeg voor automatische detectie.',
     setAiCodexAutoPlaceholder: 'Automatisch detecteren (aanbevolen)',
+    setAiChatProviderHint:
+      'De chat gebruikt de geselecteerde provider. Stel zoeken en media afzonderlijk in.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -11507,6 +11696,7 @@ export const strings = {
       'Projek yang dicipta di web dengan Genspark AI. Penyuntingan diteruskan dalam pelayar — klik projek untuk membukanya.',
     cloudSearchPlaceholder: 'Cari {n} projek…',
     cloudNoResults: 'Tiada projek sepadan.',
+    sortLastOpened: 'Terakhir dibuka',
     cloudSortRecent: 'Terbaru',
     cloudSortOldest: 'Terlama',
     cloudRefresh: 'Muat semula',
@@ -11529,6 +11719,7 @@ export const strings = {
     newSlide: 'Pembentangan',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'Buka Fail Setempat',
     openFile: 'Buka fail',
@@ -11566,6 +11757,7 @@ export const strings = {
     moreActions: 'Tindakan lain',
     open: 'Buka',
     revealInFolder: 'Tunjukkan dalam folder',
+    starFolderFiles: 'Bintangkan semua fail dalam folder ini',
     copyPath: 'Salin laluan',
     rename: 'Namakan semula',
     duplicate: 'Buat salinan',
@@ -11630,6 +11822,10 @@ export const strings = {
     loginOpenManually: 'Pelayar tidak terbuka? Klik untuk membuka secara manual',
     loginOpenShort: 'Buka halaman log masuk secara manual',
     loginCopyUrl: 'Salin pautan log masuk',
+    accountSignInLead: 'Log masuk ke Genspark untuk menggunakan ciri AI dan kredit',
+    accountWaitingLead: 'Menunggu log masuk dalam pelayar…',
+    loginReopenPage: 'Buka semula halaman log masuk',
+    loginRetry: 'Log masuk semula',
     loginCopied: 'Disalin',
     loginNetworkError:
       'Tidak dapat menyambung ke Genspark — semak rangkaian atau tetapan proksi anda',
@@ -11648,12 +11844,15 @@ export const strings = {
     setUpdateTo: 'Kemas kini ke {version}',
     setUpdateDownloading: 'Memuat turun kemas kini ({percent}%)',
     setUpdateRestart: 'Mulakan semula dan pasang',
+    viewOnGitHub: 'Lihat di GitHub',
+    updateReady: 'Kemas kini sedia',
+    updateOnQuit: 'Versi {version} akan dipasang apabila anda keluar',
     setAutoUpdateCheck: 'Semak kemas kini secara automatik',
     setAutoUpdateCheckDesc:
       'Apabila dimatikan, GenOffice tidak lagi menyemak versi baharu semasa dimulakan atau di latar belakang. Anda masih boleh menyemak melalui Bantuan › Semak Kemas Kini.',
     setSilentInstall: 'Pasang kemas kini secara senyap',
     setSilentInstallDesc:
-      'Apabila dihidupkan, versi baharu yang ditemui di latar belakang dimuat turun secara senyap dan dipasang apabila anda keluar dari GenOffice; tiada gangguan semasa bekerja. Apabila dimatikan, gesaan kemas kini membiarkan anda memutuskan bila.',
+      'Versi yang disokong memuat turun kemas kini di latar belakang dan memasangnya apabila anda keluar daripada aplikasi. Sesetengah versi memerlukan pengesahan atau muat turun manual. Matikan pilihan ini untuk menerima pemberitahuan terlebih dahulu.',
     updateChannel: 'Saluran Kemas Kini',
     channelStable: 'Stabil',
     channelBeta: 'Beta',
@@ -11682,6 +11881,9 @@ export const strings = {
     setTabSleep: 'Tidurkan tab tidak aktif',
     setTabSleepDesc:
       'Apabila banyak tab dibuka, tab yang lama tidak dilihat melepaskan memorinya dan membuka semula failnya apabila anda kembali. Tab dengan perubahan belum disimpan atau yang disemat tidak akan tidur.',
+    setStayOnHome: 'Kekal di Laman Utama semasa membuka dokumen',
+    setStayOnHomeDesc:
+      'Dokumen yang dibuka dari Laman Utama ditambah sebagai tab di latar belakang tanpa beralih kepadanya; setiap satu dimuatkan apabila anda mengklik tabnya.',
     tabSleeping: 'Tidur',
     setAutoSave: 'Simpan automatik semua dokumen',
     setAutoSaveDesc:
@@ -11769,11 +11971,6 @@ export const strings = {
     setMcpHealth: 'Semakan kesihatan',
     setMcpLogRefresh: 'Segarkan',
     setMcpLogEmpty: 'Belum ada log',
-    setAccountSub: 'Urus akaun dan kredit anda.',
-    setAiModelSub: 'Pilih penyedia AI dan model yang digunakan oleh pembantu.',
-    setAiMediaSub: 'Konfigurasikan alat imej, media dan carian web.',
-    setGeneralSub: 'Bahasa, tema, dokumen dan keutamaan permulaan.',
-    setAboutSub: 'Versi, kemas kini dan maklumat aplikasi.',
     setGrpInterface: 'Antara muka',
     setGrpAi: 'Pembantu AI',
     setGrpFiles: 'Dokumen & fail',
@@ -11898,6 +12095,8 @@ export const strings = {
     setAiCodexPathHint:
       'Isi hanya untuk pemasangan tersuai; biarkan kosong untuk pengesanan automatik.',
     setAiCodexAutoPlaceholder: 'Kesan automatik (disyorkan)',
+    setAiChatProviderHint:
+      'Sembang menggunakan penyedia yang anda pilih. Sediakan carian dan media secara berasingan.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -12107,6 +12306,7 @@ export const strings = {
       'פרויקטים שנוצרו באינטרנט עם Genspark AI. העריכה נמשכת בדפדפן — לחצו על פרויקט כדי לפתוח אותו.',
     cloudSearchPlaceholder: 'חיפוש בין {n} פרויקטים…',
     cloudNoResults: 'אין פרויקטים תואמים.',
+    sortLastOpened: 'נפתחו לאחרונה',
     cloudSortRecent: 'החדשים ביותר',
     cloudSortOldest: 'הישנים ביותר',
     cloudRefresh: 'רענון',
@@ -12129,6 +12329,7 @@ export const strings = {
     newSlide: 'מצגת',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'פתיחת קובץ מקומי',
     openFile: 'פתיחת קובץ',
@@ -12166,6 +12367,7 @@ export const strings = {
     moreActions: 'פעולות נוספות',
     open: 'פתיחה',
     revealInFolder: 'הצגה בתיקייה',
+    starFolderFiles: 'סימון בכוכב של כל הקבצים בתיקייה זו',
     copyPath: 'העתקת נתיב',
     rename: 'שינוי שם',
     duplicate: 'יצירת עותק',
@@ -12229,6 +12431,10 @@ export const strings = {
     loginOpenManually: 'הדפדפן לא נפתח? לחצו כאן לפתיחה ידנית',
     loginOpenShort: 'פתיחת דף ההתחברות ידנית',
     loginCopyUrl: 'העתקת קישור ההתחברות',
+    accountSignInLead: 'התחברו ל-Genspark כדי להשתמש בתכונות AI ובקרדיטים',
+    accountWaitingLead: 'ממתין להתחברות בדפדפן…',
+    loginReopenPage: 'פתיחה מחדש של דף ההתחברות',
+    loginRetry: 'התחברות מחדש',
     loginCopied: 'הועתק',
     loginNetworkError: 'לא ניתן להתחבר ל-Genspark — בדקו את הרשת או את הגדרות ה-proxy',
     loginExpired: 'תוקף ההרשאה פג — לחצו כדי לנסות שוב',
@@ -12245,12 +12451,15 @@ export const strings = {
     setUpdateTo: 'עדכן ל-{version}',
     setUpdateDownloading: 'מוריד עדכון ({percent}%)',
     setUpdateRestart: 'הפעל מחדש והתקן',
+    viewOnGitHub: 'הצגה ב-GitHub',
+    updateReady: 'עדכון מוכן',
+    updateOnQuit: 'גרסה {version} תותקן בעת היציאה',
     setAutoUpdateCheck: 'בדיקת עדכונים אוטומטית',
     setAutoUpdateCheckDesc:
       'כשהאפשרות כבויה, GenOffice לא בודקת גרסאות חדשות בהפעלה או ברקע. עדיין אפשר לבדוק ידנית דרך עזרה › בדוק עדכונים.',
     setSilentInstall: 'התקנת עדכונים בשקט',
     setSilentInstallDesc:
-      'כשמופעל, גרסה חדשה שנמצאה ברקע מורדת בשקט ומותקנת ביציאה מ‑GenOffice; שום דבר לא מפריע בזמן העבודה. כשכבוי, הודעת עדכון מאפשרת לכם להחליט מתי לעדכן.',
+      'בגרסאות נתמכות העדכונים יורדים ברקע ומותקנים ביציאה מהיישום. בחלק מהגרסאות נדרש אישור או שיש להוריד את העדכון ידנית. יש לכבות אפשרות זו כדי לקבל הודעה מראש.',
     updateChannel: 'ערוץ עדכונים',
     channelStable: 'יציב',
     channelBeta: 'בטא',
@@ -12278,6 +12487,9 @@ export const strings = {
     setTabSleep: 'השהה כרטיסיות לא פעילות',
     setTabSleepDesc:
       'כשפתוחות כרטיסיות רבות, כרטיסיות שלא נצפו זמן מה משחררות את הזיכרון ופותחות מחדש את הקובץ כשחוזרים אליהן. כרטיסיות עם שינויים שלא נשמרו או מוצמדות לעולם לא מושהות.',
+    setStayOnHome: 'להישאר בדף הבית בעת פתיחת מסמך',
+    setStayOnHomeDesc:
+      'מסמכים שנפתחים מדף הבית נוספים כלשוניות ברקע בלי לעבור אליהם; כל אחד נטען כשלוחצים על הלשונית שלו.',
     tabSleeping: 'מושהית',
     setAutoSave: 'שמירה אוטומטית של כל המסמכים',
     setAutoSaveDesc: 'מפעיל שמירה אוטומטית כברירת מחדל בכל עורך. עדיין אפשר לכבות אותה בחלון בודד.',
@@ -12362,11 +12574,6 @@ export const strings = {
     setMcpHealth: 'בדיקת תקינות',
     setMcpLogRefresh: 'רענון',
     setMcpLogEmpty: 'עדיין אין רישומים',
-    setAccountSub: 'ניהול החשבון והקרדיטים שלך.',
-    setAiModelSub: 'בחר את ספק הבינה המלאכותית והמודל שהעוזר משתמש בהם.',
-    setAiMediaSub: 'הגדרת כלי תמונות, מדיה וחיפוש באינטרנט.',
-    setGeneralSub: 'שפה, ערכת נושא, מסמכים והעדפות הפעלה.',
-    setAboutSub: 'גרסה, עדכונים ומידע על האפליקציה.',
     setGrpInterface: 'ממשק',
     setGrpAi: 'עוזר בינה מלאכותית',
     setGrpFiles: 'מסמכים וקבצים',
@@ -12485,6 +12692,7 @@ export const strings = {
     setAiCodexPath: 'קובץ ההפעלה של Codex',
     setAiCodexPathHint: 'יש למלא רק בהתקנה מותאמת; השאר ריק לזיהוי אוטומטי.',
     setAiCodexAutoPlaceholder: 'זיהוי אוטומטי (מומלץ)',
+    setAiChatProviderHint: 'הצ׳אט משתמש בספק שבחרת. יש להגדיר את החיפוש והמדיה בנפרד.',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -12691,6 +12899,7 @@ export const strings = {
       'Genspark AI के साथ वेब पर बनाए गए प्रोजेक्ट। संपादन ब्राउज़र में जारी रहता है — खोलने के लिए किसी प्रोजेक्ट पर क्लिक करें।',
     cloudSearchPlaceholder: '{n} प्रोजेक्ट खोजें…',
     cloudNoResults: 'कोई मिलान वाला प्रोजेक्ट नहीं।',
+    sortLastOpened: 'हाल में खोली गईं',
     cloudSortRecent: 'हाल के',
     cloudSortOldest: 'सबसे पुराने',
     cloudRefresh: 'रीफ़्रेश',
@@ -12713,6 +12922,7 @@ export const strings = {
     newSlide: 'प्रस्तुति',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: 'स्थानीय फ़ाइल खोलें',
     openFile: 'फ़ाइल खोलें',
@@ -12750,6 +12960,7 @@ export const strings = {
     moreActions: 'अधिक कार्रवाइयाँ',
     open: 'खोलें',
     revealInFolder: 'फ़ोल्डर में दिखाएँ',
+    starFolderFiles: 'इस फ़ोल्डर की सभी फ़ाइलों को तारांकित करें',
     copyPath: 'पथ कॉपी करें',
     rename: 'नाम बदलें',
     duplicate: 'प्रतिलिपि बनाएँ',
@@ -12816,6 +13027,10 @@ export const strings = {
     loginOpenManually: 'ब्राउज़र नहीं खुला? मैन्युअल रूप से खोलने के लिए क्लिक करें',
     loginOpenShort: 'साइन इन पेज मैन्युअल रूप से खोलें',
     loginCopyUrl: 'साइन इन लिंक कॉपी करें',
+    accountSignInLead: 'AI सुविधाओं और क्रेडिट का उपयोग करने के लिए Genspark में साइन इन करें',
+    accountWaitingLead: 'ब्राउज़र में साइन इन की प्रतीक्षा की जा रही है…',
+    loginReopenPage: 'साइन इन पेज फिर से खोलें',
+    loginRetry: 'फिर से साइन इन करें',
     loginCopied: 'कॉपी हो गया',
     loginNetworkError: 'Genspark से कनेक्ट नहीं हो सका — नेटवर्क या प्रॉक्सी सेटिंग जांचें',
     loginExpired: 'प्राधिकरण की समय सीमा समाप्त — पुनः प्रयास के लिए क्लिक करें',
@@ -12833,12 +13048,15 @@ export const strings = {
     setUpdateTo: '{version} पर अपडेट करें',
     setUpdateDownloading: 'अपडेट डाउनलोड हो रहा है ({percent}%)',
     setUpdateRestart: 'रीस्टार्ट कर इंस्टॉल करें',
+    viewOnGitHub: 'GitHub पर देखें',
+    updateReady: 'अपडेट तैयार है',
+    updateOnQuit: 'ऐप बंद करने पर संस्करण {version} इंस्टॉल हो जाएगा',
     setAutoUpdateCheck: 'अपडेट अपने-आप जाँचें',
     setAutoUpdateCheckDesc:
       'बंद होने पर GenOffice शुरू होते समय या बैकग्राउंड में नए संस्करण नहीं जाँचता। आप फिर भी सहायता › अपडेट जांचें से जाँच सकते हैं।',
     setSilentInstall: 'अपडेट चुपचाप इंस्टॉल करें',
     setSilentInstallDesc:
-      'चालू होने पर, पृष्ठभूमि जाँच में मिला नया संस्करण चुपचाप डाउनलोड होता है और GenOffice से बाहर निकलते समय इंस्टॉल होता है; काम के दौरान कोई रुकावट नहीं। बंद होने पर, अपडेट सूचना से आप तय करते हैं कि कब अपडेट करना है।',
+      'समर्थित संस्करण बैकग्राउंड में अपडेट डाउनलोड करते हैं और आपके ऐप बंद करने पर उन्हें इंस्टॉल करते हैं। कुछ संस्करणों में पुष्टि करनी होती है या अपडेट खुद डाउनलोड करना होता है। पहले सूचना पाने के लिए यह विकल्प बंद करें।',
     updateChannel: 'अपडेट चैनल',
     channelStable: 'स्थिर',
     channelBeta: 'बीटा',
@@ -12867,6 +13085,9 @@ export const strings = {
     setTabSleep: 'निष्क्रिय टैब को सुलाएँ',
     setTabSleepDesc:
       'कई टैब खुले होने पर, जिन्हें आपने कुछ समय से नहीं देखा वे मेमोरी छोड़ देते हैं और लौटने पर फ़ाइल फिर खोलते हैं। बिना सहेजे बदलाव वाले या पिन किए गए टैब कभी नहीं सोते।',
+    setStayOnHome: 'दस्तावेज़ खोलते समय होम पर ही रहें',
+    setStayOnHomeDesc:
+      'होम से खोले गए दस्तावेज़ उन पर स्विच किए बिना पृष्ठभूमि में टैब के रूप में जोड़े जाते हैं; हर एक उसके टैब पर क्लिक करने पर लोड होता है।',
     tabSleeping: 'सो रहा है',
     setAutoSave: 'सभी दस्तावेज़ स्वतः सहेजें',
     setAutoSaveDesc:
@@ -12952,11 +13173,6 @@ export const strings = {
     setMcpHealth: 'हेल्थ चेक',
     setMcpLogRefresh: 'रिफ्रेश',
     setMcpLogEmpty: 'अभी कोई लॉग नहीं',
-    setAccountSub: 'अपना खाता और क्रेडिट प्रबंधित करें।',
-    setAiModelSub: 'सहायक द्वारा उपयोग किया जाने वाला AI प्रदाता और मॉडल चुनें।',
-    setAiMediaSub: 'इमेज, मीडिया और वेब खोज टूल कॉन्फ़िगर करें।',
-    setGeneralSub: 'भाषा, थीम, दस्तावेज़ और स्टार्टअप प्राथमिकताएँ।',
-    setAboutSub: 'संस्करण, अपडेट और ऐप जानकारी।',
     setGrpInterface: 'इंटरफ़ेस',
     setGrpAi: 'AI सहायक',
     setGrpFiles: 'दस्तावेज़ और फ़ाइलें',
@@ -13077,6 +13293,8 @@ export const strings = {
     setAiCodexPath: 'Codex निष्पादन फ़ाइल',
     setAiCodexPathHint: 'केवल कस्टम इंस्टॉलेशन के लिए भरें; स्वतः पहचान के लिए खाली छोड़ें।',
     setAiCodexAutoPlaceholder: 'स्वतः पहचान (अनुशंसित)',
+    setAiChatProviderHint:
+      'चैट में आपके चुने हुए प्रदाता का इस्तेमाल होता है। खोज और मीडिया को अलग से सेट करें।',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:
@@ -13282,6 +13500,7 @@ export const strings = {
     cloudSubtitle: '在網頁端用 Genspark AI 建立的專案。編輯在瀏覽器中繼續——點擊任意專案即可開啟。',
     cloudSearchPlaceholder: '搜尋 {n} 個專案…',
     cloudNoResults: '沒有符合的專案。',
+    sortLastOpened: '最近開啟',
     cloudSortRecent: '最近',
     cloudSortOldest: '最早',
     cloudRefresh: '重新整理',
@@ -13304,6 +13523,7 @@ export const strings = {
     newSlide: '簡報',
     newMarkdown: 'Markdown',
     newHtml: 'HTML',
+    newWhiteboard: WHITEBOARD_NAME,
     newPdf: 'PDF',
     openLocal: '開啟本機檔案',
     openFile: '開啟檔案',
@@ -13341,6 +13561,7 @@ export const strings = {
     moreActions: '更多動作',
     open: '開啟',
     revealInFolder: '開啟所在資料夾',
+    starFolderFiles: '將此資料夾中的所有檔案加上星號',
     copyPath: '複製路徑',
     rename: '重新命名',
     duplicate: '建立副本',
@@ -13404,6 +13625,10 @@ export const strings = {
     loginOpenManually: '瀏覽器沒有開啟？點此手動開啟',
     loginOpenShort: '手動開啟登入頁',
     loginCopyUrl: '複製登入連結',
+    accountSignInLead: '登入 Genspark 帳號，使用 AI 功能和點數',
+    accountWaitingLead: '正在等待瀏覽器登入…',
+    loginReopenPage: '重新開啟登入頁',
+    loginRetry: '重新登入',
     loginCopied: '已複製',
     loginNetworkError: '無法連線至 Genspark，請檢查網路或代理設定',
     loginExpired: '登入已過期，點按重試',
@@ -13420,12 +13645,15 @@ export const strings = {
     setUpdateTo: '更新到 {version}',
     setUpdateDownloading: '正在下載更新（{percent}%）',
     setUpdateRestart: '重新啟動並安裝',
+    viewOnGitHub: '在 GitHub 上檢視',
+    updateReady: '更新已就緒',
+    updateOnQuit: '結束應用程式時將安裝 v{version}',
     setAutoUpdateCheck: '自動檢查更新',
     setAutoUpdateCheckDesc:
       '關閉後，啟動時與背景都不再檢查新版本；仍可在「說明 › 檢查更新」中手動檢查。',
     setSilentInstall: '靜默安裝更新',
     setSilentInstallDesc:
-      '開啟後，背景檢查到新版本會靜默下載，並在你結束應用程式時安裝，使用過程中不會打擾或重新啟動。關閉則彈出更新提示，由你決定何時更新。',
+      '支援自動安裝的版本會在背景下載更新，並在你結束應用程式時安裝。部分版本需要確認或手動下載。關閉此選項即可在更新前收到通知。',
     updateChannel: '更新通道',
     channelStable: '穩定版',
     channelBeta: 'Beta 版',
@@ -13452,6 +13680,8 @@ export const strings = {
     setTabSleep: '休眠閒置的標籤頁',
     setTabSleepDesc:
       '開啟的標籤頁多到一定數量後，長時間未查看的會釋放記憶體；回到它時會重新開啟檔案。有未儲存變更或已釘選的標籤頁不會休眠。',
+    setStayOnHome: '從首頁開啟文件時留在首頁',
+    setStayOnHomeDesc: '從首頁開啟的文件在背景加入分頁，不切換過去；點選分頁時才載入。',
     tabSleeping: '已休眠',
     setAutoSave: '所有文件自動儲存',
     setAutoSaveDesc: '在每個編輯器中預設開啟自動儲存，仍可在單一視窗中關閉。',
@@ -13534,11 +13764,6 @@ export const strings = {
     setMcpHealth: '健康檢查',
     setMcpLogRefresh: '重新整理',
     setMcpLogEmpty: '尚無日誌',
-    setAccountSub: '管理帳戶和點數。',
-    setAiModelSub: '選擇助理使用的 AI 服務商和模型。',
-    setAiMediaSub: '設定圖片、媒體和網頁搜尋工具。',
-    setGeneralSub: '語言、主題、文件和啟動偏好設定。',
-    setAboutSub: '版本、更新和應用程式資訊。',
     setGrpInterface: '介面',
     setGrpAi: 'AI 助理',
     setGrpFiles: '文件與檔案',
@@ -13654,6 +13879,7 @@ export const strings = {
     setAiCodexPath: 'Codex 可執行檔',
     setAiCodexPathHint: '僅自訂安裝時填寫；留空會自動偵測。',
     setAiCodexAutoPlaceholder: '留空自動偵測（建議）',
+    setAiChatProviderHint: '聊天會使用你選擇的服務供應商。搜尋和媒體需另外設定。',
     setAiCodexHint:
       'Uses Codex installed on this computer. You sign in with Codex; usage counts toward your ChatGPT plan.',
     setAiByokNote:

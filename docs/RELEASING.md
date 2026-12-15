@@ -1,6 +1,6 @@
 # Releasing Onyou Office
 
-Installers are published only as GitHub Release assets of
+Direct-download installers are published as GitHub Release assets of
 [onyouoffice/onyouoffice](https://github.com/onyouoffice/onyouoffice/releases),
 each release with a `SHA256SUMS` file. Do not commit installers or keep them
 in the repository.
@@ -10,24 +10,53 @@ platform on GitHub Actions and creates a **draft** release. A maintainer
 reviews the draft and publishes it. The in-app updater reads only published
 releases, so nothing reaches users before that step.
 
-## Signing status
+## Microsoft Store (Windows x64)
 
-| Platform | 0.9.0                                           | Later                                                    |
-| -------- | ----------------------------------------------- | -------------------------------------------------------- |
-| macOS    | Signed ad hoc, not notarized                    | Developer ID signing and notarization in a later release |
-| Windows  | Unsigned NSIS installer                         | Unsigned until launch, then the Microsoft Store          |
-| Linux    | AppImage, deb and rpm (packages are not signed) | No change planned                                        |
+The Store package has a separate build path. Run it on Windows x64 with the
+Windows SDK, the normal Windows build dependencies and a clean checkout.
+The GitHub release workflow continues to build NSIS installers.
 
-The macOS ad hoc signature comes from `apps/shell/electron-builder.cjs`.
-`ONYOU_MAC_SIGN=1` together with a Developer ID certificate selects the signed,
-hardened and notarized configuration instead. The release workflow does not set
-it; besides the automatic `GITHUB_TOKEN` it reads only the optional
-`ONYOU_SENTRY_DSN` secret.
+- Run `npm run dist:store -- --preview` for a local packaging check. The
+  preview has a separate identity and cannot be submitted as the product.
+- For submission, supply `STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and
+  `STORE_PUBLISHER_DISPLAY_NAME` from Partner Center's product identity page
+  in the build environment. Run `npm run dist:store` without the preview flag.
+- Set `STORE_OUTPUT_DIR` to an empty temporary directory. The default is
+  `apps/shell/release/store`. The build checks the package with MakeAppx,
+  unpacks it and compares the manifest, executable and application archive.
+  It never submits the package or signs it for sideloading.
 
-Because the 0.9.0 macOS app is signed ad hoc, macOS cannot apply an update to
-it in place. When an update fails, the updater sends macOS users to the
-release page for a manual download. Windows, AppImage and deb installs update
-themselves. An rpm install is upgraded with `dnf` or `zypper`.
+The package version adds one to the app's major version and reserves the
+fourth component for Microsoft. App version 0.9.5 maps to 1.9.5.0.
+Keep this mapping across releases. The Store manages updates for packaged
+installations. Check file activation, saving, native helpers and the Store
+update link on a Windows desktop before submission. Review the full-trust
+capability declaration in Partner Center. Keep MSIX files out of GitHub
+release feeds.
+
+## Signing and updates
+
+The default workflow builds an ad hoc signed macOS app without notarization,
+an unsigned Windows NSIS installer and unsigned Linux packages. For a local
+macOS release, `ONYOU_MAC_SIGN=1` with the required credentials selects
+Developer ID signing, the hardened runtime and notarization. Check the actual
+artifacts before describing their signing status in the release notes.
+
+With automatic checks and silent installation enabled, the app handles
+background updates according to the installed package.
+
+| Installation                   | Update behavior                                                     |
+| ------------------------------ | ------------------------------------------------------------------- |
+| macOS with compatible signing  | Stage the update, wait for native verification and install on quit. |
+| macOS with an ad hoc signature | Offer a manual download on Home and in Settings → About.            |
+| Windows NSIS or Linux AppImage | Download in the background and install on quit.                     |
+| Windows Store                  | Let the Store manage updates.                                       |
+| Linux deb                      | Ask before installation, which can require elevated privileges.     |
+| Linux rpm                      | Use the system package manager.                                     |
+
+An explicit update check still shows a result. Test both automatic checks
+and manual checks before publishing. Verify that an open document stays
+in focus and a download cannot restart the app without the user's request.
 
 ## What a release contains
 
@@ -65,12 +94,30 @@ rebuilds its bundle with the app version. The installers also ship
 `packages/cli/package.json`, whose own version is what Settings shows for the
 command line; decide before each release whether it should change.
 
-## 2. Prepare the notes
+## 2. Review screenshots, guides and release notes
 
-The draft gets notes that GitHub generates from the merged pull requests.
-Edit them in the draft before publishing. Write the summary in English, with
-user-facing changes first, and include the install notes for unsigned builds
-from section 7.
+Start with the release build and sample files. Compare the Home, chat and editor
+screens with the README gallery. Follow the [English demo guide](DEMO.md)
+from a clean directory. Check the duration of the MP4 and animated WebP
+against the guide and confirm that both show the live session timings.
+Open the sample archive and review the original and revised guide, workbook
+and slides. Compare the blank checklist with the filled copy.
+In the revised workbook, change Items D2 from 1 to 2 and check that Summary B3
+rises from $1,950 to $2,570. Restore the quantity and confirm the original total.
+Check the file metadata and verify the saved results in the editors. Review visible names, paths
+and contact details before adding footage. Check the website screenshots and
+share cards against the same build.
+
+Update the English README and its translations together. Write the English
+summary and Korean translation in [RELEASE-NOTES.md](RELEASE-NOTES.md), with
+links to the English demo guide at the release tag and installation guidance.
+The first draft uses those notes. A rerun preserves edits to an existing draft.
+
+After reviewing the assets, run `npm run release:check -- --record` and inspect
+the version, languages and media hashes in `docs/assets/readme/release.json`.
+The tag workflow runs `npm run release:check` without recording. It checks the
+notes, local links, screenshot order, language navigation and file hashes.
+It cannot judge translation accuracy or whether the images show current UI.
 
 `CHANGES.md` is not a changelog. It lists the files modified from the upstream
 project, as the Apache License requires. Update it when a release modifies
@@ -89,6 +136,7 @@ Run the checks on a workstation before tagging:
 
 ```sh
 npm ci
+npm run release:check
 npm run lint
 npm run typecheck
 npm test
@@ -174,7 +222,7 @@ Get-FileHash .\OnyouOffice-Setup-X.Y.Z-x64.exe -Algorithm SHA256
 
 ### Install on macOS
 
-The app is not notarized, so macOS blocks the first launch.
+These steps apply to the ad hoc build if macOS blocks the first launch.
 
 1. Open the dmg and drag Onyou Office to Applications.
 2. Open the app. When macOS says it cannot verify the app, choose **Done**.
@@ -189,15 +237,15 @@ the quarantine flag in Terminal:
 xattr -dr com.apple.quarantine /Applications/OnyouOffice.app
 ```
 
-Updates for this version are manual: when an update is available, download
-the new dmg from the release page.
+For an ad hoc build, open the update offer on Home or in **Settings → About**
+and download the new dmg. Install it when you finish working.
 
 ### Install on Windows
 
 The installer is not code signed, so Microsoft Defender SmartScreen may show
 **Windows protected your PC**. Choose **More info**, check that the file name
-is the one you downloaded, then choose **Run anyway**. Updates install
-automatically afterwards.
+is the one you downloaded, then choose **Run anyway**. With the default settings, subsequent updates download in
+the background and install when you quit the app.
 
 ### Install on Linux
 

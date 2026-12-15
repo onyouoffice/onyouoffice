@@ -1,4 +1,6 @@
-import type { Lang } from '@genoffice/i18n'
+import { htmlDir, type Lang } from '@genoffice/i18n'
+import { strings } from './strings'
+import { CHAT_HOME_STRINGS } from './strings-chat-home'
 import type { RecentEntry } from '../../shared/home-api'
 import { FileBadge } from './file-badge'
 import './home-recent-strip.css'
@@ -8,6 +10,8 @@ export const HOME_RECENT_MAX = 3
 
 export interface HomeRecentStripProps {
   entries: readonly RecentEntry[]
+  removeLabel: string
+  onRemove: (path: string) => void
   onOpenPath: (path: string) => void
   onSeeAll: () => void
   formatTime: (mtimeMs: number) => string
@@ -15,13 +19,10 @@ export interface HomeRecentStripProps {
   lang: Lang
 }
 
-const STRIP_TEXT: Partial<Record<Lang, { title: string; seeAll: string }>> = {
-  en: { title: 'Recent', seeAll: 'See all →' },
-  ko: { title: '최근 문서', seeAll: '전체 보기 →' },
-}
-
 function stripText(lang: Lang): { title: string; seeAll: string } {
-  return STRIP_TEXT[lang] ?? STRIP_TEXT.en!
+  if (lang === 'ko') return { title: '최근 문서', seeAll: '전체 보기 →' }
+  const arrow = htmlDir(lang) === 'rtl' ? '←' : '→'
+  return { title: strings[lang].secRecent, seeAll: `${CHAT_HOME_STRINGS[lang].seeAll} ${arrow}` }
 }
 
 /** a quiet list of the latest documents under Quick create; renders nothing
@@ -29,6 +30,8 @@ function stripText(lang: Lang): { title: string; seeAll: string } {
 export function HomeRecentStrip({
   entries,
   onOpenPath,
+  removeLabel,
+  onRemove,
   onSeeAll,
   formatTime,
   locationOf,
@@ -62,6 +65,23 @@ export function HomeRecentStrip({
                 data-testid="home-recent-row"
                 title={entry.path}
                 onClick={() => onOpenPath(entry.path)}
+                aria-keyshortcuts="Delete Backspace"
+                onKeyDown={(event) => {
+                  if (
+                    (event.key !== 'Delete' && event.key !== 'Backspace') ||
+                    event.repeat ||
+                    event.nativeEvent.isComposing ||
+                    event.defaultPrevented ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.altKey ||
+                    event.shiftKey
+                  )
+                    return
+                  event.preventDefault()
+                  event.stopPropagation()
+                  onRemove(entry.path)
+                }}
               >
                 <span className="home-recent-icon">
                   <FileBadge ext={entry.ext} size={18} />
@@ -71,6 +91,22 @@ export function HomeRecentStrip({
                   {location ? <span className="home-recent-location">{location}</span> : null}
                   <span className="home-recent-time">{time}</span>
                 </span>
+              </button>
+              <button
+                type="button"
+                className="home-recent-remove"
+                title={removeLabel}
+                aria-label={removeLabel + ' · ' + entry.name}
+                onClick={() => onRemove(entry.path)}
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path
+                    d="M3 3l8 8M11 3l-8 8"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             </li>
           )

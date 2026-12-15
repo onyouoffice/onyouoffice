@@ -30,6 +30,8 @@ interface LaunchOptions {
   userDataDir?: string
   /** UI language override (GENOFFICE_LANG); defaults to English for stable assertions */
   lang?: string
+  /** Use the English system dictionary for tests with English spelling fixtures. */
+  englishSpelling?: boolean
   /** pre-seed app-settings.json with onboardingSeen=true to start at the home screen */
   onboardingSeen?: boolean
   /** extra app-settings.json keys (e.g. defaultSaveDir) written before launch */
@@ -85,6 +87,11 @@ export async function launchShell(options: LaunchOptions): Promise<LaunchedApp> 
   if (process.platform === 'linux') args.push('--no-sandbox', '--disable-gpu')
   args.push(SHELL_DIR)
   if (options.openFile) args.push(options.openFile)
+  // macOS picks the spelling language separately from the UI. Process-only
+  // defaults go after the app path so Electron does not open them as files.
+  if (process.platform === 'darwin' && options.englishSpelling) {
+    args.push('-AppleLanguages', '(en-US)', '-NSPreferredSpellServerLanguage', 'en_US')
+  }
   const app = await electron.launch({
     executablePath,
     args,

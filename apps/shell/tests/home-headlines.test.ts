@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 import { HOME_HEADLINES, nextHeadline } from '../src/shared/home-headlines'
 
-it('starts with the same idea in either language, including after invalid settings', () => {
+it('starts with the same idea in English and Korean, including after invalid settings', () => {
   for (const value of [undefined, null, [], [4], [0, 0], ['1']]) {
     expect(nextHeadline(value)).toEqual([0])
   }
-  expect(HOME_HEADLINES[0]).toEqual({
+  expect(HOME_HEADLINES[0]).toMatchObject({
     en: 'Start with an idea.',
     ko: '아이디어 하나로 시작해 보세요.',
   })

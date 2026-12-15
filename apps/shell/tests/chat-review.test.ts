@@ -44,6 +44,8 @@ it('shows only unsaved files and keeps a cancelled save available for review', a
     await render(false)
     expect(api.reviewDirty).toHaveBeenCalledWith(['0', '1', '2', '3', '5', '6'])
     const buttons = () => Array.from(container.querySelectorAll('button'))
+    expect(container.querySelectorAll('.kb-review-open')).toHaveLength(1)
+    expect(buttons()[4]!.querySelector('.kb-review-open')?.textContent).toBe('Open')
     expect(buttons()).toHaveLength(6)
     await act(async () => buttons()[1]!.click())
     expect(api.reviewSave).toHaveBeenCalledWith('0')

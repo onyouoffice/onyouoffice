@@ -344,6 +344,22 @@ describe('extended operations', () => {
     }
   })
 
+  it('rejects unsupported formatting even alongside valid fields', () => {
+    const op = { op: 'format_range', sheetId: 's', range: 'A1', format: { bold: true } }
+    for (const invalid of [
+      { ...op, skew: 30 },
+      { ...op, format: { bold: true, skew: 30 } },
+      { ...op, format: { border: { type: 'all', skew: 30 } } },
+    ])
+      expect(() => workbookOperationSchema.parse(invalid)).toThrow(/skew/)
+    expect(
+      workbookOperationSchema.parse({
+        ...op,
+        format: { italic: true, textRotation: 30 },
+      }),
+    ).toMatchObject({ format: { italic: true, textRotation: 30 } })
+  })
+
   it('accepts the extended format_range fields', () => {
     expect(() =>
       workbookOperationSchema.parse({

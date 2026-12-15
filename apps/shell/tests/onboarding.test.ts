@@ -182,6 +182,9 @@ describe.skipIf(COMPANION_ENABLED)('first-run setup on the last step', () => {
     renderOnboarding(onDone)
     await flush()
     await click('.onb-next')
+    expect(host.querySelector('.onb-skip')).toBeNull()
+    expect(host.querySelector('.onb-next')?.textContent).toBe('Get started')
+    expect(host.querySelector('.onb-setup-link')?.textContent).toContain('Gemini')
     const labels = () =>
       [...host.querySelectorAll('.onb-slide.active .onb-choice')].map((b) => b.textContent)
     // the local app is found on its own; the codex program waits for the button
@@ -189,7 +192,6 @@ describe.skipIf(COMPANION_ENABLED)('first-run setup on the last step', () => {
       'Use Ollama on this computer',
       'Use free models (OpenRouter)',
       'Find my ChatGPT plan',
-      'Set up later',
     ])
     expect(api.getCodexModels).not.toHaveBeenCalled()
 
@@ -201,7 +203,6 @@ describe.skipIf(COMPANION_ENABLED)('first-run setup on the last step', () => {
       'Use ChatGPT plan',
       'Use Ollama on this computer',
       'Use free models (OpenRouter)',
-      'Set up later',
     ])
     expect(host.textContent).not.toContain('Claude')
 

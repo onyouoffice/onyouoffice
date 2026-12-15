@@ -1,6 +1,7 @@
 import {
   AI_PROVIDERS,
   activeProvider,
+  providerThinkingLevels,
   chatProviderConfigured,
   customEndpointLabel,
   resolveCustomEndpoints,
@@ -143,4 +144,30 @@ export function withAiModelSelection(input: AiSettings, pick: AiModelPickerSelec
     provider: pick.provider,
     providers: { ...settings.providers, [pick.provider]: { ...config, model: pick.model } },
   }
+}
+
+/** Keep other models' choices and the active custom endpoint's mirror intact. */
+export function withModelEffort(input: AiSettings, value: string): AiSettings {
+  const settings = resolveCustomEndpoints(input)
+  const { provider, model, endpoint } = aiModelPickerSelection(settings)
+  const config = settings.providers[provider]
+  if (!config || !model || config.model !== model) return input
+  const levels = providerThinkingLevels(provider, config)
+  if (!levels.length || (value && !levels.some((level) => level === value))) return input
+  const picks = { ...config.thinking }
+  if (value) picks[model] = value
+  else delete picks[model]
+  const thinking = Object.keys(picks).length ? picks : undefined
+  if (provider === 'custom') {
+    const ep = settings.customEndpoints?.find((item) => item.id === endpoint)
+    return ep ? upsertCustomEndpoint(settings, { ...ep, thinking }) : input
+  }
+  return {
+    ...settings,
+    providers: { ...settings.providers, [provider]: { ...config, thinking } },
+  }
+}
+
+export function effortLabel(level: string): string {
+  return level === 'xhigh' ? 'Extra High' : level.charAt(0).toUpperCase() + level.slice(1)
 }

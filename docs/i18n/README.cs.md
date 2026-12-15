@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Toto je překlad. Pokud se liší od anglického README, platí anglická verze.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Ikona Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Ikona Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-V jednom chatu změňte název akce v plánu, rozpočtu a prezentaci. Každý soubor zkontrolujte a uložte zvlášť.
+Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro macOS, Windows a Linux. Otevírá a ukládá skutečné soubory `.docx`, `.xlsx` a `.pptx`, upravuje PDF, Markdown a HTML a nabízí jeden chat, který pracuje se všemi otevřenými dokumenty.
+
+Rozpočet na úpravu domácí kanceláře klesl z 2 500 na 2 000 USD. Ponechte si výškově nastavitelný stůl a židli a jedním požadavkem upravte průvodce, rozpočet i prezentaci.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="V jednom chatu změňte název akce v plánu, rozpočtu a prezentaci. Každý soubor zkontrolujte a uložte zvlášť." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Přehrát ukázku · 16 s</a> · <sub>Předem připravené odpovědi modelu</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Ukázka v angličtině · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Stáhnout 8 souborů (ZIP)</a> ·
+  <a href="../DEMO.md">Návod</a>
+</p>
 
-Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro macOS, Windows a Linux. Otevírá a ukládá skutečné soubory `.docx`, `.xlsx` a `.pptx`, upravuje PDF, Markdown a HTML a nabízí jeden chat, který pracuje se všemi otevřenými dokumenty.
+<sub>Toto je překlad. Pokud se liší od anglického README, platí anglická verze.</sub>
 
 ## Proč Onyou Office
 
-**Jeden chat pro všechny dokumenty.** Chat je na domovské obrazovce a otevírá se vedle toho, na čem právě pracujete (**Show the chat** na liště karet). Čte otevřené dokumenty, upravuje je přímo na místě a vytváří nové. Se zapnutým **Track changes** přicházejí úpravy v Docs jako revize ve stylu Wordu; Sheets dostává živé vzorce, ne vložená čísla; snímky zůstávají plně upravitelné.
+**Porovnejte změny před uložením.** V neuloženém souboru si můžete prohlédnout úryvky textu nebo hodnoty buněk před úpravou pomocí AI a po ní. Formátování zkontrolujte v editoru. Změny AI můžete uložit nebo vrátit pro každý soubor zvlášť.
 
-**Použijte agenty, které už máte.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Tlačítkem `+` vedle dokumentu otevřete nový chat. K předchozímu se vrátíte na sousední kartě, celý seznam najdete pod `⌄`. Volbou **Zobrazit jen chat** rozbalíte konverzaci. Karta souboru vás vrátí do editoru.
 
 **Skutečné soubory Office, především lokálně.** Soubory můžete upravovat místně bez účtu. Při použití cloudového modelu se potřebný obsah odešle zvolenému poskytovateli.
 
@@ -49,28 +58,32 @@ Onyou Office je bezplatný kancelářský balík s otevřeným zdrojovým kódem
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Rozvržení Wordu, komentáře a sledované změny se zachovají při otevření i uložení. Požádejte chat o úpravu a projděte ji jako revize.</p>
+      <img src="../assets/readme/docs.webp" alt="Pět stran o pěti zónách pracovny">
+      <p><b>Docs</b> · Pět stran o pěti zónách pracovny</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Živé vzorce, kontingenční tabulky a grafy ve skutečném <code>.xlsx</code>, poháněné nativním jádrem v Rustu.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 položek a dva grafy nákladů">
+      <p><b>Sheets</b> · 36 položek a dva grafy nákladů</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Prezentace vykreslené na plátno jako skutečné <code>.pptx</code>, s předlohami, rozloženími a inteligentními vodítky.</p>
+      <img src="../assets/readme/slides.webp" alt="Čtyřtýdenní plán na osmi snímcích">
+      <p><b>Slides</b> · Čtyřtýdenní plán na osmi snímcích</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Domů.</b> Popište, co potřebujete, nebo otevřete pracovní složku. Vyhledávání souborů najde dokumenty podle toho, co obsahují.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="Porovnání rozpočtů před uložením">
+      <p>Porovnání rozpočtů před uložením</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Světlý, tmavý nebo podle systému.</b> Motivy mění aplikaci, nikdy váš dokument: exporty a tisk zachovávají vlastní barvy souboru.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Prázdný a vyplněný kontrolní seznam">
+      <p>Prázdný a vyplněný kontrolní seznam</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Úvodní snímek v tmavém režimu">
+      <p>Úvodní snímek v tmavém režimu</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Součástí je také: **PDF** (úprava textu přímo na stránce, převod PDF do
 | **Windows** (x64)                 | Windows 10+                                           | [Nejnovější instalátor `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Nejnovější balíčky](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Ověřte stažený soubor podle [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Ověřte stažený soubor podle [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Na Chromebooku běží tytéž balíčky v prostředí Linuxu; viz [docs/platfor
 Onyou Office instaluje příkazový řádek `onyouoffice`, který spouští stejná jádra jako aplikace, bez otevřeného okna. Programovací agenti ho používají přes přibalený skill nebo jako server MCP.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Další příkazy</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Každý příkaz vypíše jednořádkové shrnutí, nebo s `--json` jeden objekt JSON. Úpravy jsou atomické: zamítnutá operace nechá soubor beze změny. Uvnitř `onyouoffice` se žádný model nevolá; poskytovatele nastaveného v aplikaci používají jen `search`, `image` a `media`. Úplná reference je v [packages/cli/README.md](../../packages/cli/README.md).

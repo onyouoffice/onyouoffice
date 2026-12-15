@@ -281,6 +281,7 @@ export const aiBulkUndoGate = { active: false, dropped: false, cells: 0, pushed:
 
 export interface UndoRedoItemLike {
   readonly unitID: string
+  undoMutations?: unknown[]
   readonly redoMutations?: readonly { params?: unknown }[]
 }
 
@@ -299,6 +300,34 @@ export function undoPayloadCells(item: UndoRedoItemLike, cap: number): number {
     }
   }
   return cells
+}
+
+// Univer appends each command's inverse to the first entry in application
+// order. A style inverse then restores the value written just before styling.
+// Keep each command's internal order, but undo the commands last to first.
+let captureUndo: ((item: UndoRedoItemLike) => void) | undefined
+
+export function captureCellUndo(unitId: string): () => void {
+  let first: UndoRedoItemLike | undefined
+  const groups: unknown[][] = []
+  captureUndo = (item) => {
+    if (item.unitID !== unitId || !item.undoMutations) return
+    first ??= item
+    groups.push(item.undoMutations.slice())
+  }
+  return () => {
+    captureUndo = undefined
+    if (!first?.undoMutations || groups.length < 2 || aiBulkUndoGate.dropped) return
+    // Only reorder an intact forward merge. Leave other batching strategies alone.
+    const merged = first.undoMutations
+    let i = 0
+    for (const group of groups) {
+      for (const mutation of group) {
+        if (merged[i++] !== mutation) return
+      }
+    }
+    if (i === merged.length) first.undoMutations = groups.reverse().flat()
+  }
 }
 
 let undoFilterInstalled = false
@@ -341,6 +370,7 @@ export function installJournalSuppressionUndoFilter(): void {
         service._updateStatus?.()
         return
       }
+      captureUndo?.(item)
       aiBulkUndoGate.pushed += 1
     }
     originalPush.call(this, item)

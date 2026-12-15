@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Bu bir çeviridir. İngilizce README ile farklılık olması durumunda İngilizce sürüm geçerlidir.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office simgesi" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Onyou Office simgesi" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Etkinliğin adını tek bir sohbette plan, bütçe ve sunumda değiştirin. Her dosyayı ayrı ayrı inceleyip kaydedin.
+Onyou Office; macOS, Windows ve Linux için ücretsiz, açık kaynaklı bir masaüstü ofis paketidir. Gerçek `.docx`, `.xlsx` ve `.pptx` dosyalarını açıp kaydeder; PDF, Markdown ve HTML dosyalarını düzenler ve açık olan tüm belgelerinizle çalışan tek bir sohbet sunar.
+
+Ev ofisini yenileme bütçesi 2.500 dolardan 2.000 dolara düştü. Yüksekliği ayarlanabilir masayı ve sandalyeyi koruyup kılavuzu, bütçe tablosunu ve sunumu tek istekle güncelleyin.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Etkinliğin adını tek bir sohbette plan, bütçe ve sunumda değiştirin. Her dosyayı ayrı ayrı inceleyip kaydedin." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Demoyu izleyin · 16 s</a> · <sub>Önceden hazırlanmış model yanıtları</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">İngilizce demoyu izle · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">8 dosyayı indir (ZIP)</a> ·
+  <a href="../DEMO.md">Kılavuz</a>
+</p>
 
-Onyou Office; macOS, Windows ve Linux için ücretsiz, açık kaynaklı bir masaüstü ofis paketidir. Gerçek `.docx`, `.xlsx` ve `.pptx` dosyalarını açıp kaydeder; PDF, Markdown ve HTML dosyalarını düzenler ve açık olan tüm belgelerinizle çalışan tek bir sohbet sunar.
+<sub>Bu bir çeviridir. İngilizce README ile farklılık olması durumunda İngilizce sürüm geçerlidir.</sub>
 
 ## Neden Onyou Office
 
-**Tüm belgeler için tek sohbet.** Sohbet Ana Sayfa'da bulunur ve üzerinde çalıştığınız her şeyin yanında açılır (sekme şeridinde **Show the chat**). Açık belgelerinizi okur, onları yerinde düzenler ve yenilerini oluşturur. **Track changes** açıkken Docs'taki düzenlemeler Word tarzı düzeltmeler olarak gelir; Sheets'e yapıştırılmış sayılar değil canlı formüller girilir; slaytlar tamamen düzenlenebilir kalır.
+**Kaydetmeden önce değişiklikleri karşılaştırın.** Kaydedilmemiş bir dosyayı açarak yapay zekânın düzenlediği metin parçalarını veya hücre değerlerini önceki hâlleriyle karşılaştırın. Biçimlendirmeyi düzenleyicide kontrol edin. Her dosyada yapılan değişiklikleri ayrı ayrı kaydedin veya geri alın.
 
-**Zaten kullandığınız ajanları getirin.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Belgenin yanındaki `+` ile yeni sohbet başlatın. Önceki sohbete yan sekmeden dönün veya `⌄` ile listeyi açın. Sohbeti genişletmek için **Yalnızca sohbet** seçeneğine, düzenleyiciye dönmek için dosya sekmesine tıklayın.
 
 **Gerçek Office dosyaları, önce yerel.** Dosyaları hesap açmadan cihazınızda düzenleyebilirsiniz. Bulut modeli kullanırsanız gerekli içerik seçtiğiniz sağlayıcıya gönderilir.
 
@@ -49,28 +58,32 @@ Onyou Office; macOS, Windows ve Linux için ücretsiz, açık kaynaklı bir masa
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Word düzeni, yorumlar ve izlenen değişiklikler kayıpsız açılıp kaydedilir. Sohbetten bir düzenleme isteyin ve düzeltmeler olarak gözden geçirin.</p>
+      <img src="../assets/readme/docs.webp" alt="Beş sayfada odanın beş bölümü">
+      <p><b>Docs</b> · Beş sayfada odanın beş bölümü</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Yerel bir Rust motoruyla desteklenen, gerçek bir <code>.xlsx</code> içinde canlı formüller, pivot tablolar ve grafikler.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 harcama kalemi ve iki grafik">
+      <p><b>Sheets</b> · 36 harcama kalemi ve iki grafik</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Tuvale çizilen sunular gerçek <code>.pptx</code> dosyalarıdır; asıllar, düzenler ve akıllı kılavuzlar içerir.</p>
+      <img src="../assets/readme/slides.webp" alt="Sekiz slaytta dört haftalık plan">
+      <p><b>Slides</b> · Sekiz slaytta dört haftalık plan</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Ana Sayfa.</b> Neye ihtiyacınız olduğunu anlatın veya bir çalışma klasörü açın. Dosya araması belgeleri içeriklerine göre bulur.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="Kaydetmeden önce bütçeleri karşılaştırma">
+      <p>Kaydetmeden önce bütçeleri karşılaştırma</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Açık, koyu veya sistem.</b> Temalar uygulamayı değiştirir, belgenizi asla: dışa aktarma ve yazdırma dosyanın kendi renklerini korur.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Boş ve doldurulmuş kontrol listeleri yan yana">
+      <p>Boş ve doldurulmuş kontrol listeleri yan yana</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Koyu modda başlık slaydı">
+      <p>Koyu modda başlık slaydı</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Ayrıca şunlar da var: **PDF** (sayfadaki metni düzenleme, PDF'yi cihazda Word
 | **Windows** (x64)                 | Windows 10+                                           | [En son `.exe` yükleyici](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [En son paketler](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · İndirmeyi doğrulama dosyası [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+İndirmeyi doğrulama dosyası [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Chromebook'ta aynı paketler Linux ortamında çalışır; bkz. [docs/platforms/
 Onyou Office, uygulamalarla aynı motorları pencere açmadan çalıştıran bir `onyouoffice` komut satırı kurar. Kodlama ajanları bunu birlikte gelen bir skill aracılığıyla veya bir MCP sunucusu olarak kullanır.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Diğer komutlar</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Her komut tek satırlık bir özet ya da `--json` ile tek bir JSON nesnesi yazdırır. Düzenlemeler atomiktir: reddedilen bir işlem dosyaya dokunmaz. `onyouoffice` içinde hiçbir model çağrısı yapılmaz; yalnızca `search`, `image` ve `media` uygulamada yapılandırılan sağlayıcıyı kullanır. Tam başvuru belgesi [packages/cli/README.md](../../packages/cli/README.md) dosyasındadır.

@@ -10,7 +10,12 @@ import {
   VoiceDictationButton,
   getVoiceBridge,
 } from '@genoffice/ui'
-import { AiProjectChip, createBridgedProjectSkill, useHostedRuns } from '@genoffice/ui'
+import {
+  AiProjectChip,
+  createBridgedProjectSkill,
+  getProjectsState,
+  useHostedRuns,
+} from '@genoffice/ui'
 import {
   AiPreviousChat,
   AI_PREVIOUS_CHAT_LABELS,
@@ -26,6 +31,7 @@ import {
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import {
   AgentLoop,
+  type AgentLoopEvents,
   composeSkills,
   createHandBackSkill,
   withAttachedSkills,
@@ -35,6 +41,7 @@ import {
 } from '@genoffice/agent-core'
 import type { RenderSlide } from '@genoffice/pptx-render'
 import {
+  activeMediaConfig,
   imageGenerationAvailable,
   mediaAnalysisAvailable,
   usesGenspark,
@@ -59,15 +66,20 @@ import {
   type DeckProgressEvent,
 } from './slides-skill'
 import {
+  imagePickRequest,
   outlineRequest,
   pageRejectedFollowUp,
   pageRequest,
+  parseImagePick,
+  parseImagePickSearch,
   styleRequest,
 } from '@genoffice/pipelines/slides/prompts'
 import { parseDeckStyle } from '@genoffice/pipelines/slides/deck-style'
 import { generatePage, pagePromptVariant } from './page-generate'
+import { createPageDraftBoard, createPageDraftFeed, type PageDraft } from './page-draft'
 import {
   buildFontMenu,
+  withNamedFamilies,
   prepareStyleFonts,
   rewriteSpecFonts,
   scriptOfText,
@@ -87,6 +99,7 @@ import {
 } from './edit-queue'
 import { createFilesSkill } from './files-skill'
 import { createElectronTransport } from './transport'
+import { exactSlideCall } from './exact-slide-edit'
 import { PANEL_RUN_CONTEXT, directRunContext, runContextSwitchResets } from './run-context'
 import { renderSlidesToPngBase64 } from '../export-render'
 import {
@@ -96,7 +109,6 @@ import {
   NO_SCREENSHOT_NOTE,
   qcGaveNoVerdict,
   qcSlidePage,
-  QC_MAX_PAGES,
   QC_MAX_TRUNCATED_IN_A_ROW,
   screenshotAllowed,
   settingsSupportVision,
@@ -226,6 +238,8 @@ interface AiPanelProps {
   onCollapse?: () => void
   /** Visible rollback action; uses the same main-process history as Cmd/Ctrl+Z. */
   onUndo?: () => void
+  /** The page being written, as far as it is; null when none is */
+  onPageDraft?: (draft: PageDraft | null) => void
   /** Flush pending editor state (e.g. the speaker-notes draft) right before an AI run edits the deck, so a stale draft cannot overwrite what the run writes */
   onBeforeRun?: () => Promise<void> | void
   /** Generation progress callback (for the canvas top progress bar) */
@@ -306,6 +320,8 @@ const HOSTED_CLARIFY_ANSWER =
 
 /** nonces of skill-carrying presets already applied (Home's "Use with AI"); outlives remounts */
 const appliedSkillPresets = new Set<number>()
+const IMAGE_PICK_SILENCE_MS = 30000
+const PAGE_DRAFT_INTERVAL_MS = 250
 
 export function AiPanel({
   slides,
@@ -322,6 +338,7 @@ export function AiPanel({
   hideRail = false,
   onExpand,
   onCollapse,
+  onPageDraft,
   onBeforeRun,
   onDeckProgress,
   currentFilePath,
@@ -342,6 +359,10 @@ export function AiPanel({
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
   busyRef.current = busy
+  useEffect(() => {
+    if (!busy) pageDraftsRef.current?.clear()
+  }, [busy])
+  useEffect(() => () => pageDraftsRef.current?.clear(), [])
   /** messages queued while a reply runs; the pump re-runs them through runWith on settle */
   const msgQueue = useChatRunQueue<{
     attachments: AttachmentMeta[]
@@ -479,6 +500,12 @@ export function AiPanel({
   applyDeckRef.current = applyDeck
   const onBeforeRunRef = useRef(onBeforeRun)
   onBeforeRunRef.current = onBeforeRun
+  const onPageDraftRef = useRef(onPageDraft)
+  onPageDraftRef.current = onPageDraft
+  const pageDraftsRef = useRef<ReturnType<typeof createPageDraftBoard> | null>(null)
+  pageDraftsRef.current ??= createPageDraftBoard((draft) => onPageDraftRef.current?.(draft))
+  const pageDrafts = pageDraftsRef.current
+
   const onDeckProgressRef = useRef(onDeckProgress)
   onDeckProgressRef.current = onDeckProgress
   const settingsRef = useRef(settings)
@@ -805,6 +832,7 @@ export function AiPanel({
   }
 
   const loopRef = useRef<AgentLoop | null>(null)
+  const agentEventsRef = useRef<AgentLoopEvents<unknown> | null>(null)
   if (!loopRef.current) {
     // Send one LLM request, aggregating streaming deltas into complete text. Shared by in-tool per-page/planning.
     // - On timeout/user stop (signal abort) call aiStreamCancel to cancel the main-process stream, leaving no orphan requests.
@@ -822,6 +850,9 @@ export function AiPanel({
       cachePrefixChars?: number
       /** The model has begun to answer */
       onStarted?: () => void
+      /** The answer so far, on every piece of it that arrives */
+      onText?: (text: string) => void
+      images?: AgentImage[]
     }
     const runLlmAttempt = (
       settings: AiSettings,
@@ -877,8 +908,10 @@ export function AiPanel({
           armTimeout() // any chunk (including pings) proves the turn is alive
           // a ping can be the proxy's headers alone, sent before the model has the request
           if (chunk.type !== 'ping') opts.onStarted?.()
-          if (chunk.type === 'delta') buf += chunk.text ?? ''
-          else if (chunk.type === 'done') {
+          if (chunk.type === 'delta') {
+            buf += chunk.text ?? ''
+            opts.onText?.(buf)
+          } else if (chunk.type === 'done') {
             const truncated = chunk.stopReason === 'max_tokens' ? { truncated: true } : {}
             finish(
               buf.trim()
@@ -913,6 +946,7 @@ export function AiPanel({
                 role: 'user',
                 text: user,
                 ...(opts.cachePrefixChars ? { cachePrefixChars: opts.cachePrefixChars } : {}),
+                ...(opts.images?.length ? { images: opts.images } : {}),
               },
             ],
             ...(maxTokens ? { maxTokens } : {}),
@@ -944,12 +978,17 @@ export function AiPanel({
         Promise.resolve(window.slidesApi.fontCatalog?.() ?? []).catch(() => []),
         loadSystemFontFamilies(),
       ]).then(([catalog, system]) => buildFontMenu(catalog, system)))
+    const fontMenuFor = (said: string): Promise<FontOption[]> =>
+      Promise.all([loadFontMenu(), loadSystemFontFamilies()]).then(([menu, system]) =>
+        withNamedFamilies(menu, system, said, getLang()),
+      )
     const settledStyles = new Map<string, Promise<StyleFonts & { menu: FontOption[] }>>()
     const settleStyleFonts = (style: string, deckText: string) => {
       let settled = settledStyles.get(style)
       if (!settled) {
         if (settledStyles.size > 20) settledStyles.clear()
-        settled = loadFontMenu().then(async (menu) => {
+        // The style's own text counts: a family it names that this machine has is kept
+        settled = fontMenuFor(`${deckText} ${style}`).then(async (menu) => {
           const fonts = await prepareStyleFonts(
             style,
             menu,
@@ -1036,6 +1075,8 @@ export function AiPanel({
           }
         } catch (e) {
           return { ok: false, error: e instanceof Error ? e.message : String(e) }
+        } finally {
+          pageDrafts.dropWritten()
         }
       },
       regenerateSlide: async (slideIndex: number, marker: string) => {
@@ -1069,6 +1110,8 @@ export function AiPanel({
           }
         } catch (e) {
           return { ok: false, error: e instanceof Error ? e.message : String(e) }
+        } finally {
+          pageDrafts.dropWritten()
         }
       },
       askClarification: (questions: ClarifyQuestion[]) => {
@@ -1099,31 +1142,73 @@ export function AiPanel({
           style: fonts.style,
           variant,
         })
-        return generatePage(userMsg, {
-          variant,
-          // No cap of its own: a page takes the output cap of the settings, as the style and the outline do
-          llm: (user) =>
-            runLlmOnce(sys, user, 120000, args.signal, undefined, {
-              cachePrefixChars: sharedChars,
-              ...(args.onResponseStarted ? { onStarted: args.onResponseStarted } : {}),
+        const pageOp = {
+          style: fonts.style,
+          ...(args.slideSize ? { size: args.slideSize } : {}),
+        }
+        const specFonts = (spec: string) =>
+          rewriteSpecFonts(spec, fonts.menu, fonts.body, fonts.slots)
+        const draft = createPageDraftFeed({
+          build: async (partial, have) =>
+            (await window.slidesApi.localPageDraft?.({
+              partial: specFonts(partial),
+              have,
+              fitWidthPx,
+              ...pageOp,
+            })) ?? null,
+          show: (slide) =>
+            pageDrafts.show(args.pageIndex, {
+              slide,
+              ...(args.draftAt !== undefined ? { at: args.draftAt } : {}),
             }),
-          build: (specJson) =>
-            window.slidesApi.localGeneratePage({
-              specJson: rewriteSpecFonts(specJson, fonts.menu, fonts.body, fonts.slots),
-              style: fonts.style,
-              ...(args.slideSize ? { size: args.slideSize } : {}),
-            }),
-          aborted: () => args.signal?.aborted === true,
-          failedRequestDelayMs: 2000,
-          emptyOutputError: tGlobal('aiErrEmptyOutput'),
-          unknownError: tGlobal('aiErrUnknown'),
+          intervalMs: PAGE_DRAFT_INTERVAL_MS,
         })
+        // only the first spec that builds is drawn as it arrives: a repair replaces the page whole
+        let built = false
+        let written = false
+        try {
+          const res = await generatePage(userMsg, {
+            variant,
+            // No cap of its own: a page takes the output cap of the settings, as the style and the outline do
+            llm: (user) => {
+              if (!built) draft.restart()
+              return runLlmOnce(sys, user, 120000, args.signal, undefined, {
+                cachePrefixChars: sharedChars,
+                ...(args.onResponseStarted ? { onStarted: args.onResponseStarted } : {}),
+                ...(built ? {} : { onText: draft.push }),
+              })
+            },
+            build: async (specJson) => {
+              const page = await window.slidesApi.localGeneratePage({
+                specJson: specFonts(specJson),
+                ...pageOp,
+                ...(args.imageAlternates ? { imageAlternates: args.imageAlternates } : {}),
+              })
+              if (page.ok && page.marker) built = true
+              return page
+            },
+            aborted: () => args.signal?.aborted === true,
+            failedRequestDelayMs: 2000,
+            emptyOutputError: tGlobal('aiErrEmptyOutput'),
+            unknownError: tGlobal('aiErrUnknown'),
+          })
+          written = res.ok && !!res.marker
+          return res
+        } finally {
+          draft.close()
+          if (written) pageDrafts.written(args.pageIndex)
+          else pageDrafts.drop(args.pageIndex)
+        }
       },
       // ── In-tool planning: given topic+page count, the LLM produces a structured outline (batched recursion scheduled by the skill).
       // Fixes "missing pages at the input side" at the root: the main agent doesn't hand-write dozens of pages of pages JSON.
       // In-tool independent Style Skill generation: one focused LLM call thinking only about the design system.
       generateStyleSkill: async (a) => {
-        const { system: sys, user: userMsg } = styleRequest({ ...a, fonts: await loadFontMenu() })
+        const said = `${a.topic} ${a.styleHint ?? ''} ${a.questionnaire ?? ''} ${a.context ?? ''}`
+        const { system: sys, user: userMsg } = styleRequest({
+          ...a,
+          fonts: await fontMenuFor(said),
+        })
         // The style is a JSON object; one that does not read gets its error back once. Text
         // that still is not one is kept as it is: a deck can be designed from a style in prose.
         let text = ''
@@ -1132,9 +1217,9 @@ export function AiPanel({
           const r = await runLlmOnce(sys, userMsg + followUp, undefined, a.signal)
           if (!r.ok || !r.text) {
             if (text) break
-            // A request that failed outright gets one more try; a timeout, an empty answer or a stop does not
-            const final =
-              r.errKind === 'timeout' || r.errKind === 'empty' || r.errKind === 'stopped'
+            // A request that failed outright, or whose reasoning used up the whole answer, gets
+            // one more try; a timeout or a stop does not
+            const final = r.errKind === 'timeout' || r.errKind === 'stopped'
             if (final || attempt > 0)
               return { ok: false, error: r.error ?? tGlobal('aiErrEmptyOutput') }
             continue
@@ -1145,10 +1230,7 @@ export function AiPanel({
           followUp = pageRejectedFollowUp(parsed.error)
         }
         if (!text) return { ok: false, error: tGlobal('aiErrStopped') }
-        const fonts = await settleStyleFonts(
-          text,
-          `${a.topic} ${a.questionnaire ?? ''} ${a.context ?? ''}`,
-        )
+        const fonts = await settleStyleFonts(text, said)
         return { ok: true, styleSkill: fonts.style }
       },
       planDeckOutline: async (a) => {
@@ -1163,6 +1245,7 @@ export function AiPanel({
         })
       },
       fitWidthPx,
+      layoutCheckFollows: isQcEnabled,
       onProgress: (event: DeckProgressEvent) => {
         // Notify the App layer to update the canvas top progress bar
         onDeckProgressRef.current?.(event)
@@ -1223,6 +1306,22 @@ export function AiPanel({
           return prev
         })
       },
+      // An answer takes seconds; a look that stalls gives up and the search order stands
+      pickImages: async ({ title, brief, query, candidates, signal }) => {
+        if (!settingsSupportVision(settingsRef.current)) return null
+        const thumbs = await window.slidesApi.imageThumbs([...candidates]).catch(() => [])
+        // the model numbers what it is shown: `shown[n]` is the candidate picture n+1 is
+        const shown = candidates.flatMap((_, i) => (thumbs[i] ? [i] : []))
+        if (shown.length === 0) return null
+        const { system, user } = imagePickRequest({ title, brief, query, count: shown.length })
+        const r = await runLlmOnce(system, user, IMAGE_PICK_SILENCE_MS, signal, undefined, {
+          images: shown.map((i) => thumbs[i]!),
+        })
+        const picked = r.ok && r.text ? parseImagePick(r.text, shown.length) : null
+        if (!picked) return null
+        const searchAgain = picked.length ? null : parseImagePickSearch(r.text!)
+        return { suited: picked.map((n) => shown[n]!), ...(searchAgain ? { searchAgain } : {}) }
+      },
       searchImages: async (query: string, maxResults: number) => {
         try {
           const r = await window.slidesApi.imageSearch(query, maxResults)
@@ -1273,6 +1372,16 @@ export function AiPanel({
       },
       imageGenAvailable: () =>
         imageGenerationAvailable(settingsRef.current, gskLoggedInRef.current),
+      generatePicture: {
+        // a user-key image model hands back a local file, which the page build does not read
+        available: () =>
+          imageGenerationAvailable(settingsRef.current, gskLoggedInRef.current) &&
+          !(settingsRef.current && activeMediaConfig(settingsRef.current, 'image')),
+        make: async (prompt, aspectRatio) => {
+          const r = await window.slidesApi.generateImage({ prompt, aspectRatio })
+          return r.url && /^https?:\/\//i.test(r.url) ? r.url : null
+        },
+      },
       mediaAnalysisAvailable: () =>
         mediaAnalysisAvailable(settingsRef.current, gskLoggedInRef.current),
       unreadTextAttachments: () =>
@@ -1309,7 +1418,7 @@ export function AiPanel({
       },
     }
     accessRef.current = access
-    loopRef.current = new AgentLoop({
+    const options: ConstructorParameters<typeof AgentLoop>[0] = {
       transport: createElectronTransport(() => settingsRef.current),
       systemSuffix: aiLangDirective,
       skill: composeSkills('slides+files', '', [
@@ -1490,7 +1599,9 @@ export function AiPanel({
             })
         },
       },
-    })
+    }
+    agentEventsRef.current = options.events ?? null
+    loopRef.current = new AgentLoop(options)
   }
 
   useEffect(() => {
@@ -1687,6 +1798,8 @@ export function AiPanel({
     runStartingRef.current = true
     enterRunContext(loop, opts?.runContext ?? PANEL_RUN_CONTEXT)
     const prep = new AbortController()
+    const initialSlide = currentRef.current
+    const initialDeck = slidesRef.current
     runPrepAbortRef.current = prep
     setInput('')
     // The message consumes the composer attachments: they ride along (echoed on the
@@ -1766,6 +1879,45 @@ export function AiPanel({
         // the run over (its context, its bubbles, its hosted request)
         await onBeforeRunRef.current?.()
         if (await window.slidesApi.beginHistoryBatch()) historyBatchActiveRef.current = true
+        // A direct request has passed the shell permission gate. Reuse this
+        // same history batch, apply tool, commit tracking and chat events.
+        const skill = slidesSkillRef.current
+        const events = agentEventsRef.current
+        if (
+          !prep.signal.aborted &&
+          hostedRuns.current?.direct &&
+          events &&
+          skill &&
+          !sentAtts.length &&
+          !sentSkills.length &&
+          !scope &&
+          !selectedRef.current.length &&
+          !editQueue?.length &&
+          !getProjectsState().activeId &&
+          initialDeck === slidesRef.current &&
+          initialSlide === currentRef.current
+        ) {
+          const call = exactSlideCall(instruction, initialDeck, initialSlide)
+          if (call && !loop.messages.length) {
+            events.onToolStart?.(call)
+            const execution = await skill.executeTool(call, prep.signal)
+            events.onToolExecuted?.({ call, execution })
+            runStartingRef.current = false
+            if (runPrepAbortRef.current === prep) runPrepAbortRef.current = null
+            if (execution.isError && !execution.mutated && !prep.signal.aborted) {
+              events.onError?.(execution.output)
+              return
+            }
+            const text = execution.summary
+            if (!loop.messages.length)
+              loop.restore([
+                { role: 'user', text: instruction },
+                { role: 'assistant', text },
+              ])
+            events.onDone?.({ text, cancelled: prep.signal.aborted, turnLimit: false })
+            return
+          }
+        }
         if (runPrepAbortRef.current === prep) runPrepAbortRef.current = null
         // stopped while the request was being prepared: nothing may run now
         if (prep.signal.aborted) {
@@ -1952,9 +2104,8 @@ export function AiPanel({
     qcRunningRef.current = true
     const controller = new AbortController()
     qcAbortRef.current = controller
-    const capped = pages.slice(0, QC_MAX_PAGES)
     const transport = createElectronTransport(() => settingsRef.current)
-    const header = tGlobal('aiQcStart', { count: capped.length })
+    const header = tGlobal('aiQcStart', { count: pages.length })
     const lines: string[] = []
     const renderEntry = () => [header, ...lines].join('\n')
     setBusy(true)
@@ -1976,7 +2127,7 @@ export function AiPanel({
     let forceGeometryOnly = false
     let truncatedInARow = 0
     try {
-      for (const page of capped) {
+      for (const page of pages) {
         if (controller.signal.aborted) break
         if (truncatedInARow >= QC_MAX_TRUNCATED_IN_A_ROW) {
           lines.push(tGlobal('aiQcPageSkipped', { n: page + 1 }))
@@ -2039,9 +2190,6 @@ export function AiPanel({
           lines.push(tGlobal('aiQcPageOk', { n: page + 1 }))
         }
         patchLastAssistant({ text: renderEntry() })
-      }
-      if (pages.length > capped.length) {
-        lines.push(tGlobal('aiQcCapped', { count: pages.length - capped.length }))
       }
       if (controller.signal.aborted) lines.push(tGlobal('aiQcStopped'))
     } finally {

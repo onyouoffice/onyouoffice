@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import { workbookOperationSchema } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
+import {
+  formatPropertyNames,
+  workbookOperationSchema,
+} from '@genoffice/xlsx-gateway/domain/workbook-dsl'
 
 /**
  * The field names of every workbook operation, for propose_operations'
@@ -154,7 +157,10 @@ export function operationSignature(entry: OperationFields): string {
   const fields = entry.fields.map(
     (f) => `${f.name}${f.optional ? '?' : ''}${f.choices ? `:${f.choices.join('|')}` : ''}`,
   )
-  const hint = OPERATION_FIELD_HINTS[entry.op]
+  const hint =
+    entry.op === 'format_range'
+      ? `format keys: ${formatPropertyNames.join(',')}. Report unsupported properties`
+      : OPERATION_FIELD_HINTS[entry.op]
   return `${entry.op}{${fields.join(',')}}${hint ? `(${hint})` : ''}`
 }
 

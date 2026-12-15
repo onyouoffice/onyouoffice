@@ -78,6 +78,23 @@ const GEMINI_LEVELS: readonly ThinkingEffort[] = ['low', 'medium', 'high']
  */
 export function thinkingShapeFor(model: string, protocol?: AiProtocol): ThinkingShape {
   const id = model.toLowerCase()
+  // Subscription clients validate a different set of levels from API endpoints.
+  // An empty model leaves both choices to the CLI. Never infer a level from a suffix.
+  if (protocol === 'antigravity-acp') {
+    const levels: readonly ThinkingEffort[] = /^gemini-4-(neon|hydrogen)$/.test(id)
+      ? [...GEMINI_LEVELS, 'xhigh']
+      : /^(gemini-4-carbon|claude-(opus|sonnet)-5-5)$/.test(id)
+        ? GEMINI_LEVELS
+        : []
+    return { kind: 'gemini-level', levels }
+  }
+  if (protocol === 'codex-app-server') {
+    const levels: readonly ThinkingEffort[] =
+      /^gpt-(6(?:\.\d+)?|5\.6)-(astra|sol|terra|luna)$/.test(id)
+        ? ['low', 'medium', 'high', 'xhigh', 'max']
+        : []
+    return { kind: 'openai-effort', levels }
+  }
   if (/(^|\/)(gpt-[5-9]|o[134](-|$))/.test(id)) {
     const six = /(^|\/)gpt-6/.test(id)
     const oSeries = /(^|\/)o[134](-|$)/.test(id)
@@ -135,14 +152,9 @@ export function thinkingShapeFor(model: string, protocol?: AiProtocol): Thinking
   if (/(^|\/)deep-?seek/.test(id)) {
     return { kind: 'openai-effort', levels: OPENAI_SIX_LEVELS }
   }
-  // MiniMax M3.1 takes the OpenAI effort field (platform.minimax.io
-  // text-generation guide, M3.1-Flash): low..max, and no `none` — effort
-  // none and thinking.type disabled both 400 because the model "requires
-  // adaptive thinking", so the vendor default (omitted field) is the only
-  // off. The plain M3 stays knobless until the vendor documents it: the
-  // guide names only M3.1-Flash, and the family rule below is that a row
-  // needs a documented (or live-probed) surface.
-  if (/(^|\/)minimax-m3\.1/.test(id)) {
+  // MiniMax M4 and M3.1-Flash always think. Omit the field for vendor
+  // defaults, or send one of the five supported effort levels.
+  if (/(^|\/)minimax-(m4$|m3\.1)/.test(id)) {
     return { kind: 'openai-effort', levels: ['low', 'medium', 'high', 'xhigh', 'max'] }
   }
   // Doc-only families (GLM, Doubao, Kimi, Hunyuan, Mistral) deliberately
@@ -226,4 +238,15 @@ export function toggleThinkingBodyFor(config: {
     return { enable_thinking: true, thinking_budget: budget }
   }
   return undefined
+}
+
+/** OpenRouter translates the non-OpenAI families' reasoning budget for us. */
+export function openRouterThinkingBody(config: {
+  model: string
+  thinking?: Record<string, string> | undefined
+}) {
+  const kind = thinkingShapeFor(config.model).kind
+  if (kind !== 'gemini-level' && kind !== 'anthropic-adaptive') return
+  const effort = resolveThinkingEffort(config, 'openai-compatible')
+  return effort ? { reasoning: { effort } } : undefined
 }

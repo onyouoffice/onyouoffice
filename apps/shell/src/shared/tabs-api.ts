@@ -1,7 +1,8 @@
 import type { SplitLayout } from './split-geometry'
 import type { SideOpenRequest } from './split-side'
 
-export type TabKind = 'home' | 'docs' | 'sheets' | 'slides' | 'pdf' | 'markdown' | 'html' | 'help'
+export type TabKind =
+  'home' | 'docs' | 'sheets' | 'slides' | 'pdf' | 'markdown' | 'html' | 'whiteboard' | 'help'
 
 /** a tab that holds a document — every kind except the Home screen and the in-app manual */
 export type DocumentTabKind = Exclude<TabKind, 'home' | 'help'>
@@ -17,6 +18,8 @@ export interface TabSummary {
   title: string
   closable: boolean
   active: boolean
+  /** Keep the live conversation on screen until its spreadsheet is ready. */
+  preparingSheet?: boolean
   /** absolute path behind the tab; absent while the document is untitled */
   filePath?: string
   /** renderer released to free memory; reopens its file when shown */
@@ -52,6 +55,10 @@ export interface TabsApi {
   list(): Promise<TabSummary[]>
   linkEdited(ids: string[], chat: string): Promise<void>
   reviewDirty(ids: string[]): Promise<string[]>
+  reviewPreview(
+    id: string,
+    chat: string,
+  ): Promise<import('@genoffice/ui/chat-column-bridge').ReviewPreview | null>
   reviewDiscard(id: string): Promise<boolean>
   reviewSave(id: string): Promise<void>
   activate(id: string): Promise<void>
@@ -179,6 +186,7 @@ export const TABS_CHANNELS = {
   list: 'tabs:list',
   linkEdited: 'tabs:link-edited',
   reviewDirty: 'tabs:review-dirty',
+  reviewPreview: 'tabs:review-preview',
   reviewSave: 'tabs:review-save',
   reviewDiscard: 'tabs:review-discard',
   activate: 'tabs:activate',

@@ -284,7 +284,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'get_workbook_context',
     description:
-      'Get a workbook overview: all sheets (id/name/data-extent rows-columns), active sheet, current selection, known non-empty cell addresses. ' +
+      'Refresh a missing or outdated workbook snapshot: all sheets (id/name/data-extent rows-columns), active sheet, current selection, known non-empty cell addresses. ' +
       'For data-size questions (how many rows / how much data), answer from the data extent here instead of reading block by block; use read_range or read_cells when concrete values are needed.',
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
@@ -292,7 +292,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
     name: 'read_range',
     description:
       'Read current values/formulas by rectangular range, returning a grid with row numbers and column letters. ' +
-      'The requested range is not the worksheet data extent: never infer total row or record count from its ending row; use get_workbook_context. ' +
+      'The requested range is not the worksheet data extent: never infer total row or record count from its ending row; use the current snapshot or get_workbook_context. ' +
       'This is the preferred way to read data; max 2000 cells — read larger regions in multiple calls.',
     inputSchema: {
       type: 'object',
@@ -304,7 +304,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         sheetId: {
           type: 'string',
           description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
+            'Sheet to read from (id from the snapshot or get_workbook_context); reads the active sheet when omitted',
         },
       },
       required: ['range'],
@@ -340,7 +340,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
   {
     name: 'load_guide',
     description:
-      'Load operation guide documents into context (field definitions, conventions, common mistakes). Except for the most basic single-cell reads/writes, load the relevant guides before generating propose_operations; several can be loaded at once. ' +
+      'Load operation guide documents into context (field definitions, conventions, common mistakes). Load missing guides together. Skip guides already provided this turn and operations defined inline. ' +
       `Available guides: ${guideCatalogSummary()}`,
     inputSchema: {
       type: 'object',
@@ -366,7 +366,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         sheetId: {
           type: 'string',
           description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
+            'Sheet to read from (id from the snapshot or get_workbook_context); reads the active sheet when omitted',
         },
       },
       required: ['range'],
@@ -404,7 +404,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         sheetId: {
           type: 'string',
           description:
-            'Sheet to read from (id from get_workbook_context); reads the active sheet when omitted',
+            'Sheet to read from (id from the snapshot or get_workbook_context); reads the active sheet when omitted',
         },
       },
       required: ['addresses'],
@@ -511,13 +511,14 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'Submit a batch of change operations, applied to the workbook immediately (the user can roll back with the [Undo] button or ⌘Z). ' +
       'Each operation is {op:"<name>", ...fields}. The exact field names of every operation follow (? = optional, a|b = one of); ' +
       'use these names only, never synonyms (set_col_width takes column/count/widthPx, not startCol/endCol/width). ' +
-      'Formulas start with =. Fields that hold objects (format, rule, validation, chart and pivot options) and the conventions are defined in the guide each group is named after (basic needs none) — load_guide it first. ' +
+      'Formulas start with =. Fields that hold objects (format, rule, validation, chart and pivot options) and the conventions are defined in the guide each group is named after (basic needs none) — load missing guides only. ' +
+      'For contiguous literal values use one set_range with sheetId, start (A1 address) and values (rectangular array of rows, null clears, leading = writes a formula). Batch compatible formatting with the values. ' +
       `${operationFieldList()}. ` +
       'Limits: structural operations (row/column insert-delete, sheet add/delete/duplicate/move/hide) cannot share a batch with other classes; at most 2000 expanded cell changes — ' +
       'except the range-level bulk ops fill_range / copy_range / move_range / convert_to_values / clear_range / find_replace / sort_range / format_range, which handle up to 200,000 cells in one op ' +
       '(use fill_range to fill a formula or pattern down a whole column instead of huge set_range batches, ' +
       'copy_range to duplicate a large block once, move_range to move/cut a block — also to another sheet — instead of re-typing it cell by cell, convert_to_values to freeze formulas into their computed values); ' +
-      'sheetId must be an id returned by get_workbook_context.',
+      'sheetId must come from the current snapshot or get_workbook_context.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -550,7 +551,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
         sheetId: {
           type: 'string',
           description:
-            'xlsx/csv only: the worksheet to export (id from get_workbook_context); defaults to the active sheet',
+            'xlsx/csv only: the worksheet to export (id from the snapshot or get_workbook_context); defaults to the active sheet',
         },
         title: {
           type: 'string',
@@ -601,7 +602,10 @@ function parseReadSheetId(
   const sheetId = raw.trim()
   if (!info.sheets.some((sheet) => sheet.id === sheetId)) {
     return {
-      fail: fail(summary, `Unknown sheet: ${sheetId} (use an id from get_workbook_context)`),
+      fail: fail(
+        summary,
+        `Unknown sheet: ${sheetId} (use an id from the snapshot or get_workbook_context)`,
+      ),
     }
   }
   return { sheetId }

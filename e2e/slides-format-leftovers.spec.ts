@@ -13,6 +13,7 @@ import JSZip from 'jszip'
 import type { SlidesApi } from '../apps/slides/src/shared/ipc'
 import { EDITOR_AI_ENTRIES_ENABLED } from '../packages/ui/src/features'
 import { holdEvaluations } from './helpers'
+import { parseLengthEmu, EMU_PER } from '../packages/ui/src/measurement'
 
 declare global {
   interface Window {
@@ -382,8 +383,12 @@ test('Cell Margins > Custom Margins sets the sides typed, as one undo step, and 
       return page.locator('.modal input')
     }
     const ok = () => page.locator('.modal .modal-actions button.primary').click(pick)
-    const inches = async (input: ReturnType<typeof page.locator>) =>
-      parseFloat(await input.inputValue())
+    // The standalone editor follows the system unit even with English menus.
+    const inches = async (input: ReturnType<typeof page.locator>) => {
+      const emu = parseLengthEmu(await input.inputValue(), 'in')
+      if (emu === null) throw new Error('invalid margin')
+      return emu / EMU_PER.in
+    }
 
     // the table itself, not a cell of it
     await clickCell(page)

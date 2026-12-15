@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { TEXT_RE, appForPath, renameStaysInApp } from '../src/main/app-routing'
+import { WHITEBOARD_ENABLED } from '@genoffice/electron-utils/openable-files'
 
 describe('appForPath', () => {
   it('routes the markdown app at every extension it opens', () => {
@@ -22,6 +23,19 @@ describe('appForPath', () => {
     expect(appForPath('/x/a.pdf')).toBe('pdf')
     expect(appForPath('/x/a.html')).toBe('html')
   })
+
+  // Visio drawings open in the whiteboard editor, which WHITEBOARD_ENABLED switches
+  it.runIf(WHITEBOARD_ENABLED)(
+    'opens Visio drawings in the whiteboard, but not the legacy binary or stencils',
+    () => {
+      expect(appForPath('/x/board.whiteboard')).toBe('whiteboard')
+      expect(appForPath('/x/flow.vsdx')).toBe('whiteboard')
+      expect(appForPath('/x/FLOW.VSDM')).toBe('whiteboard')
+      expect(appForPath('/x/old.vsd')).toBeUndefined()
+      expect(appForPath('/x/shapes.vssx')).toBeUndefined()
+      expect(appForPath('/x/template.vstx')).toBeUndefined()
+    },
+  )
 
   it('has no app for an extension nothing opens', () => {
     expect(appForPath('/x/a.xyz')).toBeUndefined()
@@ -80,6 +94,17 @@ describe('renameStaysInApp', () => {
     expect(renameStaysInApp('/x/a.xlsx', 'a.csv')).toBe(true)
     expect(renameStaysInApp('/x/a.png', 'a.png')).toBe(true)
   })
+
+  // Visio drawings open in the whiteboard editor, which WHITEBOARD_ENABLED switches
+  it.runIf(WHITEBOARD_ENABLED)(
+    'refuses to rename a Visio drawing into a whiteboard file or back',
+    () => {
+      expect(renameStaysInApp('/x/flow.vsdx', 'flow.whiteboard')).toBe(false)
+      expect(renameStaysInApp('/x/board.whiteboard', 'board.vsdx')).toBe(false)
+      expect(renameStaysInApp('/x/flow.vsdx', 'flow.vsdm')).toBe(true)
+      expect(renameStaysInApp('/x/board.whiteboard', 'plan.whiteboard')).toBe(true)
+    },
+  )
 
   it('stays put when the file was never openable to begin with', () => {
     // no app to stay in, so this gate is not what blocks it

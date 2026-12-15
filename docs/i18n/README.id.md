@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Ini adalah terjemahan. Jika berbeda dari README bahasa Inggris, versi bahasa Inggris yang berlaku.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Ikon Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Ikon Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Ubah nama acara di rencana, anggaran, dan presentasi dalam satu obrolan. Tinjau dan simpan setiap berkas secara terpisah.
+Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka untuk macOS, Windows, dan Linux. Aplikasi ini membuka dan menyimpan file `.docx`, `.xlsx`, dan `.pptx` asli, mengedit PDF, Markdown, dan HTML, serta memberi Anda satu chat yang bekerja di semua dokumen yang sedang Anda buka.
+
+Anggaran ruang kerja di rumah turun dari 2.500 menjadi 2.000 dolar AS. Pertahankan meja yang bisa diatur ketinggiannya dan kursinya. Perbarui panduan, anggaran, dan presentasi dalam satu permintaan.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Ubah nama acara di rencana, anggaran, dan presentasi dalam satu obrolan. Tinjau dan simpan setiap berkas secara terpisah." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Lihat demo · 16 s</a> · <sub>Respons model disiapkan sebelumnya</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Demo dalam bahasa Inggris · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Unduh 8 berkas (ZIP)</a> ·
+  <a href="../DEMO.md">Panduan</a>
+</p>
 
-Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka untuk macOS, Windows, dan Linux. Aplikasi ini membuka dan menyimpan file `.docx`, `.xlsx`, dan `.pptx` asli, mengedit PDF, Markdown, dan HTML, serta memberi Anda satu chat yang bekerja di semua dokumen yang sedang Anda buka.
+<sub>Ini adalah terjemahan. Jika berbeda dari README bahasa Inggris, versi bahasa Inggris yang berlaku.</sub>
 
 ## Mengapa Onyou Office
 
-**Satu chat untuk semua dokumen.** Chat ada di Beranda dan terbuka di samping apa pun yang sedang Anda kerjakan (**Show the chat** di bilah tab). Chat membaca dokumen yang Anda buka, mengeditnya langsung di tempat, dan membuat dokumen baru. Saat **Track changes** aktif, editan di Docs masuk sebagai revisi ala Word; Sheets mendapat rumus yang hidup, bukan angka yang ditempel; slide tetap bisa diedit sepenuhnya.
+**Bandingkan perubahan sebelum menyimpan.** Buka berkas yang belum disimpan untuk membandingkan cuplikan teks atau nilai sel sebelum dan sesudah disunting AI. Periksa format di editor. Simpan atau batalkan suntingan AI untuk setiap berkas secara terpisah.
 
-**Gunakan agen yang sudah Anda pakai.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Tekan `+` di samping dokumen untuk memulai obrolan baru. Kembali ke obrolan sebelumnya lewat tab di sebelahnya atau buka daftar dengan `⌄`. Pilih **Hanya obrolan** untuk memperluas tampilan, lalu pilih tab berkas untuk kembali ke editor.
 
 **File Office asli, lokal lebih dulu.** Anda dapat menyunting file secara lokal tanpa akun. Jika menggunakan model cloud, konten yang diperlukan dikirim ke penyedia pilihan Anda.
 
@@ -49,28 +58,32 @@ Onyou Office adalah paket aplikasi perkantoran desktop gratis dan sumber terbuka
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Tata letak Word, komentar, dan perubahan terlacak tetap utuh saat dibuka dan disimpan kembali. Minta chat melakukan editan, lalu tinjau sebagai revisi.</p>
+      <img src="../assets/readme/docs.webp" alt="Lima halaman untuk lima zona ruangan">
+      <p><b>Docs</b> · Lima halaman untuk lima zona ruangan</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Rumus hidup, tabel pivot, dan diagram dalam <code>.xlsx</code> asli, didukung mesin Rust native.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 pos belanja dan dua grafik biaya">
+      <p><b>Sheets</b> · 36 pos belanja dan dua grafik biaya</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Presentasi digambar di kanvas sebagai <code>.pptx</code> asli, dengan master, tata letak, dan panduan pintar.</p>
+      <img src="../assets/readme/slides.webp" alt="Rencana empat minggu dalam delapan slide">
+      <p><b>Slides</b> · Rencana empat minggu dalam delapan slide</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Beranda.</b> Jelaskan apa yang Anda butuhkan, atau buka folder kerja. Pencarian file menemukan dokumen berdasarkan isinya.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="Bandingkan anggaran sebelum menyimpan">
+      <p>Bandingkan anggaran sebelum menyimpan</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Terang, gelap, atau mengikuti sistem.</b> Tema mengubah aplikasi, tidak pernah dokumen Anda: hasil ekspor dan cetak tetap memakai warna file itu sendiri.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Daftar periksa sebelum dan sesudah diisi">
+      <p>Daftar periksa sebelum dan sesudah diisi</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Slide pembuka dalam mode gelap">
+      <p>Slide pembuka dalam mode gelap</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Juga tersedia: **PDF** (edit teks langsung di halaman, konversi PDF ke Word, Exc
 | **Windows** (x64)                 | Windows 10+                                           | [Penginstal `.exe` terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Paket terbaru](https://github.com/onyouoffice/onyouoffice/releases/latest)             |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Verifikasi unduhan dengan [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Verifikasi unduhan dengan [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Di Chromebook, paket yang sama berjalan di dalam lingkungan Linux; lihat [docs/p
 Onyou Office menginstal baris perintah `onyouoffice` yang menjalankan mesin yang sama dengan aplikasinya, tanpa membuka jendela. Agen pemrograman menggunakannya melalui skill bawaan atau sebagai server MCP.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Perintah lainnya</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Setiap perintah mencetak ringkasan satu baris, atau satu objek JSON dengan `--json`. Editan bersifat atomik: operasi yang ditolak membiarkan file tidak tersentuh. Tidak ada panggilan model di dalam `onyouoffice`; hanya `search`, `image`, dan `media` yang memakai penyedia yang dikonfigurasi di aplikasi. Referensi lengkapnya ada di [packages/cli/README.md](../../packages/cli/README.md).

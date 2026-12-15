@@ -1,3 +1,4 @@
+import type { AiMediaProviderId } from '@genoffice/ai-provider'
 import type { Lang } from '@genoffice/i18n'
 
 /** Home banner shown while no AI model is usable (see AiSetupBanner). */
@@ -6,8 +7,6 @@ export interface AiSetupStrings {
   planFound: string
   usePlan: string
   notNow: string
-  /** nothing usable and no plan found */
-  none: string
   setUp: string
   /** Settings › AI Model › Provider: name of the ChatGPT plan provider */
   chatgptPlan: string
@@ -28,7 +27,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: '在这台电脑上找到了已登录的 ChatGPT 方案。要用它来驱动 AI 吗？',
     usePlan: '使用我的 ChatGPT 方案',
     notNow: '暂不',
-    none: '连接一个 AI 即可开始用 AI 写作：ChatGPT 方案或 API 密钥。',
     setUp: '连接 AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -42,7 +40,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Your ChatGPT plan is signed in on this computer. Use it for chats?',
     usePlan: 'Use my ChatGPT plan',
     notNow: 'Not now',
-    none: 'Use free models or your ChatGPT plan. Or set it up later in Settings.',
     setUp: 'Connect',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -56,7 +53,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'このパソコンでログイン済みの ChatGPT プランが見つかりました。AI に使いますか？',
     usePlan: '自分の ChatGPT プランを使う',
     notNow: '今はしない',
-    none: 'AI を接続すると AI で書けます。ChatGPT プランか API キーを使えます。',
     setUp: 'AI を接続',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -70,7 +66,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: '이 컴퓨터에 ChatGPT 요금제가 로그인돼 있어요. 채팅에 쓸까요?',
     usePlan: '내 ChatGPT 요금제 쓰기',
     notNow: '나중에',
-    none: '무료 모델이나 내 ChatGPT 요금제를 쓰세요. 설정에서 나중에 해도 돼요.',
     setUp: '연결하기',
     chatgptPlan: 'ChatGPT 요금제',
     groupPlan: '내 요금제',
@@ -85,7 +80,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Un forfait ChatGPT connecté a été trouvé sur cet ordinateur. L’utiliser pour l’IA ?',
     usePlan: 'Utiliser mon forfait ChatGPT',
     notNow: 'Plus tard',
-    none: 'Connectez une IA pour écrire avec elle : votre forfait ChatGPT ou une clé API.',
     setUp: 'Connecter une IA',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -100,7 +94,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Auf diesem Computer wurde ein angemeldeter ChatGPT-Tarif gefunden. Für die KI verwenden?',
     usePlan: 'Meinen ChatGPT-Tarif verwenden',
     notNow: 'Später',
-    none: 'Verbinde eine KI, um mit ihr zu schreiben: deinen ChatGPT-Tarif oder einen API-Schlüssel.',
     setUp: 'KI verbinden',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -115,7 +108,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Se encontró un plan de ChatGPT con sesión iniciada en este equipo. ¿Usarlo para la IA?',
     usePlan: 'Usar mi plan de ChatGPT',
     notNow: 'Ahora no',
-    none: 'Conecta una IA para escribir con ella: tu plan de ChatGPT o una clave de API.',
     setUp: 'Conectar una IA',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -129,7 +121,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'พบแพ็กเกจ ChatGPT ที่ลงชื่อเข้าใช้แล้วในคอมพิวเตอร์นี้ ใช้กับ AI ไหม',
     usePlan: 'ใช้แพ็กเกจ ChatGPT ของฉัน',
     notNow: 'ไว้ทีหลัง',
-    none: 'เชื่อมต่อ AI เพื่อเขียนร่วมกัน: แพ็กเกจ ChatGPT หรือคีย์ API',
     setUp: 'เชื่อมต่อ AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -143,7 +134,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Paket ChatGPT yang sudah masuk ditemukan di komputer ini. Gunakan untuk AI?',
     usePlan: 'Gunakan paket ChatGPT saya',
     notNow: 'Nanti',
-    none: 'Hubungkan AI untuk menulis bersamanya: paket ChatGPT atau kunci API.',
     setUp: 'Hubungkan AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -157,7 +147,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'На этом компьютере найден активный тариф ChatGPT. Использовать его для ИИ?',
     usePlan: 'Использовать мой тариф ChatGPT',
     notNow: 'Не сейчас',
-    none: 'Подключите ИИ, чтобы писать вместе с ним: тариф ChatGPT или ключ API.',
     setUp: 'Подключить ИИ',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -172,7 +161,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'تم العثور على اشتراك ChatGPT مسجَّل الدخول على هذا الحاسوب. هل تستخدمه للذكاء الاصطناعي؟',
     usePlan: 'استخدام اشتراكي في ChatGPT',
     notNow: 'ليس الآن',
-    none: 'اربط ذكاءً اصطناعيًا لتكتب معه: اشتراك ChatGPT أو مفتاح API.',
     setUp: 'ربط ذكاء اصطناعي',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -187,7 +175,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Foi encontrado um plano do ChatGPT com sessão iniciada neste computador. Usar para a IA?',
     usePlan: 'Usar meu plano do ChatGPT',
     notNow: 'Agora não',
-    none: 'Conecte uma IA para escrever com ela: seu plano do ChatGPT ou uma chave de API.',
     setUp: 'Conectar uma IA',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -202,7 +189,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Trovato su questo computer un piano ChatGPT con accesso effettuato. Usarlo per l’IA?',
     usePlan: 'Usa il mio piano ChatGPT',
     notNow: 'Non ora',
-    none: 'Collega un’IA per scrivere con lei: il tuo piano ChatGPT o una chiave API.',
     setUp: 'Collega un’IA',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -216,7 +202,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Na tym komputerze znaleziono zalogowany plan ChatGPT. Użyć go do AI?',
     usePlan: 'Użyj mojego planu ChatGPT',
     notNow: 'Nie teraz',
-    none: 'Połącz AI, aby z nią pisać: swój plan ChatGPT albo klucz API.',
     setUp: 'Połącz AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -230,7 +215,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Na tomto počítači byl nalezen přihlášený tarif ChatGPT. Použít ho pro AI?',
     usePlan: 'Použít můj tarif ChatGPT',
     notNow: 'Teď ne',
-    none: 'Připojte AI a pište s ní: svůj tarif ChatGPT nebo klíč API.',
     setUp: 'Připojit AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -245,7 +229,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Er is een ingelogd ChatGPT-abonnement op deze computer gevonden. Gebruiken voor AI?',
     usePlan: 'Mijn ChatGPT-abonnement gebruiken',
     notNow: 'Niet nu',
-    none: 'Verbind een AI om ermee te schrijven: je ChatGPT-abonnement of een API-sleutel.',
     setUp: 'AI verbinden',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -259,7 +242,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Pelan ChatGPT yang telah log masuk ditemui pada komputer ini. Gunakan untuk AI?',
     usePlan: 'Guna pelan ChatGPT saya',
     notNow: 'Bukan sekarang',
-    none: 'Sambungkan AI untuk menulis bersamanya: pelan ChatGPT atau kunci API.',
     setUp: 'Sambungkan AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -273,7 +255,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'נמצאה במחשב הזה תוכנית ChatGPT מחוברת. להשתמש בה עבור AI?',
     usePlan: 'להשתמש בתוכנית ChatGPT שלי',
     notNow: 'לא עכשיו',
-    none: 'חברו AI כדי לכתוב איתו: תוכנית ChatGPT או מפתח API.',
     setUp: 'חיבור AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -288,7 +269,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'इस कंप्यूटर पर साइन-इन किया हुआ ChatGPT प्लान मिला। क्या इसे AI के लिए इस्तेमाल करें?',
     usePlan: 'मेरा ChatGPT प्लान इस्तेमाल करें',
     notNow: 'अभी नहीं',
-    none: 'AI के साथ लिखने के लिए कोई AI जोड़ें: अपना ChatGPT प्लान या API कुंजी।',
     setUp: 'AI जोड़ें',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -302,7 +282,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Đã tìm thấy gói ChatGPT đã đăng nhập trên máy này. Dùng nó cho AI?',
     usePlan: 'Dùng gói ChatGPT của tôi',
     notNow: 'Để sau',
-    none: 'Kết nối AI để viết cùng: gói ChatGPT hoặc khóa API.',
     setUp: 'Kết nối AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -317,7 +296,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
       'Bu bilgisayarda oturum açılmış bir ChatGPT planı bulundu. Yapay zekâ için kullanılsın mı?',
     usePlan: 'ChatGPT planımı kullan',
     notNow: 'Şimdi değil',
-    none: 'Onunla yazmak için bir yapay zekâ bağlayın: ChatGPT planınız ya da bir API anahtarı.',
     setUp: 'Yapay zekâ bağla',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -331,7 +309,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: 'Ezen a gépen bejelentkezett ChatGPT-előfizetést találtunk. Használjuk az MI-hez?',
     usePlan: 'A ChatGPT-előfizetésem használata',
     notNow: 'Most nem',
-    none: 'Kapcsolj be egy MI-t, hogy vele írj: ChatGPT-előfizetéssel vagy API-kulccsal.',
     setUp: 'MI csatlakoztatása',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -345,7 +322,6 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     planFound: '在這台電腦上找到已登入的 ChatGPT 方案。要用它來驅動 AI 嗎？',
     usePlan: '使用我的 ChatGPT 方案',
     notNow: '暫不',
-    none: '連接一個 AI 即可開始用 AI 寫作：ChatGPT 方案或 API 金鑰。',
     setUp: '連接 AI',
     chatgptPlan: 'ChatGPT plan',
     groupPlan: 'Your plan',
@@ -355,4 +331,30 @@ export const AI_SETUP_STRINGS: Record<Lang, AiSetupStrings> = {
     openrouterFree: 'OpenRouter (free models)',
     modelAuto: 'Auto (best available)',
   },
+}
+
+// English descriptions come from the provider catalog.
+const mediaHintsKo: Record<Exclude<AiMediaProviderId, 'genspark'>, string> = {
+  openai: 'GPT Image로 이미지를 만들고 편집하며 GPT 채팅 모델로 이미지를 분석해요.',
+  gemini: 'Gemini로 이미지를 만들고 이미지, 동영상, 오디오를 분석해요.',
+  doubao: 'Seedream으로 이미지를 만들고 편집하며 Doubao Seed로 이미지와 동영상을 분석해요.',
+  glm: 'CogView로 이미지를 만들고 GLM-V로 이미지와 동영상을 분석해요.',
+  xai: 'Grok Imagine으로 이미지를 만들고 Grok으로 이미지를 분석해요.',
+  qwen: 'DashScope의 Qwen-Image로 이미지를 만들고 Qwen-VL로 이미지와 동영상을 분석해요.',
+  minimax:
+    'MiniMax로 이미지를 만들고 MiniMax-M3로 이미지와 동영상을 분석해요. 중국에서는 api.minimaxi.com/v1을 사용하세요.',
+  stability: 'Stability REST API로 Stable Image Ultra, Core와 Stable Diffusion 3.5를 사용해요.',
+  bfl: 'Black Forest Labs API로 FLUX 이미지를 만들어요.',
+  microsoft:
+    'Microsoft Foundry에서 MAI-Image로 이미지를 만들고 편집해요. 기본 URL에는 리소스 엔드포인트(https://<resource>.services.ai.azure.com)를 입력하세요.',
+  deepseek: 'DeepSeek V4.1 Flash로 이미지를 분석할 수 있어요. 이미지 생성은 지원하지 않아요.',
+  custom: 'OpenAI 호환 엔드포인트의 /images/generations와 /chat/completions를 사용해요.',
+}
+
+export function mediaProviderHint(
+  lang: Lang,
+  provider: Exclude<AiMediaProviderId, 'genspark'>,
+  description: string,
+): string {
+  return lang === 'ko' ? (mediaHintsKo[provider] ?? description) : description
 }

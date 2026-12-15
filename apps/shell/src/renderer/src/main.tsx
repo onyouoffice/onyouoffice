@@ -22,7 +22,7 @@ installScreenTips()
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 if (IS_MAC) document.body.classList.add('vib')
 // non-mac: the tab strip doubles as the title bar (caption buttons overlay it)
-document.body.classList.add(IS_MAC ? 'mac' : 'overlay-title-bar')
+document.body.classList.add(IS_MAC ? 'mac' : 'overlay-title-bar', 'onyou-ui-text')
 
 // uncaught errors go to the main process, which sends them only with the
 // user's crash-report consent (see src/main/crash-reports.ts)

@@ -33,7 +33,13 @@ export interface HomeChatsActions {
   remove: (chatId: string, label: string) => void
 }
 
-let state: HomeChatsState = { threads: [], activeChat: null }
+// Keep the two most recently visited conversations in place, even while
+// Home is expanded or a rename temporarily unmounts the column header.
+type PublishedChats = HomeChatsState & {
+  readonly columnTabs: readonly string[]
+  readonly emptyTab?: string
+}
+let state: PublishedChats = { threads: [], activeChat: null, columnTabs: [] }
 let actions: HomeChatsActions | null = null
 const listeners = new Set<() => void>()
 
@@ -44,7 +50,22 @@ export function publishHomeChats(next: HomeChatsState): void {
     next.newChat === state.newChat
   )
     return
-  state = next
+  const current = next.activeChat
+  const columnTabs = !current
+    ? []
+    : state.columnTabs.includes(current)
+      ? state.columnTabs
+      : state.activeChat
+        ? [state.activeChat, current]
+        : [current]
+  // A + tab can still be empty when the user clicks back. Keep it next to
+  // the original without creating a blank transcript in the history list.
+  const empty = next.newChat ? current : state.emptyTab
+  const emptyTab =
+    empty && columnTabs.includes(empty) && !next.threads.some((thread) => thread.chatId === empty)
+      ? empty
+      : undefined
+  state = { ...next, columnTabs, emptyTab }
   for (const listener of listeners) listener()
 }
 
@@ -62,7 +83,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export function useHomeChats(): HomeChatsState {
+export function useHomeChats(): PublishedChats {
   return useSyncExternalStore(subscribe, () => state)
 }
 

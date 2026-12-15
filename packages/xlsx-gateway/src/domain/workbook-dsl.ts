@@ -942,14 +942,14 @@ const deleteDefinedNameSchema = z.object({
 
 // Per-cell edge semantics: every cell in the range gets the named edge(s);
 // 'none' removes all borders. Clearing is 'none', so null is not accepted.
-const borderPatchSchema = z.object({
+const borderPatchSchema = z.strictObject({
   type: z.enum(['all', 'top', 'bottom', 'left', 'right', 'none']),
   color: styleColorSchema.optional(),
 })
 
 // Every field optional; null clears that property back to the default.
 const formatPatchSchema = z
-  .object({
+  .strictObject({
     bold: z.boolean().nullable().optional(),
     italic: z.boolean().nullable().optional(),
     underline: z.boolean().nullable().optional(),
@@ -976,7 +976,9 @@ const formatPatchSchema = z
     message: 'format must set at least one property',
   })
 
-const formatRangeSchema = z.object({
+export const formatPropertyNames = Object.keys(formatPatchSchema.shape)
+
+const formatRangeSchema = z.strictObject({
   op: z.literal('format_range'),
   sheetId: z.string().min(1),
   range: cellRangeSchema,

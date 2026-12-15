@@ -170,6 +170,9 @@ const PROVIDER_CATALOG: AiProviderMeta[] = [
   {
     id: 'openai',
     label: 'OpenAI',
+    // Settings also lists the other chat models the key can reach (GET /v1/models,
+    // filtered by liveModelList); these stay first as the tuned set (genoffice#3038).
+    liveModels: true,
     // Tier names: astra/sol = flagship, terra = balanced cost/intelligence,
     // luna = high-volume. GPT-5.4+ and GPT-6 run on the Responses API (see
     // modelUsesResponsesApi), which is the only route where they call tools
@@ -178,6 +181,8 @@ const PROVIDER_CATALOG: AiProviderMeta[] = [
     // left OpenAI's models page.
     models: [
       'gpt-6.1-terra',
+      'gpt-6.2-sol',
+      'gpt-6.2-astra',
       'gpt-6.1-sol',
       'gpt-6-astra',
       'gpt-6-sol',
@@ -293,7 +298,7 @@ const PROVIDER_CATALOG: AiProviderMeta[] = [
     id: 'minimax',
     label: 'MiniMax',
     // Current text choices; saved legacy ids remain valid in provider settings.
-    models: ['MiniMax-M3.1-Flash', 'MiniMax-M3'],
+    models: ['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'],
     defaultModel: 'MiniMax-M3.1-Flash',
     keyPlaceholder: 'eyJ...',
   },

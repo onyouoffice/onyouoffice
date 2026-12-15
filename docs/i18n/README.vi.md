@@ -9,9 +9,7 @@
 
 </details>
 
-<sub>Đây là bản dịch. Nếu có điểm khác với README tiếng Anh, phiên bản tiếng Anh được áp dụng.</sub>
-
-<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Biểu tượng Onyou Office" width="96" height="96">
+<img src="../../apps/shell/src/renderer/src/assets/app-icon.png" alt="Biểu tượng Onyou Office" width="72" height="72">
 
 # Onyou Office
 
@@ -26,21 +24,32 @@
 
 </div>
 
-Đổi tên sự kiện trong kế hoạch, ngân sách và bài thuyết trình ở cùng một cuộc trò chuyện. Kiểm tra và lưu riêng từng tệp.
+Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và mã nguồn mở, dành cho macOS, Windows và Linux. Ứng dụng mở và lưu các tệp `.docx`, `.xlsx` và `.pptx` thực thụ, chỉnh sửa PDF, Markdown và HTML, đồng thời cung cấp một khung chat duy nhất làm việc với mọi tài liệu bạn đang mở.
+
+Ngân sách cải tạo phòng làm việc tại nhà giảm từ 2.500 xuống 2.000 USD. Giữ lại bàn nâng hạ và ghế, rồi cập nhật tài liệu hướng dẫn, bảng ngân sách và bài trình chiếu chỉ với một yêu cầu.
 
 <p align="center">
-  <a href="../DEMO.md"><img src="../assets/readme/hero-chat.webp" alt="Đổi tên sự kiện trong kế hoạch, ngân sách và bài thuyết trình ở cùng một cuộc trò chuyện. Kiểm tra và lưu riêng từng tệp." width="960"></a>
+  <a href="../DEMO.md">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/hero-chat.webp">
+      <img src="../assets/readme/home-office-makeover.webp" alt="Home Office Makeover · DOCX + XLSX + PPTX · $2,500 → $2,000" width="960">
+    </picture>
+  </a>
 </p>
 
-<p align="center"><a href="../DEMO.md">Xem bản demo · 16 s</a> · <sub>Câu trả lời của mô hình được chuẩn bị trước</sub></p>
+<p align="center">
+  <a href="../assets/readme/home-office-makeover.mp4?raw=1">Xem video tiếng Anh · 19.4 s</a> ·
+  <a href="../assets/readme/home-office-makeover-samples.zip?raw=1">Tải cả 8 tệp (ZIP)</a> ·
+  <a href="../DEMO.md">Hướng dẫn</a>
+</p>
 
-Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và mã nguồn mở, dành cho macOS, Windows và Linux. Ứng dụng mở và lưu các tệp `.docx`, `.xlsx` và `.pptx` thực thụ, chỉnh sửa PDF, Markdown và HTML, đồng thời cung cấp một khung chat duy nhất làm việc với mọi tài liệu bạn đang mở.
+<sub>Đây là bản dịch. Nếu có điểm khác với README tiếng Anh, phiên bản tiếng Anh được áp dụng.</sub>
 
 ## Vì sao chọn Onyou Office
 
-**Một khung chat cho mọi tài liệu.** Chat nằm ở Trang chủ và mở ra bên cạnh bất cứ thứ gì bạn đang làm (**Show the chat** trên thanh thẻ). Chat đọc các tài liệu bạn đang mở, chỉnh sửa ngay tại chỗ và tạo tài liệu mới. Khi bật **Track changes**, các chỉnh sửa trong Docs xuất hiện dưới dạng bản sửa đổi kiểu Word; Sheets nhận công thức động, không phải số được dán vào; trang chiếu vẫn chỉnh sửa được hoàn toàn.
+**So sánh thay đổi trước khi lưu.** Mở tệp chưa lưu để so sánh các đoạn văn bản hoặc giá trị trong ô trước và sau khi AI chỉnh sửa. Kiểm tra định dạng trong trình soạn thảo. Bạn có thể lưu hoặc hoàn tác các chỉnh sửa của AI cho từng tệp.
 
-**Dùng các agent bạn đang dùng.** ChatGPT (Codex) · Google AI (Antigravity) · API · Ollama · LM Studio
+**0.9.6** · Nhấn `+` cạnh tài liệu để bắt đầu cuộc trò chuyện mới. Chọn thẻ bên cạnh để quay lại cuộc trò chuyện trước hoặc nhấn `⌄` để mở danh sách. Chọn **Chỉ xem trò chuyện** để mở rộng, rồi nhấn thẻ tệp để quay lại trình chỉnh sửa.
 
 **Tệp Office thực thụ, ưu tiên cục bộ.** Bạn có thể chỉnh sửa tệp trên thiết bị mà không cần tài khoản. Khi dùng mô hình đám mây, nội dung cần thiết sẽ được gửi đến nhà cung cấp bạn chọn.
 
@@ -49,28 +58,32 @@ Onyou Office là bộ ứng dụng văn phòng trên máy tính, miễn phí và
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/docs.webp" alt="Docs · Harbor Lights">
-      <p><b>Docs.</b> Bố cục Word, nhận xét và theo dõi thay đổi được giữ nguyên khi mở và lưu lại. Nhờ chat chỉnh sửa rồi xem lại dưới dạng bản sửa đổi.</p>
+      <img src="../assets/readme/docs.webp" alt="Năm trang giới thiệu năm khu vực trong phòng">
+      <p><b>Docs</b> · Năm trang giới thiệu năm khu vực trong phòng</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/sheets.webp" alt="Sheets · Harbor Lights · $18,000">
-      <p><b>Sheets.</b> Công thức động, bảng tổng hợp (pivot) và biểu đồ trong tệp <code>.xlsx</code> thực thụ, chạy trên engine Rust gốc.</p>
+      <img src="../assets/readme/sheets.webp" alt="36 khoản chi và hai biểu đồ">
+      <p><b>Sheets</b> · 36 khoản chi và hai biểu đồ</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/slides.webp" alt="Slides · Harbor Lights">
-      <p><b>Slides.</b> Bản trình bày được vẽ trên canvas dưới dạng <code>.pptx</code> thực thụ, có trang chiếu cái, bố cục và đường gióng thông minh.</p>
+      <img src="../assets/readme/slides.webp" alt="Kế hoạch bốn tuần trong tám trang chiếu">
+      <p><b>Slides</b> · Kế hoạch bốn tuần trong tám trang chiếu</p>
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/home.webp" alt="Home · Event brief.docx, Budget.xlsx, Stage plan.pptx">
-      <p><b>Trang chủ.</b> Mô tả điều bạn cần, hoặc mở một thư mục làm việc. Tìm kiếm tệp tìm tài liệu theo nội dung bên trong.</p>
+      <img src="../assets/readme/compare-changes.webp" alt="So sánh ngân sách trước khi lưu">
+      <p>So sánh ngân sách trước khi lưu</p>
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="../assets/readme/dark-mode.webp" alt="Markdown · Harbor Lights">
-      <p><b>Sáng, tối hoặc theo hệ thống.</b> Giao diện chỉ thay đổi ứng dụng, không bao giờ thay đổi tài liệu của bạn: bản xuất và bản in giữ nguyên màu của chính tệp.</p>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/template-fill.webp" alt="Đặt danh sách trống cạnh bản đã điền">
+      <p>Đặt danh sách trống cạnh bản đã điền</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="../assets/readme/dark-mode.webp" alt="Trang bìa ở chế độ tối">
+      <p>Trang bìa ở chế độ tối</p>
     </td>
   </tr>
 </table>
@@ -99,7 +112,7 @@ Ngoài ra còn có: **PDF** (sửa văn bản ngay trên trang, chuyển PDF san
 | **Windows** (x64)                 | Windows 10+                                           | [Trình cài đặt `.exe` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest) |
 | **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Các gói mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
 
-macOS · Apple Silicon (`arm64`) / Intel (`x64`) · Xác minh tệp tải xuống bằng [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
+Xác minh tệp tải xuống bằng [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
 macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
 
@@ -122,7 +135,7 @@ Trên Chromebook, các gói này chạy bên trong môi trường Linux; xem [do
 Onyou Office cài đặt dòng lệnh `onyouoffice`, chạy cùng các engine với ứng dụng mà không cần mở cửa sổ nào. Các agent lập trình sử dụng nó thông qua một skill đi kèm hoặc dưới dạng máy chủ MCP.
 
 ```bash
-onyouoffice convert report.md --to pdf                              # convert on your machine
+onyouoffice convert notes.md --to pdf                              # convert on your machine
 npx skills add onyouoffice/onyouoffice                              # install the agent skill
 claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect over MCP
 ```
@@ -133,12 +146,12 @@ claude mcp add --transport stdio onyouoffice -- onyouoffice mcp     # or connect
 <summary><b>Các lệnh khác</b></summary>
 
 ```bash
-onyouoffice info report.docx --json                  # headings and blocks; or sheets, slides, pages
-onyouoffice create --type xlsx --from table.json --out sales.xlsx   # "=SUM(B2:B9)" cells stay live formulas
-onyouoffice docs read report.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
+onyouoffice info notes.docx --json                  # headings and blocks; or sheets, slides, pages
+onyouoffice create --type xlsx --from table.json --out agenda.xlsx   # "=SUM(B2:B9)" cells stay live formulas
+onyouoffice docs read notes.docx --range 0-9 --json # then `docs apply --ops edits.json` edits in place
 onyouoffice docs compare original.docx revised.docx --out redline.docx   # differences as tracked revisions
-onyouoffice render report.docx --out shots/          # one PNG per page
-onyouoffice open sales.xlsx                          # hand the result to the editor
+onyouoffice render notes.docx --out shots/          # one PNG per page
+onyouoffice open agenda.xlsx                          # hand the result to the editor
 ```
 
 Mỗi lệnh in ra một dòng tóm tắt, hoặc một đối tượng JSON khi dùng `--json`. Các chỉnh sửa có tính nguyên tử: một thao tác bị từ chối sẽ để nguyên tệp. Bên trong `onyouoffice` không có lệnh gọi mô hình nào; chỉ `search`, `image` và `media` dùng nhà cung cấp được cấu hình trong ứng dụng. Tài liệu tham khảo đầy đủ có tại [packages/cli/README.md](../../packages/cli/README.md).

@@ -106,13 +106,19 @@ export function currentUpdateUiState(): UpdateUiState | null {
   return currentState
 }
 
+/** Seed progress and actions for a background download without creating a window.
+ * The first progress push will notify the shell, including Settings → About. */
+export function prepareUpdate(state: UpdateUiState, windowActions: UpdateActions): void {
+  currentState = state
+  actions = windowActions
+}
+
 export function showUpdateWindow(
   parent: BrowserWindow | null,
   state: UpdateUiState,
   windowActions: UpdateActions,
 ): void {
-  currentState = state
-  actions = windowActions
+  prepareUpdate(state, windowActions)
   if (parent && !parent.isDestroyed()) lastParent = parent
   registerIpc()
   broadcastState()

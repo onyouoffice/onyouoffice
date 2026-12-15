@@ -99,6 +99,29 @@ async function loadModule() {
 }
 
 describe('update window — settings-facing surface', () => {
+  it('publishes a quiet download to the shell and waits for explicit restart confirmation', async () => {
+    const mod = await loadModule()
+    const act = actions()
+    mod.setUpdateParentWindow(() => parent)
+    mod.prepareUpdate(state('available'), act)
+    mod.pushUpdateState({ phase: 'downloading', percent: 37 })
+    mod.pushUpdateState({ phase: 'downloaded', percent: 100 })
+    expect(sent.map(({ state }) => state?.phase)).toEqual(['downloading', 'downloaded'])
+    expect(handlers.get('update:get-state')!()).toMatchObject({
+      phase: 'downloaded',
+      version: '1.2.3',
+    })
+    expect(winOptions).toHaveLength(0)
+    expect(handlers.get('update:open-for-update')!()).toBe(true)
+    expect(winOptions).toHaveLength(1)
+    expect(act.onDownload).not.toHaveBeenCalled()
+    expect(act.onInstall).not.toHaveBeenCalled()
+    handlers.get('update:install')!()
+    expect(act.onInstall).toHaveBeenCalledOnce()
+    mod.clearUpdateState()
+    expect(sent.at(-1)?.state).toBeNull()
+  })
+
   it('opens non-modal (never blocks the shell window)', async () => {
     const mod = await loadModule()
     mod.showUpdateWindow(parent, state('available'), actions())

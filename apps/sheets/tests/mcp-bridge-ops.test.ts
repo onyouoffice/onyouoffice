@@ -62,6 +62,19 @@ describe('mcp bridge apply_ops validation', () => {
     expect(reply.error).toContain('read_sheet')
   })
 
+  it('rejects an unsupported nested key before applying any operation', async () => {
+    await applyOps({
+      ops: [
+        { op: 'set_cell', sheet: 'Sheet1', address: 'A1', value: 'x' },
+        { op: 'format_range', sheet: 'Sheet1', range: 'A1', format: { bold: true, skew: 30 } },
+      ],
+    })
+    const reply = reportMcpResult.mock.calls[0]![0] as { ok: boolean; error?: string }
+    expect(reply.ok).toBe(false)
+    expect(reply.error).toContain('skew')
+    expect(reply.error).toContain('none of the 2 operation(s) were applied')
+  })
+
   it('passes schema-valid ops through to the apply handler', async () => {
     const applyOpsFn = vi.fn().mockResolvedValue({ ok: true, applied: true })
     const uninstall = installSheetsMcpBridge(bridgeWith({ applyOps: applyOpsFn }))

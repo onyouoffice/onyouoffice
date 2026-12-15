@@ -80,6 +80,12 @@ describe('chords', () => {
     expect(chordFromEvent(press('Shift', 'ShiftLeft', { shift: true }), false)).toBe(null)
   })
 
+  it('keeps the keypad digit separate from the Mac Clear key under Option+Shift', () => {
+    const mods = { alt: true, shift: true }
+    expect(chordFromEvent(press('Clear', 'NumLock', mods), true)).toBe('Alt+Shift+Clear')
+    expect(chordFromEvent(press('5', 'Numpad5', mods), true)).toBeNull()
+  })
+
   it('accepts only chords that cannot be typing', () => {
     expect(isAssignableChord('Ctrl+Shift+K')).toBe(true)
     expect(isAssignableChord('F6')).toBe(true)

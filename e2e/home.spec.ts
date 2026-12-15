@@ -23,6 +23,7 @@ test.describe('home screen', () => {
       const featured = page.locator('.featured-templates .template-card')
       if (TEMPLATES_ENABLED) await expect(featured.first()).toBeVisible()
       else await expect(featured).toHaveCount(0)
+
       await expect(page.locator('.tab-bar .tab-item.tab-home')).toBeVisible()
       await page.screenshot({ path: screenshotPath('home-overview') })
 

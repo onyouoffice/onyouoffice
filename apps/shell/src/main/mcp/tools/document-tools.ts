@@ -57,6 +57,7 @@ export type McpEditorCommandName =
   | 'replace_blocks'
   | 'apply_ops'
   | 'insert_picture'
+  | 'insert_picture_at_selection'
   | 'read_document'
   | 'read_blocks'
   | 'save_document'

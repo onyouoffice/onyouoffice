@@ -35,7 +35,12 @@ import type {
   Scene3DProps,
   ShapeRenderNode,
 } from '@genoffice/pptx-render'
-import type { GradientFillSpec, SetEffectsPatch, TextEffectsPatch } from '../../shared/ipc'
+import type {
+  GradientFillSpec,
+  SchemeFillSpec,
+  SetEffectsPatch,
+  TextEffectsPatch,
+} from '../../shared/ipc'
 import { Dropdown, useDismissablePopover } from '@genoffice/ui'
 import {
   DECIMALS,
@@ -386,7 +391,7 @@ interface Props {
   ) => void
   /** Size > Lock aspect ratio: written to the object's lock list */
   onAspectLock?: (sourceId: string, locked: boolean) => void
-  onFill: (sourceId: string, fill: string | GradientFillSpec) => void
+  onFill: (sourceId: string, fill: string | GradientFillSpec | SchemeFillSpec) => void
   /** Shape picture fill (main process opens the image picker dialog) */
   onImageFill?: (sourceId: string) => void
   /** Text box vertical alignment */
@@ -751,7 +756,7 @@ export function FormatPane({
   const unit = useMeasurementUnit()
   // The color picker fires change repeatedly while dragging; debounce before IPC
   const fillTimer = useRef<number | null>(null)
-  const debouncedFill = (sourceId: string, value: string) => {
+  const debouncedFill = (sourceId: string, value: string | SchemeFillSpec) => {
     if (fillTimer.current) window.clearTimeout(fillTimer.current)
     fillTimer.current = window.setTimeout(() => onFill(sourceId, value), 200)
   }
@@ -1462,6 +1467,8 @@ export function FormatPane({
     sizeCommit({ [dim]: (basis * Math.max(1, curPct + dir)) / 100 })
   }
 
+  // Keep the input mounted if a preceding edit only renewed the object's sourceId.
+  // Removing a focused field would discard its new text before React sees the blur.
   /** PPT-style value row: label left, "<value> <unit>" spinner box right. */
   const spinRow = (
     label: string,
@@ -1473,7 +1480,7 @@ export function FormatPane({
       <span>{label}</span>
       <div className="fp-unitstep" onMouseDown={focusSpinnerField}>
         <input
-          key={`${node?.sourceId}:${label}:${display}`}
+          key={`${objectKey}:${label}:${display}`}
           type="text"
           inputMode="decimal"
           defaultValue={display}
@@ -1930,8 +1937,11 @@ export function FormatPane({
                         <ColorWell
                           value={fillColor ?? '#ffffff'}
                           label={t('paneFormatSolidFill')}
-                          onPick={(hex) =>
-                            debouncedFill(node.sourceId, fillValue(hex, fillTransparency))
+                          onPick={(hex, theme) =>
+                            debouncedFill(
+                              node.sourceId,
+                              theme ? { ...theme, hex } : fillValue(hex, fillTransparency),
+                            )
                           }
                         />
                       </div>

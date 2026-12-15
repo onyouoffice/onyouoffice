@@ -24,6 +24,7 @@ export function RecordAudioDialog({
   const [phase, setPhase] = useState<Phase>('idle')
   const [elapsed, setElapsed] = useState(0)
   const [busy, setBusy] = useState(false)
+  const requestRef = useRef<AbortController | null>(null)
   const recorderRef = useRef<NarrationRecorder | null>(null)
   const takeRef = useRef<Blob | null>(null)
   const playerRef = useRef<HTMLAudioElement | null>(null)
@@ -36,6 +37,7 @@ export function RecordAudioDialog({
     playerRef.current = null
   }
   const release = () => {
+    requestRef.current?.abort()
     recorderRef.current?.dispose()
     recorderRef.current = null
     stopPlayback()
@@ -59,12 +61,19 @@ export function RecordAudioDialog({
     takeRef.current = null
     setElapsed(0)
     setPhase('starting')
-    if (!(await window.slidesApi.microphoneAccess())) return setPhase('denied')
+    const request = new AbortController()
+    requestRef.current = request
+    const { signal } = request
     try {
-      recorderRef.current = await NarrationRecorder.start()
+      const granted = await window.slidesApi.microphoneAccess()
+      if (signal.aborted) return
+      if (!granted) return setPhase('denied')
+      const recorder = await NarrationRecorder.start(signal)
+      if (signal.aborted) return recorder.dispose()
+      recorderRef.current = recorder
       setPhase('recording')
     } catch {
-      setPhase('failed')
+      if (!signal.aborted) setPhase('failed')
     }
   }
 
@@ -73,6 +82,7 @@ export function RecordAudioDialog({
     if (!recorder) return
     recorderRef.current = null
     const { audio, endMs } = await recorder.stop()
+    if (requestRef.current?.signal.aborted) return
     takeRef.current = audio.size > 0 ? audio : null
     setElapsed(endMs)
     setPhase(takeRef.current ? 'recorded' : 'failed')
@@ -90,6 +100,7 @@ export function RecordAudioDialog({
     setBusy(true)
     try {
       const wav = await takeAsWav(takeRef.current)
+      if (requestRef.current?.signal.aborted) return
       release()
       onInsert(name.trim() || t('ribbonRecordedSound'), wav)
     } catch {
@@ -108,10 +119,11 @@ export function RecordAudioDialog({
         </label>
         <div className="record-audio-row">
           <button
+            aria-busy={phase === 'starting'}
             disabled={phase === 'recording' || phase === 'starting'}
             onClick={() => void record()}
           >
-            {t('ribbonRecord')}
+            {phase === 'starting' ? `${t('ribbonRecord')}…` : t('ribbonRecord')}
           </button>
           <button disabled={phase !== 'recording'} onClick={() => void stop()}>
             {t('ribbonAnimMediaStop')}

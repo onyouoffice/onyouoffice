@@ -1,3 +1,14 @@
+export {
+  GensparkPanel,
+  GensparkChat,
+  GensparkEmptyState,
+  GensparkComposer,
+  GensparkLoginButton,
+  GensparkRetryIcon,
+  GensparkMark,
+  IconSidebarCollapse,
+  IconNewChat,
+} from './GensparkPanel'
 export { shortFileError } from './file-error'
 export { AiPanelSideButton } from './AiPanelSideButton'
 export { ChatRibbonButton, chatColumnBridge, useChatColumnOpen } from './ChatRibbonButton'
@@ -64,12 +75,15 @@ export {
 } from './live-edit'
 export {
   ColorPicker,
+  ColorPickerThemeContext,
   THEME_COLORS,
   THEME_COLOR_SHADES,
   STANDARD_COLORS,
   type ColorPickerProps,
   type ColorPickerStrings,
   type ColorSwatch,
+  type ThemeColorPick,
+  type ThemePaletteCell,
 } from './color-picker'
 export { installScreenTips } from './screentip'
 export {
@@ -94,10 +108,13 @@ export {
 } from './ai-panel-width'
 export {
   installPopoverDismiss,
+  pushEscapeLayer,
   useDismissablePopover,
+  useEscapeLayer,
   useEscapeToClose,
   type PopoverDismissOptions,
 } from './popover-dismiss'
+export { useComposerPopover } from './use-composer-popover'
 export { Dropdown, type DropdownOption } from './dropdown'
 export {
   FindPanel,
@@ -121,6 +138,8 @@ export {
   type RibbonCollapseLabels,
   type RibbonDensity,
 } from './ribbon-collapse'
+export { RibbonEdgeScroll, ribbonEdges, type RibbonEdges } from './ribbon-edge-scroll'
+export { ribbonMotionRunning, withRibbonMotion, type RibbonMotionSpec } from './ribbon-fit-motion'
 export { AiTypingIndicator } from './AiTypingIndicator'
 export { hasOpenModal, OPEN_MODAL_SELECTOR } from './open-modal'
 export { IconSend, IconStop, type IconProps } from './icons'
@@ -197,6 +216,7 @@ export {
   aiModelPickerGroups,
   aiModelPickerSelection,
   withAiModelSelection,
+  effortLabel,
   type AiModelPickerGroup,
   type AiModelPickerSelection,
 } from './ai-model-picker-options'
@@ -263,3 +283,4 @@ export {
   type HostedRunRequest,
   type HostedRunSource,
 } from './hosted-run'
+export { IS_MAC_PLATFORM, isCommandKey } from './command-key'

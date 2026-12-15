@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@genoffice/i18n'
 import { AI_SKILLS_LABELS } from './strings-ai-skills'
-import { useDismissablePopover } from './popover-dismiss'
+import { useDismissablePopover, useEscapeLayer } from './popover-dismiss'
+import { useComposerPopover } from './use-composer-popover'
 import './ai-skills.css'
 
 /** one installed skill as the menu shows it */
@@ -41,13 +42,17 @@ export function AiSkillsMenu({
   const [page, setPage] = useState<'root' | 'skills'>('root')
   const [skills, setSkills] = useState<readonly AiSkillsMenuEntry[] | null>(null)
   const [query, setQuery] = useState('')
-  const [popStyle, setPopStyle] = useState<React.CSSProperties>({})
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
 
   const close = useCallback(() => setOpen(false), [])
+  useComposerPopover(open, btnRef, popRef)
   useDismissablePopover(open, close, { inside: () => [btnRef.current, popRef.current] })
+  useEscapeLayer(open, () => {
+    close()
+    btnRef.current?.focus({ preventScroll: true })
+  })
 
   const showSkills = useCallback(() => {
     setPage('skills')
@@ -60,9 +65,6 @@ export function AiSkillsMenu({
 
   const toggle = () => {
     if (!open) {
-      const rect = btnRef.current?.getBoundingClientRect()
-      // the composer sits at the panel bottom: open upwards, pinned to the button
-      if (rect) setPopStyle({ left: rect.left, bottom: window.innerHeight - rect.top + 6 })
       if (onAddFile) setPage('root')
       else showSkills()
     }
@@ -104,7 +106,7 @@ export function AiSkillsMenu({
         </svg>
       </button>
       {open && (
-        <div ref={popRef} className="ai-plus-pop" role="menu" style={popStyle}>
+        <div ref={popRef} className="ai-plus-pop" role="menu">
           {page === 'root' ? (
             <>
               <button
@@ -155,9 +157,6 @@ export function AiSkillsMenu({
                   value={query}
                   placeholder={strings.searchPlaceholder}
                   onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') setOpen(false)
-                  }}
                 />
               </div>
               <div className="ai-plus-list" role="group" aria-label={strings.skills}>

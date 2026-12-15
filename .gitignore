@@ -23,6 +23,7 @@ electron-builder.env
 .claude/
 
 # Local build artifacts dropped in the repo root
+/native/xlsx-engine/target/
 /*.dmg
 /*.exe
 /*.zip

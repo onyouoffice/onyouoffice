@@ -66,6 +66,7 @@ export default defineConfig({
       '@genoffice/ai-provider': local('../../packages/ai-provider/src/index.ts'),
       '@genoffice/i18n/onyou-ai': local('../../packages/i18n/src/onyou-ai.ts'),
       '@genoffice/i18n': local('../../packages/i18n/src/index.ts'),
+      '@genoffice/ui/chat-column-bridge': local('../../packages/ui/src/chat-column-bridge.ts'),
       '@genoffice/ui/measurement': local('../../packages/ui/src/measurement.ts'),
       '@genoffice/ui/live-edit': local('../../packages/ui/src/live-edit.ts'),
       '@genoffice/ui/features': local('../../packages/ui/src/features.ts'),

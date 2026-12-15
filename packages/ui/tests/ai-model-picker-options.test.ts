@@ -4,6 +4,7 @@ import {
   aiModelPickerGroups,
   aiModelPickerSelection,
   withAiModelSelection,
+  withModelEffort,
 } from '../src/ai-model-picker-options'
 
 const anthropicModels = AI_PROVIDERS.find((m) => m.id === 'anthropic')!.models
@@ -206,5 +207,41 @@ describe('custom endpoints', () => {
       baseUrl: 'https://gw.example.com/v1',
     })
     expect(next.customEndpoints!.find((e) => e.id === 'a')!.model).toBe('llama3')
+  })
+})
+
+describe('withModelEffort', () => {
+  it('keeps per-model choices through switching and resetting to the CLI default', () => {
+    const select = (input: ReturnType<typeof defaultAiSettings>, model: string) =>
+      withAiModelSelection(input, { provider: 'antigravity', model })
+    const neon = withModelEffort(select(defaultAiSettings(), 'gemini-4-neon'), 'medium')
+    const carbon = select(neon, 'gemini-4-carbon')
+    expect(withModelEffort(carbon, 'xhigh')).toBe(carbon)
+    const set = withModelEffort(carbon, 'low')
+    expect(set.providers.antigravity?.thinking).toEqual({
+      'gemini-4-neon': 'medium',
+      'gemini-4-carbon': 'low',
+    })
+    const reset = withModelEffort(set, '')
+    expect(reset.providers.antigravity?.thinking).toEqual({ 'gemini-4-neon': 'medium' })
+    expect(neon.providers.antigravity?.thinking).toEqual({ 'gemini-4-neon': 'medium' })
+    expect(
+      withModelEffort(select(reset, 'gemini-4-neon'), '').providers.antigravity?.thinking,
+    ).toBeUndefined()
+  })
+
+  it('updates only the selected custom endpoint and its active slot', () => {
+    const config = { apiKey: '', baseUrl: 'https://example.org/v1', model: 'gpt-6-astra' }
+    const settings = defaultAiSettings()
+    settings.provider = 'custom'
+    settings.customEndpoints = [
+      { ...config, id: 'one', name: 'One' },
+      { ...config, id: 'two', name: 'Two' },
+    ]
+    settings.customEndpoint = 'two'
+    const next = withModelEffort(settings, 'medium')
+    expect(next.customEndpoints?.[0]?.thinking).toBeUndefined()
+    expect(next.customEndpoints?.[1]?.thinking).toEqual({ 'gpt-6-astra': 'medium' })
+    expect(next.providers.custom?.thinking).toEqual({ 'gpt-6-astra': 'medium' })
   })
 })

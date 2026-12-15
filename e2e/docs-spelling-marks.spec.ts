@@ -34,6 +34,7 @@ test('misspelled words of an opened file are marked; typing, Ignore Once and the
   )
   const launched = await launchShell({
     onboardingSeen: true,
+    englishSpelling: true,
     videoDir: VIDEO_DIR,
     openFile: docPath,
   })
@@ -115,7 +116,8 @@ const CONSONANTS = 'bcdfghjklmnpqrstvwxz'
 const madeUp = (n: number) => {
   let word = 'zq'
   for (let rest = n + 400; rest > 0; rest = Math.floor(rest / 20)) word += CONSONANTS[rest % 20]
-  return word
+  // The system dictionary recognizes some three-letter suffixes as abbreviations.
+  return word + 'qxq'
 }
 const madeUpWords = (first: number, count: number) =>
   Array.from({ length: count }, (_, i) => madeUp(first + i)).join(' ')
@@ -124,7 +126,7 @@ test('typing in a document where nearly every word is marked stays quick, and th
   test.setTimeout(240_000)
   const PARAGRAPHS = 40
   const WORDS = 50
-  const KEYS = 400
+  const KEYS = 600
   // the bound is loose on purpose: before the marks were kept up change by change, a key in such
   // a document cost about 0.1 to 0.2 s on the CI runners
   const MOST_MS = 40_000
@@ -138,6 +140,7 @@ test('typing in a document where nearly every word is marked stays quick, and th
   )
   const launched = await launchShell({
     onboardingSeen: true,
+    englishSpelling: true,
     videoDir: VIDEO_DIR,
     openFile: docPath,
   })
@@ -159,7 +162,9 @@ test('typing in a document where nearly every word is marked stays quick, and th
     let typed = ''
     for (let n = 0; typed.length < KEYS; n++) typed += madeUp(5000 + n) + ' '
     await first.click({ position: { x: 8, y: 8 } })
-    await page.keyboard.press('Home')
+    // Home scrolls on macOS. Move the caret before the first word so typing
+    // cannot merge a fixture word with the first one entered.
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home')
     const started = Date.now()
     await page.keyboard.type(typed, { delay: 2 })
     await expect(first).toContainText(typed.trim(), { timeout: 120_000 })

@@ -57,7 +57,7 @@ import {
   structuralDeleteFormulaError,
   type StreamedRefSheet,
 } from './plan-operations'
-import { aiBulkUndoGate, journalSuppression } from './univer-state'
+import { aiBulkUndoGate, captureCellUndo, journalSuppression } from './univer-state'
 import { isVeryHiddenSheet } from './very-hidden-sheets'
 import { effectiveSheetProtection, mergeSheetProtectionAllow } from './sheet-protection'
 import {
@@ -157,13 +157,18 @@ export function deferCellEditNotifications(
   return true
 }
 
-function withCellEditNotifications(ctx: OpExecutorContext, apply: () => void): void {
+function withCellEditBatch(ctx: OpExecutorContext, plan: ChangePlan, apply: () => void): void {
+  const finishUndo =
+    plan.formatChanges.length && !aiBulkUndoGate.pushed && !aiBulkUndoGate.dropped
+      ? captureCellUndo(ctx.workbook.getId())
+      : undefined
   const batch = { state: ctx.state, pending: false, chartBounds: new Map<string, CellBounds>() }
   cellEditNotifications = batch
   try {
     apply()
   } finally {
     cellEditNotifications = null
+    finishUndo?.()
     if (batch.pending) ctx.setPendingEdits(journalSize(ctx.state.editJournal))
     for (const [sheetId, bounds] of batch.chartBounds) ctx.queueChartDataSync(sheetId, bounds)
   }
@@ -673,7 +678,7 @@ async function applyChangePlanNow(
       }
     }
     options.beforeCellPass?.(aiBulkUndoGate.pushed === 0 && !aiBulkUndoGate.dropped)
-    withCellEditNotifications(ctx, () => {
+    withCellEditBatch(ctx, plan, () => {
       // Sheet lifecycle commands and streamed reads have finished. Reuse the
       // worksheet facades in this synchronous pass, resolving each on demand
       // so a missing sheet still fails at the operation that first needs it.
@@ -824,8 +829,14 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
         : undefined,
     )
   } else if (op.op === 'delete_sheet') workbook.deleteSheet(op.sheetId)
-  else if (op.op === 'merge_cells') sheetById(op.sheetId).getRange(op.range).merge()
-  else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
+  else if (op.op === 'merge_cells') {
+    const bounds = parseRange(op.range)
+    if (bounds.startRow !== bounds.endRow || bounds.startColumn !== bounds.endColumn) {
+      sheetById(op.sheetId)
+        .getRange(op.range)
+        .merge(run.userFacing ? { isForceMerge: true } : undefined)
+    }
+  } else if (op.op === 'unmerge_cells') sheetById(op.sheetId).getRange(op.range).breakApart()
   else if (op.op === 'set_row_height') {
     sheetById(op.sheetId).setRowHeights(
       op.row - 1,
