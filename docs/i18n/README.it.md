@@ -106,15 +106,15 @@ Sono inclusi anche: **PDF** (modifica del testo nella pagina, conversione da PDF
 
 ## Download
 
-| Piattaforma                       | Requisiti                                             | Download                                                                                               |
-| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Ultimo `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                            |
-| **Windows** (x64)                 | Windows 10+                                           | [Ultimo programma di installazione `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Ultimi pacchetti](https://github.com/onyouoffice/onyouoffice/releases/latest)                         |
+| Piattaforma                    | Requisiti                                             | Download                                                                                               |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Ultimo `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                            |
+| **Windows** (x64)              | Windows 10+                                           | [Ultimo programma di installazione `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Ultimi pacchetti](https://github.com/onyouoffice/onyouoffice/releases/latest)                         |
 
 Verifica il download con [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Installazione su Linux</b></summary>

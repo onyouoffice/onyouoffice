@@ -106,15 +106,15 @@ También incluye: **PDF** (edita el texto en la propia página y convierte PDF a
 
 ## Descarga
 
-| Plataforma                        | Requisitos                                            | Descarga                                                                               |
-| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Último `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)                 | Windows 10+                                           | [Último instalador `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Últimos paquetes](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
+| Plataforma                     | Requisitos                                            | Descarga                                                                               |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Último `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)              | Windows 10+                                           | [Último instalador `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Últimos paquetes](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
 Verifica la descarga con [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Instalación en Linux</b></summary>

@@ -108,15 +108,15 @@ Onyou Office حزمة مكتبية مجانية ومفتوحة المصدر لس
 
 ## التنزيل
 
-| المنصة                            | المتطلبات                                             | التنزيل                                                                         |
-| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [أحدث ملف `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
-| **Windows** (x64)                 | Windows 10+                                           | [أحدث مثبّت `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [أحدث الحزم](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
+| المنصة                         | المتطلبات                                             | التنزيل                                                                         |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [أحدث ملف `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)   |
+| **Windows** (x64)              | Windows 10+                                           | [أحدث مثبّت `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [أحدث الحزم](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
 
 تحقق من التنزيل باستخدام [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>التثبيت على Linux</b></summary>

@@ -106,15 +106,15 @@ Onyou Office 是一款免费、开源的桌面办公套件，支持 macOS、Wind
 
 ## 下载
 
-| 平台                              | 系统要求                                              | 下载                                                                               |
-| --------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
-| **Windows** (x64)                 | Windows 10 及以上                                     | [最新 `.exe` 安装程序](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新软件包](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| 平台                           | 系统要求                                              | 下载                                                                               |
+| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12 及以上                                       | [最新 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Windows** (x64)              | Windows 10 及以上                                     | [最新 `.exe` 安装程序](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [最新软件包](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
 
 下载文件校验清单 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>在 Linux 上安装</b></summary>

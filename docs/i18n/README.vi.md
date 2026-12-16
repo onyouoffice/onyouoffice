@@ -106,15 +106,15 @@ Ngoài ra còn có: **PDF** (sửa văn bản ngay trên trang, chuyển PDF san
 
 ## Tải xuống
 
-| Nền tảng                          | Yêu cầu                                               | Tải xuống                                                                                   |
-| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [`.dmg` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
-| **Windows** (x64)                 | Windows 10+                                           | [Trình cài đặt `.exe` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Các gói mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
+| Nền tảng                       | Yêu cầu                                               | Tải xuống                                                                                   |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| **Windows** (x64)              | Windows 10+                                           | [Trình cài đặt `.exe` mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Các gói mới nhất](https://github.com/onyouoffice/onyouoffice/releases/latest)              |
 
 Xác minh tệp tải xuống bằng [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Cài đặt trên Linux</b></summary>

@@ -106,15 +106,15 @@ Szintén benne van: **PDF** (szöveg szerkesztése közvetlenül az oldalon, PDF
 
 ## Letöltés
 
-| Platform                          | Követelmények                                         | Letöltés                                                                               |
-| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Legújabb `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
-| **Windows** (x64)                 | Windows 10+                                           | [Legújabb `.exe` telepítő](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Legújabb csomagok](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
+| Platform                       | Követelmények                                         | Letöltés                                                                               |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Legújabb `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)          |
+| **Windows** (x64)              | Windows 10+                                           | [Legújabb `.exe` telepítő](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Legújabb csomagok](https://github.com/onyouoffice/onyouoffice/releases/latest)        |
 
 A letöltés ellenőrzése [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Telepítés Linuxon</b></summary>

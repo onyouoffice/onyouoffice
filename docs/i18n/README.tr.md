@@ -106,15 +106,15 @@ Ayrıca şunlar da var: **PDF** (sayfadaki metni düzenleme, PDF'yi cihazda Word
 
 ## Uygulamayı indirin
 
-| Platform                          | Gereksinimler                                         | İndir                                                                                 |
-| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [En son `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
-| **Windows** (x64)                 | Windows 10+                                           | [En son `.exe` yükleyici](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [En son paketler](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
+| Platform                       | Gereksinimler                                         | İndir                                                                                 |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [En son `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| **Windows** (x64)              | Windows 10+                                           | [En son `.exe` yükleyici](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [En son paketler](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
 İndirmeyi doğrulama dosyası [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Linux'a kurulum</b></summary>

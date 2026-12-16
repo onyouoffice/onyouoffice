@@ -115,15 +115,15 @@ PDF나 Word로 내보내기).
 
 ## 다운로드
 
-| 플랫폼                            | 요구 사항                                             | 다운로드                                                                                |
-| --------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12 이상                                         | [최신 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
-| **Windows** (x64)                 | Windows 10 이상                                       | [최신 `.exe` 설치 프로그램](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [최신 패키지](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| 플랫폼                         | 요구 사항                                             | 다운로드                                                                                |
+| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12 이상                                         | [최신 `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
+| **Windows** (x64)              | Windows 10 이상                                       | [최신 `.exe` 설치 프로그램](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [최신 패키지](https://github.com/onyouoffice/onyouoffice/releases/latest)               |
 
 다운로드한 파일의 SHA-256 대조 [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS 베타는 임시 서명 상태이며 Apple 공증을 받지 않았습니다. Windows 설치 파일은 미서명 상태입니다. 설치 시 경고가 표시될 수 있으니 내려받은 파일의 SHA-256을 먼저 확인하세요. [설치 및 검증 방법](https://onyouoffice.com/ko/help/install/)
+Apple Silicon용 macOS 앱은 Developer ID로 서명하고 Apple 공증을 받았습니다. Intel Mac용 빌드는 없습니다. Windows 설치 파일은 미서명 상태라 실행 시 경고가 표시될 수 있으니 내려받은 파일의 SHA-256을 먼저 확인하세요. [설치 및 검증 방법](https://onyouoffice.com/ko/help/install/)
 
 <details>
 <summary><b>Linux에 설치하기</b></summary>

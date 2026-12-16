@@ -116,15 +116,15 @@ HWP and HWPX files open as DOCX copies. Save changes to the copy. Direct editing
 
 ## Download
 
-| Platform                          | Requirements                                          | Download                                                                              |
-| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Latest `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
-| **Windows** (x64)                 | Windows 10+                                           | [Latest `.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Latest packages](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
+| Platform                       | Requirements                                          | Download                                                                              |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Latest `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)           |
+| **Windows** (x64)              | Windows 10+                                           | [Latest `.exe` installer](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Latest packages](https://github.com/onyouoffice/onyouoffice/releases/latest)         |
 
 Verify the download against [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-The macOS beta uses an ad hoc signature without Apple notarization. The Windows installer is unsigned. Both systems may warn you at launch. Verify the checksum before installing. [Installation and verification guide](https://onyouoffice.com/en/help/install/)
+The Apple Silicon macOS app is signed with Developer ID and notarized by Apple. There is no Intel Mac build. The Windows installer is unsigned, so Windows may warn you at launch. Verify the checksum before installing. [Installation and verification guide](https://onyouoffice.com/en/help/install/)
 
 <details>
 <summary><b>Installing on Linux</b></summary>

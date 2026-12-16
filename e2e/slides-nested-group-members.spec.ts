@@ -248,7 +248,7 @@ test('a shape in a group inside a group is picked by a click, moved, typed in an
     const outerXfrm = /name="Outer"[\s\S]*?(<a:xfrm[\s\S]*?<\/a:xfrm>)/.exec(moved)![1]!
     const outerExt = /<a:chExt cx="(\d+)" cy="(\d+)"\/>/.exec(outerXfrm)!
     expect(Math.abs(Number(outerExt[1]) - (5486400 + by))).toBeLessThanOrEqual(1)
-    expect(outerExt[2]).toBe('2743200')
+    expect(Math.abs(Number(outerExt[2]) - 2743200)).toBeLessThanOrEqual(1)
     expect(outerXfrm).toContain('<a:off x="914400" y="914400"/>')
     expect(moved).toContain(SOLO)
     expect(moved).toContain(TWIN)

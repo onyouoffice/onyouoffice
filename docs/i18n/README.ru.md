@@ -106,15 +106,15 @@ Onyou Office — бесплатный офисный пакет с открыт�
 
 ## Скачать
 
-| Платформа                         | Требования                                            | Скачать                                                                                   |
-| --------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Последний `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)                 | Windows 10+                                           | [Последний установщик `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Последние пакеты](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| Платформа                      | Требования                                            | Скачать                                                                                   |
+| ------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Последний `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)              | Windows 10+                                           | [Последний установщик `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Последние пакеты](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 
 Сверьте загруженный файл с [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Установка в Linux</b></summary>

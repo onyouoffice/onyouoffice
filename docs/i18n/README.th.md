@@ -106,15 +106,15 @@ Onyou Office คือชุดโปรแกรมสำนักงานบ�
 
 ## ดาวน์โหลด
 
-| แพลตฟอร์ม                         | ข้อกำหนด                                              | ดาวน์โหลด                                                                              |
-| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [`.dmg` ล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
-| **Windows** (x64)                 | Windows 10+                                           | [ตัวติดตั้ง `.exe` ล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [แพ็กเกจล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| แพลตฟอร์ม                      | ข้อกำหนด                                              | ดาวน์โหลด                                                                              |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [`.dmg` ล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
+| **Windows** (x64)              | Windows 10+                                           | [ตัวติดตั้ง `.exe` ล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [แพ็กเกจล่าสุด](https://github.com/onyouoffice/onyouoffice/releases/latest)            |
 
 ตรวจสอบไฟล์ที่ดาวน์โหลดด้วย [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>การติดตั้งบน Linux</b></summary>

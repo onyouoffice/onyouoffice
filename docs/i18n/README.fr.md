@@ -106,15 +106,15 @@ Le budget du bureau à domicile passe de 2 500 à 2 000 dollars. Gardez le burea
 
 ## Téléchargement
 
-| Plateforme                        | Configuration requise                                 | Téléchargement                                                                                        |
-| --------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon / Intel) | macOS 12+                                             | [Dernier `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                          |
-| **Windows** (x64)                 | Windows 10+                                           | [Dernier programme d'installation `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
-| **Linux** (deb, rpm, AppImage)    | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Derniers paquets](https://github.com/onyouoffice/onyouoffice/releases/latest)                        |
+| Plateforme                     | Configuration requise                                 | Téléchargement                                                                                        |
+| ------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **macOS** (Apple Silicon)      | macOS 12+                                             | [Dernier `.dmg`](https://github.com/onyouoffice/onyouoffice/releases/latest)                          |
+| **Windows** (x64)              | Windows 10+                                           | [Dernier programme d'installation `.exe`](https://github.com/onyouoffice/onyouoffice/releases/latest) |
+| **Linux** (deb, rpm, AppImage) | x86_64, glibc 2.34+ (Ubuntu 22.04, Fedora 35, RHEL 9) | [Derniers paquets](https://github.com/onyouoffice/onyouoffice/releases/latest)                        |
 
 Vérifiez le téléchargement avec [`SHA256SUMS`](https://github.com/onyouoffice/onyouoffice/releases/latest/download/SHA256SUMS)
 
-macOS · ad hoc · Apple notarization ✗　 Windows · Authenticode ✗
+macOS · Developer ID · Apple notarization ✓　 Windows · Authenticode ✗
 
 <details>
 <summary><b>Installation sous Linux</b></summary>
