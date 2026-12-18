@@ -14,7 +14,10 @@ export default defineConfig({
   timeout: 90_000,
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // One retry on CI: under xvfb a freshly launched window sometimes never gets
+  // OS focus, which fails focus-dependent specs that pass on the next launch.
+  // A test that needed the retry is still reported as flaky.
+  retries: process.env.CI ? 1 : 0,
   // flat, platform-suffix-free names: baselines are Linux-CI-only (the visual
   // suite skips elsewhere), and {arg} already carries the corpus doc name
   snapshotPathTemplate: '{testDir}/visual-baselines/{arg}{ext}',
