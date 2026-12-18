@@ -244,9 +244,17 @@ test('sheets: typing works when a spare view opens the next workbook', async () 
       { timeout: 60_000 },
     )
     // The same hidden webContents must be adopted and receive Electron focus.
+    // Under xvfb the window itself can drop OS focus while the file opens, and
+    // no view reports focus in an unfocused window. Ask for window focus only:
+    // which view holds the keyboard inside it stays the shell's decision, so an
+    // adoption that never focuses the view still fails here.
     await expect
-      .poll(() =>
-        launched.app.evaluate(({ BrowserWindow, WebContentsView }, id) => {
+      .poll(async () => {
+        await launched.app.evaluate(({ app: electronApp, BrowserWindow }) => {
+          electronApp.focus({ steal: true })
+          BrowserWindow.getAllWindows()[0].focus()
+        })
+        return launched.app.evaluate(({ BrowserWindow, WebContentsView }, id) => {
           const win = BrowserWindow.getAllWindows()[0]
           const view = win.contentView.children.find(
             (child): child is Electron.WebContentsView =>
@@ -257,8 +265,8 @@ test('sheets: typing works when a spare view opens the next workbook', async () 
             focused: view?.webContents.isFocused(),
             windowFocused: win.isFocused(),
           }
-        }, spareId),
-      )
+        }, spareId)
+      })
       .toEqual({ visible: true, focused: true, windowFocused: true })
     // The debug API is published before the file's first range streams in.
     // Wait for the fixture data and the opening guard before sending keys.
