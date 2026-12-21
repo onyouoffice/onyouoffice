@@ -1,5 +1,5 @@
 import JSZip from 'jszip'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readVsdx, writeVsdx, type VisioPath, type VsdxDrawPage } from '../src/index'
 import { PNG } from './fixture'
 
@@ -193,6 +193,21 @@ describe('writeVsdx', () => {
     const empty = await writeVsdx([])
     expect((await readVsdx(empty)).pages).toHaveLength(1)
     expect(Array.from(await writeVsdx([]))).toEqual(Array.from(empty))
+  })
+
+  it('writes the same bytes at a later time', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(Date.UTC(2026, 0, 1, 12, 0, 0)))
+      const first = await writeVsdx([])
+      vi.setSystemTime(new Date(Date.UTC(2026, 5, 15, 18, 30, 10)))
+      const later = await writeVsdx([])
+      expect(Buffer.from(later).equals(Buffer.from(first))).toBe(true)
+      const zip = await JSZip.loadAsync(first)
+      expect(Object.values(zip.files).filter((file) => file.dir)).toHaveLength(0)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('writes a fill that shows through or runs through stops, and the heads of a line', async () => {

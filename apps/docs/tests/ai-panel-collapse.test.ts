@@ -1,5 +1,6 @@
 // The AI panel stays mounted while collapsed (rail only),
 // so the conversation, draft, and in-flight runs survive collapse/expand.
+import { t } from '../src/renderer/i18n/locale'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -90,7 +91,11 @@ describe('AiPanel collapse', () => {
     // collapse: only the rail is rendered, but the component stays mounted
     act(() => root.render(createElement(AiPanel, panelProps(editor, { open: false }))))
     expect(container.querySelector('.ai-input-box textarea')).toBeNull()
-    expect(container.querySelector('.ai-rail')).not.toBeNull()
+    const rail = container.querySelector('.ai-rail')
+    expect(rail).not.toBeNull()
+    // the rail is the mark alone, as in the other apps; its name is the tip / accessible label
+    expect(rail!.textContent).toBe('')
+    expect(rail!.getAttribute('aria-label')).toBe(t('appExpandAiPanel'))
 
     // expand: the draft is still there
     act(() => root.render(createElement(AiPanel, panelProps(editor, { open: true }))))

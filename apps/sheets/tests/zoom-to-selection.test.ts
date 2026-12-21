@@ -36,18 +36,24 @@ function makeHarness() {
       },
     },
     setMessage: () => {},
+    applyZoom: async (percent: number) => {
+      calls.push(`zoom ${percent}`)
+    },
   } as unknown as RibbonCommandContext
   return { ctx, calls }
 }
 
 describe('zoom-to-selection ordering', () => {
-  it('scrolls only after the zoom command resolves', async () => {
+  it('scrolls only after the zoom has landed', async () => {
     const { ctx, calls } = makeHarness()
     handleRibbonCommand(ctx, 'zoom-to-selection')
     // Synchronously only the zoom is dispatched; scrolling at the old ratio
     // clamps short near the grid edge.
-    expect(calls).toEqual(['sheet.command.set-zoom-ratio'])
+    // The same 2x grid ratio is 267% on macOS (72/96), 200% elsewhere.
+    const zoom =
+      typeof navigator !== 'undefined' && /mac/i.test(navigator.platform) ? 'zoom 267' : 'zoom 200'
+    expect(calls).toEqual([zoom])
     await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(calls).toEqual(['sheet.command.set-zoom-ratio', 'sheet.command.scroll-to-cell'])
+    expect(calls).toEqual([zoom, 'sheet.command.scroll-to-cell'])
   })
 })

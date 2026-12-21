@@ -230,21 +230,21 @@ test('a quick style and an outline picked while typing leave the caret where it 
 })
 
 for (const layout of LAYOUTS) {
-  test(`in a narrow window Home does not scroll sideways, and its folded Font group works while typing (${layout.name})`, async () => {
+  test(`in a narrow window Home keeps every group on the band, and its Font group works while typing (${layout.name})`, async () => {
     test.setTimeout(180_000)
     const { app, page, dir } = await openDeck({ width: 1100, height: 800 }, layout.platform)
     try {
       const band = page.locator('.ribbon-body')
-      const fontFold = page.locator('.ribbon-body [data-rbgroup="font"] button.rb-big')
       const bold = page.locator('.ribbon-body button[aria-label="Bold"]')
-      await expect(fontFold.or(bold).first()).toBeVisible({ timeout: 15_000 })
-      // a display smaller than the fold order covers leaves nothing to assert here
-      const width = await page.evaluate(() => window.innerWidth)
-      if (width >= 900) {
-        await expect
-          .poll(() => band.evaluate((el) => el.scrollWidth - el.clientWidth))
-          .toBeLessThanOrEqual(0)
-      }
+      await expect(bold).toBeVisible({ timeout: 15_000 })
+      // no group folds into a button: the band fits, or it scrolls with the arrow showing at the edge that hides commands
+      await expect
+        .poll(
+          async () =>
+            (await band.evaluate((el) => el.scrollWidth - el.clientWidth)) > 1 ===
+            (await page.locator('.ribbon-edge-end').isVisible()),
+        )
+        .toBe(true)
 
       const stage = page.locator('.stage-wrap').first()
       await stage.click()
@@ -253,20 +253,14 @@ for (const layout of LAYOUTS) {
       await expect(editor).toBeFocused()
       await page.keyboard.press('Shift+ArrowLeft')
 
-      if (!(await bold.isVisible())) {
-        await fontFold.click({ timeout: 15_000 })
-        const panel = page.locator('.rb-collapse-panel')
-        await expect(panel).toBeVisible()
-        const box = (await panel.boundingBox())!
-        expect(box.x).toBeGreaterThanOrEqual(0)
-        expect(box.x + box.width).toBeLessThanOrEqual(width)
-        await expect(editor).toBeFocused()
-      }
+      // the Font group is on the band itself, a sideways scroll away at most
+      await bold.scrollIntoViewIfNeeded({ timeout: 15_000 })
+      await expect(editor).toBeFocused()
       await bold.click({ timeout: 15_000 })
       await expect(editor).toBeFocused()
       await expect(editor.locator('b, strong, [style*="font-weight"]')).toHaveText('b')
 
-      // a font name and a size typed into the folded group's own fields
+      // a font name and a size typed into the group's own fields
       const fontName = page.locator('.ribbon-body input.rb-font-input')
       await fontName.click()
       await page.keyboard.type('Georgia')
@@ -279,7 +273,7 @@ for (const layout of LAYOUTS) {
       await expect(editor.locator('[style*="Georgia"], font[face*="Georgia"]')).toHaveText('b')
       await expect(editor.locator('[style*="Georgia"] [style*="font-size"]')).toHaveText('b')
 
-      // the open Font panel hangs over the top of the stage: leave by its bottom corner
+      // leave by the bottom corner of the stage, clear of anything the ribbon has open
       const stageBox = (await stage.boundingBox())!
       await stage.click({ position: { x: 5, y: stageBox.height - 5 } })
       await expect(editor).toHaveCount(0)
@@ -293,14 +287,12 @@ for (const layout of LAYOUTS) {
 }
 
 for (const layout of LAYOUTS) {
-  test(`at the minimum window width no tab scrolls sideways, and the AI group folds into one button (${layout.name})`, async () => {
+  test(`at the minimum window width every tab fits or scrolls under its edge arrow, and the AI group stays on the band (${layout.name})`, async () => {
     test.setTimeout(180_000)
     const { app, page, dir } = await openDeck({ width: 720, height: 700 }, layout.platform)
     try {
       const band = page.locator('.ribbon-body')
-      const aiFold = page.locator(
-        '.ribbon-body [data-rbgroup="ai"] > .ribbon-group-items > .rb-drop-wrap > button.rb-big',
-      )
+      const aiGroup = page.locator('.ribbon-body [data-rbgroup="ai"]')
       // the tabs that switch the band: File, where there is one, opens a menu instead
       const strip = page.locator('.ribbon-tab-scroller .ribbon-tab')
       await expect(strip.first()).toHaveClass(/active/, { timeout: 15_000 })
@@ -316,9 +308,15 @@ for (const layout of LAYOUTS) {
         await expect(tab).toHaveClass(/active/)
         // the strip scrolls by whole pixels: a hairline of the label may stay under its edge
         await expect(tab).toBeInViewport({ ratio: 0.95 })
+        // the band fits, or it scrolls with the arrow showing at the edge that hides commands
         await expect
-          .poll(() => band.evaluate((el) => el.scrollWidth - el.clientWidth), { message: name })
-          .toBeLessThanOrEqual(0)
+          .poll(
+            async () =>
+              (await band.evaluate((el) => el.scrollWidth - el.clientWidth)) > 1 ===
+              (await page.locator('.ribbon-edge-end').isVisible()),
+            { message: name },
+          )
+          .toBe(true)
       }
       await expect(strip.first()).toHaveClass(/active/)
 
@@ -327,29 +325,25 @@ for (const layout of LAYOUTS) {
         await expect(page.locator('.ribbon-body [data-rbgroup="ai"]')).toHaveCount(0)
         return
       }
-      await expect(aiFold).toBeVisible()
+      await expect(aiGroup.locator('button').first()).toBeVisible()
       await page.locator('.stage-wrap').first().click()
       await page.keyboard.type('ab')
       const editor = page.locator('.slide-text-editor')
       await expect(editor).toBeFocused()
 
-      await aiFold.click()
-      const panel = page.locator('.ribbon-body [data-rbgroup="ai"] .rb-collapse-panel')
-      await expect(panel).toBeVisible()
-      await expect(editor).toBeFocused()
-      const box = (await panel.boundingBox())!
-      expect(box.x).toBeGreaterThanOrEqual(0)
-      expect(box.x + box.width).toBeLessThanOrEqual(width)
-      await expect(panel.locator('button')).toHaveText([
+      // the four AI controls are on the band itself, not behind a group button
+      await expect(aiGroup.locator('button')).toHaveText([
+        'Genspark AI',
         'AI',
         'AI Beautify',
         'AI Fact Check',
         'AI Image',
       ])
-      await expect(panel.locator('button', { hasText: 'AI Beautify' })).toBeEnabled()
-      // a pick closes the folded group, as a menu does
-      await panel.locator('button', { hasText: /^AI$/ }).click()
-      await expect(panel).toHaveCount(0)
+      const beautify = aiGroup.locator('button', { hasText: 'AI Beautify' })
+      await beautify.scrollIntoViewIfNeeded()
+      await expect(beautify).toBeInViewport()
+      await expect(beautify).toBeEnabled()
+      await expect(editor).toBeFocused()
     } finally {
       app.process().kill('SIGKILL')
       await rm(dir, { recursive: true, force: true }).catch(() => {})
@@ -357,7 +351,7 @@ for (const layout of LAYOUTS) {
   })
 }
 
-test('a right-to-left ribbon folds its groups at the narrowest width', async () => {
+test('a right-to-left ribbon fits or reaches both ends with its arrows at the narrowest width', async () => {
   const { app, page, dir } = await openDeck({ width: 720, height: 700 }, undefined, 'ar')
   try {
     const band = page.locator('.ribbon-body')
@@ -370,7 +364,31 @@ test('a right-to-left ribbon folds its groups at the narrowest width', async () 
       const tab = tabs.nth(i)
       if (i > 0) await tab.click()
       await expect(tab).toHaveClass(/active/)
-      await expect.poll(() => band.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+      const start = page.locator('.ribbon-edge-start')
+      const end = page.locator('.ribbon-edge-end')
+      const overflow = () => band.evaluate((el) => el.scrollWidth - el.clientWidth)
+      await expect.poll(async () => (await overflow()) <= 1 || (await end.isVisible())).toBe(true)
+      if ((await overflow()) <= 1) continue
+      // RTL scrollLeft becomes negative towards the logical end. Verify
+      // the arrows can expose the whole band and return to the first group.
+      for (const [arrow, distance] of [
+        [end, () => band.evaluate((el) => el.scrollWidth - el.clientWidth + el.scrollLeft)],
+        [start, () => band.evaluate((el) => -el.scrollLeft)],
+      ] as const) {
+        for (let step = 0; step < 8 && (await distance()) > 1; step++) {
+          await arrow.click({ timeout: 3000 })
+          await band.evaluate(
+            (el) =>
+              new Promise<void>((resolve) => {
+                if ('onscrollend' in el)
+                  el.addEventListener('scrollend', () => resolve(), { once: true })
+                setTimeout(resolve, 700)
+              }),
+          )
+        }
+        await expect.poll(distance).toBeLessThanOrEqual(1)
+        await expect(arrow).toBeHidden()
+      }
     }
   } finally {
     app.process().kill('SIGKILL')

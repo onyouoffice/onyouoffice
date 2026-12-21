@@ -1,11 +1,12 @@
 import { PRODUCT_NAME } from '@genoffice/i18n'
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { imageSizeOf } from '../editor/picture-bytes'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection, type Transaction } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
 import {
+  InkPenGlyph,
   SHAPE_GALLERY_GROUPS,
   useDismissablePopover,
   wordArtSolidColor,
@@ -49,10 +50,7 @@ import {
   IconComments,
   IconCompare,
   IconEraser,
-  IconHighlighterPen,
   IconPalette,
-  IconPen,
-  IconPencilInk,
   IconPlus,
   IconLock,
   IconMoon,
@@ -1790,12 +1788,6 @@ interface DrawTabProps {
   onClearAll: () => void
 }
 
-function PenGlyph({ kind, size }: { kind: InkPenKind; size: number }) {
-  if (kind === 'highlighter') return <IconHighlighterPen size={size} />
-  if (kind === 'pencil') return <IconPencilInk size={size} />
-  return <IconPen size={size} />
-}
-
 export function DrawTab({
   hasDoc,
   dropdown,
@@ -1858,9 +1850,11 @@ export function DrawTab({
           >
             <span
               className="rb-big-icon"
-              style={drawing ? { color: `#${active.color}` } : undefined}
+              style={
+                drawing ? ({ '--ink-pen-color': `#${active.color}` } as CSSProperties) : undefined
+              }
             >
-              <PenGlyph kind={active.kind} size={BIG} />
+              <InkPenGlyph kind={active.kind} size={BIG} />
             </span>
             <span>{t('ribbonInkDraw')}</span>
           </button>
@@ -1891,32 +1885,42 @@ export function DrawTab({
                 <button
                   className={`ink-pen-slot ${armed ? 'active' : ''}`}
                   disabled={!hasDoc}
-                  data-tip={`${kindLabel(preset.kind)} · #${preset.color}`}
+                  data-tip={`${kindLabel(preset.kind)} · ${t('ribbonPixels', { w: preset.width })}`}
                   aria-label={kindLabel(preset.kind)}
                   onClick={() => pickSlot(preset)}
                 >
-                  <span className="ink-pen-glyph" style={{ color: `#${preset.color}` }}>
-                    <PenGlyph kind={preset.kind} size={28} />
+                  {/* one glyph family for every pen (@genoffice/ui): the outline
+                      stays the toolbar ink and the pen's colour fills the tip
+                      alone, so a pale ink such as the yellow highlighter still
+                      reads on the band */}
+                  <span
+                    className="ink-pen-glyph"
+                    style={{ '--ink-pen-color': `#${preset.color}` } as CSSProperties}
+                  >
+                    <InkPenGlyph kind={preset.kind} size={28} />
                   </span>
+                  {/* the armed pen's second half: its own hover step, like a
+                      split button's caret; the click is the slot's own */}
+                  {armed && (
+                    <span className="ink-pen-caret" aria-hidden="true">
+                      <IconCaret />
+                    </span>
+                  )}
                   {/* a colour swatch, one height for every pen (styles.css): sized
                       by stroke width the row read as misaligned bars */}
-                  <span
-                    className="ink-pen-bar"
-                    style={{
-                      background: `#${preset.color}`,
-                      opacity: preset.kind === 'highlighter' ? HIGHLIGHTER_ALPHA : 1,
-                    }}
-                  />
-                  {armed && <IconCaret />}
+                  <span className="ink-pen-bar" style={{ background: `#${preset.color}` }} />
                 </button>
                 {open && (
                   <div data-rb-panel="" className="layout-menu ink-pen-pop">
                     <div className="ink-pen-preview">
                       <span
                         style={{
-                          background: `#${preset.color}`,
+                          // alpha in the colour, not `opacity`: the hairline
+                          // around the stroke sample stays crisp
+                          background: `color-mix(in srgb, #${preset.color} ${
+                            preset.kind === 'highlighter' ? HIGHLIGHTER_ALPHA * 100 : 100
+                          }%, transparent)`,
                           height: preset.width,
-                          opacity: preset.kind === 'highlighter' ? HIGHLIGHTER_ALPHA : 1,
                         }}
                       />
                     </div>
@@ -1995,7 +1999,7 @@ export function DrawTab({
               <div data-rb-panel="" className="layout-menu ink-pen-pop">
                 {(['pen', 'highlighter', 'pencil'] as const).map((kind) => (
                   <button key={kind} className="ink-pen-item" onClick={() => add(kind)}>
-                    <PenGlyph kind={kind} size={16} />
+                    <InkPenGlyph kind={kind} size={16} />
                     {kindLabel(kind)}
                   </button>
                 ))}

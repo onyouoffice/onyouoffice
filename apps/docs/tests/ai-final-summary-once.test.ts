@@ -143,10 +143,10 @@ describe('AI panel final summary', () => {
       const withSummary = replies.filter((r) => r.textContent?.includes(SUMMARY))
       expect(withSummary).toHaveLength(1)
       // the run total sits on the final reply only, not alone above the work row
-      expect(container.querySelectorAll('.ai-msg-assistant .ai-message-usage')).toHaveLength(1)
-      expect(withSummary[0]!.querySelector('.ai-message-usage')).not.toBeNull()
+      expect(container.querySelectorAll('.ai-msg-assistant .ai-usage-chip')).toHaveLength(1)
+      expect(withSummary[0]!.querySelector('.ai-usage-chip')).not.toBeNull()
       // the tool row stays, and the summary sits after it on the final reply
-      const work = container.querySelector('.ai-work-group')
+      const work = container.querySelector('.ai-work-session')
       expect(work).not.toBeNull()
       expect(
         work!.compareDocumentPosition(withSummary[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,

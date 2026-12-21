@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import type { Lang } from '@genoffice/i18n'
-import { IconEnter, IconSend, IconStop } from './icons'
+import { IconComposerEnter, IconComposerStop, IconSend, IconStop } from './icons'
 import { getVoiceBridge } from './voice/voice-bridge'
 import { VoiceDictationButton } from './voice/VoiceDictationButton'
 import { useDictationInsert } from './voice/use-dictation-insert'
@@ -65,10 +65,10 @@ export function AiComposer({
   readonly footerStart?: React.ReactNode
   /** compact variant: no hint text, icon-only enter/stop button (Genspark composer style) */
   readonly iconOnly?: boolean | undefined
-  /** custom art for the icon-only send button (e.g. brand-supplied PNGs); falls back to IconEnter */
+  /** custom art for the icon-only send button; left out, the button draws the shared ↵ glyph in theme colors */
   readonly sendIconEnabled?: React.ReactNode
   readonly sendIconDisabled?: React.ReactNode
-  /** custom art for the icon-only stop button while busy; falls back to IconStop */
+  /** custom art for the icon-only stop button while busy; left out, the button draws the shared stop glyph */
   readonly stopIcon?: React.ReactNode
   /** pass a ref to focus the textarea from outside */
   readonly textareaRef?: React.RefObject<HTMLTextAreaElement | null> | undefined
@@ -184,7 +184,7 @@ export function AiComposer({
               title={stopLabel}
               aria-label={stopLabel}
             >
-              {iconOnly ? (stopIcon ?? <IconStop size={14} />) : <IconStop size={16} />}
+              {iconOnly ? (stopIcon ?? <IconComposerStop />) : <IconStop size={16} />}
               {!iconOnly && stopLabel}
             </button>
           ) : (
@@ -197,7 +197,7 @@ export function AiComposer({
             >
               {iconOnly ? (
                 ((canSend ? sendIconEnabled : (sendIconDisabled ?? sendIconEnabled)) ?? (
-                  <IconEnter size={14} />
+                  <IconComposerEnter />
                 ))
               ) : (
                 <IconSend size={16} />

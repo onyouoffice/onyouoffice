@@ -36,6 +36,9 @@ export interface SaveSessionSwapDeps<Opened, Mutation> {
    * or its next Save is refused as an outside edit of its own write
    */
   refreshOldDigest(): Promise<void>
+  /** A quiet cell-only save can retain the original snapshot and journal.
+   * Update its guard from the validated result before releasing that result. */
+  keepOld?(opened: Opened): boolean
   /** drops the session this save started from: map entry, sidecar, temp files */
   retireOld(): Promise<void>
   /** best-effort removal of a leftover staging file */
@@ -52,7 +55,7 @@ export function stagingPathFor(targetPath: string): string {
 export async function saveAndSwapSession<Opened, Mutation>(
   targetPath: string,
   deps: SaveSessionSwapDeps<Opened, Mutation>,
-): Promise<{ opened: Opened; mutation: Mutation }> {
+): Promise<{ opened: Opened; mutation: Mutation; kept?: true }> {
   const stagedPath = stagingPathFor(targetPath)
   let mutation: Mutation
   let opened: Opened
@@ -78,6 +81,10 @@ export async function saveAndSwapSession<Opened, Mutation>(
       await deps.refreshOldDigest().catch(() => undefined)
       throw error
     }
+  }
+  if (deps.keepOld?.(opened)) {
+    await deps.discardNew(opened).catch(() => undefined)
+    return { opened, mutation, kept: true }
   }
   await deps.retireOld()
   return { opened, mutation }

@@ -266,9 +266,13 @@ const homeApi: HomeApi = {
   async aiGskStatus() {
     return ipcRenderer.invoke('ai:gsk-status')
   },
-  async openPath(path, chatId) {
+  async openPath(path, chatId, opts) {
     if (typeof path !== 'string' || !path) throw new Error('Invalid path.')
-    await ipcRenderer.invoke(HOME_CHANNELS.openPath, path, chatId)
+    const cleanOpts =
+      opts && typeof opts.page === 'number' && Number.isSafeInteger(opts.page) && opts.page >= 1
+        ? { page: opts.page }
+        : undefined
+    await ipcRenderer.invoke(HOME_CHANNELS.openPath, path, chatId, cleanOpts)
   },
   async browse() {
     await ipcRenderer.invoke(HOME_CHANNELS.browse)

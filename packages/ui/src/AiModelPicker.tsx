@@ -17,6 +17,7 @@ import {
 } from './ai-model-picker-options'
 import { tierName } from './onyou-ai/shared'
 import type { OnyouViewTier } from './onyou-ai/view-model'
+import { modelVendorLogoId } from './model-vendor'
 import { ProviderLogo } from './provider-logos'
 import { useDismissablePopover, useEscapeLayer } from './popover-dismiss'
 import { useComposerPopover } from './use-composer-popover'
@@ -253,14 +254,17 @@ export function AiModelPicker({
         data-tip={`${strings.title}: ${chipText}`}
         aria-label={`${strings.title}: ${chipText}`}
       >
-        {!onyouActive && currentUsable && current && <ProviderLogo id={current.provider} />}
+        {/* the mark of whoever makes the model; of the service it comes through when the name gives no clue */}
+        {!onyouActive && currentUsable && current && (
+          <ProviderLogo id={modelVendorLogoId(current.model) ?? current.provider} />
+        )}
         <span className="ai-model-chip-text">{chipText}</span>
-        <svg className="ai-model-chip-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden>
+        <svg className="ai-model-chip-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden>
           <path
-            d="M2 6.5 5 3.5l3 3"
+            d="M3 4.5 6 7.5l3-3"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.4"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />

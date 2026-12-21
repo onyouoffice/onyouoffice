@@ -3,6 +3,7 @@ import { EDITOR_AI_ENTRIES_ENABLED } from '@genoffice/ui/features'
 import { ChatRibbonButton } from '@genoffice/ui'
 import {
   RibbonCollapseButton,
+  RibbonEdgeScroll,
   RibbonExpandButton,
   useDismissablePopover,
   useRibbonCollapse,
@@ -621,6 +622,7 @@ export const Ribbon = memo(function Ribbon(p: Props) {
           </div>
         </div>
       </div>
+      <RibbonEdgeScroll />
       <RibbonCollapseButton state={collapse} label={t('ribbonCollapse')} />
     </div>
   )

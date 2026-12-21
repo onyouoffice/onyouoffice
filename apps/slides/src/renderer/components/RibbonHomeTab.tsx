@@ -163,8 +163,6 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
     onToggleFormat,
     arrangeOpen,
     closePanels,
-    collapseOpen,
-    collapsedGroups,
     colorOpen,
     commitFontDraft,
     commitSizeDraft,
@@ -181,7 +179,6 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
     onCustomTextColor,
     paraOpen,
     setArrangeOpen,
-    setCollapseOpen,
     setColorOpen,
     setFontOpen,
     setInsertDrop,
@@ -277,10 +274,6 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
       e.currentTarget.blur()
     }
   }
-  // a pick from the folded AI group closes its panel, like any menu
-  const closeAiFold = () => {
-    if (collapseOpen === 'ai') setCollapseOpen(null)
-  }
   return (
     <>
       {/* the Chat button holds the first slot while the editor's own AI entries are off */}
@@ -297,26 +290,11 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
       )}
       {EDITOR_AI_ENTRIES_ENABLED && (
         <>
-          <Group
-            label="AI"
-            groupId="ai"
-            collapse={{
-              collapsed: collapsedGroups.includes('ai'),
-              open: collapseOpen === 'ai',
-              onToggle: () => {
-                closePanels(['collapse'])
-                setCollapseOpen((v) => (v === 'ai' ? null : 'ai'))
-              },
-              icon: <AiMark size={26} />,
-            }}
-          >
+          <Group label="AI" groupId="ai">
             <button
               className={`rb-big ai-entry${aiOpen ? ' active' : ''}`}
               data-tip={t('aiOpenAssistant')}
-              onClick={() => {
-                closeAiFold()
-                onToggleAi()
-              }}
+              onClick={() => onToggleAi()}
             >
               <span className="rb-big-icon">
                 <AiMark size={26} />
@@ -327,10 +305,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
               className="rb-big ai-entry"
               disabled={!hasDoc || deckEmpty}
               data-tip={t('aiBeautifyBtn')}
-              onClick={() => {
-                closeAiFold()
-                onAiPreset(t('aiBeautifyPrompt'), { slideShot: true })
-              }}
+              onClick={() => onAiPreset(t('aiBeautifyPrompt'), { slideShot: true })}
             >
               <span className="rb-big-icon">
                 <span className="ai-feature-icon" aria-hidden="true">
@@ -343,10 +318,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
               className="rb-big ai-entry"
               disabled={!hasDoc || deckEmpty}
               data-tip={t('aiFactCheckBtn')}
-              onClick={() => {
-                closeAiFold()
-                onAiPreset(t('aiFactCheckPrompt'))
-              }}
+              onClick={() => onAiPreset(t('aiFactCheckPrompt'))}
             >
               <span className="rb-big-icon">
                 <span className="ai-feature-icon" aria-hidden="true">
@@ -359,10 +331,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
               className="rb-big ai-entry"
               disabled={!hasDoc || deckEmpty}
               data-tip={t('aiImageBtn')}
-              onClick={() => {
-                closeAiFold()
-                onAiPreset(t('aiImagePrompt'))
-              }}
+              onClick={() => onAiPreset(t('aiImagePrompt'))}
             >
               <span className="rb-big-icon">
                 <span className="ai-feature-icon" aria-hidden="true">
@@ -372,22 +341,10 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
               <span>{t('aiImageBtn')}</span>
             </button>
           </Group>
-          <div className="ribbon-sep" />
         </>
       )}
-      <Group
-        label={t('ribbonGroupClipboard')}
-        groupId="clipboard"
-        collapse={{
-          collapsed: collapsedGroups.includes('clipboard'),
-          open: collapseOpen === 'clipboard',
-          onToggle: () => {
-            closePanels(['collapse'])
-            setCollapseOpen((v) => (v === 'clipboard' ? null : 'clipboard'))
-          },
-          icon: <IconPaste size={BIG} />,
-        }}
-      >
+      <div className="ribbon-sep" />
+      <Group label={t('ribbonGroupClipboard')} groupId="clipboard">
         <div className="rb-drop-wrap">
           <button
             className="rb-big rb-split"
@@ -544,19 +501,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
       <div className="ribbon-sep" />
       {!MENU_BAR_VISIBLE && (
         <>
-          <Group
-            label={t('ribbonTabSlideShow')}
-            groupId="homeShow"
-            collapse={{
-              collapsed: collapsedGroups.includes('homeShow'),
-              open: collapseOpen === 'homeShow',
-              onToggle: () => {
-                closePanels(['collapse'])
-                setCollapseOpen((v) => (v === 'homeShow' ? null : 'homeShow'))
-              },
-              icon: <IconPlayFromStart size={BIG} />,
-            }}
-          >
+          <Group label={t('ribbonTabSlideShow')} groupId="homeShow">
             <div className="rb-drop-wrap">
               <button
                 className="rb-big rb-split"
@@ -623,19 +568,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
           <div className="ribbon-sep" />
         </>
       )}
-      <Group
-        label={t('ribbonGroupSlides')}
-        groupId="slides"
-        collapse={{
-          collapsed: collapsedGroups.includes('slides'),
-          open: collapseOpen === 'slides',
-          onToggle: () => {
-            closePanels(['collapse'])
-            setCollapseOpen((v) => (v === 'slides' ? null : 'slides'))
-          },
-          icon: <IconNewSlide size={BIG} />,
-        }}
-      >
+      <Group label={t('ribbonGroupSlides')} groupId="slides">
         <div className="rb-drop-wrap">
           <button
             className="rb-big rb-split"
@@ -764,19 +697,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
         </div>
       </Group>
       <div className="ribbon-sep" />
-      <Group
-        label={t('ribbonGroupFont')}
-        groupId="font"
-        collapse={{
-          collapsed: collapsedGroups.includes('font'),
-          open: collapseOpen === 'font',
-          onToggle: () => {
-            closePanels(['collapse'])
-            setCollapseOpen((v) => (v === 'font' ? null : 'font'))
-          },
-          icon: <IconGrowFont size={BIG} />,
-        }}
-      >
+      <Group label={t('ribbonGroupFont')} groupId="font">
         <div className="rb-col">
           <div className="rb-row">
             <div className="rb-drop-wrap">
@@ -808,11 +729,8 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
                     setFontDraft(e.target.value)
                     setFontFilter(e.target.value)
                     // Ribbon menus are mutually exclusive: close any open sibling
-                    // popup (size/color/...) before opening the font list — but not
-                    // the folded group's panel this input sits in
-                    closePanels(
-                      e.target.closest('.rb-drop') ? ['font', 'collapse', 'para'] : ['font'],
-                    )
+                    // popup (size/color/...) before opening the font list
+                    closePanels(['font'])
                     loadSystemFonts()
                     loadFontCatalog()
                     setFontOpen(true)
@@ -1054,12 +972,6 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
             </div>
             {fmtBtn('fontSizeUp', <IconGrowFont size={18} />, t('ribbonGrowFont'))}
             {fmtBtn('fontSizeDown', <IconShrinkFont size={18} />, t('ribbonShrinkFont'))}
-            {fmtBtn(
-              'removeFormat',
-              <IconClearFormat size={18} />,
-              t('ribbonClearFormatting'),
-              'rb-push-right',
-            )}
           </div>
           <div className="rb-row">
             {(
@@ -1156,6 +1068,9 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
                 </div>
               )}
             </div>
+            {/* Clear Formatting closes the formatting row, so both rows of the
+                group end on one edge */}
+            {fmtBtn('removeFormat', <IconClearFormat size={18} />, t('ribbonClearFormatting'))}
           </div>
         </div>
       </Group>
@@ -1692,19 +1607,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
         </div>
       </Group>
       <div className="ribbon-sep" />
-      <Group
-        label={t('ribbonInsert')}
-        groupId="homeInsert"
-        collapse={{
-          collapsed: collapsedGroups.includes('homeInsert'),
-          open: collapseOpen === 'homeInsert',
-          onToggle: () => {
-            closePanels(['collapse'])
-            setCollapseOpen((v) => (v === 'homeInsert' ? null : 'homeInsert'))
-          },
-          icon: <IconShapes size={BIG} />,
-        }}
-      >
+      <Group label={t('ribbonInsert')} groupId="homeInsert">
         <div className="rb-col rb-stack3">
           <button
             className="rb-small"
@@ -1756,19 +1659,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
         </div>
       </Group>
       <div className="ribbon-sep" />
-      <Group
-        label={t('ribbonGroupDrawing')}
-        groupId="drawing"
-        collapse={{
-          collapsed: collapsedGroups.includes('drawing'),
-          open: collapseOpen === 'drawing',
-          onToggle: () => {
-            closePanels(['collapse'])
-            setCollapseOpen((v) => (v === 'drawing' ? null : 'drawing'))
-          },
-          icon: <IconArrange size={BIG} />,
-        }}
-      >
+      <Group label={t('ribbonGroupDrawing')} groupId="drawing">
         <div className="rb-drop-wrap">
           <button
             className={`rb-big ${arrangeOpen ? 'active' : ''}`}
@@ -1814,19 +1705,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
       {!MENU_BAR_VISIBLE && (
         <>
           <div className="ribbon-sep" />
-          <Group
-            label={t('ribbonGroupEditing')}
-            groupId="homeEditing"
-            collapse={{
-              collapsed: collapsedGroups.includes('homeEditing'),
-              open: collapseOpen === 'homeEditing',
-              onToggle: () => {
-                closePanels(['collapse'])
-                setCollapseOpen((v) => (v === 'homeEditing' ? null : 'homeEditing'))
-              },
-              icon: <IconFind size={BIG} />,
-            }}
-          >
+          <Group label={t('ribbonGroupEditing')} groupId="homeEditing">
             <button
               className={`rb-big ${formatOpen ? 'active' : ''}`}
               disabled={!hasDoc}

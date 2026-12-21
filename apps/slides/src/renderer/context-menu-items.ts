@@ -313,6 +313,9 @@ export function buildCtxItems(
     }
     const native = (op: 'cut' | 'copy' | 'paste') =>
       onSel(() => void window.slidesApi.nativeClipboard(op))
+    // Keep the edited cell as the target even when the last canvas pick was elsewhere.
+    const onCell = (action: (c: ActionCtx) => unknown) =>
+      onSel(() => void flushActiveEdit(ctx).then(() => action(ctx)))
     const editedId = ctx.editing?.sourceId ?? ctx.editingCell?.sourceId
     const lockRows = lockItems(ctx, run)
     return [
@@ -325,6 +328,7 @@ export function buildCtxItems(
         onClick: native('paste'),
       },
       null,
+      ...(ctx.editingCell ? tableStructureItems(onCell) : []),
       { label: t('appCtxExitEditText'), onClick: onSel(() => void flushActiveEdit(ctx)) },
       { label: t('appCtxFontDlg'), onClick: onSel(() => run('font-dialog')) },
       { label: t('appCtxParagraphDlg'), onClick: onSel(() => run('paragraph-dialog')) },
@@ -402,13 +406,6 @@ export function buildCtxItems(
   // PowerPoint for Mac's menu on a table cell, for the entries this app has
   if (cell && tblNode) {
     const lock = lockItems(ctx, run)
-    const insert = (
-      label: Parameters<typeof t>[0],
-      side: 'left' | 'right' | 'above' | 'below',
-    ) => ({
-      label: t(label),
-      onClick: onPick((c) => tableActions.insertAtTarget(c, side)),
-    })
     return [
       { label: t('appCtxCut'), hint: '⌘X', onClick: () => void clipboardActions.cutSelected(ctx) },
       {
@@ -426,30 +423,7 @@ export function buildCtxItems(
       { label: t('appCtxFontDlg'), onClick: () => run('font-dialog') },
       { label: t('appCtxParagraphDlg'), onClick: () => run('paragraph-dialog') },
       null,
-      {
-        label: t('ribbonInsert'),
-        sub: [
-          insert('appCtxInsertColsLeft', 'left'),
-          insert('appCtxInsertColsRight', 'right'),
-          insert('appCtxInsertRowsAbove', 'above'),
-          insert('appCtxInsertRowsBelow', 'below'),
-        ],
-      },
-      {
-        label: t('appCtxDelete'),
-        sub: [
-          {
-            label: t('ribbonTblDeleteCols'),
-            onClick: onPick((c) => tableActions.deleteAtTarget(c, 'col')),
-          },
-          {
-            label: t('ribbonTblDeleteRows'),
-            onClick: onPick((c) => tableActions.deleteAtTarget(c, 'row')),
-          },
-          null,
-          { label: t('ribbonTblDeleteTable'), onClick: () => run('table-delete') },
-        ],
-      },
+      ...tableStructureItems(onPick, () => run('table-delete')),
       {
         label: t('ribbonTblSelect'),
         sub: [
@@ -800,4 +774,39 @@ function formatRowLabel(node: { type: string } | undefined): string {
   return t('appCtxFormatTyped', {
     type: t(node?.type === 'picture' ? 'paneFormatPicture' : 'paneFormatShape'),
   })
+}
+
+function tableStructureItems(
+  onTarget: (action: (ctx: ActionCtx) => unknown) => () => void,
+  deleteTable?: () => void,
+): CtxItem[] {
+  const insert = (label: Parameters<typeof t>[0], side: 'left' | 'right' | 'above' | 'below') => ({
+    label: t(label),
+    onClick: onTarget((c) => tableActions.insertAtTarget(c, side)),
+  })
+  return [
+    {
+      label: t('ribbonInsert'),
+      sub: [
+        insert('appCtxInsertColsLeft', 'left'),
+        insert('appCtxInsertColsRight', 'right'),
+        insert('appCtxInsertRowsAbove', 'above'),
+        insert('appCtxInsertRowsBelow', 'below'),
+      ],
+    },
+    {
+      label: t('appCtxDelete'),
+      sub: [
+        {
+          label: t('ribbonTblDeleteCols'),
+          onClick: onTarget((c) => tableActions.deleteAtTarget(c, 'col')),
+        },
+        {
+          label: t('ribbonTblDeleteRows'),
+          onClick: onTarget((c) => tableActions.deleteAtTarget(c, 'row')),
+        },
+        ...(deleteTable ? [null, { label: t('ribbonTblDeleteTable'), onClick: deleteTable }] : []),
+      ],
+    },
+  ]
 }

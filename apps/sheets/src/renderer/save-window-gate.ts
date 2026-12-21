@@ -137,6 +137,7 @@ export function uncarriedJournalSignature(
       chartEdits,
       visualAdds,
       journal.cellImageAdds,
+      journal.cellImageRemovals,
       journal.visualEdits,
       journal.tableAdds,
       journal.tableEdits,

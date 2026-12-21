@@ -75,6 +75,7 @@ function makeDeps(): HtmlAiDeps {
       replaceAll: () => {},
     },
     getSnapshot: () => ({ text }),
+    onDocChange: () => () => {},
     restoreSnapshot: () => {},
     onPrompt: () => {},
     onRunDone: () => {},

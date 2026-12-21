@@ -12,9 +12,14 @@ class FakeSidecarProcess extends EventEmitter {
 }
 
 function writtenRequests(fake: FakeSidecarProcess): Record<string, unknown>[] {
-  const raw = fake.stdin.read() as Buffer | null
-  if (!raw) return []
-  return raw
+  // A stream read can return just one chunk even with several writes buffered.
+  const chunks: Buffer[] = []
+  for (;;) {
+    const chunk = fake.stdin.read() as Buffer | null
+    if (!chunk) break
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
     .toString('utf8')
     .split('\n')
     .filter((line) => line.length > 0)

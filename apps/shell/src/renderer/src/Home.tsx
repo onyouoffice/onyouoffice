@@ -4120,7 +4120,9 @@ export function Home() {
         <div className="chat-host-slot" ref={chatSlotRef} />
         {createPortal(
           <KbAskPanel
-            onOpenPath={(path) => void window.aiOffice.openPath(path)}
+            onOpenPath={(path, page) =>
+              void window.aiOffice.openPath(path, undefined, page ? { page } : undefined)
+            }
             onGoToRecents={() => changeView('recent')}
             onOpenModelSettings={openAiModelSettings}
             onOpenOnyouSettings={ONYOU_AI_ENABLED ? openOnyouSettings : undefined}

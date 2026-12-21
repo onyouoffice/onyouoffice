@@ -29,6 +29,9 @@ export async function readImageSource(
   ctx: PathContext,
   baseDir?: string,
 ): Promise<ImageSource | null> {
+  // Reject an oversized input by length before even a prefix check can
+  // flatten a concatenated string. Allow room for the MIME header.
+  if (url.length > MAX_DATA_URL_BASE64_CHARS + 256) return null
   if (url.startsWith('data:')) {
     const m = /^data:image\/([a-z0-9.+-]+);base64,(.*)$/is.exec(url)
     if (!m) return null

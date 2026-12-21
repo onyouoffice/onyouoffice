@@ -1,7 +1,7 @@
 # Modified upstream files
 
 Onyou Office modified the following files from the GenOffice source at
-upstream commit `fa5b3a04a`.
+upstream commit `b3344adee`.
 The changes cover the product identity, installers and updates, the removal of
 the upstream account and telemetry services, Onyou Office features and fixes,
 user documentation, AI prompt text and their tests.
@@ -280,6 +280,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/pdf/tests/note-reply-save.test.ts`
 - `apps/pdf/tests/open-path.test.ts`
 - `apps/pdf/tests/page-operation-atomic-write.test.ts`
+- `apps/pdf/tests/page-scoped-save.test.ts`
 - `apps/pdf/tests/redaction-workflow.test.ts`
 - `apps/pdf/tests/save-pdf.test.ts`
 - `apps/pdf/tests/spread.test.ts`
@@ -377,6 +378,8 @@ paths. New Onyou Office files have no upstream version.
 - `apps/sheets/tests/save-scheduler.test.ts`
 - `apps/sheets/tests/workbook-dsl.test.ts`
 - `apps/sheets/tests/workbook-skill-tools.test.ts`
+- `apps/sheets/tests/xlsx-sidecar-cancel.test.ts`
+- `apps/sheets/tests/zoom-to-selection.test.ts`
 - `apps/shell/build/icon-mac.png`
 - `apps/shell/build/icon.icns`
 - `apps/shell/build/icon.ico`
@@ -811,6 +814,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/shell/tests/kb-ask-persistence.test.ts`
 - `apps/shell/tests/last-session.test.ts`
 - `apps/shell/tests/launch-paths.test.ts`
+- `apps/shell/tests/linux-appimage-update-info.test.ts`
 - `apps/shell/tests/linux-cli-link-scripts.test.ts`
 - `apps/shell/tests/linux-kde-templates.test.ts`
 - `apps/shell/tests/main-locale-tables.test.ts`
@@ -1071,6 +1075,7 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/mcp-sheet-values.spec.ts`
 - `e2e/new-file-tab.spec.ts`
 - `e2e/onboarding.spec.ts`
+- `e2e/open-focus-typing.spec.ts`
 - `e2e/pdf-ai-region.spec.ts`
 - `e2e/pdf-form-design.spec.ts`
 - `e2e/playwright.config.ts`
@@ -1080,6 +1085,7 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/settings-custom-endpoint-profile.spec.ts`
 - `e2e/settings-media-search.spec.ts`
 - `e2e/sheets-arrow-collapse.spec.ts`
+- `e2e/sheets-autosave-keeps-grid.spec.ts`
 - `e2e/sheets-ctrl-drag-fill.spec.ts`
 - `e2e/sheets-dayfirst-dates.spec.ts`
 - `e2e/sheets-excel-shortcuts-batch2.spec.ts`
@@ -1097,8 +1103,11 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/sheets-paste-anchor-tile.spec.ts`
 - `e2e/sheets-paste-shared-formula-save.spec.ts`
 - `e2e/sheets-paste-special.spec.ts`
+- `e2e/sheets-pdf-export-parts.spec.ts`
+- `e2e/sheets-picture-clear-of-scrollbars.spec.ts`
 - `e2e/sheets-rtl-toggle.spec.ts`
 - `e2e/sheets-superscript.spec.ts`
+- `e2e/sheets-zoom-while-editing.spec.ts`
 - `e2e/shell-close-window-docs-command-state.spec.ts`
 - `e2e/shell-home-tab-stays.spec.ts`
 - `e2e/slides-anim-builds-paths-notes.spec.ts`
@@ -1109,7 +1118,9 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/slides-file-tools.spec.ts`
 - `e2e/slides-format-leftovers.spec.ts`
 - `e2e/slides-insert-review.spec.ts`
+- `e2e/slides-nested-group-members.spec.ts`
 - `e2e/slides-paste-painter-preview.spec.ts`
+- `e2e/slides-picture-viewer.spec.ts`
 - `e2e/slides-reuse-slides-outline.spec.ts`
 - `e2e/slides-style-pick-keeps-text-edit.spec.ts`
 - `e2e/tab-middle-click-close.spec.ts`
@@ -1124,6 +1135,7 @@ paths. New Onyou Office files have no upstream version.
 - `e2e/whiteboard-edit-in-place.spec.ts`
 - `e2e/whiteboard-import-diagram.spec.ts`
 - `e2e/whiteboard-insert-into-docs-slides.spec.ts`
+- `e2e/whiteboard-line-jumps.spec.ts`
 - `e2e/whiteboard-object-link.spec.ts`
 - `e2e/whiteboard-open-vsdx.spec.ts`
 - `e2e/whiteboard-rotate.spec.ts`
@@ -1225,6 +1237,8 @@ paths. New Onyou Office files have no upstream version.
 - `packages/cli/src/formats/docx-check.ts`
 - `packages/cli/src/formats/docx-story-text.ts`
 - `packages/cli/src/formats/docx.ts`
+- `packages/cli/src/formats/font-menu.ts`
+- `packages/cli/src/formats/image-source.ts`
 - `packages/cli/src/formats/slide-spec.ts`
 - `packages/cli/src/formats/whiteboard.ts`
 - `packages/cli/src/formats/xlsx-catalog.ts`
@@ -1261,10 +1275,12 @@ paths. New Onyou Office files have no upstream version.
 - `packages/cli/tests/install.test.ts`
 - `packages/cli/tests/mcp-dsh.test.ts`
 - `packages/cli/tests/mcp-http-harden.test.ts`
+- `packages/cli/tests/mcp-http.test.ts`
 - `packages/cli/tests/mcp-install.test.ts`
 - `packages/cli/tests/mcp-launch.test.ts`
 - `packages/cli/tests/mcp.test.ts`
 - `packages/cli/tests/skill-command.test.ts`
+- `packages/cli/tests/slides-images.test.ts`
 - `packages/cli/tests/slides-spec.test.ts`
 - `packages/cli/tests/xlsx-gateway-ops.test.ts`
 - `packages/cli/vitest.config.ts`
@@ -1312,6 +1328,7 @@ paths. New Onyou Office files have no upstream version.
 - `packages/ui/src/AiSkillsMenu.tsx`
 - `packages/ui/src/GensparkPanel.tsx`
 - `packages/ui/src/Markdown.tsx`
+- `packages/ui/src/ai-composer.css`
 - `packages/ui/src/ai-model-picker-options.ts`
 - `packages/ui/src/ai-model-picker.css`
 - `packages/ui/src/ai-panel-prefs-store.ts`
@@ -1330,11 +1347,15 @@ paths. New Onyou Office files have no upstream version.
 - `packages/ui/tests/ai-model-picker-options.test.ts`
 - `packages/ui/tests/ai-skills-menu.test.ts`
 - `packages/ui/tests/screentip.test.ts`
+- `packages/vsdx-reader/src/write.ts`
+- `packages/vsdx-reader/tests/write.test.ts`
+- `packages/xlsx-gateway/src/domain/formula-shift.ts`
 - `packages/xlsx-gateway/src/domain/workbook-dsl.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-gateway.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-package-io.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-redaction.ts`
 - `packages/xlsx-gateway/src/gateway/xlsx-structure.ts`
+- `packages/xlsx-gateway/tests/formula-shift.test.ts`
 - `packaging/README.md`
 - `packaging/docker/Dockerfile`
 - `packaging/flatpak/apply_extra`
@@ -1344,6 +1365,7 @@ paths. New Onyou Office files have no upstream version.
 - `packaging/flatpak/genoffice.sh`
 - `packaging/nix/default.nix`
 - `packaging/nix/genoffice.nix`
+- `scripts/linux-appimage-update-info.cjs`
 - `scripts/mcp-stdio-bridge.js`
 - `skills/genoffice/SKILL.md`
 - `tools/check-english-comments.mjs`

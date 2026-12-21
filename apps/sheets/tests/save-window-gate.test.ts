@@ -7,6 +7,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { handleSave, type SaveContext } from '../src/renderer/save-actions'
 import {
+  captureJournalFlush,
+  commitJournalFlush,
   createEditJournal,
   recordChartEdit,
   recordFilterChange,
@@ -168,8 +170,20 @@ describe('uncarriedJournalSignature', () => {
 
   // A journal field the comparison does not read would be lost in silence
   // again. `cells` is the one field carried over the reopen instead.
-  it('changes with every journal field except the carried cells', () => {
-    const fields = Object.keys(createEditJournal()).filter((field) => field !== 'cells')
+  it('does not count the record of a completed auto-save as a user edit', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-1', { 0: { 0: { v: 'saved' } } })
+    const before = uncarriedJournalSignature(journal)
+    const mark = captureJournalFlush(journal)
+    expect(mark).not.toBeNull()
+    commitJournalFlush(journal, mark!)
+    expect(uncarriedJournalSignature(journal)).toBe(before)
+  })
+
+  it('changes with every edit field except the carried cells', () => {
+    const fields = Object.keys(createEditJournal()).filter(
+      (field) => field !== 'cells' && field !== 'flushed',
+    )
     expect(fields.length).toBeGreaterThan(20)
     for (const field of fields) {
       const journal = createEditJournal()
@@ -257,6 +271,15 @@ describe('handleSave and edits made during the save', () => {
     })
     const outcome = await handleSave(ctx, 'save')
     expect(outcome).toMatchObject({ ok: true, lateEditsLost: true })
+    expect(setMessage).toHaveBeenLastCalledWith(t('appSaveLateEditsLost'))
+    expect(setMessage).not.toHaveBeenCalledWith(t('appSaved'))
+  })
+
+  it('reports an image removed from a cell while a save reopens the workbook', async () => {
+    const { ctx, setMessage } = setup((journal) => {
+      journal.cellImageRemovals.set('sheet-1', new Set(['1:0']))
+    })
+    await expect(handleSave(ctx, 'save')).resolves.toMatchObject({ lateEditsLost: true })
     expect(setMessage).toHaveBeenLastCalledWith(t('appSaveLateEditsLost'))
     expect(setMessage).not.toHaveBeenCalledWith(t('appSaved'))
   })

@@ -162,3 +162,24 @@ describe('CSV and recovery replacement', () => {
     expect((await readdir(dir)).sort()).toEqual(['Budget.csv', 'Budget.xlsx'])
   })
 })
+
+it('validates a background save before keeping the old journal session', async () => {
+  const { calls, swap } = deps({})
+  const result = await saveAndSwapSession(target, {
+    ...swap,
+    keepOld: (file) => file.sessionId === 'new',
+  })
+  expect(result.kept).toBe(true)
+  expect(await readFile(target, 'utf8')).toBe('saved bytes')
+  expect(sessions).toEqual(new Set(['old']))
+  expect(calls.discarded).toEqual(['new'])
+})
+
+it('does not keep or promote a failed background save', async () => {
+  const { swap } = deps({ openFails: true })
+  await expect(saveAndSwapSession(target, { ...swap, keepOld: () => true })).rejects.toThrow(
+    'could not open',
+  )
+  expect(await readFile(target, 'utf8')).toBe('original bytes')
+  expect(sessions).toEqual(new Set(['old']))
+})

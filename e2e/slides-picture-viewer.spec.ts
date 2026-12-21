@@ -82,11 +82,15 @@ test('a second double-click on a picture opens it in the viewer, and so does Vie
 
     await page.mouse.dblclick(...(await spot(2.5)))
     await expect(viewer).toBeVisible(pick)
+    await expect(viewer).toHaveCSS('position', 'fixed')
     await page.keyboard.press('Escape')
     await expect(viewer).toBeHidden(pick)
     await expect(pane).toBeVisible()
     await expect(page.locator('.ribbon-tab.active', { hasText: 'Picture Format' })).toBeVisible()
 
+    // past the double-click window: a right-click this soon after the last
+    // press would itself count as a double-click and open the viewer
+    await page.waitForTimeout(500)
     await page.mouse.click(...(await spot(2.5)), { button: 'right' })
     await page.locator('.ctx-menu .ctx-item', { hasText: /^View Picture$/ }).click(pick)
     await expect(viewer).toBeVisible(pick)

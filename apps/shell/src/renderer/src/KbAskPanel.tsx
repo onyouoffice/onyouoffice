@@ -774,7 +774,7 @@ export function KbAskPanel({
   column = false,
   onThreadTitle,
 }: {
-  onOpenPath: (path: string) => void
+  onOpenPath: (path: string, page?: number) => void
   onGoToRecents: () => void
   /** Settings › AI Model, the model chip's last row */
   onOpenModelSettings: () => void
@@ -3347,10 +3347,10 @@ export function KbAskPanel({
     }
   }
 
-  const openChatFile = (path: string): void => {
-    if (!homeRef.current || !appForPath(path)) return onOpenPath(path)
+  const openChatFile = (path: string, page?: number): void => {
+    if (!homeRef.current || !appForPath(path)) return onOpenPath(path, page)
     void window.aiOffice
-      .openPath(path, activeChat)
+      .openPath(path, activeChat, page ? { page } : undefined)
       .then(() => homePropsRef.current?.onDocumentsOpened?.())
       .catch(() => undefined)
   }
@@ -4417,7 +4417,7 @@ export function KbCorpusList({
   label,
 }: {
   files: readonly KbFileInfo[]
-  onOpenPath: (path: string) => void
+  onOpenPath: (path: string, page?: number) => void
   label: string
 }): React.JSX.Element {
   return (
