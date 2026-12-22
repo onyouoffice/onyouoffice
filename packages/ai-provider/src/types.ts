@@ -373,6 +373,8 @@ export interface AiStreamChunk {
   error?: string
   /** machine-readable error cause ('timeout', exhausted 'credits', 'network' connectivity failure, 'overloaded' capacity/rate limit, 'region' vendor refuses the request origin); lets the renderer localize the message */
   errorCode?: 'timeout' | 'credits' | 'network' | 'overloaded' | 'region'
+  /** `error` is already the localized text to show, whatever the code */
+  localized?: boolean
   /** normalized stop reason carried on 'done' ('max_tokens' = output cut off by the token limit) */
   stopReason?: string
   /** tokens the provider billed for this turn, carried on 'usage' (always sent before 'done') */

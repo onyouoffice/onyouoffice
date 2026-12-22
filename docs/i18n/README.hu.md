@@ -162,7 +162,7 @@ Minden parancs egysoros összefoglalót ír ki, `--json` esetén pedig egyetlen 
 
 ## Adatvédelem
 
-Nincs Onyou Office-fiók és nincs használati analitika. Adat csak az Ön által használt funkciókon keresztül hagyja el a számítógépét:
+Az Onyou Office-fiók nem kötelező, csak az Onyou AI használatához kell. Használati analitika nincs. Adat csak az Ön által használt funkciókon keresztül hagyja el a számítógépét:
 
 - A **csevegés** az Ön által választott MI-szolgáltatóhoz kerül. A **webes keresés** a beállításokban megadott keresőszolgáltatáshoz kerül; keresési kulcs nélkül a Parallel ingyenes szolgáltatását, majd a DuckDuckGót használja.
 - A **keresési találatok újrarangsorolása** alapértelmezés szerint ki van kapcsolva. Bekapcsolva a lekérdezés, a fájl- és mappanevek, valamint legfeljebb 20 rövid részlet az Ön által választott újrarangsoroló szolgáltatáshoz kerül (alapértelmezés szerint TypeSafe Jev).

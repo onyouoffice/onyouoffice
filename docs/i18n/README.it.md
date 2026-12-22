@@ -162,7 +162,7 @@ Ogni comando stampa un riepilogo di una riga, oppure un singolo oggetto JSON con
 
 ## Privacy
 
-Non esiste un account Onyou Office né alcuna analisi dell'utilizzo. I dati lasciano il tuo computer solo tramite le funzioni che usi:
+L'account Onyou Office è facoltativo e serve solo per Onyou AI. Non c'è alcuna analisi dell'utilizzo. I dati lasciano il tuo computer solo tramite le funzioni che usi:
 
 - La **chat** va al provider di IA che scegli. La **ricerca web** va al servizio di ricerca impostato nelle Impostazioni; senza una chiave di ricerca usa il servizio gratuito di Parallel e poi DuckDuckGo.
 - Il **riordinamento dei risultati di ricerca** è disattivato per impostazione predefinita. Se attivo, la query, i nomi di file e cartelle e fino a 20 brevi estratti vanno al servizio di riordinamento che scegli (TypeSafe Jev per impostazione predefinita).

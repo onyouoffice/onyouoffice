@@ -4,6 +4,7 @@ import { applyRevisionResolutions } from './revision-xml'
 import { patchParagraphTexts } from './text-patch'
 import type { NoteInfo, NoteRun, NoteSeparator } from './types'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
+import { loadDocxZip } from './zip-load'
 
 /**
  * Footnotes / endnotes part handling (word/footnotes.xml, word/endnotes.xml).
@@ -393,7 +394,17 @@ export function buildNotesXml(
   const foreign = new Map(
     other?.xml ? noteEntriesOf(other.xml, otherKind).map((e) => [e.id, e] as const) : [],
   )
-  const originalOf = (n: NoteInfo) => {
+  const heldOf = (n: NoteInfo) => {
+    const from = n.origin?.kind ?? kind
+    const held = n.entryXml ? noteEntriesOf(n.entryXml, from)[0] : undefined
+    if (!held || !n.origin) return held
+    return {
+      ...held,
+      xml: convertedEntryXml(held.xml, from, kind, n.id, other?.styleIds ?? new Set()),
+    }
+  }
+  const originalOf = (n: NoteInfo) => inFile(n) ?? heldOf(n)
+  const inFile = (n: NoteInfo) => {
     if (!n.origin) return n.created ? undefined : originals.get(n.id)
     if (n.origin.kind === kind) {
       const own = originals.get(n.origin.id)
@@ -431,6 +442,16 @@ export function buildNotesXml(
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     `<${ROOT[kind]} ${rootAttributes(originalXml, ROOT[kind], NOTE_NS)}>${structural}${body}</${ROOT[kind]}>`
   )
+}
+
+/** the XML of every real note of a document, by id */
+export async function readNoteEntries(
+  docxBytes: Uint8Array,
+  kind: NoteKind,
+): Promise<Map<string, string>> {
+  const zip = await loadDocxZip(docxBytes)
+  const xml = await zip.file(`word/${kind}s.xml`)?.async('string')
+  return new Map(noteEntriesOf(xml ?? '', kind).map((entry) => [entry.id, entry.xml]))
 }
 
 /** next free numeric note id (separator ids -1/0 and existing notes considered) */

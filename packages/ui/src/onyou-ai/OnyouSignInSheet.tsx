@@ -5,12 +5,12 @@ import { onyouText, withSlots } from './shared'
 import type { OnyouViewSignInMethod } from './view-model'
 
 export type OnyouSignInStep =
-  /** Google, Apple or an emailed sign-in link */
+  /** Google, and Apple or an emailed sign-in link where offered */
   | { step: 'methods' }
   /**
    * A browser page opened (Google, Apple) or a sign-in link was emailed. The
    * desktop shows the six-digit code; the relay's page asks the user to
-   * confirm the same code (and, on first sign-in, the date of birth and
+   * enter the same code (and, on first sign-in, the date of birth and
    * country), so nothing is typed here.
    */
   | { step: 'browser'; method: OnyouViewSignInMethod; code: string }
@@ -59,8 +59,10 @@ export function OnyouSignInSheet({
   readonly error?: OnyouSignInError | null
   readonly embedded?: boolean
   readonly onGoogle: () => void
-  readonly onApple: () => void
-  readonly onEmail: (email: string) => void
+  /** absent while the relay has no Apple sign-in: the button is hidden */
+  readonly onApple?: (() => void) | undefined
+  /** absent while the relay sends no mail: the email form is hidden */
+  readonly onEmail?: ((email: string) => void) | undefined
   /** back to the methods from a pending email sign-in */
   readonly onChangeEmail: () => void
   readonly onFinish: (profile: { birthDate: string; country: string }) => void
@@ -164,8 +166,10 @@ function MethodsStep({
   readonly freeCredits: number
   readonly busy: boolean
   readonly onGoogle: () => void
-  readonly onApple: () => void
-  readonly onEmail: (email: string) => void
+  /** absent while the relay has no Apple sign-in: the button is hidden */
+  readonly onApple?: (() => void) | undefined
+  /** absent while the relay sends no mail: the email form is hidden */
+  readonly onEmail?: ((email: string) => void) | undefined
   readonly onOpenTerms: () => void
   readonly onOpenPrivacy: () => void
 }): React.JSX.Element {
@@ -180,37 +184,43 @@ function MethodsStep({
         <ProviderMark letter="G" />
         {t('withGoogle')}
       </button>
-      <button type="button" className="oy-btn wide" disabled={busy} onClick={onApple}>
-        <ProviderMark letter="A" />
-        {t('withApple')}
-      </button>
-      <div className="oy-or" aria-hidden="true">
-        <i />
-        {t('or')}
-        <i />
-      </div>
-      <form
-        className="oy-form"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (valid && !busy) onEmail(email.trim())
-        }}
-      >
-        <label className="oy-label">
-          {t('email')}
-          <input
-            className="oy-field"
-            type="email"
-            autoComplete="email"
-            placeholder={t('emailPlaceholder')}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="oy-btn primary wide" disabled={!valid || busy}>
-          {t('emailCode')}
+      {onApple && (
+        <button type="button" className="oy-btn wide" disabled={busy} onClick={onApple}>
+          <ProviderMark letter="A" />
+          {t('withApple')}
         </button>
-      </form>
+      )}
+      {onEmail && (
+        <>
+          <div className="oy-or" aria-hidden="true">
+            <i />
+            {t('or')}
+            <i />
+          </div>
+          <form
+            className="oy-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (valid && !busy) onEmail(email.trim())
+            }}
+          >
+            <label className="oy-label">
+              {t('email')}
+              <input
+                className="oy-field"
+                type="email"
+                autoComplete="email"
+                placeholder={t('emailPlaceholder')}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <button type="submit" className="oy-btn primary wide" disabled={!valid || busy}>
+              {t('emailCode')}
+            </button>
+          </form>
+        </>
+      )}
       <p className="oy-fine">
         {t('fineAdults')}{' '}
         {withSlots(t('fineAgree'), {

@@ -174,6 +174,7 @@ import {
 import type { PdfEncryptionInput, PdfPermissions } from '../shared/ipc'
 import { mayChangeProtection } from './protection-gate'
 import { MAX_REDACTION_REGIONS, systemFontId } from '../shared/ipc'
+import { friendlySaveError } from '../shared/save-errors'
 import { usePrintJob } from './usePrintJob'
 import { PrintDialog } from './PrintDialog'
 import { ModalMask } from './ModalMask'
@@ -5094,15 +5095,8 @@ export default function App() {
     showNotice(t('formXfaWarning'))
   }, [filePath, formHasXfa])
 
-  /** Localize known structured main-process errors; other messages pass through raw */
-  const friendlySaveError = (error: string): string => {
-    const verify = /save-verify-failed pages=([\d,]+)/.exec(error)
-    if (verify) return t('saveVerifyFailed', { pages: verify[1]!.split(',').join(', ') })
-    return error
-  }
-
   const opFailed = (error: string) => {
-    const friendly = friendlySaveError(error)
+    const friendly = friendlySaveError(error, t)
     setSaveError(friendly)
     setSaveState('error')
     showNotice(`${t('saveFailed')}: ${friendly}`)

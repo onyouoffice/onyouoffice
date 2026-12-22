@@ -24,7 +24,8 @@ export function OnyouStoppedDocCard({
 }: {
   readonly lang: Lang
   readonly doc: OnyouStoppedDocView
-  readonly onAddCredits: () => void
+  /** absent while purchases are closed: the entry is hidden */
+  readonly onAddCredits?: (() => void) | undefined
   readonly onRetry: () => void
 }): React.JSX.Element {
   const t = onyouText(lang)
@@ -39,9 +40,15 @@ export function OnyouStoppedDocCard({
         <b className="oy-ellipsis">{doc.name}</b>
         <small>{ready ? t('readyAbout', { n }) : t('notStarted', { n })}</small>
       </div>
-      <button type="button" className="oy-btn primary sm" onClick={ready ? onRetry : onAddCredits}>
-        {ready ? t(UPDATE_KEY[doc.kind]) : t('addCredits')}
-      </button>
+      {(ready || onAddCredits) && (
+        <button
+          type="button"
+          className="oy-btn primary sm"
+          onClick={ready ? onRetry : onAddCredits}
+        >
+          {ready ? t(UPDATE_KEY[doc.kind]) : t('addCredits')}
+        </button>
+      )}
     </div>
   )
 }

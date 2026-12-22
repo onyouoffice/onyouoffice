@@ -2334,6 +2334,9 @@ export const workbookSaveRequestSchema = z
     /// change is the workbook bytes themselves, so the request is valid with
     /// an otherwise empty payload (like an explicit Save As).
     restoreWriteBack: z.boolean().optional(),
+    /// Every edit an AutoSave wrote while keeping the session was undone: the
+    /// request is empty and the file goes back to the session's opening state.
+    undoneFlush: z.boolean().optional(),
     /// A new workbook's quiet AutoSave uses its temporary backing file.
     quiet: z.boolean().optional(),
     /// The periodic AutoSave asks to write the file and leave the session
@@ -2606,6 +2609,7 @@ export const workbookSaveRequestSchema = z
       // with nothing to apply: they write the unchanged workbook to a path.
       request.mode === 'save-as' ||
       request.restoreWriteBack === true ||
+      request.undoneFlush === true ||
       request.editsTransferId !== undefined ||
       request.edits.length > 0 ||
       (request.bulkConstantFills?.length ?? 0) > 0 ||

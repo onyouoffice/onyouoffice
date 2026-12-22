@@ -721,6 +721,7 @@ export const strings = {
     saveFailed: '保存失败',
     saveVerifyFailed:
       '第 {pages} 页的修改未能完整写回，已取消保存以保护原文件；请撤销该页的相关修改后重试',
+    saveFormFieldLost: '无法识别某个 PDF 表单域，因此未保存任何更改',
     textEditNoMatch: '无法编辑这段文字：未能在文档中定位到对应的文本',
     textBlockOverflow:
       '编辑后的段落放不下：多出的文字会盖住下方内容。请缩短文字，或按 Esc 放弃修改',
@@ -1250,6 +1251,7 @@ export const strings = {
     saveFailed: 'Save failed',
     saveVerifyFailed:
       'Changes on page {pages} could not be written back intact, so the save was cancelled and the file left untouched; undo the affected edit and try again',
+    saveFormFieldLost: 'A PDF form field could not be identified. No changes were saved.',
     textEditNoMatch: 'This text cannot be edited: it could not be located in the document',
     textBlockOverflow:
       'The edited paragraph no longer fits: the extra lines would cover the content below. Shorten the text, or press Esc to discard the change',
@@ -1799,6 +1801,7 @@ export const strings = {
     saveFailed: 'Lưu thất bại',
     saveVerifyFailed:
       'Không thể ghi lại nguyên vẹn các thay đổi trên trang {pages}, vì vậy việc lưu đã bị hủy và tệp được giữ nguyên; hãy hoàn tác chỉnh sửa bị ảnh hưởng và thử lại',
+    saveFormFieldLost: 'Không thể xác định một trường biểu mẫu PDF. Chưa có thay đổi nào được lưu.',
     textEditNoMatch: 'Không thể chỉnh sửa văn bản này: không tìm thấy vị trí trong tài liệu',
     textBlockOverflow:
       'Đoạn văn đã chỉnh sửa không còn vừa: các dòng thừa sẽ che mất nội dung bên dưới. Hãy rút ngắn văn bản hoặc nhấn Esc để hủy thay đổi',
@@ -2347,6 +2350,7 @@ export const strings = {
     saveFailed: 'Kaydetme başarısız oldu',
     saveVerifyFailed:
       '{pages}. sayfadaki değişiklikler eksiksiz yazılamadı; bu yüzden kaydetme iptal edildi ve dosyaya dokunulmadı. Etkilenen düzenlemeyi geri alıp yeniden deneyin',
+    saveFormFieldLost: 'Bir PDF form alanı tanımlanamadı. Hiçbir değişiklik kaydedilmedi.',
     textEditNoMatch: 'Bu metin düzenlenemiyor: belgede konumu bulunamadı',
     textBlockOverflow:
       'Düzenlenen paragraf artık sığmıyor: fazla satırlar alttaki içeriği örtecek. Metni kısaltın veya değişikliği atmak için Esc tuşuna basın',
@@ -2897,6 +2901,7 @@ export const strings = {
     saveFailed: 'A mentés nem sikerült',
     saveVerifyFailed:
       'A {pages}. oldalon lévő módosításokat nem sikerült sértetlenül visszaírni, ezért a mentés megszakadt, és a fájl változatlan maradt; vond vissza az érintett módosítást, és próbáld újra',
+    saveFormFieldLost: 'Egy PDF-űrlapmező nem azonosítható. Semmilyen módosítás nem lett mentve.',
     textEditNoMatch: 'Ez a szöveg nem szerkeszthető: nem található a dokumentumban',
     textBlockOverflow:
       'A szerkesztett bekezdés már nem fér el: a további sorok elfednék az alatta lévő tartalmat. Rövidítsd a szöveget, vagy nyomd meg az Esc billentyűt a módosítás elvetéséhez',
@@ -3452,6 +3457,7 @@ export const strings = {
     saveFailed: '保存に失敗しました',
     saveVerifyFailed:
       'ページ {pages} の変更を完全に書き込めなかったため、保存を中止しました（ファイルは変更されていません）。該当の編集を取り消してからもう一度お試しください',
+    saveFormFieldLost: 'PDF のフォームフィールドを特定できませんでした。変更は保存されていません。',
     textEditNoMatch: 'このテキストは編集できません：文書内で該当箇所を特定できませんでした',
     textBlockOverflow:
       '編集後の段落が収まりません：あふれた行が下の内容に重なってしまいます。文字を短くするか、Esc で変更を破棄してください',
@@ -3998,6 +4004,7 @@ export const strings = {
     saveFailed: '저장 실패',
     saveVerifyFailed:
       '{pages}페이지의 변경 사항을 온전히 기록할 수 없어 저장을 취소했으며 파일은 변경되지 않았습니다. 해당 편집을 실행 취소한 후 다시 시도하세요',
+    saveFormFieldLost: 'PDF 양식 필드 하나를 찾을 수 없어 변경 사항을 저장하지 않았습니다.',
     textEditNoMatch: '이 텍스트는 편집할 수 없습니다: 문서에서 해당 텍스트를 찾지 못했습니다',
     textBlockOverflow:
       '편집한 단락이 공간에 들어가지 않습니다: 넘친 줄이 아래 내용을 덮게 됩니다. 텍스트를 줄이거나 Esc 키로 변경을 취소하세요',
@@ -4542,6 +4549,8 @@ export const strings = {
     saveFailed: "Échec de l'enregistrement",
     saveVerifyFailed:
       "Les modifications de la page {pages} n'ont pas pu être réécrites intégralement ; l'enregistrement a été annulé et le fichier est resté intact. Annulez la modification concernée puis réessayez",
+    saveFormFieldLost:
+      "Un champ de formulaire PDF n'a pas pu être identifié. Aucune modification n'a été enregistrée.",
     textEditNoMatch:
       "Ce texte ne peut pas être modifié : il n'a pas pu être localisé dans le document",
     textBlockOverflow:
@@ -5103,6 +5112,8 @@ export const strings = {
     saveFailed: 'Speichern fehlgeschlagen',
     saveVerifyFailed:
       'Die Änderungen auf Seite {pages} konnten nicht vollständig zurückgeschrieben werden; das Speichern wurde abgebrochen und die Datei blieb unverändert. Machen Sie die betroffene Bearbeitung rückgängig und versuchen Sie es erneut',
+    saveFormFieldLost:
+      'Ein PDF-Formularfeld konnte nicht zugeordnet werden. Es wurden keine Änderungen gespeichert.',
     textEditNoMatch:
       'Dieser Text kann nicht bearbeitet werden: Er konnte im Dokument nicht gefunden werden',
     textBlockOverflow:
@@ -5663,6 +5674,8 @@ export const strings = {
     saveFailed: 'Error al guardar',
     saveVerifyFailed:
       'Los cambios de la página {pages} no se pudieron escribir íntegramente; se canceló el guardado y el archivo quedó intacto. Deshaz la edición afectada e inténtalo de nuevo',
+    saveFormFieldLost:
+      'No se pudo identificar un campo de formulario del PDF. No se guardó ningún cambio.',
     textEditNoMatch: 'Este texto no se puede editar: no se pudo localizar en el documento',
     textBlockOverflow:
       'El párrafo editado ya no cabe: las líneas sobrantes cubrirían el contenido de abajo. Acorta el texto o pulsa Esc para descartar el cambio',
@@ -6221,6 +6234,7 @@ export const strings = {
     saveFailed: 'บันทึกไม่สำเร็จ',
     saveVerifyFailed:
       'ไม่สามารถเขียนการแก้ไขในหน้า {pages} กลับได้ครบถ้วน จึงยกเลิกการบันทึกและไฟล์ไม่ถูกแก้ไข โปรดเลิกทำการแก้ไขที่เกี่ยวข้องแล้วลองอีกครั้ง',
+    saveFormFieldLost: 'ไม่สามารถระบุช่องแบบฟอร์ม PDF ได้ จึงไม่มีการบันทึกการเปลี่ยนแปลงใด ๆ',
     textEditNoMatch: 'ไม่สามารถแก้ไขข้อความนี้ได้: ไม่พบข้อความดังกล่าวในเอกสาร',
     textBlockOverflow:
       'ย่อหน้าที่แก้ไขมีขนาดเกินพื้นที่เดิม: บรรทัดที่เกินจะทับเนื้อหาด้านล่าง โปรดย่อข้อความหรือกด Esc เพื่อยกเลิกการแก้ไข',
@@ -6762,6 +6776,8 @@ export const strings = {
     saveFailed: 'Gagal menyimpan',
     saveVerifyFailed:
       'Perubahan di halaman {pages} tidak dapat ditulis kembali secara utuh; penyimpanan dibatalkan dan file tidak diubah. Urungkan pengeditan terkait lalu coba lagi',
+    saveFormFieldLost:
+      'Sebuah bidang formulir PDF tidak dapat dikenali. Tidak ada perubahan yang disimpan.',
     textEditNoMatch: 'Teks ini tidak dapat diedit: tidak dapat ditemukan di dalam dokumen',
     textBlockOverflow:
       'Paragraf yang diedit tidak lagi muat: baris berlebih akan menutupi konten di bawahnya. Persingkat teks atau tekan Esc untuk membatalkan perubahan',
@@ -7315,6 +7331,7 @@ export const strings = {
     saveFailed: 'Ошибка сохранения',
     saveVerifyFailed:
       'Изменения на странице {pages} не удалось записать полностью; сохранение отменено, файл не изменён. Отмените затронутую правку и попробуйте снова',
+    saveFormFieldLost: 'Не удалось определить поле формы PDF. Изменения не сохранены.',
     textEditNoMatch: 'Этот текст нельзя отредактировать: не удалось найти его в документе',
     textBlockOverflow:
       'Отредактированный абзац больше не помещается: лишние строки закроют содержимое ниже. Сократите текст или нажмите Esc, чтобы отменить изменение',
@@ -7868,6 +7885,7 @@ export const strings = {
     saveFailed: 'فشل الحفظ',
     saveVerifyFailed:
       'تعذّرت كتابة تعديلات الصفحة {pages} بالكامل؛ أُلغي الحفظ ولم يتغيّر الملف. تراجع عن التعديل المعني ثم حاول مجددًا',
+    saveFormFieldLost: 'تعذّر التعرّف على أحد حقول نموذج PDF. لم تُحفظ أي تغييرات.',
     textEditNoMatch: 'تعذّر تحرير هذا النص: لم يتم العثور عليه في المستند',
     textBlockOverflow:
       'الفقرة المعدّلة لم تعد تتسع: الأسطر الزائدة ستغطي المحتوى أسفلها. اختصر النص أو اضغط Esc للتراجع عن التعديل',
@@ -8411,6 +8429,8 @@ export const strings = {
     saveFailed: 'Falha ao salvar',
     saveVerifyFailed:
       'As alterações na página {pages} não puderam ser gravadas integralmente; o salvamento foi cancelado e o arquivo permaneceu intacto. Desfaça a edição afetada e tente novamente',
+    saveFormFieldLost:
+      'Não foi possível identificar um campo de formulário do PDF. Nenhuma alteração foi salva.',
     textEditNoMatch: 'Este texto não pode ser editado: não foi possível localizá-lo no documento',
     textBlockOverflow:
       'O parágrafo editado não cabe mais: as linhas excedentes cobririam o conteúdo abaixo. Encurte o texto ou pressione Esc para descartar a alteração',
@@ -8966,6 +8986,8 @@ export const strings = {
     saveFailed: 'Salvataggio non riuscito',
     saveVerifyFailed:
       'Le modifiche a pagina {pages} non sono state riscritte integralmente; il salvataggio è stato annullato e il file è rimasto invariato. Annulla la modifica interessata e riprova',
+    saveFormFieldLost:
+      'Non è stato possibile identificare un campo modulo del PDF. Nessuna modifica è stata salvata.',
     textEditNoMatch:
       'Questo testo non può essere modificato: impossibile individuarlo nel documento',
     textBlockOverflow:
@@ -9526,6 +9548,8 @@ export const strings = {
     saveFailed: 'Nie udało się zapisać',
     saveVerifyFailed:
       'Zmian na stronie {pages} nie udało się zapisać w całości; zapis anulowano, a plik pozostał nietknięty. Cofnij problematyczną edycję i spróbuj ponownie',
+    saveFormFieldLost:
+      'Nie udało się zidentyfikować pola formularza PDF. Nie zapisano żadnych zmian.',
     textEditNoMatch: 'Nie można edytować tego tekstu: nie udało się go zlokalizować w dokumencie',
     textBlockOverflow:
       'Zmieniony akapit już się nie mieści: nadmiarowe wiersze zakryłyby treść poniżej. Skróć tekst lub naciśnij Esc, aby odrzucić zmianę',
@@ -10079,6 +10103,8 @@ export const strings = {
     saveFailed: 'Uložení se nezdařilo',
     saveVerifyFailed:
       'Změny na stránce {pages} se nepodařilo zapsat zpět beze změny, uložení bylo proto zrušeno a soubor zůstal nedotčen; vraťte dotčenou úpravu zpět a zkuste to znovu',
+    saveFormFieldLost:
+      'Pole formuláře PDF se nepodařilo identifikovat. Žádné změny nebyly uloženy.',
     textEditNoMatch: 'Tento text nelze upravit: nepodařilo se ho v dokumentu najít',
     textBlockOverflow:
       'Upravený odstavec se již nevejde: přidané řádky by překryly obsah pod ním. Zkraťte text nebo stiskněte Esc pro zrušení změny',
@@ -10629,6 +10655,8 @@ export const strings = {
     saveFailed: 'Opslaan mislukt',
     saveVerifyFailed:
       'De wijzigingen op pagina {pages} konden niet volledig worden weggeschreven; het opslaan is geannuleerd en het bestand is ongewijzigd. Maak de betreffende bewerking ongedaan en probeer het opnieuw',
+    saveFormFieldLost:
+      'Een PDF-formulierveld kon niet worden geïdentificeerd. Er zijn geen wijzigingen opgeslagen.',
     textEditNoMatch:
       'Deze tekst kan niet worden bewerkt: deze kon niet in het document worden gevonden',
     textBlockOverflow:
@@ -11183,6 +11211,7 @@ export const strings = {
     saveFailed: 'Gagal menyimpan',
     saveVerifyFailed:
       'Perubahan pada halaman {pages} tidak dapat ditulis semula sepenuhnya; penyimpanan dibatalkan dan fail tidak diubah. Buat asal suntingan berkaitan dan cuba lagi',
+    saveFormFieldLost: 'Satu medan borang PDF tidak dapat dikenal pasti. Tiada perubahan disimpan.',
     textEditNoMatch: 'Teks ini tidak boleh diedit: tidak dapat ditemui dalam dokumen',
     textBlockOverflow:
       'Perenggan yang diedit tidak lagi muat: baris berlebihan akan menutupi kandungan di bawah. Pendekkan teks atau tekan Esc untuk membatalkan perubahan',
@@ -11736,6 +11765,7 @@ export const strings = {
     saveFailed: 'השמירה נכשלה',
     saveVerifyFailed:
       'לא ניתן היה לכתוב את השינויים בעמוד {pages} במלואם; השמירה בוטלה והקובץ לא שונה. בטלו את העריכה הרלוונטית ונסו שוב',
+    saveFormFieldLost: 'לא ניתן היה לזהות שדה טופס ב-PDF. לא נשמרו שינויים.',
     textEditNoMatch: 'לא ניתן לערוך טקסט זה: לא ניתן היה לאתר אותו במסמך',
     textBlockOverflow:
       'הפסקה שנערכה כבר אינה נכנסת: השורות העודפות יכסו את התוכן שמתחת. קצרו את הטקסט או הקישו Esc לביטול השינוי',
@@ -12270,6 +12300,7 @@ export const strings = {
     saveFailed: 'सहेजना विफल',
     saveVerifyFailed:
       'पृष्ठ {pages} के बदलाव पूरी तरह लिखे नहीं जा सके; सहेजना रद्द कर दिया गया और फ़ाइल अपरिवर्तित रही। प्रभावित संपादन को पूर्ववत करें और फिर से प्रयास करें',
+    saveFormFieldLost: 'PDF का एक फ़ॉर्म फ़ील्ड पहचाना नहीं जा सका। कोई बदलाव सहेजा नहीं गया।',
     textEditNoMatch: 'इस टेक्स्ट को संपादित नहीं किया जा सकता: दस्तावेज़ में इसे ढूँढा नहीं जा सका',
     textBlockOverflow:
       'संपादित अनुच्छेद अब जगह में नहीं समाता: अतिरिक्त पंक्तियाँ नीचे की सामग्री को ढक देंगी। टेक्स्ट छोटा करें या बदलाव रद्द करने के लिए Esc दबाएँ',
@@ -12818,6 +12849,7 @@ export const strings = {
     saveFailed: '儲存失敗',
     saveVerifyFailed:
       '第 {pages} 頁的修改未能完整寫回，已取消儲存以保護原檔；請復原該頁的相關修改後重試',
+    saveFormFieldLost: '無法識別某個 PDF 表單欄位，因此未儲存任何變更',
     textEditNoMatch: '無法編輯這段文字：未能在文件中定位到對應的文字',
     textBlockOverflow:
       '編輯後的段落放不下：多出的文字會蓋住下方內容。請縮短文字，或按 Esc 放棄修改',

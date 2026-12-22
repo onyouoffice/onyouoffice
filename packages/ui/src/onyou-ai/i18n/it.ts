@@ -54,7 +54,7 @@ export const it = {
   privacy: 'Informativa sulla privacy',
   otherEmail: 'Usa un’altra email',
   browserTitle: 'Continua nel browser',
-  browserLead: 'Completa l’accesso nella pagina che si è aperta. Mostra questo codice:',
+  browserLead: 'Completa l’accesso nella pagina che si è aperta. La pagina chiederà questo codice:',
   browserWaiting: 'In attesa che tu finisca…',
   emailWaitTitle: 'Controlla la posta e conferma lo stesso codice',
   emailWaitLead:
@@ -171,4 +171,24 @@ export const it = {
     'Onyou Office Pro si rinnova automaticamente. Annulla quando vuoi con Gestisci abbonamento nella tua ricevuta Paddle.',
   monthlyRollover: 'I crediti non usati restano validi per un altro mese, poi scadono.',
   topupNeverExpire: 'Non scadono mai.',
+  noticeCredits:
+    'I tuoi crediti gratuiti Onyou sono esauriti o non bastano per questa richiesta. Puoi collegare il tuo modello in Impostazioni.',
+  noticeCreditsBuy:
+    'Crediti Onyou insufficienti per questa richiesta. Aggiungi crediti o collega il tuo modello in Impostazioni.',
+  noticeCreditsTier:
+    '{tier} richiede più crediti di quelli che ti restano. {standard} funziona ancora: sceglilo nel menu dei modelli.',
+  noticeCreditsLow:
+    'Non restano abbastanza crediti Onyou per questa richiesta. Puoi collegare il tuo modello in Impostazioni.',
+  noticeUnreachable:
+    'Al momento Onyou non è raggiungibile. Controlla la connessione a internet e riprova tra poco, oppure usa il tuo modello.',
+  noticeBusy: 'Al momento Onyou è occupato. Riprova tra poco.',
+  noticeSignIn: 'L’accesso a Onyou è scaduto. Accedi di nuovo per continuare.',
+  noticeAgree:
+    'Prima di usare Onyou qui, accetta dove vengono inviate le tue richieste: apri Home, invia un messaggio da lì e scegli “Accetta e invia”.',
+  consentTitle: 'Dove Onyou invia le tue richieste',
+  consentBody:
+    'Il tuo messaggio e il contenuto dei documenti necessario vengono inviati a questi servizi. Accetta per inviare il messaggio.',
+  regionWorldwide: 'Tutto il mondo',
+  regionUndisclosed: 'Area di elaborazione non comunicata',
+  consentAgree: 'Accetta e invia',
 } satisfies Record<keyof typeof zh, string>

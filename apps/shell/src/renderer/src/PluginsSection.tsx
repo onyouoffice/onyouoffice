@@ -24,7 +24,15 @@ import {
   type PluginDetail,
   type PluginItem,
 } from './PluginDetailPage'
+import { PluginDialog } from './PluginDialog'
 import { PluginTile } from './PluginTile'
+import {
+  ConnectionDialog,
+  connectionErrorText,
+  connectionItem,
+  useConnections,
+} from './ConnectionServers'
+import { connectionStrings } from '../../shared/i18n/strings-connections'
 import {
   draftProblem,
   personalSkillFromDraft,
@@ -33,14 +41,13 @@ import {
   type PersonalSkillDraft,
 } from './skills/skill-library'
 import { skillsStrings } from './skills/skills-strings'
-import { useModalFocus } from './use-modal-focus'
 import './plugins-section.css'
 
 export { formatCount } from './PluginDetailPage'
 
 /**
  * Home › Plugins: connectors (synced cloud folders, Google Drive over the
- * browser and remote connectors from the Official MCP Registry) and skills
+ * browser and remote connectors, added through the connection hub) and skills
  * (the library behind the chat's `/` menu, installed SKILL.md packages and
  * curated open-source skills) on one page. What is on is listed under
  * Installed; a curated Popular list of what can be added sits below in two
@@ -91,17 +98,10 @@ const EN = {
   removeConfirm: 'Remove "{name}"?',
   close: 'Close',
   editSkill: 'Edit skill',
-  mcpRegistry: 'MCP Registry',
   copyMcpConfig: 'Copy MCP config',
   disconnect: 'Disconnect',
   mcpCopied: 'MCP config for {name} copied.',
   urlCopied: 'Address of {name} copied.',
-  connectedNotice: 'Saved the configuration for {name}.',
-  saveConfig: 'Save configuration',
-  savedConfig: 'Saved locally',
-  notSaved: 'Not saved',
-  searchRegistry: 'Search MCP Registry',
-  searchNotice: 'This sends your search terms to the public MCP Registry.',
   details: 'Details for {name}',
   back: 'Plugins',
   by: 'By {name}',
@@ -145,14 +145,11 @@ const EN = {
   instructions: 'Instructions',
   loading: 'Loading instructions…',
   loadFailed: 'Could not load the instructions.',
-  safetyHost: 'Server address · {host}',
   safetyLocal: 'Reads the synced local folder only',
   safetyOauth: 'Sees only the files you pick or create (drive.file)',
   safetySkill: 'Runs locally as prompt instructions',
   overviewSkill:
     'Turn it on and it joins the chat’s / menu: pick it, or type its command, and the assistant follows these instructions for the document you are working on.',
-  overviewConnector:
-    'Saves the server address on this device. Authentication and tool access have not been verified. You can copy the configuration to another MCP client.',
   overviewCloud:
     'Adds the folder to the Folders sidebar, so you can open and save documents in it like any other folder.',
   overviewGoogle:
@@ -230,17 +227,10 @@ const PLUGINS_TEXT: Record<Lang, PluginsText> = {
     removeConfirm: '"{name}"을(를) 제거할까요?',
     close: '닫기',
     editSkill: '스킬 편집',
-    mcpRegistry: 'MCP Registry',
     copyMcpConfig: 'MCP 설정 복사',
     disconnect: '연결 해제',
     mcpCopied: '{name} MCP 설정을 복사했습니다.',
     urlCopied: '{name} 주소를 복사했습니다.',
-    connectedNotice: '{name} 설정을 저장했습니다.',
-    saveConfig: '설정 저장',
-    savedConfig: '로컬에 저장됨',
-    notSaved: '저장 안 됨',
-    searchRegistry: 'MCP 레지스트리 검색',
-    searchNotice: '검색하면 검색어가 공개 MCP 레지스트리로 전송됩니다.',
     details: '{name} 상세 정보',
     back: '플러그인',
     by: '제작: {name}',
@@ -284,14 +274,11 @@ const PLUGINS_TEXT: Record<Lang, PluginsText> = {
     instructions: '지침',
     loading: '지침을 불러오는 중…',
     loadFailed: '지침을 불러오지 못했습니다.',
-    safetyHost: '서버 주소 · {host}',
     safetyLocal: '동기화된 로컬 폴더만 읽음',
     safetyOauth: '직접 고르거나 만든 파일만 볼 수 있음(drive.file)',
     safetySkill: '로컬에서 프롬프트 지침으로 실행됨',
     overviewSkill:
       '켜 두면 채팅의 / 메뉴에 나타납니다. 고르거나 명령어를 입력하면 어시스턴트가 작업 중인 문서에 이 지침을 따릅니다.',
-    overviewConnector:
-      '서버 주소를 이 기기에 저장합니다. 인증과 도구 사용 가능 여부는 확인되지 않았습니다. 다른 MCP 클라이언트에 설정을 복사할 수 있습니다.',
     overviewCloud: '폴더 사이드바에 이 폴더를 추가해 다른 폴더처럼 문서를 열고 저장할 수 있습니다.',
     overviewGoogle:
       '브라우저로 로그인해 파일을 하나씩 열고, 가져오고, 올립니다. 직접 고르거나 만든 파일만 공유됩니다(drive.file).',
@@ -488,9 +475,7 @@ async function runGoogle(
 // ── Items ───────────────────────────────────────────────
 
 const matches = (item: PluginItem, q: string) =>
-  !q ||
-  !!item.remote ||
-  [item.title, item.description, item.command ?? ''].some((v) => v.toLowerCase().includes(q))
+  !q || [item.title, item.description, item.command ?? ''].some((v) => v.toLowerCase().includes(q))
 
 /** the default All view: this many connectors and skills after the cloud drives */
 const ALL_CONNECTORS = 4
@@ -518,6 +503,9 @@ export function PluginsSection({
   const { cloud, googleBusy, error, notice } = useSyncExternalStore(subscribeOp, readOp, readOp)
   const skills = useSkillLibrary()
   const skillsApi = window.onyouSkills
+  // ONYOU-SEAM: external-mcp, every MCP server on this page goes through the connection hub
+  const connections = useConnections()
+  const M = connectionStrings[lang] ?? connectionStrings.en
   const api = cloudApi()
 
   const [filter, setFilter] = useState<PluginsFilter>(initialFilter)
@@ -530,20 +518,18 @@ export function PluginsSection({
   const [dialog, setDialog] = useState<
     | { kind: 'google'; picking?: boolean }
     | { kind: 'skill'; editing: RegisteredSkill | null; draft: PersonalSkillDraft }
+    | { kind: 'connection'; id?: string }
     | null
   >(null)
 
   const [packages, setPackages] = useState<FoundSkill[]>([])
   const [recommended, setRecommended] = useState<RecommendedSkill[]>([])
   const [ossSkills, setOssSkills] = useState<OssCatalogSkill[]>([])
-  /** the registry without a query: connected ones plus the curated list */
+  /** connectors an earlier version saved, then the curated list */
   const [mcp, setMcp] = useState<OssMcpConnector[]>([])
-  const [mcpSearch, setMcpSearch] = useState<{ q: string; list: OssMcpConnector[] } | null>(null)
-  const searchSeq = useRef(0)
-
   const loadMcp = useCallback(async () => {
     const list = await Promise.resolve()
-      .then(() => ossApi()?.listMcpRegistry?.())
+      .then(() => ossApi()?.listConnectors?.())
       .catch(() => undefined)
     if (list) setMcp(list)
   }, [])
@@ -571,28 +557,6 @@ export function PluginsSection({
     void loadIntegrations()
     void loadMcp()
   }, [loadIntegrations, loadMcp])
-
-  // Typing filters locally. Only the explicit registry action sends a query.
-  const [searchingRegistry, setSearchingRegistry] = useState(false)
-  useEffect(() => {
-    searchSeq.current++
-    setMcpSearch(null)
-    setSearchingRegistry(false)
-  }, [query, filter])
-  const searchRegistry = async () => {
-    const q = query.trim()
-    if (!q || filter === 'skills' || searchingRegistry) return
-    const seq = ++searchSeq.current
-    setSearchingRegistry(true)
-    try {
-      const list = await ossApi()?.listMcpRegistry?.(q)
-      if (list && seq === searchSeq.current) setMcpSearch({ q, list })
-    } catch (error) {
-      if (seq === searchSeq.current) say({ error: String(error) })
-    } finally {
-      if (seq === searchSeq.current) setSearchingRegistry(false)
-    }
-  }
 
   const say = (patch: { error?: string | null; notice?: string | null }) =>
     setOp({ error: null, notice: null, ...patch })
@@ -656,24 +620,26 @@ export function PluginsSection({
       }
     })()
 
+  const showError = (e: unknown) => say({ error: fill(S.failed, { reason: errorText(e) }) })
+
   const removeConfirmed = (name: string) => window.confirm(fill(P.removeConfirm, { name }))
 
+  /** add it to the connection hub; its detail page shows the check and any sign-in */
   const connectMcp = (c: OssMcpConnector) =>
     void run(`remote:${c.id}`, async () => {
-      const res = await ossApi()!.connectMcp(c.id)
-      if (!res.ok) throw new Error(res.message)
-      setMcp((list) => [...list.filter((x) => x.id !== c.id), res.connector])
-      say({ notice: fill(P.connectedNotice, { name: c.title }) })
-      await loadMcp()
+      const res = await connections.save({ name: c.title, url: c.remoteUrl, token: '' })
+      if (!res.ok) throw new Error(connectionErrorText(M, { code: res.error, detail: res.detail }))
+      setDetailKey(`mcp:${res.view.id}`)
+      void connections.test(res.view.id, false).catch(showError)
+      // the hub has the address now
+      if (c.saved) await forgetMcp(c)
     })
 
-  const disconnectMcp = (c: OssMcpConnector) =>
-    void run(`remote:${c.id}`, async () => {
-      const res = await ossApi()!.disconnectMcp(c.id)
-      if (!res.ok) throw new Error(res.message)
-      setMcp((list) => list.map((x) => (x.id === c.id ? { ...x, connected: false } : x)))
-      await loadMcp()
-    })
+  const forgetMcp = async (c: OssMcpConnector) => {
+    const res = await ossApi()!.forgetConnector(c.id)
+    if (!res.ok) throw new Error(res.message)
+    await loadMcp()
+  }
 
   /** the clipboard, or the main process when the renderer may not write it */
   const copyText = (key: string, text: string, done: string) =>
@@ -705,7 +671,7 @@ export function PluginsSection({
 
   // ── what is installed, what can be added ──
 
-  const { installed, directory } = useMemo(() => {
+  const { installed: installedItems, directory } = useMemo(() => {
     const inst: PluginItem[] = []
     const dir: PluginItem[] = []
     const mounts = cloud ? cloudMountsOf(cloud, C.icloud) : []
@@ -823,24 +789,44 @@ export function PluginsSection({
       }
     }
 
-    // remote connectors from the Official MCP Registry
-    if (ossApi()) {
-      const connectorDetail = (
-        c: OssMcpConnector,
-        curated: boolean,
-        action: MenuAction,
-        actions: MenuAction[],
-      ): PluginDetail => {
-        const web = c.websiteUrl && /^https:\/\//i.test(c.websiteUrl) ? c.websiteUrl : undefined
-        const repo = githubUrl(c.repo)
-        return {
-          tag: 'connector',
-          pill: c.connected ? P.savedConfig : curated ? P.pillOfficial : P.mcpRegistry,
+    // remote connectors: a row until its server is in the connection hub
+    const inHub = new Set(connections.servers.map((server) => server.url))
+    for (const c of connections.available ? mcp : []) {
+      if (inHub.has(new URL(c.remoteUrl).href)) continue
+      const key = `remote:${c.id}`
+      // a saved entry that is not one of ours carries no repository and is never verified
+      const curated = !!c.repo
+      const web = c.websiteUrl && /^https:\/\//i.test(c.websiteUrl) ? c.websiteUrl : undefined
+      const repo = githubUrl(c.repo)
+      const connect = { label: M.connect, onSelect: () => connectMcp(c) }
+      const actions: MenuAction[] = [{ ...connect, primary: true }]
+      const remove = {
+        label: M.remove,
+        danger: true,
+        onSelect: () => void run(key, () => forgetMcp(c)),
+      }
+      if (c.saved) actions.unshift(remove)
+      const description = c.description || c.remoteUrl
+      const row = {
+        key,
+        kind: 'connector' as const,
+        title: c.title,
+        description,
+        stars: c.stars,
+        downloads: c.downloads,
+        detail: {
+          tag: 'connector' as const,
+          pill: c.saved ? M.notConnected : P.pillOfficial,
           author: publisherOf(c.id),
           verified: curated,
           license: c.license ?? P.unknown,
-          overview: [c.description || P.mcpRegistry, P.overviewConnector],
-          safety: fill(P.safetyHost, { host: hostOf(c.remoteUrl) }),
+          overview: [
+            description,
+            ...(c.saved ? [M.savedEarlier] : []),
+            M.asks,
+            ...(curated ? [] : [M.trustWarning]),
+          ],
+          safety: fill(M.safety, { host: hostOf(c.remoteUrl) }),
           link: web
             ? { label: P.website, url: web }
             : repo
@@ -849,61 +835,27 @@ export function PluginsSection({
           endpoint: {
             url: c.remoteUrl,
             transport: c.transportType === 'sse' ? P.transportSse : P.transportHttp,
-            onCopyUrl: () =>
-              copyText(`remote:${c.id}`, c.remoteUrl, fill(P.urlCopied, { name: c.title })),
+            onCopyUrl: () => copyText(key, c.remoteUrl, fill(P.urlCopied, { name: c.title })),
             onCopyConfig: () => copyMcpConfig(c),
           },
-          component: { status: c.connected ? P.savedConfig : P.notSaved, action },
+          component: { status: M.notConnected, action: connect },
           actions,
-        }
+        },
       }
-      const counts = (c: OssMcpConnector) => ({ stars: c.stars, downloads: c.downloads })
-      // only curated connectors carry counts or a repository; a connected registry
-      // search result does not, and never shows as verified
-      const isCurated = (c: OssMcpConnector) =>
-        c.stars !== undefined || c.downloads !== undefined || !!c.repo
-      for (const c of mcp) {
-        if (!c.connected) continue
-        const disconnect = { label: P.remove, danger: true, onSelect: () => disconnectMcp(c) }
+      if (c.saved)
         inst.push({
-          key: `remote:${c.id}`,
-          kind: 'connector',
-          title: c.title,
-          description: c.description || P.mcpRegistry,
-          badge: P.savedConfig,
-          ...counts(c),
-          menu: [{ label: P.copyMcpConfig, onSelect: () => copyMcpConfig(c) }, disconnect],
-          detail: connectorDetail(c, isCurated(c), disconnect, [disconnect]),
+          ...row,
+          badge: M.notConnected,
+          menu: [connect, { label: P.copyMcpConfig, onSelect: () => copyMcpConfig(c) }, remove],
         })
-      }
-      // the curated list first (a search matches it locally), then live registry results
-      // that are not already shown by id or address
-      const live = mcpSearch && mcpSearch.q === query.trim() ? mcpSearch.list : []
-      const seenIds = new Set(mcp.filter((c) => c.connected).map((c) => c.id))
-      const seenUrls = new Set(mcp.filter((c) => c.connected).map((c) => c.remoteUrl))
-      const offered = [
-        ...mcp.filter((c) => !c.connected).map((c) => ({ c, fromRegistry: false })),
-        ...live.filter((c) => !c.connected).map((c) => ({ c, fromRegistry: true })),
-      ]
-      for (const { c, fromRegistry } of offered) {
-        if (seenIds.has(c.id) || seenUrls.has(c.remoteUrl)) continue
-        seenIds.add(c.id)
-        seenUrls.add(c.remoteUrl)
-        const connect = { label: P.saveConfig, onSelect: () => connectMcp(c), primary: true }
+      else
         dir.push({
-          key: `remote:${c.id}`,
-          kind: 'connector',
-          group: fromRegistry ? 'registry' : 'curated',
-          title: c.title,
-          description: c.description || P.mcpRegistry,
-          seal: fromRegistry ? undefined : 'verified',
+          ...row,
+          group: 'curated',
+          seal: 'verified',
           caption: fill(P.captionConnector, { name: publisherOf(c.id) }),
-          ...counts(c),
-          remote: fromRegistry,
           onAdd: connect.onSelect,
-          detail: connectorDetail(c, !fromRegistry, { ...connect, primary: false }, [connect]),
         })
-      }
     }
 
     // curated open-source SKILL.md packages
@@ -1126,11 +1078,34 @@ export function PluginsSection({
     recommended,
     ossSkills,
     mcp,
-    mcpSearch,
-    query,
+    connections.available,
+    connections.servers,
     lang,
     busyKey,
   ])
+
+  // the user's MCP servers lead the installed list
+  const installed = [
+    ...connections.servers.map((server) =>
+      connectionItem({
+        server,
+        M,
+        unknownLicense: P.unknown,
+        busy: connections.busy.get(server.id),
+        onEdit: () => setDialog({ kind: 'connection', id: server.id }),
+        onTest: (signIn) => void connections.test(server.id, signIn).catch(showError),
+        onCancel: () => void connections.cancel(server.id),
+        onSignOut: () => void connections.signOut(server.id).catch(showError),
+        onToggle: (on) => void connections.setEnabled(server.id, on).catch(showError),
+        onTool: (tool, on) => void connections.setTool(server.id, tool, on).catch(showError),
+        onRemove: () => {
+          if (window.confirm(fill(M.removeConfirm, { name: server.name })))
+            void connections.remove(server.id).catch(showError)
+        },
+      }),
+    ),
+    ...installedItems,
+  ]
 
   const q = query.trim().toLowerCase()
   const byFilter = (item: PluginItem) =>
@@ -1229,6 +1204,8 @@ export function PluginsSection({
   }, [addOpen, rowMenu])
 
   const addActions: MenuAction[] = []
+  if (connections.available)
+    addActions.push({ label: M.addServer, onSelect: () => setDialog({ kind: 'connection' }) })
   if (skillsApi) {
     addActions.push({
       label: P.newSkill,
@@ -1450,19 +1427,6 @@ export function PluginsSection({
             </div>
           )}
         </div>
-        {q && filter !== 'skills' && ossApi()?.listMcpRegistry && (
-          <div className="plg-registry-action">
-            <button
-              type="button"
-              className="plg-seg-btn"
-              disabled={searchingRegistry}
-              onClick={() => void searchRegistry()}
-            >
-              {P.searchRegistry}
-            </button>
-            <span>{P.searchNotice}</span>
-          </div>
-        )}
       </header>
 
       {status}
@@ -1544,6 +1508,20 @@ export function PluginsSection({
           onNotice={(text) => say({ notice: text })}
         />
       )}
+      {dialog?.kind === 'connection' && (
+        <ConnectionDialog
+          M={M}
+          closeLabel={P.close}
+          server={connections.servers.find((s) => s.id === dialog.id)}
+          onClose={() => setDialog(null)}
+          onSave={connections.save}
+          onSaved={(id) => {
+            setDialog(null)
+            setDetailKey(`mcp:${id}`)
+            void connections.test(id, false).catch(showError)
+          }}
+        />
+      )}
       {dialog?.kind === 'skill' && (
         <SkillDialog
           lang={lang}
@@ -1558,62 +1536,6 @@ export function PluginsSection({
 }
 
 // ── Dialogs ─────────────────────────────────────────────
-
-function Dialog({
-  title,
-  closeLabel,
-  onClose,
-  className,
-  tag,
-  children,
-}: {
-  title: string
-  closeLabel: string
-  onClose: () => void
-  className?: string
-  /** a small label after the title (Skill, Connector, Cloud drive) */
-  tag?: string
-  children: ReactNode
-}) {
-  const card = useRef<HTMLDivElement | null>(null)
-  const closeBtn = useRef<HTMLButtonElement | null>(null)
-  useModalFocus(card, closeBtn, onClose)
-  return (
-    <div className="plg-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div
-        className={`plg-dialog${className ? ` ${className}` : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        ref={card}
-      >
-        <div className="plg-dialog-head">
-          <span className="plg-dialog-heading">
-            <h3 className="plg-dialog-title">{title}</h3>
-            {tag && <span className="plg-detail-tag">{tag}</span>}
-          </span>
-          <button
-            type="button"
-            className="plg-icon-btn"
-            aria-label={closeLabel}
-            ref={closeBtn}
-            onClick={onClose}
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path
-                d="m3.5 3.5 7 7m0-7-7 7"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  )
-}
 
 /** Google Drive over the browser: client id, sign-in, upload and import */
 function GoogleDriveDialog({
@@ -1946,9 +1868,9 @@ function GoogleDriveDialog({
   }
 
   return (
-    <Dialog title={C.google} closeLabel={P.close} onClose={onClose}>
+    <PluginDialog title={C.google} closeLabel={P.close} onClose={onClose}>
       {body()}
-    </Dialog>
+    </PluginDialog>
   )
 }
 
@@ -2000,7 +1922,7 @@ function SkillDialog({
   })
 
   return (
-    <Dialog title={editing ? P.editSkill : S.create} closeLabel={P.close} onClose={onClose}>
+    <PluginDialog title={editing ? P.editSkill : S.create} closeLabel={P.close} onClose={onClose}>
       <form
         className="plg-form"
         onSubmit={(e) => {
@@ -2051,6 +1973,6 @@ function SkillDialog({
           </button>
         </div>
       </form>
-    </Dialog>
+    </PluginDialog>
   )
 }

@@ -58,7 +58,16 @@ curl -X POST 'http://127.0.0.1:8790/fake/balance?credits=0.5'
 # finishes and the other shows the stopped card)
 curl -X POST 'http://127.0.0.1:8790/fake/shortfall?after=1'
 
-# back to normal: shortfall off, 20 credits again
+# the relay is down: every app request gets 503 (on=0 ends it)
+curl -X POST 'http://127.0.0.1:8790/fake/outage?on=1'
+
+# requests go to another service: the app asks for consent before the next message
+curl -X POST 'http://127.0.0.1:8790/fake/processors?name=Another%20service'
+
+# credits are not on sale (as before the paid launch)
+curl -X POST 'http://127.0.0.1:8790/fake/billing?open=0'
+
+# back to normal: all of the above off, 20 credits again
 curl -X POST 'http://127.0.0.1:8790/fake/reset'
 
 # current state

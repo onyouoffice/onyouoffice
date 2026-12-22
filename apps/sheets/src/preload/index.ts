@@ -2814,6 +2814,8 @@ function parseSaveRequest(input: WorkbookSaveRequest): WorkbookSaveRequest {
   if (!isRecord(input)) invalid('malformed request')
   if (!isUuid(input.sessionId)) invalid('session id')
   if (input.mode !== 'save' && input.mode !== 'save-as') invalid('mode')
+  if (input.undoneFlush !== undefined && typeof input.undoneFlush !== 'boolean')
+    invalid('undone-flush flag')
   if (input.restoreWriteBack !== undefined && typeof input.restoreWriteBack !== 'boolean')
     invalid('restore flag')
   if (
@@ -2949,6 +2951,7 @@ function parseSaveRequest(input: WorkbookSaveRequest): WorkbookSaveRequest {
   if (
     input.mode !== 'save-as' &&
     input.restoreWriteBack !== true &&
+    input.undoneFlush !== true &&
     input.editsTransferId === undefined &&
     input.edits.length === 0 &&
     (input.bulkConstantFills?.length ?? 0) === 0 &&

@@ -54,7 +54,7 @@ export const cs = {
   privacy: 'zásadami ochrany osobních údajů',
   otherEmail: 'Použít jiný e-mail',
   browserTitle: 'Pokračujte v prohlížeči',
-  browserLead: 'Dokončete přihlášení na otevřené stránce. Zobrazuje tento kód:',
+  browserLead: 'Dokončete přihlášení na otevřené stránce. Stránka si vyžádá tento kód:',
   browserWaiting: 'Čekáme na dokončení…',
   emailWaitTitle: 'Zkontrolujte e-mail a potvrďte stejný kód',
   emailWaitLead: 'Otevřete přihlašovací odkaz, který jsme poslali. Stránka si vyžádá tento kód:',
@@ -170,4 +170,24 @@ export const cs = {
     'Onyou Office Pro se obnovuje automaticky. Kdykoli ho zrušíte přes Spravovat předplatné v dokladu od Paddle.',
   monthlyRollover: 'Nevyužité kredity platí ještě jeden měsíc, pak propadnou.',
   topupNeverExpire: 'Nikdy nevyprší.',
+  noticeCredits:
+    'Kredity Onyou zdarma jsou vyčerpané nebo jich na tento požadavek zbývá málo. V Nastavení můžete připojit vlastní model.',
+  noticeCreditsBuy:
+    'Na tento požadavek nemáte dost kreditů Onyou. Přidejte kredity nebo v Nastavení připojte vlastní model.',
+  noticeCreditsTier:
+    '{tier} potřebuje víc kreditů, než vám zbývá. {standard} funguje dál: vyberte ho v nabídce modelů.',
+  noticeCreditsLow:
+    'Na tento požadavek nezbývá dost kreditů Onyou. V Nastavení můžete připojit vlastní model.',
+  noticeUnreachable:
+    'K Onyou se teď nelze připojit. Zkontrolujte připojení k internetu a zkuste to za chvíli znovu, nebo použijte vlastní model.',
+  noticeBusy: 'Onyou je teď vytížené. Zkuste to za chvíli znovu.',
+  noticeSignIn: 'Přihlášení k Onyou vypršelo. Pokračujte novým přihlášením.',
+  noticeAgree:
+    'Než tu začnete Onyou používat, odsouhlaste, kam se vaše požadavky odesílají: otevřete Domů, pošlete tam zprávu a zvolte „Souhlasím a odeslat“.',
+  consentTitle: 'Kam Onyou odesílá vaše požadavky',
+  consentBody:
+    'Vaše zpráva a potřebný obsah dokumentů se odesílají těmto službám. Zprávu odešlete udělením souhlasu.',
+  regionWorldwide: 'Celý svět',
+  regionUndisclosed: 'Oblast zpracování není zveřejněna',
+  consentAgree: 'Souhlasím a odeslat',
 } satisfies Record<keyof typeof zh, string>

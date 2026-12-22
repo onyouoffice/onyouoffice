@@ -162,7 +162,7 @@ Jeder Befehl gibt eine einzeilige Zusammenfassung aus, mit `--json` ein einzelne
 
 ## Datenschutz
 
-Es gibt kein Onyou Office-Konto und keine Nutzungsanalyse. Daten verlassen deinen Computer nur über Funktionen, die du nutzt:
+Ein Onyou Office-Konto ist optional und nur für Onyou AI nötig. Es gibt keine Nutzungsanalyse. Daten verlassen deinen Computer nur über Funktionen, die du nutzt:
 
 - Der **Chat** geht an den KI-Anbieter deiner Wahl. Die **Websuche** geht an den in den Einstellungen festgelegten Suchdienst; ohne Suchschlüssel nutzt sie den kostenlosen Dienst von Parallel und danach DuckDuckGo.
 - Das **Reranking der Suche** ist standardmäßig aus. Ist es aktiviert, gehen die Suchanfrage, Datei- und Ordnernamen sowie bis zu 20 kurze Auszüge an den von dir gewählten Reranking-Dienst (standardmäßig TypeSafe Jev).

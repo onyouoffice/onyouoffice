@@ -25,6 +25,8 @@ export {
   ALLOWED_PORTS,
   checkTarget,
   checkUrlSyntax,
+  defaultLookup,
+  hostOf,
   isIpLiteral,
   isPublicAddress,
   UrlBlockedError,

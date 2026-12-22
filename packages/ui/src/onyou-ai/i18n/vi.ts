@@ -54,7 +54,7 @@ export const vi = {
   privacy: 'Chính sách quyền riêng tư',
   otherEmail: 'Dùng email khác',
   browserTitle: 'Tiếp tục trong trình duyệt',
-  browserLead: 'Hoàn tất đăng nhập trên trang vừa mở. Trang đó hiển thị mã này:',
+  browserLead: 'Hoàn tất đăng nhập trên trang vừa mở. Trang sẽ yêu cầu mã này:',
   browserWaiting: 'Đang chờ bạn hoàn tất…',
   emailWaitTitle: 'Kiểm tra email và xác nhận cùng một mã',
   emailWaitLead: 'Mở liên kết đăng nhập chúng tôi đã gửi. Trang sẽ yêu cầu mã này:',
@@ -171,4 +171,24 @@ export const vi = {
     'Onyou Office Pro tự động gia hạn. Bạn có thể hủy bất cứ lúc nào bằng “Quản lý gói đăng ký” trong biên nhận Paddle.',
   monthlyRollover: 'Tín dụng chưa dùng được chuyển sang tháng sau một tháng, sau đó hết hạn.',
   topupNeverExpire: 'Không bao giờ hết hạn.',
+  noticeCredits:
+    'Tín dụng Onyou miễn phí của bạn đã hết hoặc không còn đủ cho yêu cầu này. Bạn có thể kết nối mô hình của riêng mình trong Cài đặt.',
+  noticeCreditsBuy:
+    'Không đủ tín dụng Onyou cho yêu cầu này. Hãy thêm tín dụng hoặc kết nối mô hình của riêng bạn trong Cài đặt.',
+  noticeCreditsTier:
+    '{tier} cần nhiều tín dụng hơn số bạn còn lại. {standard} vẫn dùng được: hãy chọn trong menu mô hình.',
+  noticeCreditsLow:
+    'Không còn đủ tín dụng Onyou cho yêu cầu này. Bạn có thể kết nối mô hình của riêng mình trong Cài đặt.',
+  noticeUnreachable:
+    'Hiện không thể kết nối với Onyou. Hãy kiểm tra kết nối internet rồi thử lại sau giây lát, hoặc dùng mô hình của riêng bạn.',
+  noticeBusy: 'Onyou hiện đang bận. Hãy thử lại sau giây lát.',
+  noticeSignIn: 'Phiên đăng nhập Onyou của bạn đã hết hạn. Hãy đăng nhập lại để tiếp tục.',
+  noticeAgree:
+    'Trước khi dùng Onyou tại đây, hãy đồng ý với nơi nhận yêu cầu của bạn: mở Trang chủ, gửi một tin nhắn ở đó rồi chọn “Đồng ý và gửi”.',
+  consentTitle: 'Onyou gửi yêu cầu của bạn đến đâu',
+  consentBody:
+    'Tin nhắn của bạn và nội dung tài liệu cần thiết được gửi đến các dịch vụ này. Hãy đồng ý để gửi tin nhắn.',
+  regionWorldwide: 'Toàn cầu',
+  regionUndisclosed: 'Khu vực xử lý không được công bố',
+  consentAgree: 'Đồng ý và gửi',
 } satisfies Record<keyof typeof zh, string>

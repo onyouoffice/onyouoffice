@@ -89,6 +89,8 @@ const EXTRA_NOTICE = {
   '@rhwp/core': 'tools/notices/rhwp-core.txt',
   // the hyphenation pattern sets Docs loads keep their own licences
   hyphen: 'tools/notices/hyphen-patterns.txt',
+  // its MIT licence covers the code, not the list of domain suffixes built into it
+  tldts: 'tools/notices/public-suffix-list.txt',
 }
 
 /** SPDX strings that need a word on which side of a dual license we take */

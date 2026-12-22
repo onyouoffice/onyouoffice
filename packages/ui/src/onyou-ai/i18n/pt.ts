@@ -54,7 +54,7 @@ export const pt = {
   privacy: 'Política de Privacidade',
   otherEmail: 'Usar outro e-mail',
   browserTitle: 'Continue no navegador',
-  browserLead: 'Termine de entrar na página que abriu. Ela mostra este código:',
+  browserLead: 'Termine de entrar na página que abriu. A página vai pedir este código:',
   browserWaiting: 'Aguardando você terminar…',
   emailWaitTitle: 'Verifique seu e-mail e confirme o mesmo código',
   emailWaitLead: 'Abra o link de acesso que enviamos. A página vai pedir este código:',
@@ -170,4 +170,24 @@ export const pt = {
     'O Onyou Office Pro renova automaticamente. Cancele quando quiser em Gerenciar assinatura no seu recibo da Paddle.',
   monthlyRollover: 'Créditos não usados valem por mais um mês e depois expiram.',
   topupNeverExpire: 'Não expiram.',
+  noticeCredits:
+    'Seus créditos grátis do Onyou acabaram ou não são suficientes para esta solicitação. Você pode conectar seu próprio modelo em Configurações.',
+  noticeCreditsBuy:
+    'Créditos do Onyou insuficientes para esta solicitação. Adicione créditos ou conecte seu próprio modelo em Configurações.',
+  noticeCreditsTier:
+    '{tier} precisa de mais créditos do que você tem. {standard} continua funcionando: escolha-o no menu de modelos.',
+  noticeCreditsLow:
+    'Não restam créditos do Onyou suficientes para esta solicitação. Você pode conectar seu próprio modelo em Configurações.',
+  noticeUnreachable:
+    'Não é possível acessar o Onyou agora. Verifique sua conexão com a internet e tente novamente em instantes, ou use seu próprio modelo.',
+  noticeBusy: 'O Onyou está ocupado agora. Tente novamente em instantes.',
+  noticeSignIn: 'Sua sessão do Onyou expirou. Entre novamente para continuar.',
+  noticeAgree:
+    'Antes de usar o Onyou aqui, aceite para onde ele envia suas solicitações: abra o Início, envie uma mensagem por lá e escolha “Aceitar e enviar”.',
+  consentTitle: 'Para onde o Onyou envia suas solicitações',
+  consentBody:
+    'Sua mensagem e o conteúdo do documento necessário são enviados a estes serviços. Aceite para enviar sua mensagem.',
+  regionWorldwide: 'Mundo todo',
+  regionUndisclosed: 'Região de processamento não divulgada',
+  consentAgree: 'Aceitar e enviar',
 } satisfies Record<keyof typeof zh, string>

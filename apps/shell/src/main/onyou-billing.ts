@@ -364,7 +364,7 @@ export function registerOnyouBilling(
     }
   })
   ipcMain.handle('onyou:billing-policy', async (_event, policy: unknown, lang: unknown) => {
-    if (policy !== 'terms' && policy !== 'refunds') return false
+    if (policy !== 'terms' && policy !== 'privacy' && policy !== 'refunds') return false
     try {
       await openExternal(onyouBillingPolicyUrl(policy, lang === 'ko' ? 'ko' : 'en'))
       return true

@@ -60,17 +60,24 @@ describe('bulk constant-fill undo', () => {
     }
 
     const purgedCells = [{ row: 5, column: 97, hasValue: true, value: null }]
-    pushBulkFillUndo(runtime, fill, purgedCells, ({ direction }) => {
+    const earlierFills = [{ ...fill, endRow: 40, value: 'older' }]
+    pushBulkFillUndo(runtime, fill, purgedCells, earlierFills, ({ direction }) => {
       directions.push(direction)
       return true
     })
 
     expect(undoService.pushUndoRedo).toHaveBeenCalledOnce()
     expect(pushed?.undoMutations).toEqual([
-      { id: BULK_FILL_UNDO_COMMAND_ID, params: { fill, purgedCells, direction: 'undo' } },
+      {
+        id: BULK_FILL_UNDO_COMMAND_ID,
+        params: { fill, purgedCells, earlierFills, direction: 'undo' },
+      },
     ])
     expect(pushed?.redoMutations).toEqual([
-      { id: BULK_FILL_UNDO_COMMAND_ID, params: { fill, purgedCells, direction: 'redo' } },
+      {
+        id: BULK_FILL_UNDO_COMMAND_ID,
+        params: { fill, purgedCells, earlierFills, direction: 'redo' },
+      },
     ])
     expect(carriableSuffix([pushed!])).toEqual([pushed])
     expect(registered?.handler(undefined, pushed?.undoMutations[0]?.params as never)).toBe(true)

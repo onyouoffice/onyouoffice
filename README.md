@@ -58,7 +58,7 @@ Edit Word documents, spreadsheets, presentations, PDFs, Markdown and HTML with o
 
 **Connect your tools.** Choose a supported subscription, an API key or a local model. You can also work with your files through the CLI and MCP.
 
-**Work locally.** No Onyou Office account is required. Opening, editing and saving files happens on your device. When you use a cloud model, relevant content is sent to the provider you choose.
+**Work locally.** You need an Onyou Office account only for Onyou AI. Opening, editing and saving files happens on your device. When you use a cloud model, relevant content is sent to the provider you choose.
 
 ## A closer look
 
@@ -185,8 +185,8 @@ an agent build a Word document in a visible editor tab. `onyouoffice mcp
 
 ## Privacy
 
-There is no Onyou Office account and no usage analytics. Data leaves your
-computer only through features you use:
+An Onyou Office account is optional and used only for Onyou AI. There are no
+usage analytics. Data leaves your computer only through features you use:
 
 - **Chat** goes to the AI provider you choose. **Web search** goes to the
   search service in Settings; with no search key it uses Parallel's free

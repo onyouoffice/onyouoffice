@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
 import type { AgentMessage } from '@genoffice/agent-core'
 import {
+  AiTimeoutError,
   onyouTierFor,
+  OnyouNoticeError,
   OnyouRelayRejectedError,
   streamOpenAiCompatible,
   type AiTokenUsage,
@@ -17,6 +19,8 @@ import {
   type OnyouDisclosure,
   type OnyouTier,
 } from '@genoffice/ui/onyou-ai'
+import { onyouT, type OnyouAiStringKey } from '@genoffice/ui/strings-onyou-ai'
+import { getUiLang } from '@genoffice/i18n'
 import type { OnyouAccount } from './onyou-ai-ipc'
 import type { OnyouSession } from './onyou-ai-session'
 import type { OnyouTurnLedger } from './onyou-turns'
@@ -53,6 +57,8 @@ export interface OnyouStreamDeps {
   catalog(access: string, signal?: AbortSignal): Promise<OnyouTier[]>
   /** the user approved the current processor disclosure for this account */
   disclosureApproved(session: OnyouSession): Promise<boolean>
+  /** the relay sells credits now; decides whether a credits refusal may suggest adding some */
+  billingOpen(session: OnyouSession): Promise<boolean>
   /** test seams */
   stream?: typeof streamOpenAiCompatible
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>
@@ -84,25 +90,90 @@ function textOnly(messages: AgentMessage[]): AgentMessage[] {
   )
 }
 
+const notice = (
+  key: OnyouAiStringKey,
+  code?: OnyouNoticeError['code'],
+  cause?: unknown,
+  params?: Record<string, string>,
+) => new OnyouNoticeError(onyouT(getUiLang(), key, params), code, { cause })
+
+/**
+ * A credits refusal. The relay holds the most a request could cost, so it can
+ * refuse while credits are left: Advanced and Best then point to Standard as
+ * long as the balance covers its typical task.
+ */
+async function creditsNotice(
+  deps: OnyouStreamDeps,
+  session: OnyouSession,
+  tier: OnyouTier,
+  tiers: readonly OnyouTier[],
+  cause: unknown,
+): Promise<OnyouNoticeError> {
+  const units = (await deps.account.refreshBalance())?.units ?? 0
+  const standard = tiers.find(({ id }) => id === 'fast')
+  if (
+    (tier.id === 'balanced' || tier.id === 'best') &&
+    standard &&
+    units > 0 &&
+    units >= standard.typicalEditCredits * ONYOU_UNITS_PER_CREDIT
+  ) {
+    const lang = getUiLang()
+    return notice('noticeCreditsTier', 'credits', cause, {
+      tier: onyouT(lang, tier.id === 'best' ? 'tierBest' : 'tierBalanced'),
+      standard: onyouT(lang, 'tierFast'),
+    })
+  }
+  if (await deps.billingOpen(session).catch(() => false)) {
+    return notice('noticeCreditsBuy', 'credits', cause)
+  }
+  return notice(units > 0 ? 'noticeCreditsLow' : 'noticeCredits', 'credits', cause)
+}
+
+/**
+ * What the user reads when a request fails: an ended session (401, 403) asks
+ * for sign-in, and everything but another 4xx (a request the relay finds
+ * invalid) or a timeout, which the apps word themselves, is an outage.
+ */
+function noticeFor(error: unknown): unknown {
+  if (error instanceof OnyouNoticeError || error instanceof AiTimeoutError) return error
+  const message = error instanceof Error ? error.message : String(error)
+  if (/^HTTP 40[13]\b/.test(message)) return notice('noticeSignIn', undefined, error)
+  if (/^HTTP 4\d\d\b/.test(message)) return error
+  return notice('noticeUnreachable', 'network', error)
+}
+
 export function createOnyouRelayStream(deps: OnyouStreamDeps): OnyouRelayStream {
+  const run = createStream(deps)
+  return async (...args) => {
+    try {
+      await run(...args)
+    } catch (error) {
+      // the caller tells a stop by its own signal
+      throw args[5].signal.aborted ? error : noticeFor(error)
+    }
+  }
+}
+
+function createStream(deps: OnyouStreamDeps): OnyouRelayStream {
   const stream = deps.stream ?? streamOpenAiCompatible
   const sleep = deps.sleep ?? abortableSleep
   const newKey = deps.newKey ?? randomUUID
   return async (config, system, messages, tools, maxTokens, cb) => {
     const base = deps.account.base
     const session = deps.account.session()
-    if (!base || !session) throw new Error('Sign in to Onyou Office to continue.')
+    if (!base || !session) throw notice('noticeSignIn')
     if (!(await deps.disclosureApproved(session))) {
-      throw new Error('Review where Onyou sends your request before sending.')
+      // Home asks before sending; this holds for every other caller
+      throw notice('noticeAgree')
     }
     const catalogSignal = AbortSignal.any([cb.signal, AbortSignal.timeout(12_000)])
     const tiers = await deps.catalog(session.accessToken, catalogSignal)
     // Standard unless Advanced or Best was picked (no saved tier, or a saved Auto, runs as Standard)
     const tierId = onyouTierFor(config.model)
     const tier = tiers.find(({ id }) => id === tierId)
-    if (!tier) throw new Error('This Onyou model is unavailable.')
+    if (!tier) throw notice('noticeUnreachable', 'network')
     if (deps.account.session()?.accessToken !== session.accessToken) {
-      throw new Error('Sign in to Onyou Office to continue.')
+      throw notice('noticeSignIn')
     }
     const turnId = deps.ledger.resolveTurn({
       requestId: newKey(),
@@ -166,7 +237,8 @@ export function createOnyouRelayStream(deps: OnyouStreamDeps): OnyouRelayStream 
               ? Math.round(tier.typicalEditCredits * ONYOU_UNITS_PER_CREDIT)
               : undefined,
           )
-          throw new Error(error.message, { cause: error })
+          if (error.reason === 'busy') throw notice('noticeBusy', 'overloaded', error)
+          throw await creditsNotice(deps, session, tier, tiers, error)
         }
       }
     } finally {
@@ -310,5 +382,9 @@ export function registerOnyouChat(
     catalog,
     disclosureApproved: async (session) =>
       approved(session.accountId, (await disclosure()).fingerprint),
+    billingOpen: async (session) => {
+      const response = await account.request('/billing/products', {}, session.accessToken)
+      return response.ok && (await response.json()).available === true
+    },
   })
 }

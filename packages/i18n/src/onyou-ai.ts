@@ -1,16 +1,16 @@
 /**
  * Onyou AI: the app's own credit-based AI service, reached through a relay.
  *
- * Off until the service launches. With the switch off the provider is not
+ * With the switch off the provider is not
  * listed, no `window.onyouAi` bridge is exposed and the voice engine stays
- * hidden, so the app behaves exactly as without it. Turning it on still needs
+ * hidden, so the app behaves exactly as without it. It also needs
  * a relay address (ONYOU_AI_RELAY_URL below, or the ONYOU_AI_RELAY_URL
  * environment variable in unpackaged builds); without one the feature reports
  * itself unavailable.
  */
 
-/** The release switch: true once the service launches. */
-const ONYOU_AI_LAUNCHED = false
+/** The release switch. Purchases have their own: the relay reports whether billing is open. */
+const ONYOU_AI_LAUNCHED = true
 
 /**
  * Set by the shell main process, and only by it, for an unpackaged run with
@@ -39,4 +39,4 @@ declare const process: { env?: Record<string, string | undefined> } | undefined
 export const ONYOU_AI_ENABLED: boolean = ONYOU_AI_LAUNCHED || onyouAiDev()
 
 /** The relay's base URL for packaged builds. Empty: no relay, feature unavailable. */
-export const ONYOU_AI_RELAY_URL = ''
+export const ONYOU_AI_RELAY_URL = 'https://relay.onyouoffice.com'

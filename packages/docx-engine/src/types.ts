@@ -1580,6 +1580,8 @@ export interface NoteInfo {
   created?: true
   /** the note was converted from the other kind in this session: where its bytes live in the file */
   origin?: { kind: 'footnote' | 'endnote'; id: string }
+  /** its XML, for a deleted note brought back after a save took it out of the file */
+  entryXml?: string
   /** w:pStyle of the first note paragraph (notes without one render with Normal metrics) */
   styleId?: string
   /** the note body holds a Zotero citation field (note text is displayed flat, so the
@@ -3444,6 +3446,8 @@ export interface ParsedDoc {
     bodyInnerEnd: number
     bodyContentStart: number
     bodyContentEnd: number
+    /** relationships an earlier save pruned from the file, held in originalBytes for undo */
+    heldRelIds?: readonly string[]
   }
 }
 

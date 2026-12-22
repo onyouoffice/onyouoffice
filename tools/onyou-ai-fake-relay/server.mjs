@@ -13,6 +13,9 @@
  * Demo controls (loopback only):
  *   POST /fake/balance?credits=0.5      set every account's balance
  *   POST /fake/shortfall?after=1        let N more document-editor requests through, then 402
+ *   POST /fake/outage?on=1              answer every app route with 503 (on=0 ends it)
+ *   POST /fake/processors?name=X        change the service requests go to (asks for consent again)
+ *   POST /fake/billing?open=0           stop selling credits, as before the paid launch
  *   POST /fake/reset                    clear the shortfall and restore 20 credits
  *   GET  /fake                          state as JSON
  *
@@ -71,6 +74,10 @@ const transcripts = new Map()
  * always pass, so its reply can say which document did not start.
  */
 let passBeforeShortfall = args.has('shortfall-after') ? Number(args.get('shortfall-after')) : null
+
+let outage = false
+let processorName = ''
+let billingOpen = true
 
 const now = () => Date.now()
 const token = () => randomBytes(32).toString('hex')
@@ -394,6 +401,10 @@ async function route(req, res) {
     return error(res, 400, 'unsupported_client', 'This relay serves only the Onyou Office app.')
   }
 
+  if (outage && APP_ROUTES.test(path)) {
+    return error(res, 503, 'service_unavailable', 'This feature is unavailable.')
+  }
+
   switch (key) {
     case 'GET /health':
       return send(res, 200, { status: 'ok', fake: true })
@@ -480,7 +491,9 @@ async function route(req, res) {
       return send(res, 200, {
         processors: [
           {
-            name: OLLAMA_MODEL ? 'Local Ollama (fake relay)' : 'Fake relay (canned answers)',
+            name:
+              processorName ||
+              (OLLAMA_MODEL ? 'Local Ollama (fake relay)' : 'Fake relay (canned answers)'),
             region: 'This computer',
             purposes: ['chat', 'relay'],
           },
@@ -521,7 +534,13 @@ async function route(req, res) {
 
     case 'GET /billing/products':
       if (!signedIn(req, res)) return
-      return send(res, 200, { available: true, currency: 'USD', items: PRODUCTS })
+      return send(
+        res,
+        200,
+        billingOpen
+          ? { available: true, currency: 'USD', items: PRODUCTS }
+          : { available: false, currency: 'USD', items: [] },
+      )
     case 'POST /billing/intents': {
       const account = signedIn(req, res)
       if (!account) return
@@ -595,8 +614,20 @@ async function route(req, res) {
       )
       return send(res, 200, { shortfallAfter: passBeforeShortfall })
     }
+    case 'POST /fake/outage':
+      outage = url.searchParams.get('on') !== '0'
+      return send(res, 200, { outage })
+    case 'POST /fake/processors':
+      processorName = url.searchParams.get('name') ?? ''
+      return send(res, 200, { processorName })
+    case 'POST /fake/billing':
+      billingOpen = url.searchParams.get('open') !== '0'
+      return send(res, 200, { billingOpen })
     case 'POST /fake/reset':
       passBeforeShortfall = null
+      outage = false
+      processorName = ''
+      billingOpen = true
       for (const account of accounts.values()) account.balance = Math.round(START_CREDITS * UNITS)
       log('reset')
       return send(res, 200, { reset: true })

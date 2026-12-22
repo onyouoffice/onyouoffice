@@ -14,6 +14,7 @@ import { Editor } from '@tiptap/core'
 import { parseDocx, readSections } from '@genoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { editorExtensions } from '../src/renderer/editor/extensions'
+import { ANCHOR_REBASE_META } from '../src/renderer/editor/anchor-rebase'
 import { blocksToPmDoc, pmDocOptions } from '../src/renderer/editor/convert'
 import {
   buildDocBytes,
@@ -115,14 +116,15 @@ async function fixture() {
       return { ok: true }
     },
   } as unknown as typeof window.desktop
-  /** the reload's `failing`-th editor command throws: the first rewrites the document, the second puts the caret back */
-  const failReloadAt = (failing: number) => {
+  /** the reload throws right before or right after it puts the re-parsed document in the editor */
+  const failReload = (when: 'before' | 'after') => {
     afterWrite = () => {
-      const chain = editor.chain.bind(editor)
-      let calls = 0
-      editor.chain = () => {
-        if (++calls < failing) return chain()
-        editor.chain = chain
+      const { view } = editor
+      const dispatch = view.dispatch.bind(view)
+      view.dispatch = (tr) => {
+        if (!tr.getMeta(ANCHOR_REBASE_META)) return dispatch(tr)
+        view.dispatch = dispatch
+        if (when === 'after') dispatch(tr)
         throw new Error('reload failed')
       }
     }
@@ -156,7 +158,7 @@ async function fixture() {
     }
   }
   const saved = async () => read(await readFile(path))
-  return { editor, render, insertBreakAfter, type, saved, read, failReloadAt }
+  return { editor, render, insertBreakAfter, type, saved, read, failReload }
 }
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -228,10 +230,10 @@ describe('a save queued behind a save that reloads the document', () => {
 
 describe('a reload that fails part-way', () => {
   it('before the editor was rewritten: the next save works from the document as it was', async () => {
-    const { editor, render, insertBreakAfter, type, saved, failReloadAt } = await fixture()
+    const { editor, render, insertBreakAfter, type, saved, failReload } = await fixture()
     insertBreakAfter(1)
     const before = editor.state.doc
-    failReloadAt(1)
+    failReload('before')
     expect(await save(render(), false, true)).toBe(false)
     expect(editor.state.doc).toBe(before)
     type('Typed ')
@@ -241,10 +243,10 @@ describe('a reload that fails part-way', () => {
   })
 
   it('after the editor was rewritten: the next save works from the re-parsed document', async () => {
-    const { editor, render, insertBreakAfter, type, saved, failReloadAt } = await fixture()
+    const { editor, render, insertBreakAfter, type, saved, failReload } = await fixture()
     insertBreakAfter(1)
     const before = editor.state.doc
-    failReloadAt(2)
+    failReload('after')
     expect(await save(render(), false, true)).toBe(false)
     expect(editor.state.doc).not.toBe(before)
     type('Typed ')

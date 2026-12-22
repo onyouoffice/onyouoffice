@@ -54,7 +54,7 @@ export const id = {
   privacy: 'Kebijakan Privasi',
   otherEmail: 'Gunakan email lain',
   browserTitle: 'Lanjutkan di browser',
-  browserLead: 'Selesaikan proses masuk di halaman yang terbuka. Halaman itu menampilkan kode ini:',
+  browserLead: 'Selesaikan proses masuk di halaman yang terbuka. Halaman itu meminta kode ini:',
   browserWaiting: 'Menunggu Anda selesai…',
   emailWaitTitle: 'Periksa email Anda dan konfirmasi kode yang sama',
   emailWaitLead: 'Buka tautan masuk yang kami kirim. Halaman itu meminta kode ini:',
@@ -172,4 +172,24 @@ export const id = {
   monthlyRollover:
     'Kredit yang belum terpakai dibawa ke bulan berikutnya selama satu bulan, lalu kedaluwarsa.',
   topupNeverExpire: 'Tidak pernah kedaluwarsa.',
+  noticeCredits:
+    'Kredit gratis Onyou Anda sudah habis, atau sisanya tidak cukup untuk permintaan ini. Anda dapat menghubungkan model Anda sendiri di Pengaturan.',
+  noticeCreditsBuy:
+    'Kredit Onyou tidak cukup untuk permintaan ini. Tambahkan kredit, atau hubungkan model Anda sendiri di Pengaturan.',
+  noticeCreditsTier:
+    '{tier} memerlukan lebih banyak kredit daripada yang tersisa. {standard} masih bisa dipakai: pilih di menu model.',
+  noticeCreditsLow:
+    'Kredit Onyou yang tersisa tidak cukup untuk permintaan ini. Anda dapat menghubungkan model Anda sendiri di Pengaturan.',
+  noticeUnreachable:
+    'Onyou tidak dapat dihubungi saat ini. Periksa koneksi internet Anda dan coba lagi sebentar lagi, atau gunakan model Anda sendiri.',
+  noticeBusy: 'Onyou sedang sibuk. Coba lagi sebentar lagi.',
+  noticeSignIn: 'Sesi masuk Onyou Anda telah berakhir. Masuk lagi untuk melanjutkan.',
+  noticeAgree:
+    'Sebelum memakai Onyou di sini, setujui dahulu ke mana permintaan Anda dikirim: buka Beranda, kirim pesan di sana, lalu pilih “Setuju dan kirim”.',
+  consentTitle: 'Ke mana Onyou mengirim permintaan Anda',
+  consentBody:
+    'Pesan Anda dan isi dokumen yang diperlukan dikirim ke layanan berikut. Setujui untuk mengirim pesan Anda.',
+  regionWorldwide: 'Seluruh dunia',
+  regionUndisclosed: 'Wilayah pemrosesan tidak diungkapkan',
+  consentAgree: 'Setuju dan kirim',
 } satisfies Record<keyof typeof zh, string>

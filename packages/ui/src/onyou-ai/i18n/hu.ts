@@ -54,7 +54,7 @@ export const hu = {
   privacy: 'Adatvédelmi irányelveket',
   otherEmail: 'Másik e-mail-cím használata',
   browserTitle: 'Folytatás a böngészőben',
-  browserLead: 'Fejezze be a bejelentkezést a megnyílt oldalon. Ezt a kódot mutatja:',
+  browserLead: 'Fejezze be a bejelentkezést a megnyílt oldalon. Az oldal ezt a kódot kéri:',
   browserWaiting: 'Várakozás a befejezésre…',
   emailWaitTitle: 'Nézze meg az e-mailjeit, és erősítse meg ugyanazt a kódot',
   emailWaitLead: 'Nyissa meg az elküldött bejelentkezési hivatkozást. Az oldal ezt a kódot kéri:',
@@ -171,4 +171,24 @@ export const hu = {
     'Az Onyou Office Pro automatikusan megújul. Bármikor lemondható a Paddle-nyugtában található „Előfizetés kezelése” lehetőséggel.',
   monthlyRollover: 'A fel nem használt kreditek még egy hónapig átvihetők, utána lejárnak.',
   topupNeverExpire: 'Soha nem járnak le.',
+  noticeCredits:
+    'Az ingyenes Onyou-kreditek elfogytak, vagy nem maradt elég ehhez a kéréshez. A Beállításokban csatlakoztathatja saját modelljét.',
+  noticeCreditsBuy:
+    'Nincs elég Onyou-kredit ehhez a kéréshez. Adjon hozzá kreditet, vagy csatlakoztassa saját modelljét a Beállításokban.',
+  noticeCreditsTier:
+    'A(z) {tier} szinthez több kredit kell, mint amennyi maradt. A(z) {standard} továbbra is működik: válassza ki a modellmenüben.',
+  noticeCreditsLow:
+    'Nem maradt elég Onyou-kredit ehhez a kéréshez. A Beállításokban csatlakoztathatja saját modelljét.',
+  noticeUnreachable:
+    'Az Onyou most nem érhető el. Ellenőrizze az internetkapcsolatot, és próbálja újra kis idő múlva, vagy használja saját modelljét.',
+  noticeBusy: 'Az Onyou most túlterhelt. Próbálja újra kis idő múlva.',
+  noticeSignIn: 'Az Onyou-bejelentkezés lejárt. A folytatáshoz jelentkezzen be újra.',
+  noticeAgree:
+    'Mielőtt itt használná az Onyout, fogadja el, hová kerülnek a kérései: nyissa meg a Kezdőképernyőt, küldjön ott egy üzenetet, és válassza az „Elfogadás és küldés” lehetőséget.',
+  consentTitle: 'Hová küldi az Onyou a kéréseit',
+  consentBody:
+    'Az üzenete és a hozzá szükséges dokumentumtartalom ezekhez a szolgáltatásokhoz kerül. Az üzenet elküldéséhez fogadja el.',
+  regionWorldwide: 'Világszerte',
+  regionUndisclosed: 'A feldolgozás régiója nem ismert',
+  consentAgree: 'Elfogadás és küldés',
 } satisfies Record<keyof typeof zh, string>

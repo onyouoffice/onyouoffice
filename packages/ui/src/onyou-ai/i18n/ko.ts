@@ -54,7 +54,7 @@ export const ko = {
   privacy: '개인정보 처리방침',
   otherEmail: '다른 이메일 사용',
   browserTitle: '브라우저에서 계속하세요',
-  browserLead: '열린 페이지에서 로그인을 마치세요. 페이지에 이 코드가 표시됩니다:',
+  browserLead: '열린 페이지에서 로그인을 마치세요. 페이지에서 이 코드를 입력하라고 합니다:',
   browserWaiting: '완료를 기다리는 중…',
   emailWaitTitle: '메일을 열고 같은 코드인지 확인하세요',
   emailWaitLead: '보내 드린 로그인 링크를 여세요. 페이지에서 이 코드를 입력하라고 합니다:',
@@ -166,4 +166,24 @@ export const ko = {
     'Onyou Office Pro는 자동 갱신됩니다. Paddle 영수증 메일의 ‘구독 관리’에서 언제든 해지할 수 있습니다.',
   monthlyRollover: '남은 크레딧은 한 달 동안 이월된 뒤 소멸합니다.',
   topupNeverExpire: '만료되지 않습니다.',
+  noticeCredits:
+    '무료 Onyou 크레딧을 모두 썼거나 이 요청에 필요한 만큼 남아 있지 않습니다. 설정에서 내 모델을 연결해 계속 쓸 수 있습니다.',
+  noticeCreditsBuy:
+    '이 요청에 필요한 Onyou 크레딧이 부족합니다. 크레딧을 추가하거나 설정에서 내 모델을 연결하세요.',
+  noticeCreditsTier:
+    '{tier} 모드에는 남은 것보다 많은 크레딧이 필요합니다. {standard} 모드는 계속 쓸 수 있으니 모델 메뉴에서 선택하세요.',
+  noticeCreditsLow:
+    '이 요청에 필요한 만큼 Onyou 크레딧이 남아 있지 않습니다. 설정에서 내 모델을 연결해 계속 쓸 수 있습니다.',
+  noticeUnreachable:
+    '지금 Onyou에 연결할 수 없습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도하거나 내 모델을 사용하세요.',
+  noticeBusy: '지금 Onyou 이용이 많습니다. 잠시 후 다시 시도하세요.',
+  noticeSignIn: 'Onyou 로그인이 만료되었습니다. 계속하려면 다시 로그인하세요.',
+  noticeAgree:
+    '여기서 Onyou를 쓰려면 요청을 보내는 곳에 먼저 동의해야 합니다. 홈을 열어 메시지를 보낸 뒤 ‘동의하고 보내기’를 누르세요.',
+  consentTitle: 'Onyou가 요청을 보내는 곳',
+  consentBody:
+    '메시지와 답변에 필요한 문서 내용이 아래 서비스로 전송됩니다. 동의하면 메시지를 보냅니다.',
+  regionWorldwide: '전 세계',
+  regionUndisclosed: '처리 지역 미공개',
+  consentAgree: '동의하고 보내기',
 } satisfies Record<keyof typeof zh, string>

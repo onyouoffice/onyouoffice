@@ -22,6 +22,8 @@ export interface IpcStreamChunk {
   error?: string
   /** machine-readable error cause; maps to the localized timeout/credits/network/overloaded/region message */
   errorCode?: 'timeout' | 'credits' | 'network' | 'overloaded' | 'region'
+  /** `error` is already the localized text to show, whatever the code */
+  localized?: boolean
   /** normalized stop reason on 'done' ('max_tokens' = cut off by the token limit) */
   stopReason?: string
   /** tokens the provider billed for this turn, carried on 'usage' (always sent before 'done') */
@@ -132,17 +134,21 @@ export function createIpcTransport<S>(options: IpcTransportOptions<S>): AgentTra
         } else if (chunk.type === 'error') {
           settle()
           cb.onError(
-            chunk.errorCode === 'timeout'
-              ? timeoutText()
-              : chunk.errorCode === 'credits'
-                ? (options.creditsErrorText?.() ?? chunk.error ?? options.unknownErrorText())
-                : chunk.errorCode === 'network'
-                  ? (options.networkErrorText?.() ?? chunk.error ?? options.unknownErrorText())
-                  : chunk.errorCode === 'overloaded'
-                    ? (options.overloadedErrorText?.() ?? chunk.error ?? options.unknownErrorText())
-                    : chunk.errorCode === 'region'
-                      ? (options.regionErrorText?.() ?? chunk.error ?? options.unknownErrorText())
-                      : (chunk.error ?? options.unknownErrorText()),
+            chunk.localized && chunk.error
+              ? chunk.error
+              : chunk.errorCode === 'timeout'
+                ? timeoutText()
+                : chunk.errorCode === 'credits'
+                  ? (options.creditsErrorText?.() ?? chunk.error ?? options.unknownErrorText())
+                  : chunk.errorCode === 'network'
+                    ? (options.networkErrorText?.() ?? chunk.error ?? options.unknownErrorText())
+                    : chunk.errorCode === 'overloaded'
+                      ? (options.overloadedErrorText?.() ??
+                        chunk.error ??
+                        options.unknownErrorText())
+                      : chunk.errorCode === 'region'
+                        ? (options.regionErrorText?.() ?? chunk.error ?? options.unknownErrorText())
+                        : (chunk.error ?? options.unknownErrorText()),
           )
         } else {
           // A chunk kind this build predates must not kill the run; traffic proves it is alive.

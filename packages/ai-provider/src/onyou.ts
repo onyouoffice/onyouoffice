@@ -40,7 +40,7 @@ export function isOnyouModel(value: unknown): value is OnyouModel {
  * The relay refused a request before running it: `credits` (402, the wallet
  * cannot hold the request's cap) or `busy` (429, too many requests in flight
  * for the account). Nothing was charged. The shell retries once, then
- * reports a credits refusal as an AiCreditsError.
+ * reports the refusal as an OnyouNoticeError.
  */
 export class OnyouRelayRejectedError extends Error {
   constructor(
@@ -53,6 +53,22 @@ export class OnyouRelayRejectedError extends Error {
         : 'Onyou is busy with your other requests. Try again in a moment.',
     )
     this.name = 'OnyouRelayRejectedError'
+  }
+}
+
+/**
+ * A failed Onyou request in words for the user: the message is already in the
+ * UI language and names Onyou, so the apps show it as it is instead of their
+ * own text for the code (which names other services).
+ */
+export class OnyouNoticeError extends Error {
+  constructor(
+    message: string,
+    readonly code?: 'credits' | 'network' | 'overloaded',
+    options?: ErrorOptions,
+  ) {
+    super(message, options)
+    this.name = 'OnyouNoticeError'
   }
 }
 

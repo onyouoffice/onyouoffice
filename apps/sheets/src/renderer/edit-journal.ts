@@ -2068,6 +2068,8 @@ export interface BulkConstantFillRecord {
   /// must put them back or undoing the fill would also revert the clear/copy
   /// that preceded it.
   readonly purgedCells: JournalEntry[]
+  /// The parts of older fills it covers, oldest first.
+  readonly earlierFills: WorkbookBulkConstantFill[]
 }
 
 export function recordBulkConstantFill(
@@ -2079,6 +2081,15 @@ export function recordBulkConstantFill(
       ? (fill as JournalBulkConstantFill)
       : { ...fill, journalId: ++bulkConstantFillSequence }
   const fills = journal.bulkConstantFills.get(fill.sheetId) ?? []
+  const earlierFills: WorkbookBulkConstantFill[] = []
+  for (const { journalId: _journalId, ...earlier } of fills) {
+    const startRow = Math.max(earlier.startRow, fill.startRow)
+    const endRow = Math.min(earlier.endRow, fill.endRow)
+    const startColumn = Math.max(earlier.startColumn, fill.startColumn)
+    const endColumn = Math.min(earlier.endColumn, fill.endColumn)
+    if (startRow > endRow || startColumn > endColumn) continue
+    earlierFills.push({ ...earlier, startRow, endRow, startColumn, endColumn })
+  }
   fills.push(entry)
   journal.bulkConstantFills.set(fill.sheetId, fills)
   // Earlier per-cell value entries under the fill (a clear_range that emptied
@@ -2113,7 +2124,7 @@ export function recordBulkConstantFill(
       }
     }
   }
-  return { fill: entry, purgedCells }
+  return { fill: entry, purgedCells, earlierFills }
 }
 
 /// Reinstates entries a bulk fill purged, when that fill is undone.
@@ -2131,9 +2142,15 @@ export function restoreJournalCells(
   for (const entry of entries) cells.set(`${entry.row}:${entry.column}`, entry)
 }
 
-export function removeBulkConstantFill(journal: EditJournal, fill: WorkbookBulkConstantFill): void {
+/// False when the journal does not hold the fill: a save has written it to the
+/// file this session opened.
+export function removeBulkConstantFill(
+  journal: EditJournal,
+  fill: WorkbookBulkConstantFill,
+): boolean {
   const fills = journal.bulkConstantFills.get(fill.sheetId)
-  if (!fills) return
+  if (!fills) return false
+  const before = fills.length
   const journalId =
     'journalId' in fill && typeof fill.journalId === 'number' ? fill.journalId : undefined
   if (journalId === undefined) {
@@ -2144,7 +2161,9 @@ export function removeBulkConstantFill(journal: EditJournal, fill: WorkbookBulkC
       if (fills[at]?.journalId === journalId) fills.splice(at, 1)
     }
   }
+  const removed = fills.length < before
   if (fills.length === 0) journal.bulkConstantFills.delete(fill.sheetId)
+  return removed
 }
 
 export function toSaveBulkConstantFills(journal: EditJournal): WorkbookBulkConstantFill[] {
@@ -2891,15 +2910,22 @@ export function carryLateJournalCells(
 }
 
 /// What is still unsaved: 0 once a background save has written the journal
-/// exactly as it stands (see JournalFlush), the write count otherwise.
+/// exactly as it stands (see JournalFlush), the write count otherwise. At
+/// least 1 while the file holds written edits the journal no longer has: an
+/// undone range fill leaves no entry behind, yet the file still has to change.
 export function journalSize(journal: EditJournal): number {
   const total = journalWriteCount(journal)
-  return journalMatchesFlush(journal, total) ? 0 : total
+  if (journalMatchesFlush(journal, total)) return 0
+  return hasFlushedEdits(journal) ? Math.max(total, 1) : total
 }
 
 /// Whether the session changed the workbook at all, saved since or not.
 export function journalHasEdits(journal: EditJournal): boolean {
-  return journalWriteCount(journal) > 0
+  return journalWriteCount(journal) > 0 || hasFlushedEdits(journal)
+}
+
+function hasFlushedEdits(journal: EditJournal): boolean {
+  return (journal.flushed.mark?.size ?? 0) > 0
 }
 
 /// null when the journal holds anything but cell edits and fills.
@@ -2921,25 +2947,28 @@ export function commitJournalFlush(journal: EditJournal, flush: JournalFlush): v
 }
 
 function journalMatchesFlush(journal: EditJournal, size: number): boolean {
+  // The mark stays when the journal moves away from it: it is the only record
+  // of what the file holds, and an undo can bring the same entries back.
   const mark = journal.flushed.mark
-  // A different count can come back (an edit, then its undo); a replaced
-  // entry never does, so the mark is dropped for good.
   if (mark === null || mark.size !== size) return false
-  const same =
-    journal.cells.size === mark.cells.size &&
-    journal.bulkConstantFills.size === mark.fills.size &&
-    [...journal.cells].every(([sheetId, entries]) => {
-      const flushed = mark.cells.get(sheetId)
-      if (flushed?.size !== entries.size) return false
-      for (const [key, entry] of entries) if (flushed.get(key) !== entry) return false
-      return true
-    }) &&
-    [...journal.bulkConstantFills].every(([sheetId, fills]) => {
-      const flushed = mark.fills.get(sheetId)
-      return flushed?.length === fills.length && fills.every((fill, i) => flushed[i] === fill)
-    })
-  if (!same) journal.flushed.mark = null
-  return same
+  // Sheets without entries count for nothing on either side.
+  for (const [sheetId, entries] of journal.cells) {
+    const flushed = mark.cells.get(sheetId)
+    if (entries.size !== (flushed?.size ?? 0)) return false
+    for (const [key, entry] of entries) if (flushed?.get(key) !== entry) return false
+  }
+  for (const [sheetId, fills] of journal.bulkConstantFills) {
+    const flushed = mark.fills.get(sheetId)
+    if (fills.length !== (flushed?.length ?? 0)) return false
+    if (!fills.every((fill, i) => flushed?.[i] === fill)) return false
+  }
+  for (const [sheetId, entries] of mark.cells) {
+    if (entries.size > 0 && !journal.cells.has(sheetId)) return false
+  }
+  for (const sheetId of mark.fills.keys()) {
+    if (!journal.bulkConstantFills.has(sheetId)) return false
+  }
+  return true
 }
 
 /// Counts what a save would actually write, so entries on removed sheets

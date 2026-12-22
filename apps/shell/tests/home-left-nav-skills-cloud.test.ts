@@ -9,6 +9,7 @@ import { PluginsSection, resetPluginsState } from '../src/renderer/src/PluginsSe
 import { LocaleProvider } from '../src/renderer/src/locale'
 import type { CloudDriveApi, CloudDriveStatus } from '../src/shared/cloud-drive-api'
 import type { FolderRoot } from '../src/shared/home-api'
+import type { ConnectionView } from '../src/shared/connections-api'
 import type { OssCatalogSkill, OssMcpConnector } from '../src/shared/oss-catalog-api'
 
 /**
@@ -179,12 +180,11 @@ const connector = (
   version: '',
   transportType: 'streamable-http',
   remoteUrl,
-  source: 'mcp-registry',
   license,
   repo,
   stars,
   downloads,
-  connected: false,
+  saved: false,
 })
 const CONNECTORS: OssMcpConnector[] = [
   connector(
@@ -237,6 +237,7 @@ type Mocked = Record<string, ReturnType<typeof vi.fn>>
 const cloud = () => window.onyouCloudDrive as unknown as Mocked
 const integrations = () => window.aiOfficeIntegrations as unknown as Mocked
 const skillsBridge = () => window.onyouSkills as unknown as Mocked
+const connections = () => window.onyouConnections as unknown as Mocked
 const oss = () => window.onyouOssCatalog as unknown as Mocked
 
 beforeEach(() => {
@@ -280,25 +281,36 @@ beforeEach(() => {
     import: vi.fn(async () => ({ imported: ['a'], skipped: 0 })),
     export: vi.fn(async () => true),
   } as unknown as Window['onyouSkills']
-  const linked = new Set<string>()
-  const withState = (list: OssMcpConnector[]) =>
-    list.map((c) => ({ ...c, connected: linked.has(c.id) }))
+  const servers: ConnectionView[] = []
+  window.onyouConnections = {
+    list: vi.fn(async () => servers.map((v) => ({ ...v }))),
+    save: vi.fn(async ({ name, url }: { name: string; url: string }) => {
+      const view: ConnectionView = {
+        id: `s${servers.length + 1}`,
+        name,
+        url,
+        host: new URL(url).host,
+        transport: 'http',
+        enabled: true,
+        status: 'not-checked',
+        signedIn: false,
+        hasToken: false,
+        tools: [],
+      }
+      servers.push(view)
+      return { ok: true, view }
+    }),
+    test: vi.fn(async (id: string) => {
+      const view = servers.find((v) => v.id === id)!
+      view.status = /notion|sentry/.test(view.url) ? 'needs-sign-in' : 'connected'
+      return view
+    }),
+  } as unknown as Window['onyouConnections']
   window.onyouOssCatalog = {
     listSkills: vi.fn(async () => OSS),
     installSkill: vi.fn(async (id: string) => ({ ok: true, installName: id })),
-    listMcpRegistry: vi.fn(async (q?: string) =>
-      withState(
-        q ? CONNECTORS.filter((c) => c.title.toLowerCase().includes(q.toLowerCase())) : CONNECTORS,
-      ),
-    ),
-    connectMcp: vi.fn(async (id: string) => {
-      linked.add(id)
-      return { ok: true, connector: { ...CONNECTORS.find((c) => c.id === id)!, connected: true } }
-    }),
-    disconnectMcp: vi.fn(async (id: string) => {
-      linked.delete(id)
-      return { ok: true }
-    }),
+    listConnectors: vi.fn(async () => CONNECTORS),
+    forgetConnector: vi.fn(async () => ({ ok: true })),
     previewSkill: vi.fn(async () => ({
       ok: true,
       body: '# Web design\n\nCheck the focus states.',
@@ -693,47 +705,16 @@ describe('Plugins page', () => {
     expect(plugins().querySelector('.plg-installed')).toBeNull()
     expect(plugins().textContent).toContain('No plugins match.')
     await search('context')
-    expect(oss().listMcpRegistry).not.toHaveBeenCalledWith(
-      plugins().querySelector<HTMLInputElement>('.plg-search input')!.value,
-    )
-    await click(buttonByText('Search MCP Registry')!)
-    await flush()
-    expect(oss().listMcpRegistry).toHaveBeenCalledWith('context')
     expect(directory()).toEqual(['Context7'])
-    // a live registry answer adds to the curated matches instead of replacing them
-    oss().listMcpRegistry.mockImplementation(async (q?: string) =>
-      q
-        ? [
-            {
-              ...CONNECTORS[1]!,
-              id: 'com.example/notes',
-              name: 'com.example/notes',
-              title: 'Example Notes',
-              remoteUrl: 'https://mcp.example.com/notes',
-              license: undefined,
-              repo: undefined,
-              stars: undefined,
-              downloads: undefined,
-            },
-            // the curated Notion again, by address: shown once
-            { ...CONNECTORS[1]!, id: 'io.github.makenotion/notion' },
-          ]
-        : CONNECTORS,
-    )
+    // there is no registry search: a server not listed here is added by its address
+    expect(plugins().textContent).not.toMatch(/registry/i)
     await search('notion')
-    expect(oss().listMcpRegistry).not.toHaveBeenCalledWith(
-      plugins().querySelector<HTMLInputElement>('.plg-search input')!.value,
-    )
-    await click(buttonByText('Search MCP Registry')!)
-    await flush()
-    expect(directory()).toEqual(['Notion', 'Example Notes'])
-    await click(card('Example Notes'))
-    expect(rail()).toMatchObject({ Developer: 'Example', License: 'Unknown' })
-    expect(detail()!.querySelector('.plg-verified')).toBeNull()
+    expect(directory()).toEqual(['Notion'])
+    await click(card('Notion'))
     // back on the list, the search and its results are as they were
     await back()
     expect(plugins().querySelector<HTMLInputElement>('.plg-search input')!.value).toBe('notion')
-    expect(directory()).toEqual(['Notion', 'Example Notes'])
+    expect(directory()).toEqual(['Notion'])
     await search('')
     expect(directory()).toHaveLength(14)
   })
@@ -834,32 +815,69 @@ describe('Plugins page', () => {
     await back()
   })
 
-  it('never marks a connected registry search result as verified', async () => {
-    oss().listMcpRegistry.mockImplementation(async () => [
-      ...CONNECTORS,
-      {
-        ...CONNECTORS[1]!,
-        id: 'com.example/notes',
-        name: 'com.example/notes',
-        title: 'Example Notes',
-        remoteUrl: 'https://mcp.example.com/notes',
-        license: undefined,
-        repo: undefined,
-        stars: undefined,
-        downloads: undefined,
-        connected: true,
-      },
+  it('shows what 0.9.7 saved as not connected, and connects or removes it', async () => {
+    const own = {
+      ...CONNECTORS[1]!,
+      id: 'com.example/notes',
+      name: 'com.example/notes',
+      title: 'Example Notes',
+      remoteUrl: 'https://mcp.example.com/notes',
+      license: undefined,
+      repo: undefined,
+      stars: undefined,
+      downloads: undefined,
+    }
+    let saved = [own, CONNECTORS[1]!]
+    oss().listConnectors!.mockImplementation(async () => [
+      ...saved.map((c) => ({ ...c, saved: true })),
+      ...CONNECTORS.filter((c) => !saved.includes(c)),
     ])
+    oss().forgetConnector!.mockImplementation(async (id: string) => {
+      saved = saved.filter((c) => c.id !== id)
+      return { ok: true }
+    })
     await mountPlugins()
+    expect(installed()).toEqual(expect.arrayContaining(['Example Notes', 'Notion']))
+    expect(directory()).not.toContain('Notion')
+    expect(plugins().querySelector('.plg-installed')!.textContent).not.toMatch(/\bConnected/)
     await click(card('Example Notes'))
-    expect(detail()!.querySelector('.plg-detail-tag')?.textContent).toBe('Saved locally')
+    expect(detail()!.querySelector('.plg-detail-tag')?.textContent).toBe('Not connected')
     expect(detail()!.querySelector('.plg-verified')).toBeNull()
+    expect(detail()!.textContent).toContain('saved by an earlier version')
+    expect(connections().save).not.toHaveBeenCalled()
+
+    await click(buttonByText('Connect', hero())!)
+    await flush()
+    expect(connections().save).toHaveBeenCalledWith({
+      name: 'Example Notes',
+      url: 'https://mcp.example.com/notes',
+      token: '',
+    })
+    expect(oss().forgetConnector).toHaveBeenCalledWith('com.example/notes')
     await back()
+    expect(installed().filter((t) => t === 'Example Notes')).toHaveLength(1)
+
     await click(card('Notion'))
-    expect(detail()!.querySelector('.plg-verified')).not.toBeNull()
+    await click(buttonByText('Remove', hero())!)
+    await flush()
+    expect(oss().forgetConnector).toHaveBeenLastCalledWith('com.notion/mcp')
+    expect(connections().save).toHaveBeenCalledTimes(1)
   })
 
-  it('opens a connector with its connector card and saves its configuration locally', async () => {
+  it('keeps a saved address when the hub refuses it', async () => {
+    oss().listConnectors!.mockImplementation(async () => [{ ...CONNECTORS[0]!, saved: true }])
+    connections().save!.mockResolvedValue({ ok: false, error: 'limit' })
+    await mountPlugins()
+    await click(card('Context7'))
+    await click(buttonByText('Connect', hero())!)
+    await flush()
+    expect(plugins().querySelector('.plg-status.error')?.textContent).toContain('Remove one first')
+    expect(oss().forgetConnector).not.toHaveBeenCalled()
+    await back()
+    expect(installed()).toContain('Context7')
+  })
+
+  it('adds a connector through the connection hub and shows its real state', async () => {
     await mountPlugins()
     await click(card('Context7'))
     expect(detail()!.querySelector('.plg-detail-tag')?.textContent).toBe('Official')
@@ -868,25 +886,37 @@ describe('Plugins page', () => {
       Developer: 'UpstashVerified',
       License: 'MIT',
       Popularity: '66.2k · 5.8M',
-      'Safety & access': 'Server address · mcp.context7.com',
+      'Safety & access': 'Connects to mcp.context7.com',
       'Learn more': 'Repository ↗',
     })
-    expect(detail()!.querySelector('.plg-detail-subhead')?.textContent).toBe('Connector')
-    expect(detail()!.querySelector('.plg-component-status')?.textContent).toBe('Not saved')
+    expect(detail()!.querySelector('.plg-component-status')?.textContent).toBe('Not connected')
     expect(kv()).toEqual({
       'Connector URL': 'https://mcp.context7.com/mcp',
       Transport: 'Streamable HTTP MCP',
       Config: 'Copy MCP JSON',
     })
-    await click(buttonByText('Save configuration', hero())!)
-    expect(oss().connectMcp).toHaveBeenCalledWith('io.github.upstash/context7')
-    // the same page now shows it installed
-    expect(detail()!.querySelector('.plg-detail-tag')?.textContent).toBe('Saved locally')
-    expect(detail()!.querySelector('.plg-component-status')?.textContent).toBe('Saved locally')
-    expect(buttonByText('Remove', hero())).toBeTruthy()
+    await click(buttonByText('Connect', hero())!)
+    await flush()
+    // the page is now the server's own
+    expect(connections().test).toHaveBeenCalledWith('s1', false)
+    expect(detail()!.querySelector('.plg-component-status')?.textContent).toBe('Connected')
     await back()
     expect(installed()).toContain('Context7')
     expect(directory()).not.toContain('Context7')
+
+    // one with accounts asks for the sign-in; the browser opens only when that is pressed
+    await click(card('Notion').querySelector('.plg-plus')!)
+    await flush()
+    expect(detail()!.querySelector('.plg-component-status')?.textContent).toBe('Sign-in required')
+    expect(connections().test).toHaveBeenLastCalledWith('s2', false)
+    await click(buttonByText('Sign in', detail()!)!)
+    expect(connections().test).toHaveBeenLastCalledWith('s2', true)
+  })
+
+  it('offers no connector when the connection hub is missing', async () => {
+    delete (window as { onyouConnections?: unknown }).onyouConnections
+    await mountPlugins()
+    expect(directory()).not.toContain('Notion')
   })
 
   it('unifies Google Drive: a local My Drive mounts with +, its details offer the browser sign-in', async () => {
@@ -1001,6 +1031,7 @@ describe('Plugins page', () => {
   it('Add ▾ offers new, imported and Google Drive plugins', async () => {
     await mountPlugins()
     expect(await openAddMenu()).toEqual([
+      'Add MCP server',
       'New skill…',
       'Import SKILL.md…',
       'Import skill package (.zip)…',

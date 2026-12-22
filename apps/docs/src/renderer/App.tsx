@@ -1,6 +1,7 @@
 import { PRODUCT_NAME } from '@genoffice/i18n'
 import { FloatWatch } from './editor/float-watch'
 import { attachCommentUndoSync, resetCommentUndoStore } from './editor/comment-undo-sync'
+import { attachNoteUndoSync, freshNoteId, rememberNotes } from './editor/note-undo-sync'
 import { scriptFontHtml } from './editor/script-fonts'
 import { storyEscLeavesView } from './editor/story-view'
 import { loadStoryFace, saveStoryFace, storyFaceRule } from './story-font'
@@ -146,7 +147,6 @@ import {
   type PropertyChanges,
   type WriteProtection,
   mergeFieldName,
-  nextNoteId,
   placeholderText,
   type HeaderFooter,
   type HfPictureEdit,
@@ -2749,6 +2749,7 @@ export function App() {
   footnotesLiveRef.current = footnotes
   const endnotesLiveRef = useRef(endnotes)
   endnotesLiveRef.current = endnotes
+  useEffect(() => rememberNotes({ footnote: footnotes, endnote: endnotes }), [footnotes, endnotes])
   /** accept / reject changes in notes, header / footer parts and textboxes; the count applied */
   const applyStoryRevisions = (
     targets: StoryRevision[],
@@ -10670,7 +10671,7 @@ export function App() {
     return {
       list,
       add: (kind, text) => {
-        const id = nextNoteId(list(kind))
+        const id = freshNoteId(kind, list(kind))
         commit(kind, [...list(kind), { id, text, created: true }])
         return id
       },
@@ -11782,8 +11783,17 @@ export function App() {
         setCommentsDirty(true)
       },
     )
+    const detachNoteSync = attachNoteUndoSync(
+      editor,
+      () => ({ footnote: footnotesLiveRef.current, endnote: endnotesLiveRef.current }),
+      (kind, change) => {
+        ;(kind === 'footnote' ? setFootnotes : setEndnotes)(change)
+        setNotesDirty(true)
+      },
+    )
     return () => {
       detachCommentSync()
+      detachNoteSync()
       editor.off('transaction', refresh)
       detachUndoNames()
     }

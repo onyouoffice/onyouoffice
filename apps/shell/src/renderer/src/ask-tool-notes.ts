@@ -13,6 +13,8 @@ import {
   type AgentToolCall,
 } from '@genoffice/agent-core'
 
+import { isMcpToolName, toolStepLabel } from '@genoffice/agent-core/connections'
+
 /**
  * The activity chips of one Ask AI answer: one per tool call, labelled with
  * what the call actually did (the CLI command and the file it touches, the
@@ -20,7 +22,8 @@ import {
  * repeats the same action on the same target.
  */
 
-export type ToolNoteKind = 'search' | 'read' | 'create' | 'cli' | 'open' | 'work' | 'rename'
+export type ToolNoteKind =
+  'search' | 'read' | 'create' | 'cli' | 'open' | 'work' | 'rename' | 'connection'
 
 export interface ToolNote {
   label: string
@@ -46,6 +49,7 @@ export function toolNoteKind(call: AgentToolCall): ToolNoteKind {
   if (call.name === ASK_DOCUMENT_AI_TOOL) return 'work'
   if (call.name === RENAME_OPEN_DOCUMENT_TOOL) return 'rename'
   if (call.name === RUN_GENOFFICE_TOOL || call.name === LOAD_GUIDE_TOOL) return 'cli'
+  if (isMcpToolName(call.name)) return 'connection'
   return 'read'
 }
 
@@ -66,6 +70,7 @@ export function toolNoteDetail(
     if (!ref) return ''
     return documentTitle?.(ref) ?? (TAB_ID.test(ref) ? '' : ref)
   }
+  if (isMcpToolName(call.name)) return toolStepLabel(call.name)
   if (call.name === LOAD_GUIDE_TOOL) {
     const domain = typeof call.input.domain === 'string' ? call.input.domain : ''
     return domain ? `guide ${domain}` : undefined

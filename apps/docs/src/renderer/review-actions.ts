@@ -10,7 +10,6 @@ import { TextSelection } from '@tiptap/pm/state'
 import {
   compareDocuments,
   hasTrackedRevisions,
-  nextNoteId,
   labelUnattributedRevisions,
   parseDocx,
   readSections,
@@ -41,6 +40,7 @@ import { blocksToPmDoc, pmDocOptions } from './editor/convert'
 import { pendingCommentPluginKey } from './editor/extensions'
 import type { InkAnnotation } from './editor/ink'
 import { renumber, type NoteKind } from './ai/note-ops'
+import { freshNoteId } from './editor/note-undo-sync'
 import {
   TRACK_IGNORE,
   acceptAllRevisions,
@@ -121,7 +121,7 @@ export function submitNote(ctx: ReviewContext, text: string): void {
   if (id !== undefined) {
     setList(list.map((n) => (n.id === id ? { ...n, text } : n)))
   } else {
-    const newId = nextNoteId(list)
+    const newId = freshNoteId(kind, list)
     const mark = ctx.notePrompt.customMark
     setList([
       ...list,
@@ -208,7 +208,7 @@ export function convertNotes(
     for (const note of lists[from]) {
       const refs = moving.get(`${from}:${note.id}`)
       if (!refs) continue
-      const id = nextNoteId(next[to])
+      const id = freshNoteId(to, next[to])
       // only a note the file holds has bytes to carry over: a new one may sit on a deleted note's id
       const origin = note.origin ?? (note.created ? undefined : { kind: from, id: note.id })
       next[to].push({ ...note, id, ...(origin ? { origin } : {}) })

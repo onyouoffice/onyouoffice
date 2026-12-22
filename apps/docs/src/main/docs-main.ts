@@ -118,6 +118,7 @@ import { hwpLossDetail } from './hwp-loss'
 import { convertHwpToDocx } from '../../../../packages/hwp2docx/src'
 import {
   AiCreditsError,
+  OnyouNoticeError,
   AiTimeoutError,
   isAiNetworkError,
   isAiOverloadedError,
@@ -7517,6 +7518,7 @@ const docWritablePaths = new Map<number, Set<string>>()
 /** per-renderer PDF export targets authorized via the export save dialog */
 const pdfWritablePaths = new Map<number, Set<string>>()
 const tornDownWcIds = new Set<number>()
+/** Renderers that ended without a chance to save (crashed, or Close Anyway while hung) */
 const crashedWcIds = new Set<number>()
 
 // per renderer, kept current on open/save/save-as/rename; only the local-media allowlist reads it
@@ -7671,9 +7673,11 @@ export function teardownDocsRenderer(contents: WebContents): void {
   // Sweep recovery copies for this renderer's documents: every non-crash close
   // either saved (docs:save already cleared it) or explicitly discarded, so a
   // copy still on disk here is a leftover from an in-flight recovery write.
-  // A crashed renderer saved nothing: its copy is what the next open restores.
+  // A crashed renderer, or one closed while it did not answer, saved nothing:
+  // its copy is what the next open restores.
   if (!contents.isDestroyed() && contents.isCrashed()) crashedWcIds.add(contents.id)
-  else for (const p of docWritablePaths.get(contents.id) ?? []) clearRecoveryCopy(p)
+  if (!crashedWcIds.has(contents.id))
+    for (const p of docWritablePaths.get(contents.id) ?? []) clearRecoveryCopy(p)
   // reclaim every per-wcId grant, not just doc saves — the orphaned renderer
   // must also lose its dialog-authorized PDF targets and disk-state cache
   docWritablePaths.delete(contents.id)
@@ -8434,6 +8438,17 @@ export function registerAiIpc(): void {
       } else {
         // an expired/revoked key drops to signed-out so the inline sign-in button shows
         noteGskCallFailure(gskKey, err)
+        // Onyou's own failures carry their final, localized text
+        if (err instanceof OnyouNoticeError) {
+          send({
+            requestId,
+            type: 'error',
+            error: err.message,
+            localized: true,
+            ...(err.code ? { errorCode: err.code } : {}),
+          })
+          return
+        }
         // OpenRouter free-tier limits get their own message (no errorCode: the text is final)
         const freeLimit = freeModelLimitOf(err, config?.model)
         if (freeLimit) {
@@ -11404,8 +11419,12 @@ async function performDocsClose(
       parent && !parent.isDestroyed()
         ? await dialog.showMessageBox(parent, options)
         : await dialog.showMessageBox(options)
+    // the last recovery copy is all that is left of the edits: teardown must keep it
+    if (response === 0) crashedWcIds.add(contents.id)
     return response === 0
   }
+  // it answers (again): a normal close, which leaves no recovery copy behind
+  crashedWcIds.delete(contents.id)
   // autosave on (and has a path, already checked when the renderer reported): save silently and proceed; only prompt on failure
   if (state.autoSave && (await requestRendererSave(contents, true))) return true
   const options = {

@@ -54,7 +54,7 @@ export const pl = {
   privacy: 'Politykę prywatności',
   otherEmail: 'Użyj innego adresu e-mail',
   browserTitle: 'Kontynuuj w przeglądarce',
-  browserLead: 'Dokończ logowanie na otwartej stronie. Wyświetla ona ten kod:',
+  browserLead: 'Dokończ logowanie na otwartej stronie. Strona poprosi o ten kod:',
   browserWaiting: 'Czekam na dokończenie…',
   emailWaitTitle: 'Sprawdź pocztę i potwierdź ten sam kod',
   emailWaitLead: 'Otwórz wysłany link do logowania. Strona poprosi o ten kod:',
@@ -171,4 +171,24 @@ export const pl = {
     'Onyou Office Pro odnawia się automatycznie. Możesz zrezygnować w dowolnym momencie przez Zarządzaj subskrypcją w potwierdzeniu od Paddle.',
   monthlyRollover: 'Niewykorzystane kredyty przechodzą na kolejny miesiąc, a potem wygasają.',
   topupNeverExpire: 'Nie wygasają.',
+  noticeCredits:
+    'Darmowe kredyty Onyou się skończyły albo zostało ich za mało na to żądanie. Możesz podłączyć własny model w Ustawieniach.',
+  noticeCreditsBuy:
+    'Za mało kredytów Onyou na to żądanie. Dodaj kredyty albo podłącz własny model w Ustawieniach.',
+  noticeCreditsTier:
+    '{tier} wymaga więcej kredytów, niż Ci zostało. {standard} nadal działa: wybierz go w menu modeli.',
+  noticeCreditsLow:
+    'Zostało za mało kredytów Onyou na to żądanie. Możesz podłączyć własny model w Ustawieniach.',
+  noticeUnreachable:
+    'Nie można teraz połączyć się z Onyou. Sprawdź połączenie z internetem i spróbuj ponownie za chwilę albo użyj własnego modelu.',
+  noticeBusy: 'Onyou jest teraz przeciążone. Spróbuj ponownie za chwilę.',
+  noticeSignIn: 'Sesja Onyou wygasła. Zaloguj się ponownie, aby kontynuować.',
+  noticeAgree:
+    'Zanim użyjesz tu Onyou, zaakceptuj, dokąd są wysyłane Twoje żądania: otwórz stronę główną, wyślij tam wiadomość i wybierz „Zgadzam się i wysyłam”.',
+  consentTitle: 'Dokąd Onyou wysyła Twoje żądania',
+  consentBody:
+    'Twoja wiadomość i potrzebna do niej treść dokumentów są wysyłane do tych usług. Wyraź zgodę, aby wysłać wiadomość.',
+  regionWorldwide: 'Cały świat',
+  regionUndisclosed: 'Region przetwarzania nieujawniony',
+  consentAgree: 'Zgadzam się i wysyłam',
 } satisfies Record<keyof typeof zh, string>

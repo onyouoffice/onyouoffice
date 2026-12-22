@@ -10,6 +10,9 @@ interface BulkFillUndoParams {
   readonly fill: WorkbookBulkConstantFill
   /// Value entries the fill purged at record time; undo reinstates them.
   readonly purgedCells: readonly JournalEntry[]
+  /// The parts of older fills this one covered, oldest first: once a save has
+  /// written the fill, undo has to write them again.
+  readonly earlierFills: readonly WorkbookBulkConstantFill[]
   readonly direction: 'undo' | 'redo'
 }
 
@@ -27,6 +30,7 @@ export function pushBulkFillUndo(
   runtime: UniverRuntime,
   fill: WorkbookBulkConstantFill,
   purgedCells: readonly JournalEntry[],
+  earlierFills: readonly WorkbookBulkConstantFill[],
   handler: BulkFillUndoHandler,
 ): void {
   const unitId = runtime.univerAPI.getActiveWorkbook()?.getId()
@@ -67,10 +71,16 @@ export function pushBulkFillUndo(
     .pushUndoRedo({
       unitID: unitId,
       undoMutations: [
-        { id: BULK_FILL_UNDO_COMMAND_ID, params: { fill, purgedCells, direction: 'undo' } },
+        {
+          id: BULK_FILL_UNDO_COMMAND_ID,
+          params: { fill, purgedCells, earlierFills, direction: 'undo' },
+        },
       ],
       redoMutations: [
-        { id: BULK_FILL_UNDO_COMMAND_ID, params: { fill, purgedCells, direction: 'redo' } },
+        {
+          id: BULK_FILL_UNDO_COMMAND_ID,
+          params: { fill, purgedCells, earlierFills, direction: 'redo' },
+        },
       ],
     })
 }

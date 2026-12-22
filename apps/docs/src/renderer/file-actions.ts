@@ -69,6 +69,9 @@ import {
   type WrittenFontConversion,
   type KinsokuCustom,
   type DrawingGrid,
+  prunedLazyMedia,
+  restorePrunedResources,
+  type PrunedResources,
 } from '@genoffice/docx-engine'
 import type { Dispatch, SetStateAction } from 'react'
 import { labelTableIndex } from './mail-merge/label-sheet'
@@ -137,6 +140,8 @@ import {
   droppedProtectedAnchor,
   inferDocEpoch,
   planAnchorRebase,
+  planSameShapeRebase,
+  SameShapeBlocksStep,
   type AnchorRebaseTransition,
   type TopLevelAttrPatch,
 } from './editor/anchor-rebase'
@@ -165,6 +170,7 @@ import { carryDocSeen } from './ai/tools'
 import { loadDesignDefault, type DesignDefault } from './design-default'
 import { marginsFitPage } from './components/MarginDialog'
 import { isDocDirty, resetCrossDocEditState } from './doc-dirty'
+import { holdDroppedNotes, resetNoteUndoStore } from './editor/note-undo-sync'
 import {
   aiEditRevision,
   autoSavePaused,
@@ -518,7 +524,7 @@ function resetEditorHistory(
 
 function applyAnchorRebase(
   editor: Editor,
-  patches: readonly TopLevelAttrPatch[],
+  change: readonly TopLevelAttrPatch[] | SameShapeBlocksStep,
   transition: AnchorRebaseTransition,
 ): void {
   const tr = editor.state.tr
@@ -528,8 +534,9 @@ function applyAnchorRebase(
     .setMeta(HEADING_COLLAPSE_KEEP, true)
     .setMeta(PERM_REGIONS_LOAD, true)
     .setMeta(SECTION_GUARD_PASS, true)
-  if (patches.length > 0) {
-    tr.step(new BatchTopLevelAttrStep(patches))
+  const sameShape = change instanceof SameShapeBlocksStep
+  if (sameShape || change.length > 0) {
+    tr.step(sameShape ? change : new BatchTopLevelAttrStep(change))
     // Step sets docChanged, which would otherwise clear storedMarks (genoffice#2004).
     if (editor.state.storedMarks !== null) {
       tr.setStoredMarks(editor.state.storedMarks)
@@ -1349,6 +1356,7 @@ async function buildDoc(
   bytes: Uint8Array
   droppedOuterCellText: boolean
   fontsWritten: WrittenFontConversion[]
+  pruned: PrunedResources | null
 } | null> {
   const current = await contextAfterReload(ctx)
   if (!current) return null
@@ -1445,6 +1453,7 @@ async function buildDoc(
     ctx.sections[ctx.sections.length - 1]?.lastBlockIndex,
     pages?.hfPage,
   )
+  let pruned: PrunedResources | null = null
   const bytes = await saveDocx(doc.parsed, saveBlocks, {
     pageCount: ctx.pageCount,
     newPictures: Object.keys(plan.newPictures).length > 0 ? plan.newPictures : undefined,
@@ -1511,15 +1520,18 @@ async function buildDoc(
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
     themeFormat: ctx.themeFormat ?? undefined,
+    onPruned: (resources) => {
+      pruned = resources
+    },
   })
   const { droppedOuterCellText } = plan
-  if (!ctx.fontConversions) return { bytes, droppedOuterCellText, fontsWritten: [] }
+  if (!ctx.fontConversions) return { bytes, droppedOuterCellText, fontsWritten: [], pruned }
   const fonts = await writeFontConversions(
     bytes,
     ctx.fontConversions.pending,
     ctx.fontConversions.written,
   )
-  return { bytes: fonts.bytes, droppedOuterCellText, fontsWritten: fonts.written }
+  return { bytes: fonts.bytes, droppedOuterCellText, fontsWritten: fonts.written, pruned }
 }
 
 /**
@@ -1728,6 +1740,7 @@ async function contextAfterReload(ctx: FileActionContext): Promise<FileActionCon
 export function noteDocumentSwapped(): void {
   pathlessDocSavedPath = null
   resetAiEdits()
+  resetNoteUndoStore()
   docGeneration++
 }
 
@@ -1928,6 +1941,24 @@ async function saveOnce(
     // a transform that called the save off leaves what an earlier pass left behind
     if (built && !bytes) ctx.saveIncompleteRef.current = leftIncomplete
     if (!bytes) return false
+    // a dropped picture that only the file on disk holds is read before that file is
+    // replaced; its old URL stops working then, so the history does not outlive it
+    let held = fresh?.pruned ?? null
+    const lazyMedia = held ? prunedLazyMedia(held) : []
+    const lazyDropped = lazyMedia.length > 0
+    try {
+      for (const { path, url } of lazyMedia) held!.parts.set(path, await fetchDocBytes(url))
+    } catch {
+      held = null
+    }
+    if (
+      docGeneration !== generation ||
+      revision !== aiEditRevision() ||
+      (auto && autoSavePaused())
+    ) {
+      ctx.saveIncompleteRef.current = leftIncomplete
+      return false
+    }
     const buffer = bytes.buffer.slice(
       bytes.byteOffset,
       bytes.byteOffset + bytes.byteLength,
@@ -2030,8 +2061,20 @@ async function saveOnce(
       saveWarning ??
       (auto ? t('appAutoSavedAt', { time: new Date().toLocaleTimeString() }) : t('appSaved'))
     if (saveWarning) showToast(saveWarning, 'warning')
+    // Undo, a paste or an AI rollback may bring back a picture, link or chart this
+    // save left out of the file: the editor goes on from a package that still holds
+    // them, and the next save writes the ones in use again.
+    const savedBytes = fullBytes ?? bytes
+    if (ctx.notesDirty)
+      await holdDroppedNotes(doc.parsed.internal.originalBytes, {
+        footnote: ctx.footnotes,
+        endnote: ctx.endnotes,
+      })
     // parse before the identity check: a document opened during this await must not be rewritten
-    const reparsed = await parseDocxOffThread(fullBytes ?? bytes)
+    const reparsed = await parseDocxOffThread(
+      held ? await restorePrunedResources(savedBytes, held) : savedBytes,
+    )
+    if (held) reparsed.internal.heldRelIds = held.relationships.map(({ id }) => id)
     if (
       editor.state.doc !== docSnapshot ||
       revision !== aiEditRevision() ||
@@ -2093,7 +2136,7 @@ async function saveOnce(
       /* unrepresentable → rewrite */
     }
     let rebasedPm = rebasedRaw
-    if (droppedProtected || !rebasedNode) {
+    if (droppedProtected || lazyDropped || !rebasedNode) {
       unchanged = false
       const nextEpoch = allocateAnchorEpoch(reparsed.blocks)
       rebasedPm = stampAnchorEpoch(rebasedRaw, nextEpoch)
@@ -2103,7 +2146,9 @@ async function saveOnce(
       const nextEpoch = allocateAnchorEpoch(reparsed.blocks)
       const rebasedWithEpoch = stampAnchorEpoch(rebasedRaw, nextEpoch)
       const rebasedEpochNode = editor.schema.nodeFromJSON(rebasedWithEpoch)
-      const anchorPatches = planAnchorRebase(editor.state.doc, rebasedEpochNode)
+      const anchorPatches =
+        planAnchorRebase(editor.state.doc, rebasedEpochNode) ??
+        planSameShapeRebase(editor.state.doc, rebasedEpochNode)
       if (anchorPatches) {
         const indexMap = buildRebaseIndexMap(editor.state.doc, rebasedEpochNode, previousEpoch)
         const tableSignatures = buildRebaseTableSignatures(rebasedEpochNode, nextEpoch)

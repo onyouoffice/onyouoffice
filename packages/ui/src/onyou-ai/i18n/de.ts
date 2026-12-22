@@ -55,7 +55,7 @@ export const de = {
   otherEmail: 'Andere E-Mail-Adresse verwenden',
   browserTitle: 'Im Browser fortfahren',
   browserLead:
-    'Schließen Sie die Anmeldung auf der geöffneten Seite ab. Dort wird dieser Code angezeigt:',
+    'Schließen Sie die Anmeldung auf der geöffneten Seite ab. Die Seite fragt nach diesem Code:',
   browserWaiting: 'Warten auf Abschluss …',
   emailWaitTitle: 'Sehen Sie in Ihre E-Mails und bestätigen Sie denselben Code',
   emailWaitLead: 'Öffnen Sie den gesendeten Anmeldelink. Die Seite fragt nach diesem Code:',
@@ -173,4 +173,24 @@ export const de = {
     'Onyou Office Pro verlängert sich automatisch. Kündigen Sie jederzeit über Abo verwalten in Ihrem Paddle-Beleg.',
   monthlyRollover: 'Nicht genutzte Credits werden um einen Monat übertragen und verfallen dann.',
   topupNeverExpire: 'Verfallen nie.',
+  noticeCredits:
+    'Ihre kostenlosen Onyou-Credits sind aufgebraucht oder reichen für diese Anfrage nicht aus. Sie können in den Einstellungen Ihr eigenes Modell verbinden.',
+  noticeCreditsBuy:
+    'Nicht genug Onyou-Credits für diese Anfrage. Fügen Sie Credits hinzu oder verbinden Sie in den Einstellungen Ihr eigenes Modell.',
+  noticeCreditsTier:
+    '{tier} braucht mehr Credits, als Sie noch haben. {standard} funktioniert weiterhin: Wählen Sie es im Modellmenü.',
+  noticeCreditsLow:
+    'Für diese Anfrage sind nicht genug Onyou-Credits übrig. Sie können in den Einstellungen Ihr eigenes Modell verbinden.',
+  noticeUnreachable:
+    'Onyou ist gerade nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es gleich noch einmal, oder nutzen Sie Ihr eigenes Modell.',
+  noticeBusy: 'Onyou ist gerade ausgelastet. Versuchen Sie es gleich noch einmal.',
+  noticeSignIn: 'Ihre Onyou-Anmeldung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.',
+  noticeAgree:
+    'Bevor Sie Onyou hier verwenden, stimmen Sie zu, wohin Ihre Anfragen gesendet werden: Öffnen Sie die Startseite, senden Sie dort eine Nachricht und wählen Sie „Zustimmen und senden“.',
+  consentTitle: 'Wohin Onyou Ihre Anfragen sendet',
+  consentBody:
+    'Ihre Nachricht und die dafür nötigen Dokumentinhalte werden an diese Dienste gesendet. Stimmen Sie zu, um Ihre Nachricht zu senden.',
+  regionWorldwide: 'Weltweit',
+  regionUndisclosed: 'Verarbeitungsregion nicht angegeben',
+  consentAgree: 'Zustimmen und senden',
 } satisfies Record<keyof typeof zh, string>

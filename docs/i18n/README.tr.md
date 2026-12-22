@@ -162,7 +162,7 @@ Her komut tek satırlık bir özet ya da `--json` ile tek bir JSON nesnesi yazd�
 
 ## Gizlilik
 
-Onyou Office hesabı ve kullanım analitiği yoktur. Veriler bilgisayarınızdan yalnızca kullandığınız özellikler aracılığıyla çıkar:
+Onyou Office hesabı isteğe bağlıdır ve yalnızca Onyou AI için gerekir. Kullanım analitiği yoktur. Veriler bilgisayarınızdan yalnızca kullandığınız özellikler aracılığıyla çıkar:
 
 - **Sohbet**, seçtiğiniz yapay zekâ sağlayıcısına gider. **Web araması**, Ayarlar'daki arama hizmetine gider; arama anahtarı yoksa Parallel'in ücretsiz hizmetini, ardından DuckDuckGo'yu kullanır.
 - **Arama sonuçlarını yeniden sıralama** varsayılan olarak kapalıdır. Açıldığında sorgu, dosya ve klasör adları ve en fazla 20 kısa alıntı seçtiğiniz yeniden sıralama hizmetine gider (varsayılan olarak TypeSafe Jev).

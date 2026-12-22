@@ -39,7 +39,8 @@ export function OnyouSettingsSection({
   /** the delete confirmation renders in place (dev preview) */
   readonly embedded?: boolean
   readonly onSignIn: () => void
-  readonly onAddCredits: () => void
+  /** absent while purchases are closed: only what the account already has shows */
+  readonly onAddCredits?: (() => void) | undefined
   readonly onManageSubscription: () => void
   readonly onOpenReceipt: (purchaseId: string) => void
   readonly onOpenInvoices: () => void
@@ -106,24 +107,30 @@ export function OnyouSettingsSection({
             </small>
           )}
         </div>
-        <button type="button" className="oy-btn primary sm" onClick={onAddCredits}>
-          {t('addCredits')}
-        </button>
+        {onAddCredits && (
+          <button type="button" className="oy-btn primary sm" onClick={onAddCredits}>
+            {t('addCredits')}
+          </button>
+        )}
       </div>
 
-      <h4 className="oy-set-h">{t('subscription')}</h4>
+      {(onAddCredits || subscription.status !== 'none') && (
+        <h4 className="oy-set-h">{t('subscription')}</h4>
+      )}
       {subscription.status === 'none' ? (
-        <div className="oy-set-row">
-          <div className="oy-grow">
-            <b>{t('noSubscription')}</b>
-            <small>
-              {t('noSubscriptionDetail', { n: formatWholeCredits(subscription.planUnits, lang) })}
-            </small>
+        onAddCredits && (
+          <div className="oy-set-row">
+            <div className="oy-grow">
+              <b>{t('noSubscription')}</b>
+              <small>
+                {t('noSubscriptionDetail', { n: formatWholeCredits(subscription.planUnits, lang) })}
+              </small>
+            </div>
+            <button type="button" className="oy-btn sm" onClick={onAddCredits}>
+              {t('seePlans')}
+            </button>
           </div>
-          <button type="button" className="oy-btn sm" onClick={onAddCredits}>
-            {t('seePlans')}
-          </button>
-        </div>
+        )
       ) : (
         <div className="oy-set-row">
           <div className="oy-grow">
@@ -155,9 +162,11 @@ export function OnyouSettingsSection({
         </div>
       )}
 
-      <h4 className="oy-set-h">{t('purchases')}</h4>
+      {(onAddCredits || view.purchases.length > 0) && (
+        <h4 className="oy-set-h">{t('purchases')}</h4>
+      )}
       {view.purchases.length === 0 ? (
-        <p className="oy-muted">{t('noPurchases')}</p>
+        onAddCredits && <p className="oy-muted">{t('noPurchases')}</p>
       ) : (
         <div className="oy-set-table" role="table" aria-label={t('purchases')}>
           {view.purchases.map((p) => (
@@ -185,15 +194,17 @@ export function OnyouSettingsSection({
         </div>
       )}
       <div className="oy-set-foot">
-        <button
-          type="button"
-          className="oy-link"
-          aria-label={`${t('allInvoices')} (${t('opensInBrowser')})`}
-          onClick={onOpenInvoices}
-        >
-          {t('allInvoices')}
-          <IconExternal />
-        </button>
+        {(onAddCredits || subscription.status !== 'none' || view.purchases.length > 0) && (
+          <button
+            type="button"
+            className="oy-link"
+            aria-label={`${t('allInvoices')} (${t('opensInBrowser')})`}
+            onClick={onOpenInvoices}
+          >
+            {t('allInvoices')}
+            <IconExternal />
+          </button>
+        )}
         <span className="oy-grow" />
         <span className="oy-muted">{t('help', { email: ONYOU_SUPPORT_EMAIL })}</span>
       </div>

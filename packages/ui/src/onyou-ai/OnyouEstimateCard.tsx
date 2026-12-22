@@ -27,7 +27,8 @@ export function OnyouEstimateCard({
   readonly onRun: () => void
   /** switch to the cheaper tier and run */
   readonly onUseTier: (tier: OnyouViewTier) => void
-  readonly onAddCredits: () => void
+  /** absent while purchases are closed: the run is offered instead */
+  readonly onAddCredits?: (() => void) | undefined
 }): React.JSX.Element | null {
   const kind = onyouEstimateKind(estimate)
   if (kind === 'none') return null
@@ -54,7 +55,7 @@ export function OnyouEstimateCard({
       </b>
       <p className="oy-estimate-body">{[lead, have, altText].filter(Boolean).join(' ')}</p>
       <div className="oy-estimate-actions">
-        {mayNotFit ? (
+        {mayNotFit && onAddCredits ? (
           <>
             <button type="button" className="oy-btn sm" onClick={onAddCredits}>
               {t('addCredits')}

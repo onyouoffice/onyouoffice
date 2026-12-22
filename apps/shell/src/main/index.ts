@@ -175,12 +175,14 @@ import {
 import { startControlServer, type ControlServer } from './control-server'
 import { controlHandler, gotoTabTarget, parseOpenPage } from './control-handlers'
 import { installCliLinkBestEffort } from './cli-link'
+import { installDevDisplay } from './dev-display'
 import { createDefaultAppService, execFileRunner } from './default-app'
 import { registerIntegrationsIpc } from './integrations-ipc'
 import { registerSkillsIpc } from './skills-ipc'
 import { registerWebReadIpc } from './web-read-ipc'
 import { registerCloudDriveIpc } from './cloud-drive-ipc'
 import { registerOssCatalogIpc } from './oss-catalog-ipc'
+import { registerConnectionsIpc } from './connections/ipc'
 import { agentComposerFocused, registerAgentPanelIpc } from './agent-panel/agent-panel-ipc'
 import { makeUserCliRunner, registerUserSkillsIpc } from './user-cli'
 import { registerVoiceIpc } from './voice/voice-ipc'
@@ -635,6 +637,8 @@ const NO_FOCUS_LAUNCH = process.env.GENOFFICE_NO_FOCUS === '1'
 if (headlessArgv.kind === 'none' && (process.env.GENOFFICE_HIDE_DOCK === '1' || NO_FOCUS_LAUNCH)) {
   app.dock?.hide()
 }
+
+installDevDisplay()
 
 // module build outputs: packaged builds carry them as extraResources
 // (resources/modules/*, resources/native/*); dev/unpacked resolves them
@@ -7412,6 +7416,18 @@ function registerHomeIpc(): void {
     userDataDir: () => app.getPath('userData'),
     canManage: (sender) =>
       !!shellWindow && !shellWindow.isDestroyed() && sender === shellWindow.webContents,
+  })
+
+  // ONYOU-SEAM: external-mcp, Plugins › the user's MCP servers and the Home chat's calls
+  registerConnectionsIpc({
+    userDataDir: () => app.getPath('userData'),
+    safeStorage,
+    openExternal: (url) => shell.openExternal(url),
+    canManage: (sender) =>
+      !!shellWindow && !shellWindow.isDestroyed() && sender === shellWindow.webContents,
+    onQuit: (close) => app.once('before-quit', close),
+    version: app.getVersion(),
+    packaged: app.isPackaged,
   })
 
   ipcMain.handle(HOME_CHANNELS.addFolderRoot, async (): Promise<FolderRoot | null> => {

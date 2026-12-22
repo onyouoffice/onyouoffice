@@ -69,6 +69,7 @@ import { exposeAgentPanelApi } from './agent-panel'
 import { WEB_READ_CHANNELS, type WebReadApi, type WebReadResponse } from '../shared/web-read-api'
 import { CLOUD_DRIVE_CHANNELS, type CloudDriveApi } from '../shared/cloud-drive-api'
 import { OSS_CATALOG_CHANNELS, type OssCatalogApi } from '../shared/oss-catalog-api'
+import { CONNECTIONS_CHANNELS, type ConnectionsApi } from '../shared/connections-api'
 
 const UI_LANGUAGES: readonly UiLanguage[] = [
   'zh',
@@ -1102,12 +1103,27 @@ contextBridge.exposeInMainWorld('onyouCloudDrive', cloudDriveApi)
 const ossCatalogApi: OssCatalogApi = {
   listSkills: () => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.listSkills),
   installSkill: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.installSkill, id),
-  listMcpRegistry: (query) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.listMcpRegistry, query),
-  connectMcp: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.connectMcp, id),
-  disconnectMcp: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.disconnectMcp, id),
+  listConnectors: () => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.listConnectors),
+  forgetConnector: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.forgetConnector, id),
   previewSkill: (id) => ipcRenderer.invoke(OSS_CATALOG_CHANNELS.previewSkill, id),
 }
 contextBridge.exposeInMainWorld('onyouOssCatalog', ossCatalogApi)
+
+// Home › Plugins › the user's MCP servers, and the Home chat's calls to them
+const connectionsApi: ConnectionsApi = {
+  list: () => ipcRenderer.invoke(CONNECTIONS_CHANNELS.list),
+  save: (input) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.save, input),
+  remove: (id) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.remove, id),
+  setEnabled: (id, enabled) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.setEnabled, id, enabled),
+  setTool: (id, tool, on) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.setTool, id, tool, on),
+  test: (id, signIn) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.test, id, signIn),
+  cancelTest: (id) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.cancelTest, id),
+  signOut: (id) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.signOut, id),
+  chatTools: () => ipcRenderer.invoke(CONNECTIONS_CHANNELS.chatTools),
+  call: (call) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.call, call),
+  cancelCall: (callId) => ipcRenderer.invoke(CONNECTIONS_CHANNELS.cancelCall, callId),
+}
+contextBridge.exposeInMainWorld('onyouConnections', connectionsApi)
 
 const tabsApi: TabsApi = {
   linkEdited: (ids, chat) => ipcRenderer.invoke(TABS_CHANNELS.linkEdited, ids, chat),

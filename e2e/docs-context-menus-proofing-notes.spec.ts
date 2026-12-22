@@ -490,7 +490,10 @@ test('a footnote: its text and its mark go to each other, open the options and c
     // and back again from the endnote's mark
     await mark.click({ button: 'right' })
     await menuItem(page, 'Convert to Footnote').click()
-    await expect.poll(() => noteMarks(page)).toEqual(['footnote:1'])
+    // a new id, not the first one: undo may still bring the old footnote back under it
+    await expect.poll(() => noteMarks(page)).toEqual(['footnote:2'])
+    await expect(mark).toHaveText('1')
+    await expect(page.locator('[data-note-row]', { hasText: 'The note to act on' })).toHaveCount(1)
     await saveFromMenu(app)
     await expect
       .poll(

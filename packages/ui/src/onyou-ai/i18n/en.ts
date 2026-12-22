@@ -53,7 +53,7 @@ export const en = {
   privacy: 'Privacy Policy',
   otherEmail: 'Use a different email',
   browserTitle: 'Continue in your browser',
-  browserLead: 'Finish signing in on the page that opened. It shows this code:',
+  browserLead: 'Finish signing in on the page that opened. The page asks for this code:',
   browserWaiting: 'Waiting for you to finish…',
   emailWaitTitle: 'Check your email and confirm the same code',
   emailWaitLead: 'Open the sign-in link we sent. The page asks for this code:',
@@ -165,4 +165,24 @@ export const en = {
     'Onyou Office Pro renews automatically. Cancel anytime with Manage subscription in your Paddle receipt.',
   monthlyRollover: 'Unused credits roll over one month, then expire.',
   topupNeverExpire: 'Never expire.',
+  noticeCredits:
+    'Your free Onyou credits are used up, or too few are left for this request. You can connect your own model in Settings.',
+  noticeCreditsBuy:
+    'Not enough Onyou credits for this request. Add credits, or connect your own model in Settings.',
+  noticeCreditsTier:
+    '{tier} needs more credits than you have left. {standard} still works: choose it in the model menu.',
+  noticeCreditsLow:
+    'Not enough Onyou credits are left for this request. You can connect your own model in Settings.',
+  noticeUnreachable:
+    'Onyou can’t be reached right now. Check your internet connection and try again in a moment, or use your own model.',
+  noticeBusy: 'Onyou is busy right now. Try again in a moment.',
+  noticeSignIn: 'Your Onyou sign-in has ended. Sign in again to continue.',
+  noticeAgree:
+    'Before you use Onyou here, agree to where it sends your requests: open Home, send a message there and choose “Agree and send”.',
+  consentTitle: 'Where Onyou sends your requests',
+  consentBody:
+    'Your message and the document content it needs are sent to these services. Agree to send your message.',
+  regionWorldwide: 'Worldwide',
+  regionUndisclosed: 'Processing region not disclosed',
+  consentAgree: 'Agree and send',
 } satisfies Record<keyof typeof zh, string>

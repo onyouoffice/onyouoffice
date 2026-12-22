@@ -162,7 +162,7 @@ Mỗi lệnh in ra một dòng tóm tắt, hoặc một đối tượng JSON khi
 
 ## Quyền riêng tư
 
-Onyou Office không có tài khoản và không thu thập phân tích sử dụng. Dữ liệu chỉ rời khỏi máy tính của bạn thông qua các tính năng bạn sử dụng:
+Tài khoản Onyou Office là tùy chọn và chỉ cần cho Onyou AI. Chúng tôi không thu thập phân tích sử dụng. Dữ liệu chỉ rời khỏi máy tính của bạn thông qua các tính năng bạn sử dụng:
 
 - **Chat** được gửi đến nhà cung cấp AI bạn chọn. **Tìm kiếm web** được gửi đến dịch vụ tìm kiếm trong phần Cài đặt; nếu không có khóa tìm kiếm, ứng dụng dùng dịch vụ miễn phí của Parallel, sau đó là DuckDuckGo.
 - **Xếp hạng lại kết quả tìm kiếm** mặc định tắt. Khi bật, truy vấn, tên tệp và thư mục cùng tối đa 20 đoạn trích ngắn được gửi đến dịch vụ xếp hạng lại bạn chọn (mặc định là TypeSafe Jev).

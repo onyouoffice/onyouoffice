@@ -264,6 +264,7 @@ it('retains the account currency when purchases are closed', async () => {
 
 it.each([
   ['terms', 'ko', 'https://onyouoffice.com/ko/terms/'],
+  ['privacy', 'ko', 'https://onyouoffice.com/ko/privacy/'],
   ['refunds', 'en', 'https://onyouoffice.com/en/refunds/'],
   ['refunds', 'ja', 'https://onyouoffice.com/en/refunds/'],
 ])('opens the localized %s policy for %s', async (policy, lang, url) => {

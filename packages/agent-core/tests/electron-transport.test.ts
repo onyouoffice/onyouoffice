@@ -139,6 +139,12 @@ describe('createIpcTransport', () => {
     expect(cb.onError).toHaveBeenCalledWith('credits used up')
   })
 
+  it('shows an already localized error as it is, whatever its code', () => {
+    const { cb, emit } = setup(undefined, () => 'credits used up')
+    emit({ type: 'error', error: '무료 크레딧 소진', errorCode: 'credits', localized: true })
+    expect(cb.onError).toHaveBeenCalledWith('무료 크레딧 소진')
+  })
+
   it('maps a network error code to the localized network message', () => {
     const { cb, emit } = setup(undefined, undefined, () => 'network problem')
     emit({

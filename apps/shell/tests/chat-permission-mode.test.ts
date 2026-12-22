@@ -142,9 +142,11 @@ describe('gating decisions', () => {
     expect(gate('auto-edit', 'mcp__x__do', { alwaysAllowed: true })).toBe('run')
   })
 
-  it('full: everything runs without a prompt', () => {
-    for (const name of ['open_documents', 'ask_document_ai', 'read_url', 'mcp__x__do'])
+  it('full: everything runs without a prompt, except a connected MCP server', () => {
+    for (const name of ['open_documents', 'ask_document_ai', 'read_url'])
       expect(gate('full', name)).toBe('run')
+    expect(gate('full', 'mcp__x__do')).toBe('ask')
+    expect(gate('full', 'mcp__x__do', { alwaysAllowed: true })).toBe('run')
   })
 })
 

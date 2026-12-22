@@ -162,7 +162,7 @@ Chaque commande affiche un résumé d'une ligne, ou un seul objet JSON avec `--j
 
 ## Confidentialité
 
-Il n'y a ni compte Onyou Office ni statistiques d'utilisation. Les données ne quittent votre ordinateur qu'à travers les fonctionnalités que vous utilisez :
+Le compte Onyou Office est facultatif et ne sert qu'à Onyou AI. Il n'y a pas de statistiques d'utilisation. Les données ne quittent votre ordinateur qu'à travers les fonctionnalités que vous utilisez :
 
 - Le **chat** est envoyé au fournisseur d'IA de votre choix. La **recherche web** est envoyée au service de recherche défini dans les Réglages ; sans clé de recherche, elle utilise le service gratuit de Parallel, puis DuckDuckGo.
 - Le **reclassement des résultats de recherche** est désactivé par défaut. Une fois activé, la requête, les noms de fichiers et de dossiers et jusqu'à 20 courts extraits sont envoyés au service de reclassement que vous choisissez (TypeSafe Jev par défaut).

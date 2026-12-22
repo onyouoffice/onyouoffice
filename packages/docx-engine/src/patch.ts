@@ -54,7 +54,11 @@ import {
   resolveMainDocumentPath,
   type ParseExtras,
 } from './parse'
-import { cleanupDocxOwnedResources, referencedRelationshipIds } from './resource-cleanup'
+import {
+  cleanupDocxOwnedResources,
+  referencedRelationshipIds,
+  type PrunedResources,
+} from './resource-cleanup'
 import {
   KEY_CUSTOMIZATIONS_CONTENT_TYPE,
   KEY_CUSTOMIZATIONS_PART_PATH,
@@ -500,6 +504,8 @@ export type SaveBlock = (
 }
 
 export interface SaveOptions {
+  /** receives the relationships and parts this save left out because the body dropped them */
+  onPruned?: (pruned: PrunedResources) => void
   /** save timestamp (ISO), written to docProps/core.xml dcterms:modified; default = now */
   savedAt?: string
   /**
@@ -1077,7 +1083,9 @@ export async function saveDocx(
     options.contentControls === undefined &&
     (options.partXml === undefined || Object.keys(options.partXml).length === 0) &&
     (options.partBinary === undefined || Object.keys(options.partBinary).length === 0)
-  if (isUnchanged && !scrubPersonalInfo) {
+  const heldRelIds = parsed.internal.heldRelIds ?? []
+  // held resources must not reach the file, so those bytes are never the answer as they are
+  if (isUnchanged && !scrubPersonalInfo && heldRelIds.length === 0) {
     // remove_parts may be the only requested change: when nothing matches, the
     // package is already scrubbed and the original bytes are the right answer
     if (options.removeParts === undefined) {
@@ -3122,13 +3130,17 @@ export async function saveDocx(
   // source document already did not reference is a pre-existing orphan, and
   // Word keeps those (so do the byte-identity round trips).
   const sourceDocumentFile = zip.file(docPath)
-  await cleanupDocxOwnedResources(
+  const pruned = await cleanupDocxOwnedResources(
     out,
     docPath,
     sourceDocumentFile
-      ? referencedRelationshipIds(await sourceDocumentFile.async('string'))
+      ? new Set([
+          ...referencedRelationshipIds(await sourceDocumentFile.async('string')),
+          ...heldRelIds,
+        ])
       : undefined,
   )
+  options.onPruned?.(pruned)
   await cleanStoryMoveRanges(out, docPath)
   if (removedStyleIds.length > 0) {
     for (const [name, entry] of Object.entries(out.files)) {

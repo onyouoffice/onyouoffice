@@ -14,7 +14,8 @@
     "./skills-engine/node": "./src/skills-engine/node-fs.ts",
     "./web-read": "./src/web-read/index.ts",
     "./web-read/node": "./src/web-read/node.ts",
-    "./cloud-drive": "./src/cloud-drive/index.ts"
+    "./cloud-drive": "./src/cloud-drive/index.ts",
+    "./connections": "./src/connections.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

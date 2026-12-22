@@ -1,32 +1,39 @@
 # Onyou Office Privacy
 
-Last updated: December 15, 2026
+Last updated: December 22, 2026
 
 You can open, edit and save documents with Onyou Office on your own computer,
-offline and without an account. There is no Onyou Office server that receives
-your documents. Data leaves your computer only through the features below,
-and each one goes to a service you chose or that is named here.
+offline and without an account. Data leaves your computer only through the
+features below, and each one goes to a service you chose or that is named
+here. One of those services is ours: if you sign in to Onyou, the optional
+hosted AI, your chat requests pass through our relay at
+relay.onyouoffice.com. With your own model, or without AI, no Onyou Office
+server receives your documents or requests.
 
 ## Who we are
 
 The [publisher of Onyou Office](https://onyouoffice.com/en/privacy/#publisher)
-is responsible for the support emails and crash reports it receives.
+is responsible for the support emails and crash reports it receives, and for
+the Onyou account data and requests described under
+[Onyou (hosted AI)](#onyou-hosted-ai).
 For privacy questions or to reach the privacy officer, contact
 support@onyouoffice.com.
 
 ## Summary
 
-| What                                                                                          | Where it goes                                                                   | When                                                                |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Chat messages, document content, attachments, starred file names and paths, connected folders | The AI provider you chose for chat                                              | When you send a chat message                                        |
-| Prompts and images, audio or video for image creation or media analysis                       | The provider you set for that feature                                           | When you use the feature                                            |
-| Web and image search queries                                                                  | The search service in Settings; with no key, Parallel and then DuckDuckGo       | When the AI searches the web                                        |
-| File search query, file and folder names, short excerpts                                      | The reranking service you chose                                                 | Only if you turn on search reranking                                |
-| Voice recordings                                                                              | Stay on this computer by default; a cloud speech service only if you choose one | After you stop recording                                            |
-| Update checks (IP address, app version and a random update ID)                                | GitHub                                                                          | At launch and every 4 hours, unless you turn it off                 |
-| Crash reports                                                                                 | Sentry (United States)                                                          | Only after you turn them on                                         |
-| Content your documents link to                                                                | The websites named in the document                                              | When you preview HTML, refresh web data or export linked images     |
-| App version, OS version and architecture                                                      | GitHub, or your email app as a draft to support@onyouoffice.com                 | When you choose **Report a problem on GitHub** or **Email support** |
+| What                                                                                          | Where it goes                                                                       | When                                                                |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Chat messages, document content, attachments, starred file names and paths, connected folders | The AI provider you chose for chat                                                  | When you send a chat message                                        |
+| The same chat content, without images, when you choose Onyou                                  | Our relay (Cloudflare), then the AI services listed under [Onyou](#onyou-hosted-ai) | When you send a chat message with Onyou selected                    |
+| Onyou sign-in: Google account email, date of birth, country                                   | Google and our relay (Cloudflare; database in the European Union)                   | When you sign in to Onyou                                           |
+| Prompts and images, audio or video for image creation or media analysis                       | The provider you set for that feature                                               | When you use the feature                                            |
+| Web and image search queries                                                                  | The search service in Settings; with no key, Parallel and then DuckDuckGo           | When the AI searches the web                                        |
+| File search query, file and folder names, short excerpts                                      | The reranking service you chose                                                     | Only if you turn on search reranking                                |
+| Voice recordings                                                                              | Stay on this computer by default; a cloud speech service only if you choose one     | After you stop recording                                            |
+| Update checks (IP address, app version and a random update ID)                                | GitHub                                                                              | At launch and every 4 hours, unless you turn it off                 |
+| Crash reports                                                                                 | Sentry (United States)                                                              | Only after you turn them on                                         |
+| Content your documents link to                                                                | The websites named in the document                                                  | When you preview HTML, refresh web data or export linked images     |
+| App version, OS version and architecture                                                      | GitHub, or your email app as a draft to support@onyouoffice.com                     | When you choose **Report a problem on GitHub** or **Email support** |
 
 Onyou Office disables the upstream usage analytics and hosted account
 integration. The app sends no usage analytics; it keeps a few activity
@@ -34,11 +41,13 @@ counters on this computer only.
 
 ## AI chat
 
-AI features need a provider. You can use your own API key, a model running on
-this computer (Ollama or LM Studio), a ChatGPT plan through Codex, or a
-Google AI plan through Antigravity. Requests go directly from your computer
-to that provider under its own terms and privacy policy.
-Onyou Office does not receive them.
+AI features need a provider. You can sign in to Onyou, or use your own model:
+your own API key, a model running on this computer (Ollama or LM Studio), a
+ChatGPT plan through Codex, or a Google AI plan through Antigravity. With your
+own model, requests go directly from your computer to that provider under its
+own terms and privacy policy, and Onyou Office does not receive them. With
+Onyou, they go through our relay, as described under
+[Onyou (hosted AI)](#onyou-hosted-ai).
 
 A chat request can contain:
 
@@ -95,6 +104,84 @@ is running on this computer. That check does not leave the computer.
 
 **Testing a connection** or listing models in Settings contacts the selected
 service before you start a chat.
+
+## Onyou (hosted AI)
+
+Onyou is optional. This section applies only if you sign in to it.
+
+**Signing in.** You sign in with Google in your browser. Google tells our
+relay your account's email address and that it is verified. The first time,
+the relay's page also asks for your date of birth and country (and state or
+province in the United States and Canada), to check that you are an adult
+where you live. Someone who is not cannot create an account.
+
+**What the relay stores about your account**, in a Cloudflare database in the
+European Union:
+
+- a keyed fingerprint of your email address, not the address itself
+- your country, and state or province; your birth year and month; a keyed
+  fingerprint of your full date of birth; and when the age check was made
+- your sign-in sessions, which last up to 30 days, each tied to a fingerprint
+  of a random ID made for this installation
+- your credits, and a record of each request: the time, model, AI provider,
+  number of tokens, credits charged and whether it succeeded
+
+An unfinished sign-in expires after 15 minutes. To limit abuse, the relay
+keeps a keyed fingerprint of the IP address and email used to sign in for
+up to two days; a failed age check also blocks that email for a day.
+
+**Your requests.** When Onyou is selected, each request goes to the relay over
+an encrypted connection with your session, the app version and the random
+installation ID. It can contain everything listed under
+[AI chat](#ai-chat), except images, which the app does not send to Onyou. The
+relay passes the messages to the AI provider, returns the answer, and stores
+neither. It asks Azure not to store them as conversation history. It asks
+OpenRouter to use only the one provider it names, with zero data retention and
+no data collection. OpenRouter can still allow a provider that keeps requests
+only to detect and prevent abuse, as OpenAI may. What a service keeps for that
+follows its own terms.
+
+**Who receives them.** At the date above, the relay lists these services:
+
+- Cloudflare, which runs the relay in its data centers worldwide and the
+  account database in the European Union
+- Microsoft Azure OpenAI, which answers with GPT models in the United States
+- OpenRouter, a US company that can process requests worldwide. It passes
+  requests to OpenAI when Azure cannot answer them
+- OpenAI, a US company that receives those requests from OpenRouter. The relay
+  has no confirmed processing region for it
+
+Each request goes to one AI model and only the services needed to reach it.
+The app reads the current list from the relay. If you have not agreed to that
+list, or it changes, the app shows it and asks for your agreement before it
+sends your next message.
+Cloudflare also handles the technical data of each connection, such as your IP
+address, and the relay's technical logs.
+
+**On this computer**, the app keeps your session, encrypted with the system
+keychain, the random installation ID and a record of the list you agreed to.
+
+**Deleting your account.** Settings → Onyou Office Pro → Delete account ends
+every session and removes the email fingerprint, country, birth details and
+consent records at once. Two things remain. Credit and request records stay
+under a random account ID, marked for a five-year retention period. If you
+received free credits, a keyed fingerprint of your email stays for one year,
+so the same address cannot claim them again.
+
+Buying credits is not open yet, so the app sends no payment data.
+
+## Connected MCP servers
+
+If you add an MCP server under Plugins, whether by its address or from the
+Popular list, the app contacts it to test it, to read its list of tools, and
+to run a tool. Before a
+tool runs, the chat shows the server, the tool and the exact values to be
+sent, and asks you; you can allow that tool for the rest of the chat. The
+names and descriptions of the tools that are on, and what a tool returns, go
+to your AI provider as part of the chat. The server's own terms and privacy
+policy apply to what it receives. Tokens and sign-ins are stored encrypted on
+this computer and are sent only to that server or, for a sign-in, to the
+service it uses for signing in. Removing the server deletes them.
 
 ## Image creation and media analysis
 
@@ -231,7 +318,8 @@ agents, or copies kept by services you used.
 ## Your choices and rights
 
 You can use Onyou Office without an account and without any of the online
-features above. If you email support@onyouoffice.com, we receive your email
+features above, and you can sign out of Onyou or delete that account in
+Settings. If you email support@onyouoffice.com, we receive your email
 address and what you send, and use it only to reply. You can use the same
 address to ask about your personal data or to exercise your rights, such as
 access, correction or deletion. You can withdraw crash-report consent in

@@ -121,7 +121,7 @@ export type OnyouSubscription =
   | { status: 'active'; plan: OnyouSubscriptionPlan; nextBillingAt: number | null }
   | { status: 'canceled'; plan: OnyouSubscriptionPlan; nextBillingAt: null }
 
-export type OnyouBillingPolicy = 'terms' | 'refunds'
+export type OnyouBillingPolicy = 'terms' | 'privacy' | 'refunds'
 
 export function onyouBillingPolicyUrl(policy: OnyouBillingPolicy, lang: string) {
   return 'https://onyouoffice.com/' + (lang === 'ko' ? 'ko' : 'en') + '/' + policy + '/'

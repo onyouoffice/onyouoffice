@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentMessage } from '@genoffice/agent-core'
+import { setUiLang } from '@genoffice/i18n'
 import { streamOpenAiCompatible } from '@genoffice/ai-provider'
 
 vi.mock('electron', () => ({ app: { getPath: () => tmpdir() }, ipcMain: { handle: vi.fn() } }))
@@ -44,7 +45,11 @@ const answer = (charged: number) =>
     '[DONE]',
   )
 
-function relayStream(ledger: InstanceType<typeof OnyouTurnLedger>, balance = 6_980_000) {
+function relayStream(
+  ledger: InstanceType<typeof OnyouTurnLedger>,
+  balance = 6_980_000,
+  billing = false,
+) {
   return createOnyouRelayStream({
     account: {
       base: BASE,
@@ -61,6 +66,7 @@ function relayStream(ledger: InstanceType<typeof OnyouTurnLedger>, balance = 6_9
       { id: 'best', models: ['relay/best'], typicalEditCredits: 4 },
     ],
     disclosureApproved: async () => true,
+    billingOpen: async () => billing,
     stream: streamOpenAiCompatible,
     sleep: async () => {},
   })
@@ -240,7 +246,11 @@ describe('Onyou AI chat requests', () => {
       )
     await run()
     expect(fake).toHaveBeenCalledTimes(2)
-    await expect(run()).rejects.toThrow(/Not enough Onyou Office credits/)
+    await expect(run()).rejects.toMatchObject({
+      name: 'OnyouNoticeError',
+      code: 'credits',
+      message: expect.stringContaining('Not enough Onyou credits are left for this request'),
+    })
     expect(fake).toHaveBeenCalledTimes(4)
     expect(ledger.takeShortfall(9)).toBe(ONYOU_SHORT_OF_CREDITS)
     expect(ledger.takeShortfall(9)).toBeUndefined()
@@ -262,6 +272,7 @@ describe('Onyou AI chat requests', () => {
       headers: () => clientHeaders,
       ledger: new OnyouTurnLedger(),
       catalog: async () => [],
+      billingOpen: async () => false,
       stream: streamOpenAiCompatible,
     }
     const signedOut = createOnyouRelayStream({
@@ -280,9 +291,82 @@ describe('Onyou AI chat requests', () => {
       disclosureApproved: async () => false,
     })
     const args = [{ apiKey: '', model: 'auto' }, 'S', [], [], 10] as const
-    await expect(signedOut(...args, callbacks())).rejects.toThrow(/Sign in/)
-    await expect(notApproved(...args, callbacks())).rejects.toThrow(/Review where/)
+    await expect(signedOut(...args, callbacks())).rejects.toThrow(/Sign in again/)
+    await expect(notApproved(...args, callbacks())).rejects.toThrow(
+      /open Home, send a message there/,
+    )
     expect(fake).not.toHaveBeenCalled()
+  })
+})
+
+describe('Onyou AI failures in the user’s language', () => {
+  afterEach(() => setUiLang('en'))
+  const failWith = async (
+    reply: () => Response | Promise<Response>,
+    billing = false,
+    { balance = 0, model = 'fast' } = {},
+  ) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => reply()),
+    )
+    const run = relayStream(new OnyouTurnLedger(), balance, billing)
+    return run(
+      { apiKey: '', model },
+      'S',
+      [{ role: 'user', text: 'x' }],
+      [],
+      4096,
+      callbacks(),
+    ).then(
+      () => null,
+      (error: Error & { code?: string }) => error,
+    )
+  }
+
+  it('suggests adding credits only while they are on sale', async () => {
+    const refused = () => new Response(null, { status: 402 })
+    const closed = await failWith(refused)
+    expect(closed).toMatchObject({ code: 'credits' })
+    expect(closed?.message).toMatch(/used up.*connect your own model/)
+    expect(closed?.message).not.toMatch(/add credits/i)
+    expect((await failWith(refused, true))?.message).toMatch(/Add credits/)
+    setUiLang('ko')
+    expect((await failWith(refused))?.message).toContain('무료 Onyou 크레딧을 모두 썼거나')
+  })
+
+  it('says a level needs more credits than are left, and that Standard still works', async () => {
+    const refused = () => new Response(null, { status: 402 })
+    const left = (model: string, balance = 184_455, billing = false) =>
+      failWith(refused, billing, { balance, model })
+    for (const billing of [false, true]) {
+      const best = await left('best', 184_455, billing)
+      expect(best).toMatchObject({ code: 'credits' })
+      expect(best?.message).toMatch(/^Best needs more credits than you have left\. Standard still/)
+    }
+    expect((await left('balanced'))?.message).toMatch(/^Advanced needs more/)
+    // Standard itself, or a balance too small for Standard: only what is true of the request
+    for (const error of [await left('fast'), await left('best', 5_000)]) {
+      expect(error?.message).toMatch(/^Not enough Onyou credits are left for this request/)
+    }
+    expect((await left('best', 0))?.message).toMatch(/used up/)
+    setUiLang('ko')
+    expect((await left('best'))?.message).toMatch(/^최고 모드에는 .*표준 모드는 계속/)
+  })
+
+  it('reports an outage, a busy relay and an ended session, and keeps other errors', async () => {
+    setUiLang('ko')
+    const outage = '지금 Onyou에 연결할 수 없습니다'
+    const down = await failWith(() => new Response('{}', { status: 503 }))
+    expect(down).toMatchObject({ code: 'network', message: expect.stringContaining(outage) })
+    const offline = await failWith(() => Promise.reject(new TypeError('fetch failed')))
+    expect(offline).toMatchObject({ code: 'network', message: expect.stringContaining(outage) })
+    const busy = await failWith(() => new Response(null, { status: 429 }))
+    expect(busy).toMatchObject({ code: 'overloaded' })
+    const ended = await failWith(() => new Response('{}', { status: 401 }))
+    expect(ended?.message).toContain('로그인이 만료')
+    const invalid = await failWith(() => new Response('too long', { status: 400 }))
+    expect(invalid?.message).toMatch(/^HTTP 400/)
   })
 })
 

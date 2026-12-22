@@ -54,7 +54,7 @@ export const nl = {
   privacy: 'Privacybeleid',
   otherEmail: 'Ander e-mailadres gebruiken',
   browserTitle: 'Ga verder in je browser',
-  browserLead: 'Rond het inloggen af op de pagina die is geopend. Daar staat deze code:',
+  browserLead: 'Rond het inloggen af op de pagina die is geopend. De pagina vraagt om deze code:',
   browserWaiting: 'Wachten tot je klaar bent…',
   emailWaitTitle: 'Bekijk je e-mail en bevestig dezelfde code',
   emailWaitLead: 'Open de inloglink die we hebben gestuurd. De pagina vraagt om deze code:',
@@ -170,4 +170,24 @@ export const nl = {
     'Onyou Office Pro wordt automatisch verlengd. Opzeggen kan altijd via Abonnement beheren in je Paddle-bon.',
   monthlyRollover: 'Ongebruikte credits blijven een maand langer geldig en vervallen daarna.',
   topupNeverExpire: 'Verlopen nooit.',
+  noticeCredits:
+    'Je gratis Onyou-credits zijn op, of er zijn er te weinig over voor dit verzoek. Je kunt je eigen model verbinden in Instellingen.',
+  noticeCreditsBuy:
+    'Niet genoeg Onyou-credits voor dit verzoek. Voeg credits toe of verbind je eigen model in Instellingen.',
+  noticeCreditsTier:
+    '{tier} heeft meer credits nodig dan je nog hebt. {standard} werkt nog wel: kies het in het modelmenu.',
+  noticeCreditsLow:
+    'Er zijn niet genoeg Onyou-credits over voor dit verzoek. Je kunt je eigen model verbinden in Instellingen.',
+  noticeUnreachable:
+    'Onyou is nu niet bereikbaar. Controleer je internetverbinding en probeer het zo opnieuw, of gebruik je eigen model.',
+  noticeBusy: 'Onyou is nu druk bezet. Probeer het zo opnieuw.',
+  noticeSignIn: 'Je aanmelding bij Onyou is verlopen. Log opnieuw in om door te gaan.',
+  noticeAgree:
+    'Ga eerst akkoord met waar Onyou je verzoeken naartoe stuurt voordat je het hier gebruikt: open Start, verstuur daar een bericht en kies ‘Akkoord en versturen’.',
+  consentTitle: 'Waar Onyou je verzoeken naartoe stuurt',
+  consentBody:
+    'Je bericht en de documentinhoud die daarvoor nodig is, gaan naar deze diensten. Ga akkoord om je bericht te versturen.',
+  regionWorldwide: 'Wereldwijd',
+  regionUndisclosed: 'Verwerkingsregio niet bekendgemaakt',
+  consentAgree: 'Akkoord en versturen',
 } satisfies Record<keyof typeof zh, string>

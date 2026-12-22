@@ -62,6 +62,7 @@ import {
   OnyouCreditsAddedNote,
   OnyouEstimateCard,
   OnyouStoppedDocCard,
+  OnyouConsentCard,
   onyouEstimateKind,
   onyouT,
   type OnyouEstimateView,
@@ -77,6 +78,7 @@ import { AiSetupBanner, aiSettingsUsable, revealSetup } from './AiSetupBanner'
 import { AI_SETUP_STRINGS } from './strings-ai-setup'
 import { CHAT_HOME_STRINGS, documentActionFor } from './strings-chat-home'
 import { ConfirmDialog } from './ConfirmDialog'
+import type { OnyouDisclosure } from '@genoffice/ui/onyou-ai'
 import { onyouMeterVisible, useOnyouAi } from './onyou-ai/use-onyou-ai'
 import { useOnyouAiDialogs } from './onyou-ai/OnyouAiDialogs'
 import { onyouPickerSections } from './onyou-ai/onyou-picker'
@@ -149,6 +151,12 @@ import {
   type ApprovalRequest,
   type ChatPermissionMode,
 } from './chat-permission-mode'
+import { connectionStrings } from '../../shared/i18n/strings-connections'
+import {
+  approvalArguments,
+  createConnectionsSkill,
+  type ConnectionsSkill,
+} from './connections-skill'
 import { selectedContextWindow } from './ask-chat/context-window'
 import { WorkElapsed, WorkSteps } from './ask-chat/WorkSteps'
 import {
@@ -825,6 +833,8 @@ export function KbAskPanel({
     visiblePath(threadRef.current.all, threadRef.current.leafId)
   /** the question being edited in place, and its draft */
   const [editing, setEditing] = useState<{ id: string; draft: string } | null>(null)
+  const editingRef = useRef(editing)
+  editingRef.current = editing
   /** an edit or a version switch left an earlier answer's document changes in place */
   const [docsKept, setDocsKept] = useState(false)
   /** the conversation chip being renamed, and its draft */
@@ -930,6 +940,7 @@ export function KbAskPanel({
   const approvalsRef = useRef<ReturnType<typeof createApprovalQueue> | null>(null)
   if (!approvalsRef.current) approvalsRef.current = createApprovalQueue(setPendingApproval)
   const approvals = approvalsRef.current
+  const connectionsRef = useRef<ConnectionsSkill | null>(null)
   /** read_url calls the permission gate let through, so its own consent does not ask twice */
   const approvedUrlsRef = useRef<Set<string>>(new Set())
   const isAlwaysAllowed = (scope: string, chatId = activeChatRef.current): boolean =>
@@ -1531,6 +1542,37 @@ export function KbAskPanel({
     view: OnyouEstimateView
     instruction: string
   } | null>(null)
+  /** the services Onyou sends to, waiting for the user's agreement, and the message behind it */
+  const [onyouConsent, setOnyouConsent] = useState<{
+    notice: OnyouDisclosure
+    state?: 'busy' | 'failed'
+    send: () => void
+    giveUp?: () => void
+  } | null>(null)
+  const pendingConsent = async (): Promise<OnyouDisclosure | null> =>
+    onyou?.signedIn && settingsRef.current?.provider === 'onyou' ? onyou.pendingDisclosure() : null
+  /** agrees to the list on the card, then sends; a list that changed meanwhile shows instead */
+  const agreeConsent = async (): Promise<void> => {
+    if (!onyou || !onyouConsent) return
+    const { notice, send } = onyouConsent
+    // the card may have been closed, or another thread opened, meanwhile
+    const update = (next: typeof onyouConsent): void =>
+      setOnyouConsent((current) => (current?.send === send ? next : current))
+    update({ ...onyouConsent, state: 'busy' })
+    if (await onyou.agreeDisclosure(notice.revision)) {
+      if (consentSendRef.current !== send) return
+      setOnyouConsent(null)
+      send()
+      return
+    }
+    const latest = await onyou.pendingDisclosure()
+    const changed = latest !== null && latest.revision !== notice.revision
+    update({ ...onyouConsent, notice: latest ?? notice, state: changed ? undefined : 'failed' })
+  }
+  const consentSendRef = useRef<(() => void) | undefined>(undefined)
+  consentSendRef.current = onyouConsent?.send
+  // the message belongs to the thread it was typed in
+  useEffect(() => setOnyouConsent(null), [activeChat])
   /** the question the user already confirmed an estimate for */
   const estimateConfirmedRef = useRef<string | null>(null)
   /** stopped-document cards already retried (turn id + name) */
@@ -1707,6 +1749,13 @@ export function KbAskPanel({
           }),
         ]
       : []
+    // ONYOU-SEAM: external-mcp, tools of the user's MCP servers (Home chat only)
+    const connections =
+      homeRef.current && window.onyouConnections
+        ? createConnectionsSkill(window.onyouConnections)
+        : null
+    connectionsRef.current = connections
+    void connections?.refresh()
     // the starred files this turn's knowledge-base skill sees (see scopeKbToProject)
     const kbFiles = (): KbFileInfo[] =>
       scopeKbToProject(corpusRef.current, selectedProjectRoot(getProjectsState()))
@@ -1777,6 +1826,7 @@ export function KbAskPanel({
             docSkill,
             cliSkill,
             ...webReadSkill,
+            ...(connections ? [connections.skill] : []),
           ]),
           {
             mode: () => permissionModeRef.current,
@@ -1795,7 +1845,20 @@ export function KbAskPanel({
                     (index) => availableAttachments()[index]?.name,
                     (ref) => openDocumentTitle(openDocsRef.current, ref),
                   ) ?? name.replace(/[_-]+/g, ' ')),
-            onApproved: (name, input) => {
+            scopeOf: (name) => connections?.scope(name),
+            connection: (name, input) => {
+              const tool = connections?.tool(name)
+              return (
+                tool && {
+                  server: tool.serverName,
+                  host: tool.host,
+                  tool: tool.toolName,
+                  arguments: approvalArguments(input),
+                }
+              )
+            },
+            onApproved: (name, input, scope) => {
+              if (connections?.tool(name)) connections.approve(input, scope)
               if (name === READ_URL_TOOL && typeof input['url'] === 'string')
                 approvedUrlsRef.current.add(normalizeReadUrl(input['url']))
             },
@@ -1844,6 +1907,8 @@ export function KbAskPanel({
                 if (kind === 'open') return homeTextRef.current.toolOpen
                 if (kind === 'work') return homeTextRef.current.toolWork
                 if (kind === 'rename') return askChatStrings(langRef.current).toolRename
+                if (kind === 'connection')
+                  return (connectionStrings[langRef.current] ?? connectionStrings.en).chatNote
                 return t(TOOL_NOTE_LABEL[kind])
               })(),
               detail:
@@ -2069,6 +2134,16 @@ export function KbAskPanel({
         return
       }
       setNeedsAi(false)
+      // Onyou AI: the services it sends to need the user's agreement, and the
+      // message waits in the composer for it
+      const consent = await pendingConsent()
+      if (!stillHere()) return
+      if (consent) {
+        setOnyouConsent({ notice: consent, send: () => void askRef.current() })
+        backToComposer()
+        return
+      }
+      setOnyouConsent(null)
       // Onyou AI: a run that may not fit the balance, or a large one, asks first
       if (onyou?.signedIn && settings.provider === 'onyou') {
         // sending again while the card shows runs it anyway
@@ -2975,9 +3050,12 @@ export function KbAskPanel({
     files: readonly AttachmentInfo[] = [],
     /**
      * where the question hangs in the tree, and the turns before it that the
-     * model should remember; omitted, it continues the branch on screen
+     * model should remember; omitted, it continues the branch on screen.
+     * `giveUp` takes the text back when the user cancels before it is sent.
      */
-    branch: { parentId: string | null; history: readonly AskMessage[] } | undefined = undefined,
+    branch:
+      | { parentId: string | null; history: readonly AskMessage[]; giveUp?: () => void }
+      | undefined = undefined,
   ): Promise<void> => {
     if (!instruction || busy) return
     const startedAt = performance.now()
@@ -2992,6 +3070,18 @@ export function KbAskPanel({
       ]
     }
     const seq = ++askSeqRef.current
+    // a retry, an edited question or a suggested step asks here; a typed one already did
+    const consent = await pendingConsent()
+    if (askSeqRef.current !== seq) return
+    if (consent) {
+      setBusy(false)
+      setOnyouConsent({
+        notice: consent,
+        send: () => void askWithRef.current(instruction, skills, files, branch),
+        giveUp: branch ? branch.giveUp : () => returnToComposer(instruction, skills, files),
+      })
+      return
+    }
     runUsageRef.current = undefined
     const quick =
       quickEnabledFor &&
@@ -3250,6 +3340,7 @@ export function KbAskPanel({
       const [text, images] = await Promise.all([
         withSkillBodies(instruction, skills),
         collectImages(files),
+        connectionsRef.current?.refresh(),
       ])
       if (askSeqRef.current !== seq) return
       // an edit rewinds the model to the turns before the edited question, last,
@@ -3261,6 +3352,8 @@ export function KbAskPanel({
       finishLast()
     }
   }
+  const askWithRef = useRef(askWith)
+  askWithRef.current = askWith
 
   /** the model's history becomes `path`: what the reader sees is what the model remembers */
   const rewindLoop = (path: readonly AskMessage[]): void => {
@@ -3282,12 +3375,23 @@ export function KbAskPanel({
     if (!text || !original) return
     setEditing(null)
     const path = currentPath()
+    const keptBefore = docsKept
     setDocsKept(branchEditedDocuments(path, original.parentId))
     const at = path.findIndex((m) => m.id === original.id)
+    /** not sent after all: the edit box opens again, or the composer takes the text when it cannot */
+    const giveUp = (): void => {
+      if (editingRef.current || !currentPath().some((m) => m.id === original.id)) {
+        returnToComposer(text, original.skills ?? [], original.attachments ?? [])
+        return
+      }
+      setDocsKept(keptBefore)
+      setEditing({ id: original.id, draft: text })
+    }
     // the edited question keeps the skills and files the original carried
     void askWith(text, original.skills ?? [], original.attachments ?? [], {
       parentId: original.parentId,
       history: at >= 0 ? path.slice(0, at) : [],
+      giveUp,
     })
   }
 
@@ -3420,6 +3524,18 @@ export function KbAskPanel({
           </span>
         </div>
       )
+    ) : onyouConsent ? (
+      <OnyouConsentCard
+        lang={lang}
+        processors={onyouConsent.notice.processors}
+        busy={onyouConsent.state === 'busy'}
+        failed={onyouConsent.state === 'failed'}
+        onAgree={() => void agreeConsent()}
+        onCancel={() => {
+          setOnyouConsent(null)
+          onyouConsent.giveUp?.()
+        }}
+      />
     ) : onyou && onyouEstimate ? (
       <OnyouEstimateCard
         lang={lang}

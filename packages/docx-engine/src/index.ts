@@ -121,6 +121,7 @@ export {
   type PropertyChanges,
   type PropertyValue,
 } from './doc-properties'
+export { prunedLazyMedia, restorePrunedResources, type PrunedResources } from './resource-cleanup'
 export {
   pairRangeBookmarks,
   retargetImageBlip,
@@ -357,7 +358,13 @@ export {
   notePropsFromXml,
   xmlFlagOn,
 } from './section'
-export { nextNoteId, parseNoteSeparator, parseNotesXml, type NoteKind } from './notes'
+export {
+  nextNoteId,
+  parseNoteSeparator,
+  parseNotesXml,
+  readNoteEntries,
+  type NoteKind,
+} from './notes'
 export {
   isPictureWatermark,
   pictureWatermarkPreviewImage,

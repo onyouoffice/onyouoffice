@@ -19,7 +19,8 @@ export function OnyouUsageButton({
   readonly lang: Lang
   readonly balanceUnits: number | null
   readonly loadSettings: () => Promise<OnyouSettingsView | null>
-  readonly onAddCredits: () => void
+  /** absent while purchases are closed: neither button shows */
+  readonly onAddCredits?: (() => void) | undefined
   readonly onOpenBilling: () => void
 }): React.JSX.Element | null {
   const t = onyouText(lang)
@@ -92,28 +93,30 @@ export function OnyouUsageButton({
           {(basis || date) && (
             <div className="oy-usage-sub">{[basis, date].filter(Boolean).join(' · ')}</div>
           )}
-          <div className="oy-usage-actions">
-            <button
-              type="button"
-              className="oy-btn sm primary"
-              onClick={() => {
-                setOpen(false)
-                onAddCredits()
-              }}
-            >
-              {t('addCredits')}
-            </button>
-            <button
-              type="button"
-              className="oy-btn sm"
-              onClick={() => {
-                setOpen(false)
-                onOpenBilling()
-              }}
-            >
-              {t('usageDetails')}
-            </button>
-          </div>
+          {onAddCredits && (
+            <div className="oy-usage-actions">
+              <button
+                type="button"
+                className="oy-btn sm primary"
+                onClick={() => {
+                  setOpen(false)
+                  onAddCredits()
+                }}
+              >
+                {t('addCredits')}
+              </button>
+              <button
+                type="button"
+                className="oy-btn sm"
+                onClick={() => {
+                  setOpen(false)
+                  onOpenBilling()
+                }}
+              >
+                {t('usageDetails')}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

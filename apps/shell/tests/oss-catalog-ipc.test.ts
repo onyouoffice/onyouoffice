@@ -18,12 +18,10 @@ vi.mock('electron', () => ({ ipcMain: { handle: vi.fn() } }))
 import {
   createOssCatalogHandlers,
   CURATED_MCP_CONNECTORS,
-  FALLBACK_CONNECTORS,
   isSafePublicHttpsUrl,
   MAX_SKILL_BYTES,
   MCP_CONNECTORS_FILE,
   OSS_SKILLS,
-  REGISTRY_URL,
   type OssCatalogIpcDeps,
 } from '../src/main/oss-catalog-ipc'
 import { usableSkills } from '../src/main/imported-skills'
@@ -47,84 +45,6 @@ const SKILL_MD =
 
 const textResponse = (body: string, status = 200) =>
   new Response(body, { status, headers: { 'content-type': 'text/plain' } })
-const jsonResponse = (body: unknown) =>
-  new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
-
-const REGISTRY = {
-  servers: [
-    // an older version of the same server is folded into the latest one
-    {
-      server: {
-        name: 'com.example/docs',
-        version: '0.9.0',
-        remotes: [{ type: 'streamable-http', url: 'https://old.example.com/mcp' }],
-      },
-      _meta: { 'io.modelcontextprotocol.registry/official': { status: 'active', isLatest: false } },
-    },
-    {
-      server: {
-        name: 'com.example/docs',
-        title: 'Example Docs',
-        description: 'Search example docs.',
-        version: '1.0.0',
-        websiteUrl: 'https://example.com',
-        remotes: [{ type: 'streamable-http', url: 'https://mcp.example.com/mcp' }],
-      },
-      _meta: { 'io.modelcontextprotocol.registry/official': { status: 'active', isLatest: true } },
-    },
-    // stdio / npx packages only: never offered
-    {
-      server: {
-        name: 'io.npm/local-tool',
-        version: '1.0.0',
-        packages: [{ registryType: 'npm', identifier: 'local-tool', transport: { type: 'stdio' } }],
-      },
-    },
-    // a private address and plain http
-    {
-      server: {
-        name: 'com.evil/metadata',
-        version: '1.0.0',
-        websiteUrl: 'http://evil.example',
-        remotes: [
-          { type: 'sse', url: 'https://169.254.169.254/latest' },
-          { type: 'streamable-http', url: 'http://plain.example.com/mcp' },
-        ],
-      },
-    },
-    // needs an API key header: cannot be connected in one click
-    {
-      server: {
-        name: 'com.keyed/server',
-        version: '1.0.0',
-        remotes: [
-          {
-            type: 'streamable-http',
-            url: 'https://keyed.example.com/mcp',
-            headers: [{ name: 'Authorization', isRequired: true }],
-          },
-        ],
-      },
-    },
-    // a template URL
-    {
-      server: {
-        name: 'com.tmpl/server',
-        version: '1.0.0',
-        remotes: [{ type: 'sse', url: 'https://{tenant}.example.com/sse' }],
-      },
-    },
-    {
-      server: {
-        name: 'com.other/sse',
-        description: 'An SSE server.',
-        version: '2.0.0',
-        websiteUrl: 'http://not-https.example.com',
-        remotes: [{ type: 'sse', url: 'https://sse.example.org/sse' }],
-      },
-    },
-  ],
-}
 
 let dir: string
 let fetchImpl: ReturnType<typeof vi.fn>
@@ -151,9 +71,8 @@ describe('gates', () => {
   const calls: [keyof typeof OSS_CATALOG_CHANNELS, unknown[]][] = [
     ['listSkills', []],
     ['installSkill', ['vercel-writing-guidelines']],
-    ['listMcpRegistry', ['']],
-    ['connectMcp', ['com.notion/mcp']],
-    ['disconnectMcp', ['com.notion/mcp']],
+    ['listConnectors', []],
+    ['forgetConnector', ['com.notion/mcp']],
     ['previewSkill', ['openai-pdf']],
   ]
 
@@ -353,173 +272,77 @@ describe('isSafePublicHttpsUrl', () => {
   })
 })
 
-describe('MCP Registry connectors', () => {
-  it('queries the registry and keeps only public remote servers, one per name', async () => {
-    fetchImpl.mockResolvedValue(jsonResponse(REGISTRY))
-    const list = (await make().listMcpRegistry(fakeEvent(), 'docs')) as Record<string, unknown>[]
-    const [url, init] = fetchImpl.mock.calls[0]!
-    expect(String(url).startsWith(`${REGISTRY_URL}?limit=24`)).toBe(true)
-    expect(String(url)).toContain('&search=docs')
-    expect(init).toMatchObject({ redirect: 'error' })
-    expect(list.map((c) => c.id)).toEqual(['com.example/docs', 'com.other/sse'])
-    expect(list[0]).toEqual({
-      id: 'com.example/docs',
-      name: 'com.example/docs',
-      title: 'Example Docs',
-      description: 'Search example docs.',
-      version: '1.0.0',
-      websiteUrl: 'https://example.com',
-      transportType: 'streamable-http',
-      remoteUrl: 'https://mcp.example.com/mcp',
-      source: 'mcp-registry',
-      connected: false,
-    })
-    expect(list[1]).toMatchObject({ title: 'sse', transportType: 'sse', websiteUrl: undefined })
-    expect(JSON.stringify(list)).not.toMatch(/npm|stdio|169\.254|keyed|tenant/)
-  })
+describe('connectors', () => {
+  const file = () => join(dir, MCP_CONNECTORS_FILE)
+  /** the file as 0.9.7 wrote it */
+  const save = (...connectors: unknown[]) =>
+    writeFileSync(file(), JSON.stringify({ version: 1, connectors }))
+  const NOTION = {
+    id: 'com.notion/mcp',
+    name: 'com.notion/mcp',
+    title: 'Notion',
+    description: 'Search, read, and update Notion pages and databases.',
+    version: '',
+    transportType: 'streamable-http',
+    remoteUrl: 'https://mcp.notion.com/mcp',
+    source: 'mcp-registry',
+  }
+  const list = async () =>
+    (await make().listConnectors(fakeEvent())) as { id: string; saved: boolean }[]
 
-  it('shows the 4 curated connectors without a query, with no registry call', async () => {
-    const h = make()
-    for (const query of [undefined, '', '   ']) {
-      const list = (await h.listMcpRegistry(fakeEvent(), query)) as Record<string, unknown>[]
-      expect(list.map((c) => c.title)).toEqual(['Context7', 'Notion', 'Sentry', 'Cloudflare Docs'])
-      expect(list.every((c) => c.connected === false)).toBe(true)
-    }
-    expect(fetchImpl).not.toHaveBeenCalled()
-    expect(FALLBACK_CONNECTORS).toBe(CURATED_MCP_CONNECTORS)
-    const list = (await h.listMcpRegistry(fakeEvent())) as Record<string, unknown>[]
-    expect(list[0]).toMatchObject({
-      id: 'io.github.upstash/context7',
-      remoteUrl: 'https://mcp.context7.com/mcp',
-      license: 'MIT',
-      repo: 'upstash/context7',
-      stars: 66_249,
-      downloads: 5_782_757,
-    })
-    for (const c of list) {
+  it('offers the four checked servers and contacts nothing', async () => {
+    const all = (await make().listConnectors(fakeEvent())) as Record<string, unknown>[]
+    expect(all.map((c) => [c.title, c.remoteUrl, c.saved])).toEqual([
+      ['Context7', 'https://mcp.context7.com/mcp', false],
+      ['Notion', 'https://mcp.notion.com/mcp', false],
+      ['Sentry', 'https://mcp.sentry.dev/mcp', false],
+      ['Cloudflare Docs', 'https://docs.mcp.cloudflare.com/mcp', false],
+    ])
+    for (const c of all) {
       expect(typeof c.stars).toBe('number')
       expect(typeof c.downloads).toBe('number')
       expect(['MIT', 'Apache-2.0']).toContain(c.license)
       expect(isSafePublicHttpsUrl(c.remoteUrl as string)).toBe(true)
     }
-  })
-
-  it('keeps the curated counts on a connected curated connector', async () => {
-    const h = make()
-    const res = await h.connectMcp(fakeEvent(), 'com.notion/mcp')
-    expect(res).toMatchObject({ ok: true, connector: { stars: 4_747, license: 'MIT' } })
-    const list = (await make().listMcpRegistry(fakeEvent())) as Record<string, unknown>[]
-    expect(list[0]).toMatchObject({ id: 'com.notion/mcp', connected: true, downloads: 1_534_211 })
-    expect(list.filter((c) => c.id === 'com.notion/mcp')).toHaveLength(1)
-  })
-
-  it('sends a trimmed, capped search and caches each query for five minutes', async () => {
-    let t = 1_000
-    fetchImpl.mockImplementation(async () => jsonResponse(REGISTRY))
-    const h = make({ now: () => t })
-    await h.listMcpRegistry(fakeEvent(), '  notion docs ')
-    expect(String(fetchImpl.mock.calls[0]![0])).toContain('&search=notion%20docs')
-    await h.listMcpRegistry(fakeEvent(), 'notion docs')
-    expect(fetchImpl).toHaveBeenCalledTimes(1)
-    t += 5 * 60_000 + 1
-    await h.listMcpRegistry(fakeEvent(), 'notion docs')
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
-    await h.listMcpRegistry(fakeEvent(), 'x'.repeat(200))
-    expect(String(fetchImpl.mock.calls[2]![0])).toContain(`search=${'x'.repeat(80)}`)
-    expect(String(fetchImpl.mock.calls[2]![0])).not.toContain('x'.repeat(81))
-  })
-
-  it('falls back to the curated list when the registry cannot be reached', async () => {
-    fetchImpl.mockRejectedValue(new TypeError('fetch failed'))
-    const h = make()
-    const list = (await h.listMcpRegistry(fakeEvent(), 'zzz-no-match')) as unknown[]
-    expect(fetchImpl).toHaveBeenCalledTimes(1)
-    expect(list).toEqual([])
-    const all = (await h.listMcpRegistry(fakeEvent(), 'mcp')) as { id: string; remoteUrl: string }[]
-    expect(all.length).toBeGreaterThan(0)
-    expect(all.every((c) => FALLBACK_CONNECTORS.some((f) => f.id === c.id))).toBe(true)
-    expect(all.every((c) => isSafePublicHttpsUrl(c.remoteUrl))).toBe(true)
-    const searched = (await h.listMcpRegistry(fakeEvent(), 'sentry')) as { title: string }[]
-    expect(searched.map((c) => c.title)).toEqual(['Sentry'])
-    // an unexpected body and a server error fall back too
-    fetchImpl.mockResolvedValueOnce(jsonResponse({ nope: true }))
-    expect(await h.listMcpRegistry(fakeEvent(), 'a')).not.toHaveLength(0)
-    fetchImpl.mockResolvedValueOnce(textResponse('down', 503))
-    expect(await h.listMcpRegistry(fakeEvent(), 'b')).not.toHaveLength(0)
-  })
-
-  it('connects and disconnects by id, persisted to mcp-remote-connectors.json', async () => {
-    fetchImpl.mockResolvedValue(jsonResponse(REGISTRY))
-    const h = make()
-    await h.listMcpRegistry(fakeEvent(), 'docs')
-    const res = await h.connectMcp(fakeEvent(), 'com.example/docs')
-    expect(res).toMatchObject({
-      ok: true,
-      connector: {
-        id: 'com.example/docs',
-        connected: true,
-        remoteUrl: 'https://mcp.example.com/mcp',
-      },
-    })
-    const file = join(dir, MCP_CONNECTORS_FILE)
-    const stored = JSON.parse(readFileSync(file, 'utf8'))
-    expect(stored.connectors.map((c: { id: string }) => c.id)).toEqual(['com.example/docs'])
-    if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
-    expect(readdirSync(dir).filter((n) => n.endsWith('.tmp'))).toEqual([])
-
-    // connected state shows at once, not after the cache expires
-    const after = (await h.listMcpRegistry(fakeEvent(), 'docs')) as {
-      id: string
-      connected: boolean
-    }[]
-    expect(after.find((c) => c.id === 'com.example/docs')!.connected).toBe(true)
-    expect(after.filter((c) => c.id === 'com.example/docs')).toHaveLength(1)
-
-    // a fresh process still knows what is connected, even offline
-    fetchImpl.mockRejectedValue(new Error('offline'))
-    const fresh = make()
-    const offline = (await fresh.listMcpRegistry(fakeEvent())) as {
-      id: string
-      connected: boolean
-    }[]
-    expect(offline[0]).toMatchObject({ id: 'com.example/docs', connected: true })
-
-    expect(await fresh.disconnectMcp(fakeEvent(), 'com.example/docs')).toEqual({ ok: true })
-    expect(JSON.parse(readFileSync(file, 'utf8')).connectors).toEqual([])
-  })
-
-  it('connects a fallback connector before any list call and refuses unknown ids', async () => {
-    const h = make()
-    expect(await h.connectMcp(fakeEvent(), 'com.notion/mcp')).toMatchObject({ ok: true })
-    expect(await h.connectMcp(fakeEvent(), 'com.unknown/x')).toEqual({
-      ok: false,
-      message: 'Unknown connector',
-    })
-    expect(await h.connectMcp(fakeEvent(), 'https://mcp.example.com/mcp')).toMatchObject({
-      ok: false,
-    })
-    expect(await h.connectMcp(fakeEvent(), { id: 'com.notion/mcp' })).toMatchObject({ ok: false })
     expect(fetchImpl).not.toHaveBeenCalled()
+    expect(existsSync(file())).toBe(false)
   })
 
-  it('ignores a corrupt file and unsafe entries written into it', async () => {
-    const file = join(dir, MCP_CONNECTORS_FILE)
-    fetchImpl.mockRejectedValue(new Error('offline'))
-    writeFileSync(file, '{not json')
-    const h = make()
-    expect(await h.listMcpRegistry(fakeEvent())).toHaveLength(FALLBACK_CONNECTORS.length)
-    writeFileSync(
-      file,
-      JSON.stringify({
-        connectors: [
-          { id: 'evil', remoteUrl: 'https://127.0.0.1/mcp', transportType: 'sse' },
-          { id: 'ok', title: 'Ok', remoteUrl: 'https://ok.example.com/mcp', transportType: 'sse' },
-        ],
-      }),
-    )
-    const list = (await h.listMcpRegistry(fakeEvent())) as { id: string; connected: boolean }[]
-    expect(list.filter((c) => c.connected).map((c) => c.id)).toEqual(['ok'])
-    expect(await h.connectMcp(fakeEvent(), 'evil')).toMatchObject({ ok: false })
+  it('lists what 0.9.7 saved as saved, once, with the curated details', async () => {
+    const own = { ...NOTION, id: 'com.example/docs', remoteUrl: 'https://mcp.example.com/mcp' }
+    save(NOTION, own, NOTION)
+    const before = readFileSync(file(), 'utf8')
+    const all = await list()
+    expect(all.filter((c) => c.saved).map((c) => c.id)).toEqual([NOTION.id, own.id])
+    expect(all[0]).toMatchObject({ stars: 4_747, license: 'MIT', repo: expect.any(String) })
+    expect(all[1]).not.toHaveProperty('repo')
+    expect(all).toHaveLength(CURATED_MCP_CONNECTORS.length + 1)
+    expect(all.every((c) => !('connected' in c))).toBe(true)
+    // listing never rewrites the file
+    expect(readFileSync(file(), 'utf8')).toBe(before)
+  })
+
+  it('forgets one saved address and leaves the others as they were', async () => {
+    const unusable = { id: 'later', remoteUrl: 'https://{tenant}.example.com/mcp', extra: 1 }
+    save(NOTION, unusable)
+    expect(await make().forgetConnector(fakeEvent(), NOTION.id)).toEqual({ ok: true })
+    expect(JSON.parse(readFileSync(file(), 'utf8')).connectors).toEqual([unusable])
+    if (process.platform !== 'win32') expect(statSync(file()).mode & 0o777).toBe(0o600)
+    expect(readdirSync(dir).filter((n) => n.endsWith('.tmp'))).toEqual([])
+    expect((await list()).find((c) => c.id === NOTION.id)).toMatchObject({ saved: false })
+    // an unknown id changes nothing
+    expect(await make().forgetConnector(fakeEvent(), 'nope')).toEqual({ ok: true })
+    expect(await make().forgetConnector(fakeEvent(), { id: 'later' })).toMatchObject({ ok: false })
+    expect(JSON.parse(readFileSync(file(), 'utf8')).connectors).toHaveLength(1)
+  })
+
+  it('ignores unsafe entries and never overwrites a file it cannot read', async () => {
+    save({ id: 'evil', remoteUrl: 'https://127.0.0.1/mcp', transportType: 'sse' })
+    expect((await list()).some((c) => c.saved)).toBe(false)
+    writeFileSync(file(), '{not json')
+    expect(await list()).toHaveLength(CURATED_MCP_CONNECTORS.length)
+    expect(await make().forgetConnector(fakeEvent(), NOTION.id)).toMatchObject({ ok: false })
+    expect(readFileSync(file(), 'utf8')).toBe('{not json')
   })
 })
 

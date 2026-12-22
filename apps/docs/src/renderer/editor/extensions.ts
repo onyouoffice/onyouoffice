@@ -338,6 +338,7 @@ import { PageGapNavExtension } from './page-gap-nav'
 import { PromptFocusExtension } from './prompt-focus'
 import { TrailingTableExitExtension } from './trailing-table-exit'
 import { carriedBlock, carriedNoteRef } from './carried-nodes'
+import { cutNoteRef, noteMarkSource } from './note-undo-sync'
 import {
   imgAsPngDataUrl,
   ownDrawingXml,
@@ -604,10 +605,11 @@ export const DocNoteRef = Node.create({
       { tag: 'sup[data-note-ref]' },
       {
         // a reference brought in by Insert > File names a note this document was
-        // just given; any other copy of a mark stays the superscript text it pastes as
+        // just given, and one that was cut goes back in; any other copy of a mark stays the superscript text it pastes as
         tag: 'sup[data-note-ref]',
         priority: 60,
-        getAttrs: (el) => carriedNoteRef(el as HTMLElement) ?? false,
+        getAttrs: (el) =>
+          carriedNoteRef(el as HTMLElement) ?? cutNoteRef(el as HTMLElement) ?? false,
       },
     ]
   },
@@ -617,6 +619,7 @@ export const DocNoteRef = Node.create({
       {
         'data-note-ref': String(node.attrs.id),
         'data-note-kind': String(node.attrs.kind),
+        'data-note-doc': noteMarkSource(),
         class: 'doc-note-ref',
         title: node.attrs.kind === 'footnote' ? t('editorFootnote') : t('editorEndnote'),
       },

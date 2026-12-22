@@ -741,7 +741,10 @@ export async function handleSave(
   // An AutoSave that kept the session left its edits in the journal; with
   // nothing changed since, the file already has them.
   const unsaved = unsavedInJournal === 0 && session !== 'reopen' ? outsideJournalCells : total
-  if (unsaved === 0 && mode !== 'save-as' && !restoreWriteBack && !firstSaveAs) {
+  // Everything an AutoSave wrote has been undone: nothing is left to apply,
+  // but the file must be written back without it.
+  const undoneFlush = total === 0 && unsavedInJournal > 0
+  if (unsaved === 0 && !undoneFlush && mode !== 'save-as' && !restoreWriteBack && !firstSaveAs) {
     // A quiet save is background work (autosave, the links panel's pre-Update
     // save): nothing to write is a no-op there, not a status message.
     if (mode !== 'recovery' && !quiet) ctx.setMessage(t('appNoEditsToSave'))
@@ -826,6 +829,7 @@ export async function handleSave(
   }
   const payload = {
     sessionId: state.file.sessionId,
+    ...(undoneFlush ? { undoneFlush: true } : {}),
     mode: mode === 'recovery' ? ('save' as const) : mode,
     // MCP explicit-path save: main skips the Save-As dialog and enforces the
     // overwrite policy from these two fields
@@ -898,6 +902,7 @@ export async function handleSave(
       // Save As permits an empty journal and still asks for the destination.
       mode: firstSaveAs ? 'save-as' : mode,
       ...(restoreWriteBack ? { restoreWriteBack: true } : {}),
+      ...(undoneFlush ? { undoneFlush: true } : {}),
       ...(quiet ? { quiet: true } : {}),
       ...(keepsSession ? { keepSession: true } : {}),
       ...(csvContent === undefined ? {} : { csvContent }),

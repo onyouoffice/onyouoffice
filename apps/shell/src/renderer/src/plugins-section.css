@@ -1087,16 +1087,25 @@
   font-size: 12.5px;
 }
 
-.plg-registry-action {
+/* a connected MCP server: address, state and its tools */
+
+.plg-mcp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.plg-mcp-count {
+  margin-inline-start: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.plg-mcp-tool {
+  cursor: default;
+}
+.plg-mcp-check {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-.plg-registry-action button {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
+  gap: 6px;
 }

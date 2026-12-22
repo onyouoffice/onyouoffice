@@ -162,7 +162,7 @@ Cada comando imprime um resumo de uma linha, ou um único objeto JSON com `--jso
 
 ## Privacidade
 
-Não existe conta do Onyou Office nem análise de uso. Os dados só saem do seu computador pelos recursos que você usa:
+A conta do Onyou Office é opcional e só é necessária para o Onyou AI. Não há análise de uso. Os dados só saem do seu computador pelos recursos que você usa:
 
 - O **chat** vai para o provedor de IA que você escolher. A **pesquisa na web** vai para o serviço de pesquisa definido nas Configurações; sem uma chave de pesquisa, ela usa o serviço gratuito da Parallel e depois o DuckDuckGo.
 - A **reclassificação dos resultados da pesquisa** vem desativada por padrão. Quando ativada, a consulta, os nomes de arquivos e pastas e até 20 trechos curtos vão para o serviço de reclassificação que você escolher (TypeSafe Jev por padrão).

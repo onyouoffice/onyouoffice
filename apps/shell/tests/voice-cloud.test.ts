@@ -405,9 +405,9 @@ describe('voice settings and keys', () => {
     })
   })
 
-  it('drops unknown engines (including the reserved Onyou AI slot) and invalid fields', () => {
+  it('drops unknown engines and invalid fields', () => {
     const s = parseVoiceSettings({
-      engine: 'onyou',
+      engine: 'nope',
       apiProvider: 'nope',
       apiModels: { openai: 'bad model', groq: 'whisper-large-v3', other: 'x' },
       customBaseUrl: 'http://remote.example.com',

@@ -20,6 +20,7 @@ import {
   anchorRebaseKey,
   BatchTopLevelAttrStep,
   planAnchorRebase,
+  planSameShapeRebase,
 } from '../src/renderer/editor/anchor-rebase'
 import { inheritFrom, inheritTableFormatting } from '../src/renderer/ai/inherit-formatting'
 import { pictureIntoLine, TABLE_TRAILING_SKIP } from '../src/renderer/editor/extensions'
@@ -325,6 +326,100 @@ describe('Docs save preserves undo history and selections via epoch-tagged ancho
     expect(await save(deleted.ctx, false, false)).toBe(true)
     // Non-regenerable protected block was deleted and pruned on disk: history resets for safety
     expect(deleted.editor.can().undo()).toBe(false)
+  })
+
+  it.each([
+    [
+      'text pasted without a font, which reads back with its style',
+      '<w:p><w:r><w:t>First</w:t></w:r></w:p>',
+      (editor: Editor) =>
+        editor.commands.insertContentAt(editor.state.doc.content.size, '<p>One <b>bold</b></p>'),
+    ],
+    [
+      'a split paragraph whose twin reads back without a spacing override',
+      '<w:p><w:pPr><w:spacing w:before="0" w:beforeAutospacing="0"/></w:pPr><w:r><w:t>Split me</w:t></w:r></w:p>',
+      (editor: Editor) => {
+        editor.commands.setTextSelection(4)
+        editor.commands.enter()
+        editor.view.dispatch(editor.state.tr.setNodeAttribute(0, 'spaceBefore', 0))
+      },
+    ],
+  ])('keeps undo for %s, and the file follows it', async (_name, bodyXml, edit) => {
+    const { editor, ctx, state, readTextsOnDisk } = await createDocFixture(bodyXml)
+    const before = paragraphTexts(editor)
+    edit(editor)
+    const edited = paragraphTexts(editor)
+    expect(edited).not.toEqual(before)
+    expect(await save(ctx, false, false)).toBe(true)
+
+    // the screen shows exactly what the saved file reads as
+    const { parsed } = state.doc
+    const reread = editor.schema.nodeFromJSON(
+      blocksToPmDoc(parsed.blocks, readSections(parsed), {
+        ...pmDocOptions(parsed),
+        anchorEpoch: anchorEpochOf(parsed.blocks),
+      }),
+    )
+    expect(editor.state.doc.toJSON()).toEqual(reread.toJSON())
+    expect(paragraphTexts(editor)).toEqual(edited)
+
+    while (editor.can().undo()) editor.commands.undo()
+    expect(paragraphTexts(editor)).toEqual(before)
+    expect(await save(ctx, false, false)).toBe(true)
+    expect((await readTextsOnDisk()).join('')).toBe(before.join(''))
+    while (editor.can().redo()) editor.commands.redo()
+    expect(paragraphTexts(editor)).toEqual(edited)
+  })
+
+  it('undoes a saved section break; saving that drops its redo, as the file no longer holds its XML', async () => {
+    const { editor, ctx, path } = await createDocFixture(
+      '<w:p><w:r><w:t>One</w:t></w:r></w:p><w:p><w:r><w:t>Two</w:t></w:r></w:p>',
+    )
+    const breaksOnDisk = async () => {
+      const zip = await JSZip.loadAsync(await readFile(path))
+      const xml = await zip.file('word/document.xml')!.async('string')
+      return (xml.match(/<w:pPr><w:sectPr\b/g) ?? []).length
+    }
+    editor.commands.insertContentAt(editor.state.doc.child(0).nodeSize, {
+      type: 'docProtected',
+      attrs: {
+        blockType: 'passthrough',
+        label: 'Section break paragraph',
+        previewText: '',
+        genXml: '<w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr></w:p>',
+      },
+    })
+    expect(await save(ctx, false, false)).toBe(true)
+    expect(await breaksOnDisk()).toBe(1)
+    expect(editor.can().undo()).toBe(true)
+    editor.commands.undo()
+    expect(await save(ctx, false, false)).toBe(true)
+    expect(await breaksOnDisk()).toBe(0)
+    expect(editor.can().redo()).toBe(false)
+  })
+
+  it('planSameShapeRebase refuses other text, other block types and another block count', () => {
+    const doc = (...content: PmNode[]) =>
+      new Editor({
+        element: document.createElement('div'),
+        extensions: editorExtensions,
+        content: { type: 'doc', content },
+      })
+    const para = (text: string, attrs = {}): PmNode => ({
+      type: 'docParagraph',
+      attrs,
+      content: [{ type: 'text', text }],
+    })
+    const live = doc(para('Same'))
+    const plan = (other: Editor) => {
+      editors.push(other)
+      return planSameShapeRebase(live.state.doc, live.schema.nodeFromJSON(other.state.doc.toJSON()))
+    }
+    editors.push(live)
+    expect(plan(doc(para('Same', { align: 'center' })))).not.toBeNull()
+    expect(plan(doc(para('Else')))).toBeNull()
+    expect(plan(doc({ ...para('Same'), type: 'docHeading' }))).toBeNull()
+    expect(plan(doc(para('Same'), para('More')))).toBeNull()
   })
 
   it('planAnchorRebase falls back (returns null) on content, mark, non-anchor attr, or childCount mismatch', () => {

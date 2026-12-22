@@ -52,7 +52,7 @@ export const zhTW = {
   privacy: '隱私權政策',
   otherEmail: '使用其他電子郵件',
   browserTitle: '在瀏覽器中繼續',
-  browserLead: '請在開啟的頁面上完成登入。頁面會顯示這組驗證碼：',
+  browserLead: '請在開啟的頁面上完成登入。頁面會要求輸入此代碼：',
   browserWaiting: '正在等待你完成…',
   emailWaitTitle: '查看電子郵件並確認相同的代碼',
   emailWaitLead: '開啟我們寄出的登入連結。頁面會要求輸入此代碼：',
@@ -159,4 +159,19 @@ export const zhTW = {
   fineRenewal: 'Onyou Office Pro 會自動續訂。你可隨時透過 Paddle 收據中的「管理訂閱」取消。',
   monthlyRollover: '未用完的點數可保留一個月，之後到期。',
   topupNeverExpire: '永不過期。',
+  noticeCredits:
+    '免費 Onyou 點數已用完，或剩餘點數不足以完成此請求。你可以在設定中連接自己的模型。',
+  noticeCreditsBuy: 'Onyou 點數不足以完成此請求。請新增點數，或在設定中連接自己的模型。',
+  noticeCreditsTier: '{tier} 所需的點數超過你的剩餘點數。{standard} 仍可使用，請在模型選單中選擇。',
+  noticeCreditsLow: '剩餘的 Onyou 點數不足以完成此請求。你可以在設定中連接自己的模型。',
+  noticeUnreachable: '目前無法連線到 Onyou。請檢查網路連線並稍後再試，或使用你自己的模型。',
+  noticeBusy: 'Onyou 目前忙碌中，請稍後再試。',
+  noticeSignIn: 'Onyou 登入已失效。請重新登入以繼續。',
+  noticeAgree:
+    '在這裡使用 Onyou 之前，需要先同意請求的傳送位置：開啟「首頁」，在那裡傳送一則訊息，然後選擇「同意並傳送」。',
+  consentTitle: 'Onyou 會將請求傳送到哪裡',
+  consentBody: '你的訊息以及所需的文件內容會傳送到以下服務。同意後即會傳送訊息。',
+  regionWorldwide: '全球',
+  regionUndisclosed: '處理地區未公開',
+  consentAgree: '同意並傳送',
 } satisfies Record<keyof typeof zh, string>

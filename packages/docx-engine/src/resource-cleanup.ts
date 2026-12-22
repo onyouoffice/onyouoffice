@@ -1,4 +1,6 @@
-import type JSZip from 'jszip'
+import JSZip from 'jszip'
+import { lazyMediaHashOf, lazyMediaUrl } from './lazy-media'
+import { resolveMainDocumentPath } from './parse-package'
 
 /**
  * Relationship kinds whose references live directly in document XML and whose
@@ -26,6 +28,13 @@ interface Relationship {
   type: string
   target: string
   external: boolean
+}
+
+/** What a save left out of the file because the body no longer uses it. */
+export interface PrunedResources {
+  relationships: Array<{ id: string; tag: string }>
+  parts: Map<string, Uint8Array>
+  overrides: string[]
 }
 
 interface RelationshipEdge {
@@ -246,11 +255,12 @@ export async function cleanupDocxOwnedResources(
   zip: JSZip,
   documentPath: string,
   sourceReferencedIds?: ReadonlySet<string>,
-): Promise<void> {
+): Promise<PrunedResources> {
+  const pruned: PrunedResources = { relationships: [], parts: new Map(), overrides: [] }
   const documentFile = zip.file(documentPath)
   const relsPath = relationshipPartPath(documentPath)
   const relsFile = zip.file(relsPath)
-  if (!documentFile || !relsFile) return
+  if (!documentFile || !relsFile) return pruned
 
   const documentXml = await documentFile.async('string')
   const referencedIds = referencedRelationshipIds(documentXml)
@@ -300,9 +310,10 @@ export async function cleanupDocxOwnedResources(
       return tag
     }
     if (targetPath && isOwnedPart(targetPath)) candidateRoots.add(targetPath)
+    pruned.relationships.push({ id, tag })
     return ''
   })
-  if (cleanedRelsXml === relsXml) return
+  if (cleanedRelsXml === relsXml) return pruned
   zip.file(relsPath, cleanedRelsXml, { date: relsFile.date })
 
   const edges = await relationshipEdges(zip)
@@ -320,7 +331,7 @@ export async function cleanupDocxOwnedResources(
   for (const path of [...candidates]) {
     if (!zip.file(path)) candidates.delete(path)
   }
-  if (candidates.size === 0) return
+  if (candidates.size === 0) return pruned
 
   // Any inbound edge from outside the candidate subgraph makes that target
   // shared. Retain it and every owned dependency reachable from it.
@@ -330,29 +341,74 @@ export async function cleanupDocxOwnedResources(
   }
   const retained = addReachableOwnedParts(sharedRoots, outgoing, candidates)
   const removed = new Set<string>()
-  for (const path of candidates) {
-    if (retained.has(path)) continue
+  const removePart = async (path: string): Promise<void> => {
+    const file = zip.file(path)
+    if (!file) return
+    pruned.parts.set(path, await file.async('uint8array'))
     removed.add(path)
     zip.remove(path)
-    const dependencyRelsPath = relationshipPartPath(path)
-    if (zip.file(dependencyRelsPath)) {
-      removed.add(dependencyRelsPath)
-      zip.remove(dependencyRelsPath)
-    }
   }
-  if (removed.size === 0) return
+  for (const path of candidates) {
+    if (retained.has(path)) continue
+    await removePart(path)
+    await removePart(relationshipPartPath(path))
+  }
+  if (removed.size === 0) return pruned
 
   const contentTypesPath = '[Content_Types].xml'
   const contentTypesFile = zip.file(contentTypesPath)
-  if (!contentTypesFile) return
+  if (!contentTypesFile) return pruned
   const contentTypesXml = await contentTypesFile.async('string')
   const cleanedContentTypesXml = contentTypesXml.replace(OVERRIDE_TAG_RE, (tag) => {
     const partName = xmlAttr(tag, 'PartName')
     if (!partName) return tag
     const path = normalizePartPath(decodePartUri(partName.replace(/^\//, '')))
-    return path && removed.has(path) ? '' : tag
+    if (!path || !removed.has(path)) return tag
+    pruned.overrides.push(tag)
+    return ''
   })
   if (cleanedContentTypesXml !== contentTypesXml) {
     zip.file(contentTypesPath, cleanedContentTypesXml, { date: contentTypesFile.date })
   }
+  return pruned
+}
+
+/** pruned pictures whose bytes are still only in the file on disk, with the URL that serves them */
+export function prunedLazyMedia(pruned: PrunedResources): Array<{ path: string; url: string }> {
+  const lazy: Array<{ path: string; url: string }> = []
+  for (const [path, bytes] of pruned.parts) {
+    const hash = lazyMediaHashOf(bytes)
+    if (hash) lazy.push({ path, url: lazyMediaUrl(hash, path) })
+  }
+  return lazy
+}
+
+/**
+ * A saved package with what the save pruned put back, for the editor to go on
+ * from. Its undo history still names those relationship ids: here they keep
+ * resolving, and no new relationship or part takes over a name. Only the bytes
+ * held in memory carry the extras; the next save prunes whatever is unused.
+ */
+export async function restorePrunedResources(
+  bytes: Uint8Array,
+  pruned: PrunedResources,
+): Promise<Uint8Array> {
+  if (pruned.relationships.length === 0) return bytes
+  const zip = await JSZip.loadAsync(bytes)
+  const documentPath = (await resolveMainDocumentPath(zip)) ?? 'word/document.xml'
+  const append = async (path: string, tags: string[]): Promise<void> => {
+    const file = zip.file(path)
+    if (!file || tags.length === 0) return
+    const xml = await file.async('string')
+    const close = xml.lastIndexOf('</')
+    if (close === -1) throw new Error(`cannot restore pruned resources into ${path}`)
+    zip.file(path, xml.slice(0, close) + tags.join('') + xml.slice(close), { date: file.date })
+  }
+  await append(
+    relationshipPartPath(documentPath),
+    pruned.relationships.map((relationship) => relationship.tag),
+  )
+  await append('[Content_Types].xml', pruned.overrides)
+  for (const [path, data] of pruned.parts) if (!zip.file(path)) zip.file(path, data)
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
 }

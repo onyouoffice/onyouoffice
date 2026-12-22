@@ -29,7 +29,7 @@ export type OnyouPickerTier = (typeof PICKER_TIERS)[number]
 export const TIER_CREDITS_HINT: Readonly<Record<OnyouPickerTier, number>> = {
   fast: 1.5,
   balanced: 28,
-  best: 57,
+  best: 118,
 }
 
 /** The per-task cost hint for `tier`: the relay's figure when it reported one, else the static hint. */

@@ -46,6 +46,7 @@ import type {
   TextEditFailure,
   TextInsertFailure,
 } from '../shared/ipc'
+import { FORM_FIELD_LOST } from '../shared/save-errors'
 import { writePdfAtomically } from './atomic-write'
 import { redactPdf } from './redaction'
 import { removeAnnotations } from './annot-remove'
@@ -1773,8 +1774,7 @@ async function saveObjectEditsByUpdate(
   }
   try {
     if (request.annotDeletes?.length) removeAnnotations(document.doc, request.annotDeletes)
-    if (await applyDocumentEdits(document.doc, request))
-      throw new Error('A PDF form field could not be identified. No changes were saved.')
+    if (await applyDocumentEdits(document.doc, request)) throw new Error(FORM_FIELD_LOST)
     // fonts and images are only turned into objects here
     await document.doc.flush()
     await appendDocumentUpdate({
@@ -1934,8 +1934,7 @@ async function saveWholeDocument(
     new Uint8Array(await readFile(sourcePath)),
     request,
   )
-  if (skippedWidgetCount)
-    throw new Error('A PDF form field could not be identified. No changes were saved.')
+  if (skippedWidgetCount) throw new Error(FORM_FIELD_LOST)
   await verifyContentEdits(bytes, request, skips)
   await writePdfAtomically(targetPath, bytes)
   return skips

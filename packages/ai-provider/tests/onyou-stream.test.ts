@@ -4,6 +4,9 @@ import { AI_PROVIDERS } from '../src/providers'
 import { sanitizeAiSettings } from '../src/ai-settings-guard'
 import { streamForProvider } from '../src/stream'
 
+// the switch off; onyou-enabled.test.ts covers the shipped state
+vi.mock('../../i18n/src/onyou-ai', () => ({ ONYOU_AI_ENABLED: false, ONYOU_AI_RELAY_URL: '' }))
+
 afterEach(() => {
   vi.unstubAllGlobals()
   setOnyouRelayStream(null)
@@ -81,7 +84,7 @@ it('reports relay 402 and 429 as refusals, without retrying', async () => {
 it('routes the onyou provider to the installed relay streamer only', async () => {
   const cb = { signal: new AbortController().signal, onDelta: vi.fn(), onToolCall: vi.fn() }
   const run = () => streamForProvider('onyou', { apiKey: '', model: 'auto' }, 'S', [], [], 9000, cb)
-  // switch off (the shipped default): unavailable, no network, nothing listed
+  // switch off: unavailable, no network, nothing listed
   vi.stubGlobal('fetch', vi.fn())
   await expect(run()).rejects.toThrow(/not available/)
   setOnyouRelayStream(vi.fn(async () => {}))

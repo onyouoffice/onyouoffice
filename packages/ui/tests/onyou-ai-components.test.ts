@@ -9,8 +9,10 @@ import { samplePrices } from '../src/onyou-ai/preview/fixtures'
 import { ONYOU_AI_ENABLED } from '../src/features'
 import { LANGS } from '@genoffice/i18n'
 import { OnyouChooseAiCard } from '../src/onyou-ai/OnyouChooseAiCard'
+import { OnyouConsentCard } from '../src/onyou-ai/OnyouConsentCard'
 import { OnyouPickerSection } from '../src/onyou-ai/OnyouPickerSections'
-import { OnyouDeleteConfirm } from '../src/onyou-ai/OnyouSettingsSection'
+import { OnyouDeleteConfirm, OnyouSettingsSection } from '../src/onyou-ai/OnyouSettingsSection'
+import { OnyouSignInSheet } from '../src/onyou-ai/OnyouSignInSheet'
 import { onyouT } from '../src/onyou-ai/strings-onyou-ai'
 
 const c = (n: number) => Math.round(n * 10_000)
@@ -18,8 +20,8 @@ const noop = () => {}
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el)
 
 describe('Onyou AI switch', () => {
-  it('ships off', () => {
-    expect(ONYOU_AI_ENABLED).toBe(false)
+  it('ships on', () => {
+    expect(ONYOU_AI_ENABLED).toBe(true)
   })
 })
 
@@ -199,6 +201,15 @@ describe('Onyou naming and the picker tiers', () => {
       }),
     )
 
+  it('marks the levels whose typical task needs more credits than are left', () => {
+    const note = onyouT('en', 'estimateMayNotFit')
+    // 20 credits: Advanced (28) and Best (118) may not fit, Standard does
+    const out = section(true)
+    expect(out.split(note)).toHaveLength(3)
+    expect(out.indexOf(note)).toBeGreaterThan(out.indexOf('Advanced'))
+    expect(section(false)).not.toContain(note)
+  })
+
   it('names the service "Onyou" in the model menu and lists Standard, Advanced and Best', () => {
     const out = section(true)
     expect(out).toContain('<span>Onyou</span>')
@@ -219,7 +230,7 @@ describe('Onyou naming and the picker tiers', () => {
     // the static hints until the relay reports its own figures
     expect(out).toContain('about 1.5 credits per task')
     expect(out).toContain('about 28 credits per task')
-    expect(out).toContain('about 57 credits per task')
+    expect(out).toContain('about 118 credits per task')
     expect(section(true, 'ko')).toContain('작업당 약 1.5크레딧')
     expect(section(true, 'ko')).toContain('<b>표준</b>')
     expect(section(true, 'ko')).toContain('<b>고급</b>')
@@ -327,5 +338,162 @@ describe('OnyouDeleteConfirm', () => {
     expect(out).toContain('남은 42.5크레딧은 사라집니다.')
     expect(out).toContain('그 뒤로는 더 청구되지 않습니다.')
     expect(out).toContain('환불 정책')
+  })
+})
+
+describe('Launch without a mailer, Apple sign-in or billing', () => {
+  const sheet = (extra: object) =>
+    html(
+      createElement(OnyouSignInSheet, {
+        lang: 'en',
+        embedded: true,
+        state: { step: 'methods' },
+        freeCredits: 20,
+        countries: [],
+        onGoogle: noop,
+        onChangeEmail: noop,
+        onFinish: noop,
+        onOpenTerms: noop,
+        onOpenPrivacy: noop,
+        onClose: noop,
+        ...extra,
+      }),
+    )
+
+  it('offers only the sign-in methods it is given', () => {
+    const google = sheet({})
+    expect(google).toContain('Continue with Google')
+    expect(google).not.toContain('Continue with Apple')
+    expect(google).not.toContain('type="email"')
+    const all = sheet({ onApple: noop, onEmail: noop })
+    expect(all).toContain('Continue with Apple')
+    expect(all).toContain('type="email"')
+  })
+
+  it('shows no purchase entry in the account settings while purchases are closed', () => {
+    const settings = (extra: object) =>
+      html(
+        createElement(OnyouSettingsSection, {
+          lang: 'en',
+          view: {
+            account: { name: '', email: 'a@example.com', method: 'google' },
+            balance: {
+              balanceUnits: c(20),
+              freeUnits: c(20),
+              freeGrantUnits: c(20),
+              freeExpiresAt: null,
+            },
+            usedUnits: 0,
+            usedSince: null,
+            subscription: { status: 'none', planUnits: c(700) },
+            purchases: [],
+          },
+          onSignIn: noop,
+          onManageSubscription: noop,
+          onOpenReceipt: noop,
+          onOpenInvoices: noop,
+          onSignOut: noop,
+          onDeleteAccount: noop,
+          onOpenRefundPolicy: noop,
+          ...extra,
+        }),
+      )
+    const entries = ['Add credits', 'See plans', 'Purchases', 'All invoices']
+    for (const entry of entries) {
+      expect(settings({})).not.toContain(entry)
+      expect(settings({ onAddCredits: noop })).toContain(entry)
+    }
+    expect(settings({})).toContain('Sign out')
+  })
+
+  it('still lets a run that may not fit go ahead', () => {
+    const out = html(
+      createElement(OnyouEstimateCard, {
+        lang: 'en',
+        estimate: { tier: 'fast', lowUnits: c(4), highUnits: c(6), balanceUnits: c(3) },
+        onRun: noop,
+        onUseTier: noop,
+      }),
+    )
+    expect(out).toContain('Run with Standard')
+    expect(out).not.toContain('Add credits')
+  })
+})
+
+describe('OnyouConsentCard', () => {
+  it('lists each service with its place, and says when agreeing did not work', () => {
+    const card = (extra: object = {}) =>
+      html(
+        createElement(OnyouConsentCard, {
+          lang: 'en',
+          processors: [
+            { name: 'Microsoft Azure OpenAI', region: 'US' },
+            { name: 'Cloudflare Workers', region: 'global' },
+            { name: 'Somewhere', region: 'undisclosed' },
+          ],
+          onAgree: noop,
+          onCancel: noop,
+          ...extra,
+        }),
+      )
+    expect(card()).toContain('Microsoft Azure OpenAI</b><small>United States')
+    expect(card()).toContain('Cloudflare Workers</b><small>Worldwide')
+    expect(card()).toContain('Somewhere</b><small>Processing region not disclosed')
+    expect(card()).toContain('Agree and send')
+    expect(card()).not.toContain('role="alert"')
+    expect(card({ failed: true })).toContain('role="alert"')
+  })
+})
+
+describe('Onyou regions', () => {
+  it('reads as a place in every language, never as the code Electron gives for the world', () => {
+    for (const lang of LANGS) {
+      const out = html(
+        createElement(OnyouConsentCard, {
+          lang,
+          processors: ['global', 'undisclosed', 'EU', 'US'].map((region) => ({
+            name: 'Service',
+            region,
+          })),
+          onAgree: noop,
+          onCancel: noop,
+        }),
+      )
+      const regions = [...out.matchAll(/Service<\/b><small>([^<]*)/g)].map((match) => match[1])
+      expect(regions).toHaveLength(4)
+      for (const region of regions)
+        expect(region).not.toMatch(/^$|001|global|undisclosed|^EU$|^US$/)
+    }
+  })
+})
+
+describe('Onyou failure messages', () => {
+  it('name both levels when one needs more credits than are left', () => {
+    for (const lang of LANGS) {
+      const text = onyouT(lang, 'noticeCreditsTier', { tier: 'TIER', standard: 'STANDARD' })
+      expect(text).toContain('TIER')
+      expect(text).toContain('STANDARD')
+      expect(text).not.toMatch(/[{}]/)
+    }
+  })
+
+  it('are translated everywhere, and never suggest buying while credits are not on sale', () => {
+    const keys = [
+      'noticeCredits',
+      'noticeCreditsLow',
+      'noticeCreditsTier',
+      'noticeUnreachable',
+      'noticeBusy',
+      'noticeAgree',
+    ] as const
+    for (const key of keys) {
+      const texts = LANGS.map((lang) => onyouT(lang, key))
+      expect(new Set(texts).size).toBe(LANGS.length)
+    }
+    for (const lang of LANGS) {
+      expect(onyouT(lang, 'noticeCredits')).not.toBe(onyouT(lang, 'noticeCreditsBuy'))
+      // it names the button that gives the agreement
+      expect(onyouT(lang, 'noticeAgree')).toContain(onyouT(lang, 'consentAgree'))
+    }
   })
 })

@@ -162,7 +162,7 @@ Elke opdracht toont een samenvatting van één regel, of één JSON-object met `
 
 ## Privacy
 
-Er is geen Onyou Office-account en er zijn geen gebruiksstatistieken. Gegevens verlaten je computer alleen via functies die je gebruikt:
+Een Onyou Office-account is optioneel en alleen nodig voor Onyou AI. Er zijn geen gebruiksstatistieken. Gegevens verlaten je computer alleen via functies die je gebruikt:
 
 - De **chat** gaat naar de AI-provider die je kiest. **Zoeken op het web** gaat naar de zoekdienst in Instellingen; zonder zoeksleutel gebruikt het de gratis dienst van Parallel en daarna DuckDuckGo.
 - **Herrangschikken van zoekresultaten** staat standaard uit. Als het aan staat, gaan de zoekopdracht, bestands- en mapnamen en maximaal 20 korte fragmenten naar de herrangschikkingsdienst die je kiest (standaard TypeSafe Jev).

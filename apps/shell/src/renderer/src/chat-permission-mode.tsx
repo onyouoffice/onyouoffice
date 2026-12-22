@@ -3,6 +3,8 @@ import { useComposerPopover, useDismissablePopover, useEscapeLayer } from '@geno
 import type { Lang } from '@genoffice/i18n'
 import type { AgentSkill } from '@genoffice/agent-core'
 import { CHAT_HOME_STRINGS, type ChatPermissionStrings } from './strings-chat-home'
+import { connectionStrings } from '../../shared/i18n/strings-connections'
+import { isMcpToolName, visibleText } from './connections-skill'
 
 /**
  * The chat's permission mode: how much the Home chat may do without asking.
@@ -120,7 +122,8 @@ export function gateToolCall({
 }: GateInput): GateDecision {
   const category = classifyTool(name)
   if (category === 'read') return 'run'
-  if (mode === 'full') return 'run'
+  // a connected MCP server is someone else's code: no mode skips its approval card
+  if (mode === 'full') return isMcpToolName(name) && !alwaysAllowed ? 'ask' : 'run'
   if (mode === 'plan') {
     if (category === 'edit') return 'block'
     // reading a page or an MCP lookup is still planning; a changing MCP call is not
@@ -192,6 +195,8 @@ export interface ApprovalRequest {
   category: ToolCategory
   /** what will run, for the card: a document title, a host, a tool */
   detail?: string | undefined
+  /** a connected MCP server's tool: who gets what */
+  connection?: { server: string; host: string; tool: string; arguments: string } | undefined
 }
 
 export interface PermissionGateDeps {
@@ -206,8 +211,12 @@ export interface PermissionGateDeps {
   approve: (request: ApprovalRequest, signal?: AbortSignal) => Promise<ApprovalChoice>
   /** a short description of the call for the card */
   describe?: (name: string, input: Record<string, unknown>) => string | undefined
+  /** a narrower scope than approvalScope for this tool (an MCP tool as it is defined now) */
+  scopeOf?: (name: string) => string | undefined
+  /** the server, tool and arguments of an MCP call, for the card */
+  connection?: (name: string, input: Record<string, unknown>) => ApprovalRequest['connection']
   /** a call the gate let through (read_url: so its own consent does not ask again) */
-  onApproved?: (name: string, input: Record<string, unknown>) => void
+  onApproved?: (name: string, input: Record<string, unknown>, scope: string) => void
 }
 
 /**
@@ -231,7 +240,7 @@ export function gateSkillWithPermissions(inner: AgentSkill, deps: PermissionGate
     executeTool: async (call, signal) => {
       const mode = deps.mode()
       const url = typeof call.input['url'] === 'string' ? call.input['url'] : ''
-      const scope = approvalScope(call.name, call.input)
+      const scope = deps.scopeOf?.(call.name) ?? approvalScope(call.name, call.input)
       const decision = gateToolCall({
         mode,
         name: call.name,
@@ -248,6 +257,7 @@ export function gateSkillWithPermissions(inner: AgentSkill, deps: PermissionGate
             tool: call.name,
             category: classifyTool(call.name),
             detail: deps.describe?.(call.name, call.input),
+            connection: deps.connection?.(call.name, call.input),
           },
           signal,
         )
@@ -256,7 +266,7 @@ export function gateSkillWithPermissions(inner: AgentSkill, deps: PermissionGate
         }
         if (choice === 'always') deps.allowAlways(scope)
       }
-      deps.onApproved?.(call.name, call.input)
+      deps.onApproved?.(call.name, call.input, scope)
       return inner.executeTool(call, signal)
     },
     verifyResponse: (finalText, executed) => inner.verifyResponse?.(finalText, executed) ?? null,
@@ -487,8 +497,13 @@ export function ChatApprovalCard({
   useEffect(() => {
     cardRef.current?.scrollIntoView({ block: 'nearest' })
   }, [request])
-  const title =
-    request.category === 'edit'
+  const M = connectionStrings[lang] ?? connectionStrings.en
+  const outside = request.connection
+  const title = outside
+    ? M.approvalTitle.replace(/\{(tool|server)\}/g, (_, key: 'tool' | 'server') =>
+        visibleText(outside[key]),
+      )
+    : request.category === 'edit'
       ? L.approveEdit
       : request.tool === 'read_url'
         ? L.approveUrl
@@ -508,7 +523,21 @@ export function ChatApprovalCard({
     >
       <div className="chat-approval-text">
         <span className="chat-approval-title">{title}</span>
-        {request.detail && (
+        {outside && (
+          <>
+            <span className="chat-approval-detail">
+              {M.approvalSent.replace('{host}', () => outside.host)}
+            </span>
+            <pre
+              className="chat-approval-args"
+              tabIndex={0}
+              aria-label={M.approvalSent.replace('{host}', () => outside.host)}
+            >
+              {outside.arguments || M.approvalEmpty}
+            </pre>
+          </>
+        )}
+        {!outside && request.detail && (
           <span className="chat-approval-detail" title={request.detail}>
             {request.detail}
           </span>

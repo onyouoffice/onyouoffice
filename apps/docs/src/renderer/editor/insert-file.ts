@@ -7,7 +7,6 @@ import {
   docxBookmarkRange,
   docxRootNamespaces,
   includeTextInstruction,
-  nextNoteId,
   parseDocx,
   type NoteInfo,
   type ParsedDoc,
@@ -16,6 +15,7 @@ import { renumber } from '../ai/note-ops'
 import { fetchDocBytes } from '../doc-bytes'
 import { blockFingerprint, whileCarrying, type CarriedNodes } from './carried-nodes'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from './convert'
+import { freshNoteId } from './note-undo-sync'
 import { pastePayload } from './paste-actions'
 
 type NoteKind = 'footnote' | 'endnote'
@@ -96,7 +96,7 @@ function carryNotes(
       // marks that share a note in the other document share one here
       let id = given[kind].get(from.id)
       if (id === undefined) {
-        id = nextNoteId([...host.list(kind), ...taken[kind]])
+        id = freshNoteId(kind, [...host.list(kind), ...taken[kind]])
         given[kind].set(from.id, id)
         const note: NoteInfo = { id, text: from.text, created: true }
         if (from.richParas) note.richParas = from.richParas

@@ -19,11 +19,12 @@ export function onyouPickerSections(
   lang: Lang,
   actions: {
     openSignIn: () => void
-    openPlans: () => void
+    openPlans?: (() => void) | undefined
     openSettings?: (() => void) | undefined
   },
 ): AiModelPickerOnyou | undefined {
   if (!onyou) return undefined
+  const { openPlans } = actions
   return {
     renderSection: (close) => (
       <PickerSection
@@ -43,10 +44,13 @@ export function onyouPickerSections(
           close()
           actions.openSignIn()
         }}
-        onAddCredits={() => {
-          close()
-          actions.openPlans()
-        }}
+        onAddCredits={
+          openPlans &&
+          (() => {
+            close()
+            openPlans()
+          })
+        }
         onAccount={() => {
           close()
           actions.openSettings?.()

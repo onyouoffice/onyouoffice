@@ -162,7 +162,7 @@ Setiap arahan mencetak ringkasan satu baris, atau satu objek JSON dengan `--json
 
 ## Privasi
 
-Tiada akaun Onyou Office dan tiada analitik penggunaan. Data hanya keluar dari komputer anda melalui ciri yang anda gunakan:
+Akaun Onyou Office adalah pilihan dan hanya diperlukan untuk Onyou AI. Tiada analitik penggunaan. Data hanya keluar dari komputer anda melalui ciri yang anda gunakan:
 
 - **Sembang** dihantar kepada penyedia AI yang anda pilih. **Carian web** dihantar kepada perkhidmatan carian dalam Tetapan; tanpa kunci carian, ia menggunakan perkhidmatan percuma Parallel dan kemudian DuckDuckGo.
 - **Penyusunan semula hasil carian** dimatikan secara lalai. Apabila dihidupkan, pertanyaan, nama fail dan folder serta sehingga 20 petikan pendek dihantar kepada perkhidmatan penyusunan semula yang anda pilih (TypeSafe Jev secara lalai).

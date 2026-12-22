@@ -4,6 +4,7 @@ import { creditsLabel, IconCheck, OnyouAvatar, onyouText } from './shared'
 import {
   PICKER_TIERS,
   tierCreditsHint,
+  UNITS_PER_CREDIT,
   type OnyouAccountView,
   type OnyouViewTier,
 } from './view-model'
@@ -46,7 +47,8 @@ export function OnyouPickerSection({
   readonly tierCredits?: Partial<Record<OnyouViewTier, number>> | null
   readonly onPickTier: (tier: OnyouViewTier) => void
   readonly onSignIn: () => void
-  readonly onAddCredits: () => void
+  /** absent while purchases are closed: the entry is hidden */
+  readonly onAddCredits?: (() => void) | undefined
   readonly onAccount: () => void
 }): React.JSX.Element {
   const t = onyouText(lang)
@@ -72,6 +74,9 @@ export function OnyouPickerSection({
       )}
       {PICKER_TIERS.map((tier) => {
         const selected = signedIn && selectedTier === tier
+        const cost = tierCreditsHint(tier, tierCredits)
+        const mayNotFit =
+          signedIn && balanceUnits !== null && balanceUnits < cost * UNITS_PER_CREDIT
         return (
           <button
             key={tier}
@@ -86,9 +91,9 @@ export function OnyouPickerSection({
             <span className="oy-grow">
               <b>{t(TIER_NAME[tier])}</b>
               <small>
-                {t(TIER_DETAIL[tier])} ·{' '}
-                {t('tierCost', { n: credits.format(tierCreditsHint(tier, tierCredits)) })}
+                {t(TIER_DETAIL[tier])} · {t('tierCost', { n: credits.format(cost) })}
               </small>
+              {mayNotFit && <small>{t('estimateMayNotFit')}</small>}
             </span>
           </button>
         )
@@ -107,9 +112,11 @@ export function OnyouPickerSection({
           ) : (
             <span className="oy-grow" />
           )}
-          <button type="button" className="oy-link" onClick={onAddCredits}>
-            {t('addCredits')}
-          </button>
+          {onAddCredits && (
+            <button type="button" className="oy-link" onClick={onAddCredits}>
+              {t('addCredits')}
+            </button>
+          )}
           <button type="button" className="oy-link" onClick={onAccount}>
             {t('account')}
           </button>

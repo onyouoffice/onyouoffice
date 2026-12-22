@@ -57,7 +57,12 @@ import {
   structuralDeleteFormulaError,
   type StreamedRefSheet,
 } from './plan-operations'
-import { aiBulkUndoGate, captureCellUndo, journalSuppression } from './univer-state'
+import {
+  aiBulkUndoGate,
+  captureCellUndo,
+  journalSuppression,
+  lazySheetScreenExtent,
+} from './univer-state'
 import { isVeryHiddenSheet } from './very-hidden-sheets'
 import { effectiveSheetProtection, mergeSheetProtectionAllow } from './sheet-protection'
 import {
@@ -795,6 +800,45 @@ function readChunksChecked(
   return chunksChecked(run, false, ...args)
 }
 
+/**
+ * The streamed window stops at the file's data extent, so nothing ever loads
+ * the cells of a bulk fill past it: put what the journal holds there into the
+ * grid directly. Like cells typed there, they stay resident.
+ */
+function redrawBeyondExtent(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  fill: CellBounds & { readonly sheetId: string },
+): void {
+  const extent = lazySheetScreenExtent(state, fill.sheetId)
+  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(fill.sheetId)
+  if (!extent || !worksheet) return
+  const { startRow, endRow, startColumn, endColumn } = fill
+  const below = { startRow: Math.max(startRow, extent.rows), endRow, startColumn, endColumn }
+  const beside = {
+    startRow,
+    endRow: Math.min(endRow, extent.rows - 1),
+    startColumn: Math.max(startColumn, extent.columns),
+    endColumn,
+  }
+  const suppressed = journalSuppression.active
+  journalSuppression.active = true
+  try {
+    for (const part of [below, beside]) {
+      const rows = part.endRow - part.startRow + 1
+      const columns = part.endColumn - part.startColumn + 1
+      if (rows <= 0 || columns <= 0) continue
+      const blank = { v: null, f: null, si: null, p: null, t: null }
+      worksheet
+        .getRange(part.startRow, part.startColumn, rows, columns)
+        .setValues(Array.from({ length: rows }, () => Array.from({ length: columns }, () => blank)))
+      applyJournalOverlay(worksheet, state.editJournal, part)
+    }
+  } finally {
+    journalSuppression.active = suppressed
+  }
+}
+
 /** One structural / layout / range-level op against the live workbook. */
 async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   const { ctx, workbook, sheetById, plannedCellContents, imageData, notices } = run
@@ -1164,7 +1208,7 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       sourceRows === 1 &&
       sourceColumns === 1
     ) {
-      const { fill, purgedCells } = recordBulkConstantFill(lazyState.editJournal, {
+      const { fill, purgedCells, earlierFills } = recordBulkConstantFill(lazyState.editJournal, {
         sheetId: op.sheetId,
         startRow: dst.startRow,
         endRow: dst.endRow,
@@ -1184,10 +1228,14 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
             dst.startColumn >= structuralOp.index &&
             dst.endColumn < structuralOp.index + structuralOp.count,
         )
-      const refresh = (direction: 'apply' | 'undo' = 'apply') => {
+      const refresh = (
+        direction: 'apply' | 'undo' = 'apply',
+        shown: Omit<typeof fill, 'journalId'> = fill,
+      ) => {
         const current = lazyWorkbookRef.current
         if (!current) return
         setPendingEdits(journalSize(current.editJournal))
+        redrawBeyondExtent(runtime, current, shown)
         const active = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
         if (active?.getSheetId() !== op.sheetId) return
         if (targetIsInsertedThisSession) {
@@ -1197,12 +1245,12 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           // reloaded asynchronously.
           const loaded = current.loadedRanges.get(op.sheetId)
           if (!loaded) return
-          const startRow = Math.max(loaded.startRow, fill.startRow)
-          const endRow = Math.min(loaded.endRow, fill.endRow)
-          const startColumn = Math.max(loaded.startColumn, fill.startColumn)
-          const endColumn = Math.min(loaded.endColumn, fill.endColumn)
+          const startRow = Math.max(loaded.startRow, shown.startRow)
+          const endRow = Math.min(loaded.endRow, shown.endRow)
+          const startColumn = Math.max(loaded.startColumn, shown.startColumn)
+          const endColumn = Math.min(loaded.endColumn, shown.endColumn)
           if (startRow > endRow || startColumn > endColumn) return
-          const value = direction === 'undo' ? null : fill.value
+          const value = direction === 'undo' ? null : shown.value
           const matrix = Array.from({ length: endRow - startRow + 1 }, () =>
             Array.from({ length: endColumn - startColumn + 1 }, () => ({
               v: value,
@@ -1239,16 +1287,38 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           runtime,
           fill,
           purgedCells,
-          ({ fill: carriedFill, purgedCells: carriedPurged, direction }) => {
+          earlierFills,
+          ({
+            fill: carriedFill,
+            purgedCells: carriedPurged,
+            earlierFills: carriedEarlier,
+            direction,
+          }) => {
             const current = lazyWorkbookRef.current
             if (!current) return false
             if (direction === 'undo') {
-              removeBulkConstantFill(current.editJournal, carriedFill)
+              if (!removeBulkConstantFill(current.editJournal, carriedFill)) {
+                // A save wrote the fill and reopened the file, so the new
+                // journal must blank the range again. The column was inserted
+                // this session: before the fill it held only older fills and
+                // purged entries.
+                const { startRow, endRow, startColumn, endColumn, sheetId } = carriedFill
+                recordBulkConstantFill(current.editJournal, {
+                  sheetId,
+                  startRow,
+                  endRow,
+                  startColumn,
+                  endColumn,
+                  value: null,
+                })
+                for (const earlier of carriedEarlier)
+                  recordBulkConstantFill(current.editJournal, earlier)
+              }
               restoreJournalCells(current.editJournal, carriedFill.sheetId, carriedPurged)
             } else {
               recordBulkConstantFill(current.editJournal, carriedFill)
             }
-            refresh(direction === 'undo' ? 'undo' : 'apply')
+            refresh(direction === 'undo' ? 'undo' : 'apply', carriedFill)
             return true
           },
         )

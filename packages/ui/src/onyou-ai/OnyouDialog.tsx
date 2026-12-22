@@ -1,11 +1,14 @@
 import React from 'react'
+import { createPortal } from 'react-dom'
 import { useModalKeys } from '../modal-keys'
 import { IconClose } from './shared'
 
 /**
  * Modal frame shared by the Onyou AI dialogs: backdrop, Esc, Tab loop and
  * focus return through useModalKeys. `embedded` renders the same card in
- * place (dev preview) without the fixed backdrop.
+ * place (dev preview) without the fixed backdrop. Otherwise it renders in the
+ * body: the chat column contains fixed children, so the backdrop would dim
+ * only that column.
  */
 export function OnyouDialog({
   label,
@@ -23,7 +26,7 @@ export function OnyouDialog({
   readonly children: React.ReactNode
 }): React.JSX.Element {
   const keys = useModalKeys(onClose, { restoreFocus: !embedded })
-  return (
+  const frame = (
     <div
       // embedded (preview): no ref, so the hook neither moves focus nor traps Tab
       ref={embedded ? undefined : keys.ref}
@@ -47,4 +50,5 @@ export function OnyouDialog({
       </div>
     </div>
   )
+  return embedded ? frame : createPortal(frame, document.body)
 }

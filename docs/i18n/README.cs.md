@@ -162,7 +162,7 @@ Každý příkaz vypíše jednořádkové shrnutí, nebo s `--json` jeden objekt
 
 ## Soukromí
 
-Onyou Office nemá žádný účet ani analytiku používání. Data opouštějí váš počítač jen prostřednictvím funkcí, které používáte:
+Účet Onyou Office je volitelný a potřebujete ho jen pro Onyou AI. Analytiku používání neshromažďujeme. Data opouštějí váš počítač jen prostřednictvím funkcí, které používáte:
 
 - **Chat** jde k poskytovateli AI, kterého si zvolíte. **Vyhledávání na webu** jde do vyhledávací služby nastavené v Nastavení; bez klíče pro vyhledávání použije bezplatnou službu Parallel a pak DuckDuckGo.
 - **Přeřazení výsledků vyhledávání** je ve výchozím stavu vypnuté. Když ho zapnete, dotaz, názvy souborů a složek a až 20 krátkých úryvků se odešlou do vámi zvolené služby pro přeřazení (ve výchozím stavu TypeSafe Jev).

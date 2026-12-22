@@ -1,7 +1,7 @@
 {
   "name": "@genoffice/shell",
   "productName": "Onyou Office",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "license": "Apache-2.0",
   "homepage": "https://onyouoffice.com",
   "private": true,
@@ -48,6 +48,7 @@
     "officecrypto-tool": "^0.0.19",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "tldts": "^7.4.9",
     "typescript": "^5.9.3",
     "vite": "^7.3.7",
     "vitest": "^4.1.12"

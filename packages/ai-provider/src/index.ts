@@ -142,6 +142,7 @@ export {
   ONYOU_LISTED_MODELS,
   ONYOU_MODELS,
   onyouTierFor,
+  OnyouNoticeError,
   OnyouRelayRejectedError,
   setOnyouRelayStream,
   type OnyouListedModel,

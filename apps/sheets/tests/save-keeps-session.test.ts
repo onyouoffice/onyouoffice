@@ -15,8 +15,10 @@ import {
   recordBulkConstantFill,
   recordFilterChange,
   recordSetRangeValues,
+  removeBulkConstantFill,
   type EditJournal,
 } from '../src/renderer/edit-journal'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
 
 const saveWorkbookEdits = vi.fn()
 const writeWorkbookRecovery = vi.fn()
@@ -100,6 +102,40 @@ describe('a flushed journal', () => {
       value: 2,
     })
     expect(journalSize(journal)).toBe(2)
+  })
+
+  const columnFill = (column: number, value: number) => ({
+    sheetId: 'sheet-1',
+    startRow: 0,
+    endRow: 9,
+    startColumn: column,
+    endColumn: column,
+    value,
+  })
+
+  it('an undone fill is unsaved while the file still holds it', () => {
+    const journal = createEditJournal()
+    const { fill } = recordBulkConstantFill(journal, columnFill(0, 1))
+    flushed(journal)
+    removeBulkConstantFill(journal, fill)
+    expect(journalSize(journal)).toBe(1)
+    expect(journalHasEdits(journal)).toBe(true)
+    recordBulkConstantFill(journal, fill)
+    expect(journalSize(journal)).toBe(0)
+    removeBulkConstantFill(journal, fill)
+    flushed(journal)
+    expect(journalSize(journal)).toBe(0)
+  })
+
+  it('still knows what the file holds after another fill came and went', () => {
+    const journal = createEditJournal()
+    const { fill } = recordBulkConstantFill(journal, columnFill(0, 1))
+    flushed(journal)
+    removeBulkConstantFill(journal, fill)
+    const { fill: other } = recordBulkConstantFill(journal, columnFill(1, 2))
+    expect(journalSize(journal)).toBe(1)
+    removeBulkConstantFill(journal, other)
+    expect(journalSize(journal)).toBe(1)
   })
 
   it('is not captured when the journal holds more than cells', () => {
@@ -192,6 +228,37 @@ describe('handleSave with keepSession', () => {
     expect(saveWorkbookEdits).toHaveBeenCalledTimes(1)
     expect(writeWorkbookRecovery).not.toHaveBeenCalled()
   })
+
+  for (const mode of ['autosave', 'manual', 'recovery'] as const) {
+    it(`an undone fill that AutoSave wrote is taken out of the file (${mode})`, async () => {
+      const journal = createEditJournal()
+      const { fill } = recordBulkConstantFill(journal, {
+        sheetId: 'sheet-1',
+        startRow: 0,
+        endRow: 9,
+        startColumn: 0,
+        endColumn: 0,
+        value: 7,
+      })
+      const { ctx, setPendingEdits } = setup(journal)
+      saveWorkbookEdits.mockResolvedValue(kept)
+      await autoSave(ctx)
+      removeBulkConstantFill(journal, fill)
+      if (mode === 'autosave') await expect(autoSave(ctx)).resolves.toMatchObject({ ok: true })
+      else await handleSave(ctx, mode === 'manual' ? 'save' : 'recovery')
+      const request =
+        mode === 'recovery'
+          ? writeWorkbookRecovery.mock.calls[0]?.[0]
+          : saveWorkbookEdits.mock.calls[1]?.[0]
+      expect(request).toMatchObject({ edits: [], bulkConstantFills: [] })
+      // The main process refuses an empty request unless it says why.
+      expect(workbookSaveRequestSchema.safeParse(request).success).toBe(true)
+      if (mode === 'autosave') {
+        expect(setPendingEdits).toHaveBeenLastCalledWith(0)
+        await expect(autoSave(ctx)).resolves.toMatchObject({ reason: 'no-edits' })
+      }
+    })
+  }
 
   it('a caller that reads the session next gets the written edits saved again and reopened', async () => {
     const journal = createEditJournal()

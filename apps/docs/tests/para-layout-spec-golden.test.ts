@@ -112,7 +112,10 @@ function fixtures(): Fixture[] {
   return [...all.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
-const sha = (html: string) => createHash('sha1').update(html).digest('hex').slice(0, 16)
+/** a note mark names the running document it was copied from; it differs on every launch */
+const withoutNoteSource = (html: string) => html.replace(/ data-note-doc="[^"]*"/g, '')
+const sha = (html: string) =>
+  createHash('sha1').update(withoutNoteSource(html)).digest('hex').slice(0, 16)
 
 type Hashed = { hashes: string[]; html: string[] }
 

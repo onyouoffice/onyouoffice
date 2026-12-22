@@ -21,7 +21,12 @@ export function useOnyouAiDialogs(
   onyou: OnyouAiController | null,
   lang: Lang,
   onSignedIn?: () => void,
-): { openSignIn: () => void; openPlans: () => void; dialogs: ReactNode } {
+): {
+  openSignIn: () => void
+  /** undefined while the relay sells no credits: callers hide the entry */
+  openPlans: (() => void) | undefined
+  dialogs: ReactNode
+} {
   const [open, setOpen] = useState<'signIn' | 'plans' | null>(null)
   const [prices, setPrices] = useState<OnyouPriceListView | null>(null)
   const [checkingOut, setCheckingOut] = useState(false)
@@ -55,7 +60,7 @@ export function useOnyouAiDialogs(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  if (!onyou) return { openSignIn: () => {}, openPlans: () => {}, dialogs: null }
+  if (!onyou) return { openSignIn: () => {}, openPlans: undefined, dialogs: null }
 
   const device = onyou.device
   // the desktop shows the device code; the relay's page (opened from the email
@@ -84,13 +89,11 @@ export function useOnyouAiDialogs(
         busy={device.status === 'starting'}
         error={error}
         onGoogle={() => onyou.signIn('google')}
-        onApple={() => onyou.signIn('apple')}
-        onEmail={(email) => onyou.signIn('email', email)}
+        // the relay has no Apple sign-in and no mailer yet; pass onApple and onEmail once it does
         onChangeEmail={() => onyou.cancelSignIn()}
         onFinish={() => {}}
         onOpenTerms={() => onyou.openPolicy('terms', lang)}
-        // the bridge opens the terms and refund pages only; privacy follows it
-        onOpenPrivacy={() => onyou.openPolicy('terms', lang)}
+        onOpenPrivacy={() => onyou.openPolicy('privacy', lang)}
         onClose={() => {
           if (device.status === 'waiting' || device.status === 'starting') onyou.cancelSignIn()
           setOpen(null)
@@ -125,7 +128,7 @@ export function useOnyouAiDialogs(
 
   return {
     openSignIn: () => setOpen('signIn'),
-    openPlans: () => setOpen(signedIn ? 'plans' : 'signIn'),
+    openPlans: onyou.billingOpen ? () => setOpen(signedIn ? 'plans' : 'signIn') : undefined,
     dialogs,
   }
 }

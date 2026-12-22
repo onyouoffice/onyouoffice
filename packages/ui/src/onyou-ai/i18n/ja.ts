@@ -54,7 +54,7 @@ export const ja = {
   privacy: 'プライバシーポリシー',
   otherEmail: '別のメールアドレスを使う',
   browserTitle: 'ブラウザーで続けてください',
-  browserLead: '開いたページでサインインを完了してください。ページには次のコードが表示されます：',
+  browserLead: '開いたページでサインインを完了してください。ページでこのコードを入力します:',
   browserWaiting: '完了するのを待っています…',
   emailWaitTitle: 'メールを開き、同じコードを確認してください',
   emailWaitLead: '送信したサインインリンクを開いてください。ページでこのコードを入力します:',
@@ -173,4 +173,24 @@ export const ja = {
     'Onyou Office Pro は自動的に更新されます。Paddle の領収書にある「サブスクリプションを管理」からいつでも解約できます。',
   monthlyRollover: '未使用のクレジットは 1 か月繰り越せ、その後失効します。',
   topupNeverExpire: '有効期限はありません。',
+  noticeCredits:
+    '無料の Onyou クレジットを使い切ったか、このリクエストに必要な残高がありません。設定から自分のモデルを接続できます。',
+  noticeCreditsBuy:
+    'このリクエストに必要な Onyou クレジットが足りません。クレジットを追加するか、設定から自分のモデルを接続してください。',
+  noticeCreditsTier:
+    '{tier} には残高より多くのクレジットが必要です。{standard} は引き続き使えます。モデルメニューで選んでください。',
+  noticeCreditsLow:
+    'このリクエストに必要な Onyou クレジットが残っていません。設定から自分のモデルを接続できます。',
+  noticeUnreachable:
+    '現在 Onyou に接続できません。インターネット接続を確認してしばらくしてから再試行するか、自分のモデルを使ってください。',
+  noticeBusy: '現在 Onyou が混み合っています。しばらくしてから再試行してください。',
+  noticeSignIn: 'Onyou のサインインが無効になりました。続けるにはもう一度サインインしてください。',
+  noticeAgree:
+    'ここで Onyou を使うには、先にリクエストの送信先への同意が必要です。「ホーム」を開いてメッセージを送り、「同意して送信」を選んでください。',
+  consentTitle: 'Onyou がリクエストを送る先',
+  consentBody:
+    'メッセージと、回答に必要な文書の内容が次のサービスに送信されます。同意するとメッセージを送信します。',
+  regionWorldwide: '全世界',
+  regionUndisclosed: '処理地域は非公開',
+  consentAgree: '同意して送信',
 } satisfies Record<keyof typeof zh, string>

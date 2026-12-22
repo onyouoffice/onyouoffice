@@ -50,6 +50,8 @@ export interface PluginDetail {
   component: { status: string; action?: MenuAction }
   /** the header's buttons */
   actions: MenuAction[]
+  /** more under the component card (an MCP server's tools) */
+  extra?: ReactNode
 }
 
 export interface PluginItem {
@@ -69,7 +71,7 @@ export interface PluginItem {
   downloads?: number
   detail: PluginDetail
   /** directory: which list offers it */
-  group?: 'cloud' | 'curated' | 'registry' | 'oss' | 'bundled'
+  group?: 'cloud' | 'curated' | 'oss' | 'bundled'
   /** installed: an on/off switch */
   toggle?: { on: boolean; label: string; onChange: () => void }
   /** installed: the ··· menu */
@@ -80,8 +82,6 @@ export interface PluginItem {
   onAdd?: () => void
   /** directory: the + is replaced by this text while it runs */
   pendingText?: string
-  /** directory: a live registry search result, already matched by the server */
-  remote?: boolean
 }
 
 export interface PluginDetailText {
@@ -432,6 +432,7 @@ export function PluginDetailPage({
               </dl>
             )}
           </div>
+          {d.extra}
         </div>
 
         <aside className="plg-meta-rail" aria-label={tag}>

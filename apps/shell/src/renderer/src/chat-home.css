@@ -40,6 +40,12 @@
   min-height: clamp(68px, 10cqi, 92px);
 }
 
+/* Onyou AI cards that follow the quick-create row on Home */
+.kb-ask-home .oy-choose,
+.kb-ask-home .oy-estimate {
+  margin-top: 16px;
+}
+
 .chat-home-notice {
   margin: 10px 0 0;
 }
@@ -499,6 +505,22 @@ html[dir='rtl'] .sidebar-section-chevron:not(.open) {
   color: var(--text-secondary);
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+.chat-approval-args {
+  /* every argument is reachable: long ones scroll, none are cut */
+  max-height: 200px;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-6);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .chat-approval-actions {

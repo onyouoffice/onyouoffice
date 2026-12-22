@@ -54,7 +54,7 @@ export const tr = {
   privacy: 'Gizlilik Politikasını',
   otherEmail: 'Başka bir e-posta kullan',
   browserTitle: 'Tarayıcınızda devam edin',
-  browserLead: 'Açılan sayfada girişi tamamlayın. Sayfada şu kod görünür:',
+  browserLead: 'Açılan sayfada girişi tamamlayın. Sayfa bu kodu isteyecek:',
   browserWaiting: 'Tamamlamanız bekleniyor…',
   emailWaitTitle: 'E-postanızı kontrol edin ve aynı kodu onaylayın',
   emailWaitLead: 'Gönderdiğimiz giriş bağlantısını açın. Sayfa bu kodu isteyecek:',
@@ -169,4 +169,24 @@ export const tr = {
     'Onyou Office Pro otomatik olarak yenilenir. Paddle makbuzunuzdaki Aboneliği yönet bağlantısıyla istediğiniz zaman iptal edebilirsiniz.',
   monthlyRollover: 'Kullanılmayan krediler bir ay daha geçerli kalır, sonra sona erer.',
   topupNeverExpire: 'Süresi dolmaz.',
+  noticeCredits:
+    'Ücretsiz Onyou kredileriniz bitti veya bu istek için yeterli kredi kalmadı. Ayarlardan kendi modelinizi bağlayabilirsiniz.',
+  noticeCreditsBuy:
+    'Bu istek için yeterli Onyou krediniz yok. Kredi ekleyin veya Ayarlardan kendi modelinizi bağlayın.',
+  noticeCreditsTier:
+    '{tier} için kalan kredinizden fazlası gerekiyor. {standard} çalışmaya devam ediyor: model menüsünden seçin.',
+  noticeCreditsLow:
+    'Bu istek için yeterli Onyou kredisi kalmadı. Ayarlardan kendi modelinizi bağlayabilirsiniz.',
+  noticeUnreachable:
+    'Şu anda Onyou’ya ulaşılamıyor. İnternet bağlantınızı kontrol edip biraz sonra yeniden deneyin veya kendi modelinizi kullanın.',
+  noticeBusy: 'Onyou şu anda yoğun. Biraz sonra yeniden deneyin.',
+  noticeSignIn: 'Onyou oturumunuz sona erdi. Devam etmek için yeniden giriş yapın.',
+  noticeAgree:
+    'Onyou’yu burada kullanmadan önce isteklerinizin nereye gönderildiğini onaylayın: Ana Sayfa’yı açın, oradan bir mesaj gönderin ve “Onayla ve gönder” seçeneğini belirleyin.',
+  consentTitle: 'Onyou isteklerinizi nereye gönderir',
+  consentBody:
+    'Mesajınız ve gereken belge içeriği bu hizmetlere gönderilir. Mesajınızı göndermek için onaylayın.',
+  regionWorldwide: 'Dünya geneli',
+  regionUndisclosed: 'İşleme bölgesi açıklanmadı',
+  consentAgree: 'Onayla ve gönder',
 } satisfies Record<keyof typeof zh, string>

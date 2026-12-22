@@ -55,6 +55,7 @@ export const ANCHOR_REBASE_META = 'docAnchorRebase'
 export const anchorRebaseKey = new PluginKey<AnchorRebaseState>('docAnchorRebase')
 
 const BATCH_STEP_ID = 'docAnchorRebase'
+const SAME_SHAPE_STEP_ID = 'docSameShapeBlocks'
 const COMMON_REBASE_ATTRS = new Set([
   'docxIndex',
   'docxEpoch',
@@ -165,6 +166,79 @@ try {
   // Already registered across hot reloads or Vitest worker re-imports.
 }
 
+/**
+ * Swaps top-level blocks for equally sized ones with the same text and nesting,
+ * so every position (and the undo history mapped through it) stays valid.
+ */
+export class SameShapeBlocksStep extends Step {
+  constructor(readonly blocks: ReadonlyMap<number, ProseMirrorNode>) {
+    super()
+  }
+
+  apply(doc: ProseMirrorNode): StepResult {
+    const children: ProseMirrorNode[] = []
+    for (let i = 0; i < doc.childCount; i++) {
+      const next = this.blocks.get(i)
+      if (next && !sameShape(doc.child(i), next)) {
+        return StepResult.fail(`SameShapeBlocksStep: block ${i} has another shape`)
+      }
+      children.push(next ?? doc.child(i))
+    }
+    return StepResult.ok(doc.copy(Fragment.fromArray(children)))
+  }
+
+  invert(doc: ProseMirrorNode): SameShapeBlocksStep {
+    return new SameShapeBlocksStep(new Map([...this.blocks.keys()].map((i) => [i, doc.child(i)])))
+  }
+
+  /** Block indices only hold for the document it was made for; it is never put in the history. */
+  map(): Step | null {
+    return null
+  }
+
+  toJSON(): { stepType: string; blocks: [number, unknown][] } {
+    return {
+      stepType: SAME_SHAPE_STEP_ID,
+      blocks: [...this.blocks].map(([i, node]) => [i, node.toJSON()]),
+    }
+  }
+
+  static fromJSON(schema: Schema, json: { blocks?: [number, unknown][] }): SameShapeBlocksStep {
+    return new SameShapeBlocksStep(
+      new Map((json.blocks ?? []).map(([i, node]) => [i, schema.nodeFromJSON(node)])),
+    )
+  }
+}
+
+try {
+  Step.jsonID(SAME_SHAPE_STEP_ID, SameShapeBlocksStep)
+} catch {
+  // Already registered across hot reloads or Vitest worker re-imports.
+}
+
+/** Same node types, nesting and text; attributes, marks and text-node splits may differ. */
+function sameShape(a: ProseMirrorNode, b: ProseMirrorNode): boolean {
+  if (a.type !== b.type || a.nodeSize !== b.nodeSize) return false
+  if (a.isTextblock) return inlineShape(a) === inlineShape(b)
+  if (a.childCount !== b.childCount) return false
+  for (let i = 0; i < a.childCount; i++) {
+    if (!sameShape(a.child(i), b.child(i))) return false
+  }
+  return true
+}
+
+/** Text and inline nodes in order, without the marks that split the text into nodes. */
+function inlineShape(block: ProseMirrorNode): string {
+  const parts: (string | string[])[] = []
+  block.forEach((node) => {
+    const last = parts.at(-1)
+    if (!node.isText) parts.push([node.type.name, inlineShape(node)])
+    else if (typeof last === 'string') parts[parts.length - 1] = last + node.text
+    else parts.push(node.text!)
+  })
+  return JSON.stringify(parts)
+}
+
 /** Deep-equality check for ProseMirror node attribute values. */
 export function attrsEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
@@ -229,6 +303,30 @@ export function planAnchorRebase(
     pos += liveChild.nodeSize
   }
   return patches
+}
+
+/**
+ * The step that turns `liveDoc` into `rebasedDoc` when the saved file only reads
+ * back with other attributes or marks (pasted text gains its style's marks, a
+ * split paragraph drops a spacing override, notes renumber). The result is the
+ * very document a full rewrite would show, so the file is no less protected;
+ * returns `null` when text or structure differ and only the rewrite is right.
+ */
+export function planSameShapeRebase(
+  liveDoc: ProseMirrorNode,
+  rebasedDoc: ProseMirrorNode,
+): SameShapeBlocksStep | null {
+  if (liveDoc.childCount !== rebasedDoc.childCount) return null
+  if (!attrsEqual(liveDoc.attrs, rebasedDoc.attrs)) return null
+  const blocks = new Map<number, ProseMirrorNode>()
+  for (let i = 0; i < liveDoc.childCount; i++) {
+    const live = liveDoc.child(i)
+    const rebased = rebasedDoc.child(i)
+    if (live.eq(rebased)) continue
+    if (!sameShape(live, rebased)) return null
+    blocks.set(i, rebased)
+  }
+  return new SameShapeBlocksStep(blocks)
 }
 
 /**

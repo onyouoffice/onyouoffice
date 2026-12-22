@@ -54,8 +54,10 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/src/renderer/components/ribbon-tabs.tsx`
 - `apps/docs/src/renderer/components/toast-bus.ts`
 - `apps/docs/src/renderer/components/toast.tsx`
+- `apps/docs/src/renderer/editor/anchor-rebase.ts`
 - `apps/docs/src/renderer/editor/convert.ts`
 - `apps/docs/src/renderer/editor/extensions.ts`
+- `apps/docs/src/renderer/editor/insert-file.ts`
 - `apps/docs/src/renderer/editor/pagination-gaps.ts`
 - `apps/docs/src/renderer/editor/wrap-obstacles.ts`
 - `apps/docs/src/renderer/file-actions.ts`
@@ -136,6 +138,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/src/renderer/pagination-plan.ts`
 - `apps/docs/src/renderer/pagination-slices.ts`
 - `apps/docs/src/renderer/pagination-types.ts`
+- `apps/docs/src/renderer/review-actions.ts`
 - `apps/docs/src/renderer/shortcuts.ts`
 - `apps/docs/src/renderer/styles.css`
 - `apps/docs/src/shared/commands.ts`
@@ -159,11 +162,14 @@ paths. New Onyou Office files have no upstream version.
 - `apps/docs/tests/open-file.test.ts`
 - `apps/docs/tests/pagination-plan.test.ts`
 - `apps/docs/tests/pagination.test.ts`
+- `apps/docs/tests/para-layout-spec-golden.test.ts`
 - `apps/docs/tests/recent-startup.test.ts`
 - `apps/docs/tests/redact-ui.test.ts`
 - `apps/docs/tests/ribbon-collapse.test.ts`
 - `apps/docs/tests/ribbon-name-with-ai.test.ts`
 - `apps/docs/tests/save-as-default-dir.test.ts`
+- `apps/docs/tests/save-preserves-undo-history.test.ts`
+- `apps/docs/tests/save-queued-after-reload.test.ts`
 - `apps/docs/tests/shortcut-registry.test.ts`
 - `apps/docs/tests/shortcuts-dialog.test.ts`
 - `apps/docs/tests/unavailable-entries.test.ts`
@@ -301,6 +307,7 @@ paths. New Onyou Office files have no upstream version.
 - `apps/sheets/src/renderer/ai/tools.ts`
 - `apps/sheets/src/renderer/ai/workbook-skill.ts`
 - `apps/sheets/src/renderer/assets/app-icon.png`
+- `apps/sheets/src/renderer/bulk-fill-undo.ts`
 - `apps/sheets/src/renderer/cell-context-menu.ts`
 - `apps/sheets/src/renderer/edit-journal.ts`
 - `apps/sheets/src/renderer/formula-closure.ts`
@@ -369,10 +376,12 @@ paths. New Onyou Office files have no upstream version.
 - `apps/sheets/src/shared/ipc-channels.ts`
 - `apps/sheets/tests/agent-configured.test.ts`
 - `apps/sheets/tests/ai-create-document.test.ts`
+- `apps/sheets/tests/bulk-fill-undo.test.ts`
 - `apps/sheets/tests/close-guard.test.ts`
 - `apps/sheets/tests/file-naming.test.ts`
 - `apps/sheets/tests/mcp-bridge-ops.test.ts`
 - `apps/sheets/tests/print-settings.test.ts`
+- `apps/sheets/tests/save-keeps-session.test.ts`
 - `apps/sheets/tests/save-recovery-mode.test.ts`
 - `apps/sheets/tests/save-request-schema.test.ts`
 - `apps/sheets/tests/save-scheduler.test.ts`
@@ -1154,6 +1163,7 @@ paths. New Onyou Office files have no upstream version.
 - `packages/agent-core/src/skill.ts`
 - `packages/agent-core/src/stream-text.ts`
 - `packages/agent-core/src/types.ts`
+- `packages/agent-core/tests/electron-transport.test.ts`
 - `packages/agent-core/tests/loop.test.ts`
 - `packages/ai-provider/package.json`
 - `packages/ai-provider/src/ai-settings-guard.ts`
@@ -1288,7 +1298,12 @@ paths. New Onyou Office files have no upstream version.
 - `packages/docx-engine/src/doc-properties.ts`
 - `packages/docx-engine/src/eq-field.ts`
 - `packages/docx-engine/src/generate.ts`
+- `packages/docx-engine/src/index.ts`
+- `packages/docx-engine/src/notes.ts`
 - `packages/docx-engine/src/parse.ts`
+- `packages/docx-engine/src/patch.ts`
+- `packages/docx-engine/src/resource-cleanup.ts`
+- `packages/docx-engine/src/types.ts`
 - `packages/docx-engine/tests/page-anchored-wrap.test.ts`
 - `packages/docx-engine/tests/table-edit.test.ts`
 - `packages/docx-engine/tests/wrap-topbottom-band.test.ts`

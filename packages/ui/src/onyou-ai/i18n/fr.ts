@@ -54,7 +54,8 @@ export const fr = {
   privacy: 'Politique de confidentialité',
   otherEmail: 'Utiliser une autre adresse e-mail',
   browserTitle: 'Continuez dans votre navigateur',
-  browserLead: 'Terminez la connexion sur la page qui s’est ouverte. Elle affiche ce code :',
+  browserLead:
+    'Terminez la connexion sur la page qui s’est ouverte. La page vous demandera ce code :',
   browserWaiting: 'En attente de la fin de la connexion…',
   emailWaitTitle: 'Consultez vos e-mails et confirmez le même code',
   emailWaitLead: 'Ouvrez le lien de connexion envoyé. La page vous demandera ce code :',
@@ -171,4 +172,24 @@ export const fr = {
     'Onyou Office Pro se renouvelle automatiquement. Résiliez à tout moment avec Gérer l’abonnement dans votre reçu Paddle.',
   monthlyRollover: 'Les crédits non utilisés sont reportés d’un mois, puis expirent.',
   topupNeverExpire: 'Sans date d’expiration.',
+  noticeCredits:
+    'Vos crédits Onyou gratuits sont épuisés, ou il n’en reste pas assez pour cette demande. Vous pouvez connecter votre propre modèle dans les Réglages.',
+  noticeCreditsBuy:
+    'Crédits Onyou insuffisants pour cette demande. Ajoutez des crédits ou connectez votre propre modèle dans les Réglages.',
+  noticeCreditsTier:
+    '{tier} demande plus de crédits qu’il ne vous en reste. {standard} fonctionne toujours : choisissez-le dans le menu des modèles.',
+  noticeCreditsLow:
+    'Il ne reste pas assez de crédits Onyou pour cette demande. Vous pouvez connecter votre propre modèle dans les Réglages.',
+  noticeUnreachable:
+    'Onyou est injoignable pour le moment. Vérifiez votre connexion Internet et réessayez dans un instant, ou utilisez votre propre modèle.',
+  noticeBusy: 'Onyou est très sollicité pour le moment. Réessayez dans un instant.',
+  noticeSignIn: 'Votre connexion à Onyou a expiré. Connectez-vous à nouveau pour continuer.',
+  noticeAgree:
+    'Avant d’utiliser Onyou ici, acceptez les destinations de vos demandes : ouvrez Accueil, envoyez-y un message et choisissez « Accepter et envoyer ».',
+  consentTitle: 'Où Onyou envoie vos demandes',
+  consentBody:
+    'Votre message et le contenu de document nécessaire sont envoyés à ces services. Acceptez pour envoyer votre message.',
+  regionWorldwide: 'Monde entier',
+  regionUndisclosed: 'Région de traitement non communiquée',
+  consentAgree: 'Accepter et envoyer',
 } satisfies Record<keyof typeof zh, string>

@@ -162,7 +162,7 @@ Każde polecenie wypisuje jednowierszowe podsumowanie albo jeden obiekt JSON z `
 
 ## Prywatność
 
-Nie ma konta Onyou Office ani analityki użytkowania. Dane opuszczają Twój komputer tylko przez funkcje, z których korzystasz:
+Konto Onyou Office jest opcjonalne i potrzebne tylko do Onyou AI. Nie ma analityki użytkowania. Dane opuszczają Twój komputer tylko przez funkcje, z których korzystasz:
 
 - **Czat** trafia do wybranego przez Ciebie dostawcy AI. **Wyszukiwanie w sieci** trafia do usługi wyszukiwania ustawionej w Ustawieniach; bez klucza wyszukiwania korzysta z darmowej usługi Parallel, a następnie z DuckDuckGo.
 - **Ponowne szeregowanie wyników wyszukiwania** jest domyślnie wyłączone. Po włączeniu zapytanie, nazwy plików i folderów oraz do 20 krótkich fragmentów trafiają do wybranej usługi szeregowania (domyślnie TypeSafe Jev).

@@ -46,6 +46,7 @@
     "./hosted-run-bridge": "./src/hosted-run-bridge.ts",
     "./chat-column-bridge": "./src/chat-column-bridge.ts",
     "./onyou-ai": "./src/onyou-ai.ts",
+    "./strings-onyou-ai": "./src/onyou-ai/strings-onyou-ai.ts",
     "./voice-dictation.css": "./src/voice/voice-dictation.css",
     "./rich-markdown": "./src/rich-markdown/index.ts"
   },

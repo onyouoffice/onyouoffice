@@ -11,6 +11,9 @@ export default defineConfig({
     // unset (source builds, forks) compiles the reporter out to a no-op
     define: {
       __ONYOU_SENTRY_DSN__: JSON.stringify(process.env.ONYOU_SENTRY_DSN ?? ''),
+      // a disposable local MCP server for trying the client from a source build;
+      // unset in every release build, and a packaged app ignores it anyway
+      __ONYOU_MCP_TEST_ORIGIN__: JSON.stringify(process.env.ONYOU_MCP_TEST_ORIGIN ?? ''),
     },
     // node:sqlite is a Node 22+ builtin the bundler's builtin list may predate
     build: { rollupOptions: { external: ['node:sqlite'] } },

@@ -11,7 +11,9 @@ import { withAiModelSelection } from '@genoffice/ui'
 import type {
   OnyouAccountState,
   OnyouAiBridge,
+  OnyouBillingPolicy,
   OnyouDeleteResult,
+  OnyouDisclosure,
   OnyouStoppedDocument,
   OnyouTier,
   OnyouTurnUsage,
@@ -114,6 +116,8 @@ export interface OnyouAiController {
   stopped: Readonly<Record<string, readonly OnyouStoppedDocView[]>>
   /** the Onyou AI tier the AI settings select; null while another AI is selected */
   selectedTier: OnyouViewTier | null
+  /** the relay sells credits now; false until it says so, and every purchase entry stays hidden */
+  billingOpen: boolean
   /** a top-up that just landed, until dismissed */
   creditsAdded: { addedUnits: number; noticeId: string } | null
   dismissCreditsAdded(): void
@@ -128,13 +132,17 @@ export interface OnyouAiController {
    * page ask for that agreement.
    */
   approveDisclosure(): Promise<boolean>
+  /** the current list of services, when the user has yet to agree to it; null when agreed or unreadable */
+  pendingDisclosure(): Promise<OnyouDisclosure | null>
+  /** records the agreement to the list shown; false when it was not recorded (or the list changed) */
+  agreeDisclosure(revision: string): Promise<boolean>
   deleteAccount(): Promise<OnyouDeleteResult>
   /** the estimate for a run over `documents` open documents on the selected tier */
   estimate(documents: number): Promise<OnyouEstimateView | null>
   loadPrices(): Promise<OnyouPriceListView | null>
   checkout(sku: OnyouViewSku): Promise<boolean>
   openPortal(): void
-  openPolicy(policy: 'terms' | 'refunds', lang: string): void
+  openPolicy(policy: OnyouBillingPolicy, lang: string): void
   /** the relay's typical credits per task by tier (the picker's cost hints); empty until it answers */
   loadTierCredits(): Promise<Partial<Record<OnyouViewTier, number>>>
   /** typical credits per edit (Auto tier) for the plan lines; 1.4 until the catalog answers */
@@ -175,6 +183,7 @@ export function useOnyouAi(): OnyouAiController | null {
   const [stoppedRaw, setStoppedRaw] = useState<Record<string, OnyouStoppedDocument[]>>({})
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [credited, setCredited] = useState<{ addedUnits: number; noticeId: string } | null>(null)
+  const [billingOpen, setBillingOpen] = useState(false)
   const dismissed = useRef(new Set<string>())
   const tiersRef = useRef<{ token: string; value: Promise<OnyouTier[]> } | null>(null)
 
@@ -220,6 +229,21 @@ export function useOnyouAi(): OnyouAiController | null {
     }
   }, [])
 
+  const signedIn = state?.signedIn ?? false
+  useEffect(() => {
+    const api = signedIn ? bridge() : null
+    if (!api) return undefined
+    let live = true
+    void api
+      .billingProducts()
+      .then((products) => live && setBillingOpen(products.available))
+      .catch(() => {})
+    return () => {
+      live = false
+      setBillingOpen(false)
+    }
+  }, [signedIn])
+
   const signIn = useCallback((method: OnyouViewSignInMethod, email?: string) => {
     const api = bridge()
     if (!api) return
@@ -262,6 +286,7 @@ export function useOnyouAi(): OnyouAiController | null {
     receipts,
     stopped,
     selectedTier,
+    billingOpen,
     creditsAdded: credited,
     dismissCreditsAdded: () => {
       if (credited) dismissed.current.add(credited.noticeId)
@@ -285,6 +310,11 @@ export function useOnyouAi(): OnyouAiController | null {
         return false
       }
     },
+    pendingDisclosure: async () => {
+      const notice = await api.disclosure().catch(() => null)
+      return notice && !notice.approved && notice.processors.length > 0 ? notice : null
+    },
+    agreeDisclosure: (revision) => api.approveDisclosure(revision).catch(() => false),
     deleteAccount: () => api.deleteAccount().catch(() => 'error' as const),
     estimate: async (documents) => {
       if (!state.signedIn || balanceUnits === null) return null

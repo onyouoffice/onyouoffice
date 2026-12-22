@@ -10,6 +10,13 @@ application bundle (Contents/Resources on macOS, resources/ on Windows).
 Run `node tools/gen-third-party-notices.mjs` to produce it from a source
 checkout.
 
+Connected MCP servers
+
+packages/agent-core/src/connections.ts, the helpers for tools of connected MCP
+servers, keeps interface names and limits from IeumOffice
+(https://github.com/pblsketch/ieumoffice), an Apache License 2.0 derivative of
+GenOffice. Modified by Onyou Office, 2026-12-22.
+
 Bundled fonts and their licenses are documented in
 apps/docs/src/renderer/fonts/README.md.
 

@@ -6,10 +6,10 @@
 // for SKILL.md frontmatter and written atomically into `<userData>/skills/`,
 // where the existing skill engine picks it up.
 //
-// Connectors: remote (HTTPS) servers from the Official MCP Registry. Only a
-// `remotes` entry on a public HTTPS address counts; `packages` (npx, stdio and
-// the like) are never read, shown or run. Connecting records the server in
-// `<userData>/mcp-remote-connectors.json`; nothing is contacted on connect.
+// Connectors: a curated list of remote (HTTPS) servers. Adding one goes through
+// the connection hub (connections/); this file only lists them, together with
+// the addresses versions up to 0.9.7 saved in
+// `<userData>/mcp-remote-connectors.json` without connecting to them.
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { link, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
@@ -28,11 +28,6 @@ import {
 
 export const MCP_CONNECTORS_FILE = 'mcp-remote-connectors.json'
 export const MAX_SKILL_BYTES = 256 * 1024
-export const MAX_REGISTRY_BYTES = 512 * 1024
-export const REGISTRY_URL = 'https://registry.modelcontextprotocol.io/v0.1/servers'
-const REGISTRY_LIMIT = 24
-const MAX_QUERY = 80
-const CACHE_MS = 5 * 60_000
 const INSTALL_NAME = /^[a-z0-9][a-z0-9-]*$/
 const MAX_TEXT = 300
 
@@ -303,10 +298,10 @@ export async function writeNewFile(path: string, data: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Registry
+// Connectors
 // ---------------------------------------------------------------------------
 
-type ConnectorEntry = Omit<OssMcpConnector, 'connected'>
+type ConnectorEntry = Omit<OssMcpConnector, 'saved'>
 
 const curated = (
   e: Pick<
@@ -317,13 +312,15 @@ const curated = (
   name: e.id,
   version: '',
   transportType: 'streamable-http',
-  source: 'mcp-registry',
   ...e,
 })
 
 /**
- * The connectors Plugins offers without a search, also shown when the
- * registry cannot be reached. stars: GitHub; downloads: npm, last month.
+ * The connectors Plugins offers: servers their makers run at a public HTTPS
+ * address, which either need no account or sign in through the browser with
+ * dynamic client registration, the one kind of sign-in the connection hub has.
+ * Check an address that way before adding it here.
+ * stars: GitHub; downloads: npm, last month.
  */
 export const CURATED_MCP_CONNECTORS: readonly ConnectorEntry[] = [
   curated({
@@ -371,8 +368,6 @@ export const CURATED_MCP_CONNECTORS: readonly ConnectorEntry[] = [
     downloads: 10_088,
   }),
 ]
-/** older name of the curated list */
-export const FALLBACK_CONNECTORS = CURATED_MCP_CONNECTORS
 
 const CURATED_META = new Map(
   CURATED_MCP_CONNECTORS.map((c) => [
@@ -381,7 +376,7 @@ const CURATED_META = new Map(
   ]),
 )
 
-/** a stored or registry entry with the curated license, repo and counts, when it is one of ours */
+/** a stored entry with the curated license, repo and counts, when it is one of ours */
 const withMeta = <T extends ConnectorEntry>(e: T): T => {
   const meta = CURATED_META.get(e.id)
   return meta ? { ...e, ...meta } : e
@@ -389,57 +384,6 @@ const withMeta = <T extends ConnectorEntry>(e: T): T => {
 
 const text = (v: unknown, max = MAX_TEXT): string =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
-
-/** one registry item as a connector, or null when it has no usable public remote */
-function connectorOf(item: unknown): { entry: ConnectorEntry; latest: boolean } | null {
-  if (!item || typeof item !== 'object') return null
-  const wrapped = item as { server?: unknown; _meta?: unknown }
-  const server = (wrapped.server ?? item) as Record<string, unknown>
-  const name = text(server.name, 200)
-  if (!name) return null
-  const official = (wrapped._meta as Record<string, unknown> | undefined)?.[
-    'io.modelcontextprotocol.registry/official'
-  ] as { status?: unknown; isLatest?: unknown } | undefined
-  if (official?.status !== undefined && official.status !== 'active') return null
-  const remotes = Array.isArray(server.remotes) ? server.remotes : []
-  const remote = remotes.find((r): r is { type: 'streamable-http' | 'sse'; url: string } => {
-    const rr = r as { type?: unknown; url?: unknown; headers?: unknown } | null
-    if (!rr || (rr.type !== 'streamable-http' && rr.type !== 'sse')) return false
-    if (typeof rr.url !== 'string' || !isSafePublicHttpsUrl(rr.url)) return false
-    // a header the user must supply (an API key) cannot be filled in by one click
-    const headers = Array.isArray(rr.headers) ? rr.headers : []
-    return !headers.some((h) => (h as { isRequired?: unknown } | null)?.isRequired === true)
-  })
-  if (!remote) return null
-  const website = text(server.websiteUrl, 2048)
-  return {
-    entry: {
-      id: name,
-      name,
-      title: text(server.title, 120) || name.split('/').pop() || name,
-      description: text(server.description),
-      version: text(server.version, 40),
-      websiteUrl: website && isSafePublicHttpsUrl(website) ? website : undefined,
-      transportType: remote.type,
-      remoteUrl: remote.url,
-      source: 'mcp-registry',
-    },
-    latest: official?.isLatest === true,
-  }
-}
-
-export function parseRegistry(body: unknown): ConnectorEntry[] {
-  const servers = (body as { servers?: unknown } | null)?.servers
-  if (!Array.isArray(servers)) throw new Error('unexpected registry response')
-  const byName = new Map<string, { entry: ConnectorEntry; latest: boolean }>()
-  for (const item of servers) {
-    const found = connectorOf(item)
-    if (!found) continue
-    const prev = byName.get(found.entry.id)
-    if (!prev || (found.latest && !prev.latest)) byName.set(found.entry.id, found)
-  }
-  return [...byName.values()].map((v) => v.entry)
-}
 
 function isStoredEntry(v: unknown): v is ConnectorEntry {
   const e = v as Partial<ConnectorEntry> | null
@@ -466,7 +410,6 @@ function cleanStored(e: ConnectorEntry): ConnectorEntry {
         : undefined,
     transportType: e.transportType,
     remoteUrl: e.remoteUrl,
-    source: 'mcp-registry',
   }
 }
 
@@ -483,7 +426,6 @@ export interface OssCatalogIpcDeps {
   /** Plugins lives on Home: only that window may drive it */
   canManage: (sender: WebContents) => boolean
   fetchImpl?: FetchLike
-  now?: () => number
 }
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => Promise<unknown>
@@ -492,10 +434,6 @@ const fail = (message: string) => ({ ok: false as const, message })
 
 export function createOssCatalogHandlers(deps: OssCatalogIpcDeps) {
   const fetchImpl: FetchLike = deps.fetchImpl ?? ((url, init) => fetch(url, init))
-  const now = deps.now ?? Date.now
-  const cache = new Map<string, { at: number; entries: ConnectorEntry[] }>()
-  /** everything the renderer may connect by id: the curated list plus what the registry returned */
-  const catalog = new Map<string, ConnectorEntry>(CURATED_MCP_CONNECTORS.map((c) => [c.id, c]))
   /** SKILL.md bodies fetched for a preview, by skill id */
   const previewCache = new Map<string, string>()
   let writes: Promise<unknown> = Promise.resolve()
@@ -507,51 +445,31 @@ export function createOssCatalogHandlers(deps: OssCatalogIpcDeps) {
 
   const connectorsPath = () => join(deps.userDataDir(), MCP_CONNECTORS_FILE)
 
-  const readConnected = async (): Promise<ConnectorEntry[]> => {
-    let raw: unknown
+  /** the file's list as it is, entries this version cannot use included */
+  const readStored = async (): Promise<unknown[]> => {
+    let raw: string
     try {
-      raw = JSON.parse(await readFile(connectorsPath(), 'utf8'))
-    } catch {
-      return []
+      raw = await readFile(connectorsPath(), 'utf8')
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+      throw error
     }
-    const list = (raw as { connectors?: unknown } | null)?.connectors
-    if (!Array.isArray(list)) return []
+    const list = (JSON.parse(raw) as { connectors?: unknown } | null)?.connectors
+    return Array.isArray(list) ? list : []
+  }
+
+  /**
+   * The addresses versions up to 0.9.7 saved without connecting to them.
+   * Nothing adds to this file any more.
+   */
+  const readSaved = async (): Promise<ConnectorEntry[]> => {
     const seen = new Set<string>()
+    const list = await readStored().catch((): unknown[] => [])
     return list.filter(isStoredEntry).flatMap((e) => {
       if (seen.has(e.id)) return []
       seen.add(e.id)
       return [cleanStored(e)]
     })
-  }
-
-  /** read-modify-write, one at a time */
-  const updateConnected = (change: (list: ConnectorEntry[]) => ConnectorEntry[]) => {
-    const next = writes.then(async () => {
-      const list = change(await readConnected())
-      await writeAtomic(
-        connectorsPath(),
-        `${JSON.stringify({ version: 1, connectors: list }, null, 2)}\n`,
-        0o600,
-      )
-    })
-    writes = next.catch(() => {})
-    return next
-  }
-
-  const fetchRegistry = async (query: string): Promise<ConnectorEntry[]> => {
-    const hit = cache.get(query)
-    if (hit && now() - hit.at < CACHE_MS) return hit.entries
-    let url = `${REGISTRY_URL}?limit=${REGISTRY_LIMIT}&version=latest`
-    if (query) url += `&search=${encodeURIComponent(query)}`
-    const res = await fetchImpl(url, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(5_000),
-      headers: { Accept: 'application/json' },
-    })
-    if (!res.ok) throw new Error(`registry answered ${res.status}`)
-    const entries = parseRegistry(JSON.parse(await readCapped(res, MAX_REGISTRY_BYTES)))
-    cache.set(query, { at: now(), entries })
-    return entries
   }
 
   const skills = (): OssCatalogSkill[] => {
@@ -606,57 +524,36 @@ export function createOssCatalogHandlers(deps: OssCatalogIpcDeps) {
       return { ok: true, installName: entry.installName }
     },
 
-    async listMcpRegistry(event, query): Promise<OssMcpConnector[]> {
+    async listConnectors(event): Promise<OssMcpConnector[]> {
       gate(event)
-      const q = typeof query === 'string' ? query.trim().slice(0, MAX_QUERY) : ''
-      const connected = await readConnected()
-      let entries: ConnectorEntry[]
-      try {
-        // the registry's unfiltered first page is alphabetical, not popular:
-        // without a query the curated list is shown at once and the registry is searched on demand
-        entries = q ? await fetchRegistry(q) : [...CURATED_MCP_CONNECTORS]
-      } catch {
-        // offline or the registry is down: what is connected plus the curated few
-        const needle = q.toLowerCase()
-        entries = CURATED_MCP_CONNECTORS.filter(
-          (c) =>
-            !needle ||
-            [c.title, c.name, c.description].some((v) => v.toLowerCase().includes(needle)),
+      const saved = await readSaved()
+      const ids = new Set(saved.map((c) => c.id))
+      const urls = new Set(saved.map((c) => c.remoteUrl))
+      return [
+        ...saved.map((c) => ({ ...withMeta(c), saved: true })),
+        ...CURATED_MCP_CONNECTORS.filter((c) => !ids.has(c.id) && !urls.has(c.remoteUrl)).map(
+          (c) => ({ ...c, saved: false }),
+        ),
+      ]
+    },
+
+    async forgetConnector(event, id): Promise<OssCatalogResult> {
+      gate(event)
+      if (typeof id !== 'string' || !id) return fail('Unknown connector')
+      // read-modify-write, one at a time; the other entries stay as they are
+      const next = writes.then(async () => {
+        const list = await readStored()
+        const kept = list.filter((c) => (c as { id?: unknown } | null)?.id !== id)
+        if (kept.length === list.length) return
+        await writeAtomic(
+          connectorsPath(),
+          `${JSON.stringify({ version: 1, connectors: kept }, null, 2)}\n`,
+          0o600,
         )
-      }
-      const ids = new Set(connected.map((c) => c.id))
-      const urls = new Set(connected.map((c) => c.remoteUrl))
-      const out: OssMcpConnector[] = connected.map((c) => ({ ...withMeta(c), connected: true }))
-      const seenUrls = new Set(urls)
-      for (const e of entries) {
-        catalog.set(e.id, e)
-        if (ids.has(e.id) || seenUrls.has(e.remoteUrl)) continue
-        seenUrls.add(e.remoteUrl)
-        out.push({ ...withMeta(e), connected: false })
-      }
-      return out
-    },
-
-    async connectMcp(event, id): Promise<OssCatalogResult<{ connector: OssMcpConnector }>> {
-      gate(event)
-      if (typeof id !== 'string' || !id) return fail('Unknown connector')
-      const entry = catalog.get(id) ?? (await readConnected()).find((c) => c.id === id)
-      if (!entry) return fail('Unknown connector')
-      if (!isSafePublicHttpsUrl(entry.remoteUrl))
-        return fail('This connector address is not allowed')
+      })
+      writes = next.catch(() => {})
       try {
-        await updateConnected((list) => [...list.filter((c) => c.id !== id), cleanStored(entry)])
-      } catch (error) {
-        return fail(`Could not save the connector: ${(error as Error).message}`)
-      }
-      return { ok: true, connector: { ...withMeta(cleanStored(entry)), connected: true } }
-    },
-
-    async disconnectMcp(event, id): Promise<OssCatalogResult> {
-      gate(event)
-      if (typeof id !== 'string' || !id) return fail('Unknown connector')
-      try {
-        await updateConnected((list) => list.filter((c) => c.id !== id))
+        await next
       } catch (error) {
         return fail(`Could not save the connector list: ${(error as Error).message}`)
       }

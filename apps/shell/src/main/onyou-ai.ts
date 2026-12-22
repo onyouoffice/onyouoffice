@@ -12,8 +12,7 @@ import { transcribeWithOnyou } from './voice/onyou-transcription'
 import type { VoiceOnyouEngine } from './voice/voice-ipc'
 
 /**
- * Onyou AI in the shell main process, behind ONYOU_AI_ENABLED (off by
- * default). With the switch off nothing here runs: no channels, no streamer,
+ * Onyou AI in the shell main process, behind ONYOU_AI_ENABLED. With the switch off nothing here runs: no channels, no streamer,
  * no voice engine, no install id. With it on but no relay address, the
  * account reports `available: false` and every request fails as unavailable.
  *
@@ -62,7 +61,8 @@ export function registerOnyouAi(deps: {
       .fromPartition('voice-transcription', { cache: false })
       .fetch(url, { ...init, credentials: 'omit' })
   const voice: VoiceOnyouEngine = {
-    offered: () => !!base,
+    // the production relay has no transcription route yet; only the demo relay does
+    offered: () => ONYOU_AI_DEV && !!base,
     available: () => !!base && !!account.session(),
     async transcribe(wav, language) {
       const current = account.session()
